@@ -1,4 +1,4 @@
-  2 TO FIX  ▶ This is a read-only spec sheet · c copies it as text for support requests█          EXAMPLE-PC · 2:14 PM
+  2 TO FIX  ▶ This is a read-only spec sheet · c copies it as text for support requests           EXAMPLE-PC · 2:14 PM
   1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP   ▌5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
 
  ┌─ PROCESSOR ────────────────────────────────────────────┐ ┌─ GRAPHICS ──────────────────────────────────────────────┐

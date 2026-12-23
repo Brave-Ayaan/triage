@@ -690,9 +690,9 @@ fn mouse_works() {
     assert_eq!(a.hover, Some(Hit::Tab(DOCTOR)));
 }
 
-/// Messages are wiped, typed in and, when too long, moved on in steps.
+/// Messages show at once, stay for a while and, when too long, move on in steps.
 #[test]
-fn the_message_line_types_and_scrolls() {
+fn the_message_line_is_steady_and_scrolls() {
     let t = TempDir::new();
     let mut a = app(&t);
     a.say("Freed 4.2 GB");
@@ -701,8 +701,7 @@ fn the_message_line_types_and_scrolls() {
         a.now = START + ms;
         message(a, room).0
     };
-    assert_eq!(at(&mut a, 60, 40), "Freed");
-    assert_eq!(at(&mut a, 150, 40), "Freed 4.2 ");
+    assert_eq!(at(&mut a, 0, 40), "Freed 4.2 GB");
     assert_eq!(at(&mut a, 400, 40), "Freed 4.2 GB");
     assert_eq!(at(&mut a, 2000, 8), "Freed 4.");
     assert_eq!(at(&mut a, 3600, 8), "d 4.2 GB");

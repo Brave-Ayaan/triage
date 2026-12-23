@@ -142,7 +142,10 @@ pub fn allowed(s: &Setting, v: &Value) -> bool {
                 // Flags for one network adapter. Any number may have been there before.
                 (p, "PnPCapabilities") if p.strip_prefix(NET_CLASS).is_some_and(digits) => small(u32::MAX),
                 (p, n) if matches!(p.strip_prefix(APPROVED), Some("run" | "run32" | "startupfolder")) => {
-                    !n.is_empty() && matches!(v, Value::Absent | Value::Bin(_)) && !matches!(v, Value::Bin(b) if b.len() != 12)
+                    !n.is_empty()
+                        && !n.to_lowercase().starts_with("securityhealth")
+                        && matches!(v, Value::Absent | Value::Bin(_))
+                        && !matches!(v, Value::Bin(b) if b.len() != 12)
                 }
                 _ => false,
             }
@@ -439,6 +442,7 @@ mod tests {
         let run = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
         assert!(allowed(&Setting::machine(run, "App"), &Value::Bin(vec![3; 12])));
         assert!(!allowed(&Setting::machine(run, "App"), &Value::Text("evil.exe".into())));
+        assert!(!allowed(&Setting::machine(run, "SecurityHealth"), &Value::Bin(vec![3; 12])));
         assert!(!allowed(&Setting::machine(r"Software\Microsoft\Windows\CurrentVersion\Run", "App"), &Value::Text("evil.exe".into())));
         assert!(!allowed(&Setting::machine(r"SOFTWARE\Policies\Microsoft\Windows Defender", "DisableAntiSpyware"), &Value::Dword(1)));
         let task = |p: &str| Setting::Task { path: p.into() };

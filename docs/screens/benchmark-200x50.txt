@@ -1,4 +1,4 @@
-  2 TO FIX  ▶ Benchmark done · overall +3.1% vs Dec 20 · memory bandwidth +17.5%█                                                                                                 EXAMPLE-PC · 2:14 PM
+  2 TO FIX  ▶ Benchmark done · overall +3.1% vs Dec 20 · memory bandwidth +17.5%                                                                                                  EXAMPLE-PC · 2:14 PM
   1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE   ▌6 BENCH    7 HISTORY    8 SETTINGS
 
  ┌─ BEFORE → AFTER ──────────────────────────────────────────────────────────────────────────── both plugged in · Balanced · 46°C start ┐ ┌─ RESULT ─────────────────────────────────────── vs Dec 20 ┐

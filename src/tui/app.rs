@@ -53,9 +53,13 @@ pub const SETTINGS: usize = 7;
 
 /// How long an event stays on the message line before tips return.
 const EVENT_MS: u64 = 6000;
+/// The shortest time between two messages that the user did not cause.
+const HOLD_MS: u64 = 3000;
 
 pub enum Msg {
     Input(Event),
+    /// Something the user should read on the message line.
+    Note(String),
     Sample(Box<Sample>),
     /// Hardware and settings, read once at the start and after changes.
     Facts(Box<Snapshot>),
@@ -183,6 +187,8 @@ pub struct App {
     /// Memory Windows compressed instead of writing it to disk.
     pub compressed: u64,
     pub focused: bool,
+    /// When the user last pressed or moved something.
+    poke: u64,
     /// The key that is down, and when it was pressed or last repeated.
     down: Option<(KeyCode, u64)>,
     /// The key press being handled is only a repeat of a held key.
@@ -262,6 +268,7 @@ impl App {
             procs: 0,
             compressed: 0,
             focused: true,
+            poke: 0,
             down: None,
             held: false,
             stale: false,
@@ -591,10 +598,15 @@ impl App {
                 // Windows repeats a held key as if it were pressed again and again.
                 self.held = self.down.is_some_and(|(c, at)| c == k.code && self.now - at < 700);
                 self.down = Some((k.code, self.now));
+                self.poke = self.now;
                 self.key(k);
                 self.held = false;
             }
-            Msg::Input(Event::Mouse(e)) => self.mouse(e),
+            Msg::Note(s) => self.say(s),
+            Msg::Input(Event::Mouse(e)) => {
+                self.poke = self.now;
+                self.mouse(e)
+            }
             Msg::Input(Event::FocusLost) => (self.focused, self.down) = (false, None),
             Msg::Input(Event::FocusGained) => self.focused = true,
             Msg::Input(_) => {}
@@ -796,7 +808,9 @@ impl App {
             self.flash = None;
         }
         let new = self.wanted_message();
-        if new != self.message.new {
+        // What the user does shows at once. Anything else stays long enough to be read.
+        let own = self.event.is_some() || self.now - self.poke < 300;
+        if new != self.message.new && (own || self.message.at == 0 || self.now - self.message.at >= HOLD_MS) {
             let old = std::mem::replace(&mut self.message.new, new);
             (self.message.old, self.message.at) = (old, self.now);
         }

@@ -3,7 +3,6 @@
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 0h10v20h-10z"/>
 <path fill="#D6B26E" shape-rendering="crispEdges" d="M10 0h100v20h-100z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M110 0h1090v20h-1090z"/>
-<path fill="#D6B26E" shape-rendering="crispEdges" d="M470 0h10v20h-10z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 20h110v20h-110z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M110 20h100v20h-100z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M210 20h990v20h-990z"/>
@@ -387,12 +386,14 @@
 <text x="40" y="15" fill="#0E0E10" textLength="20" font-weight="bold">TO</text>
 <text x="70" y="15" fill="#0E0E10" textLength="30" font-weight="bold">FIX</text>
 <text x="120" y="15" fill="#D6B26E" textLength="10">▶</text>
-<text x="140" y="15" fill="#E5E7EB" textLength="70">Memory:</text>
-<text x="220" y="15" fill="#E5E7EB" textLength="30">RAM</text>
-<text x="260" y="15" fill="#E5E7EB" textLength="50">below</text>
-<text x="320" y="15" fill="#E5E7EB" textLength="30">its</text>
-<text x="360" y="15" fill="#E5E7EB" textLength="50">rated</text>
-<text x="420" y="15" fill="#E5E7EB" textLength="50">speed</text>
+<text x="140" y="15" fill="#E5E7EB" textLength="40">CPU:</text>
+<text x="190" y="15" fill="#E5E7EB" textLength="50">press</text>
+<text x="250" y="15" fill="#E5E7EB" textLength="50">enter</text>
+<text x="310" y="15" fill="#E5E7EB" textLength="20">to</text>
+<text x="340" y="15" fill="#E5E7EB" textLength="30">see</text>
+<text x="380" y="15" fill="#E5E7EB" textLength="40">what</text>
+<text x="430" y="15" fill="#E5E7EB" textLength="30">was</text>
+<text x="470" y="15" fill="#E5E7EB" textLength="70">checked</text>
 <text x="980" y="15" fill="#71717A" textLength="100">EXAMPLE-PC</text>
 <text x="1090" y="15" fill="#71717A" textLength="10">·</text>
 <text x="1110" y="15" fill="#71717A" textLength="40">2:14</text>

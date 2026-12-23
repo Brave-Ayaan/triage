@@ -1,4 +1,4 @@
-  2 TO FIX  ▶ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. The faster profile (XMP/EXPO) is switched off in the BIOS.█                                               EXAMPLE-PC · 2:14 PM
+  2 TO FIX  ▶ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. The faster profile (XMP/EXPO) is switched off in the BIOS.                                                EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
 
   DOCTOR › MEMORY                                                                                                                                                          7 findings · 1 worth fixing

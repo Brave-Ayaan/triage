@@ -1,4 +1,4 @@
-  SCANNING 42%  ▶ Watching the system for 60 s█
+  SCANNING 42%  ▶ Watching the system for 60 s
   1 DASH   ▌2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
 ┌─ CHECKS ──────────────────────────────────────────────────────────── 16 / 51 ┐
 │                                                                              │

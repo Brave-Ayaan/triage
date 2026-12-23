@@ -111,6 +111,17 @@ fn open() -> io::Result<()> {
     }
     app.load_facts();
     let sampler = start_sampler(&app, tx.clone());
+    // Windows asks once, now. Every later step uses the same helper until Triage closes.
+    if !crate::core::elevate::active() {
+        let tx = tx.clone();
+        app.say("Windows asks for administrator rights once. Without them, some checks stay locked");
+        std::thread::spawn(move || {
+            let _ = tx.send(Msg::Note(match crate::core::elevate::connect() {
+                Ok(()) => "Administrator rights are on until you close Triage".into(),
+                Err(e) => format!("Working without administrator rights: {e}"),
+            }));
+        });
+    }
     let input = tx;
     std::thread::spawn(move || while event::read().is_ok_and(|e| input.send(Msg::Input(e)).is_ok()) {});
     let (paths, cfg) = (app.paths.clone(), app.cfg.clone());
@@ -227,48 +238,39 @@ fn whole(ui: &mut Ui, area: Rect) {
     footer(ui, area);
 }
 
-/// The label at the far left: its text, its colour, and whether something is running.
-fn pill(app: &App) -> (String, Color, bool) {
+/// The label at the far left: its text and its colour.
+fn pill(app: &App) -> (String, Color) {
     use crate::core::model::Severity;
     let t = &app.theme;
     if let Some(j) = &app.job {
         let pct = format!("{:.0}%", (j.part * 100.0).min(99.0));
         let step = format!("{}/{}", (j.done.len() + 1).min(j.steps.max(1)), j.steps.max(1));
         return match j.kind {
-            JobKind::Scan => (format!("SCANNING {pct}"), t.amber, true),
-            JobKind::Clean => (format!("CLEANING {pct}"), t.pink, true),
-            JobKind::Apply => (format!("APPLYING {step}"), t.pink, true),
-            JobKind::Undo => (format!("UNDOING {step}"), t.pink, true),
-            JobKind::Bench => (format!("MEASURING {pct}"), t.amber, true),
-            JobKind::Admin | JobKind::Online => ("CHECKING".into(), t.amber, true),
-            JobKind::Free | JobKind::Remove => (format!("DELETING {step}"), t.pink, true),
+            JobKind::Scan => (format!("SCANNING {pct}"), t.amber),
+            JobKind::Clean => (format!("CLEANING {pct}"), t.pink),
+            JobKind::Apply => (format!("APPLYING {step}"), t.pink),
+            JobKind::Undo => (format!("UNDOING {step}"), t.pink),
+            JobKind::Bench => (format!("MEASURING {pct}"), t.amber),
+            JobKind::Admin | JobKind::Online => ("CHECKING".into(), t.amber),
+            JobKind::Free | JobKind::Remove => (format!("DELETING {step}"), t.pink),
         };
     }
-    let Some(s) = &app.scan else { return ("IDLE".into(), t.soft, false) };
+    let Some(s) = &app.scan else { return ("IDLE".into(), t.soft) };
     let (bad, warn) = (s.count(Severity::Problem), s.count(Severity::Warn));
     match (bad, warn) {
-        (0, 0) => ("HEALTHY".into(), t.green, false),
-        (0, n) => (format!("{n} TO FIX"), t.amber, false),
-        (1, _) => ("1 PROBLEM".into(), t.pink, false),
-        (n, _) => (format!("{n} PROBLEMS"), t.pink, false),
+        (0, 0) => ("HEALTHY".into(), t.green),
+        (0, n) => (format!("{n} TO FIX"), t.amber),
+        (1, _) => ("1 PROBLEM".into(), t.pink),
+        (n, _) => (format!("{n} PROBLEMS"), t.pink),
     }
-}
-
-/// The darker of the two shades a busy label blinks between.
-fn shade(c: Color) -> Color {
-    let Color::Rgb(r, g, b) = c else { return c };
-    let d = |v: u8| (v as u16 * 3 / 4) as u8;
-    Color::Rgb(d(r), d(g), d(b))
 }
 
 fn strip(ui: &mut Ui, area: Rect) {
     let app = ui.app;
     let t = ui.t();
     ui.fill(Rect { height: 1, ..area }, t.strip);
-    let (label, color, busy) = pill(app);
-    let (blink, next) = if busy { app.frame(500, 2) } else { (0, None) };
-    next.into_iter().for_each(|n| ui.wake(n));
-    let x = ui.text(1, 0, format!(" {label} "), bold(t.ink).bg(if blink == 1 { shade(color) } else { color }));
+    let (label, color) = pill(app);
+    let x = ui.text(1, 0, format!(" {label} "), bold(t.ink).bg(color));
     let x = ui.text(x + 1, 0, "▶", fg(color)) + 1;
     let mut end = area.width - 1;
     if area.width >= 100 {
@@ -280,15 +282,11 @@ fn strip(ui: &mut Ui, area: Rect) {
     }
     let (s, more) = message(app, end.saturating_sub(x + 1) as usize);
     more.into_iter().for_each(|n| ui.wake(n));
-    let x = ui.text(x, 0, s, fg(t.text));
-    if blink == 0 {
-        ui.text(x, 0, "█", fg(color));
-    }
+    ui.text(x, 0, s, fg(t.text));
 }
 
 /// The part of the message line to show right now.
 fn message(app: &App, room: usize) -> (String, Option<u64>) {
-    const WIPE: u64 = 50;
     const HOLD: u64 = 3000;
     let m = &app.message;
     let new: Vec<char> = m.new.chars().collect();
@@ -297,14 +295,6 @@ fn message(app: &App, room: usize) -> (String, Option<u64>) {
         return (ui::cut(&m.new, room as u16), None);
     }
     let age = app.now - m.at;
-    if age < WIPE {
-        let half = m.old.chars().take(room.min(m.old.chars().count()) / 2).collect();
-        return (half, Some(m.at + WIPE));
-    }
-    let typed = fx::typed(age - WIPE);
-    if typed < new.len().min(room) {
-        return (part(0, typed), Some(app.now + fx::TICK));
-    }
     if new.len() <= room {
         return (m.new.clone(), None);
     }
