@@ -809,8 +809,8 @@ impl App {
         }
         let new = self.wanted_message();
         // What the user does shows at once. Anything else stays long enough to be read.
-        let own = self.event.is_some() || self.now - self.poke < 300;
-        if new != self.message.new && (own || self.message.at == 0 || self.now - self.message.at >= HOLD_MS) {
+        let own = self.event.is_some() || self.now.saturating_sub(self.poke) < 300;
+        if new != self.message.new && (own || self.message.at == 0 || self.now.saturating_sub(self.message.at) >= HOLD_MS) {
             let old = std::mem::replace(&mut self.message.new, new);
             (self.message.old, self.message.at) = (old, self.now);
         }

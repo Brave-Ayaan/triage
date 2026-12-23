@@ -294,7 +294,7 @@ fn message(app: &App, room: usize) -> (String, Option<u64>) {
     if app.still() {
         return (ui::cut(&m.new, room as u16), None);
     }
-    let age = app.now - m.at;
+    let age = app.now.saturating_sub(m.at);
     if new.len() <= room {
         return (m.new.clone(), None);
     }

@@ -1,4 +1,4 @@
-  CLEANING 43%  ▶ Moving Rust target\ to the undo area · 11.6 GB of 27.3 GB█                      EXAMPLE-PC · 2:14 PM
+  CLEANING 43%  ▶ Moving Rust target\ to the undo area · 11.6 GB of 27.3 GB                       EXAMPLE-PC · 2:14 PM
   1 DASH    2 DOCTOR   ▌3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
 
  ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ C:  ·  1 TB  ·  312 GB FREE ───────────────┐
