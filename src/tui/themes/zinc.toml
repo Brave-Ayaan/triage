@@ -1,0 +1,17 @@
+# The default: flat greys with three muted inks.
+bg = "#0E0E10"
+panel = "#131316"
+strip = "#18181B"
+surface = "#27272A"   # selected rows, empty meters
+border = "#3F3F46"
+faint = "#52525B"     # hints
+dim = "#71717A"
+soft = "#A1A1AA"      # graphs, key caps
+text = "#E5E7EB"
+bright = "#FAFAFA"
+pink = "#DF8CA3"      # problems, destructive actions, the active tab
+amber = "#D6B26E"     # worth fixing, scans in progress
+green = "#8DBF9A"     # fine, improvements
+violet = "#9C8FC8"    # only where a chart needs one more colour
+blue = "#7FB2D9"      # tiny details of the mascot
+ink = "#0E0E10"       # text on coloured labels

@@ -1,0 +1,110 @@
+//! Scheduled tasks that run at startup or sign-in, through the Task Scheduler COM interface.
+
+use windows::Win32::System::Com::*;
+use windows::Win32::System::TaskScheduler::*;
+use windows::Win32::System::Variant::VARIANT;
+use windows::core::{BSTR, Interface, Result};
+
+#[derive(Debug, Clone)]
+pub struct Task {
+    pub path: String,
+    pub name: String,
+    pub author: String,
+    pub exe: String,
+    pub on: bool,
+}
+
+fn text(s: &BSTR) -> String {
+    String::from_utf16_lossy(s)
+}
+
+fn service() -> Result<ITaskService> {
+    // SAFETY: standard COM start-up; calling it again on the same thread is harmless.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let s: ITaskService = CoCreateInstance(&TaskScheduler, None, CLSCTX_INPROC_SERVER)?;
+        let none = VARIANT::default();
+        s.Connect(&none, &none, &none, &none)?;
+        Ok(s)
+    }
+}
+
+fn find(path: &str) -> Result<IRegisteredTask> {
+    // SAFETY: COM calls on interfaces owned by the windows crate.
+    unsafe { service()?.GetFolder(&BSTR::from("\\"))?.GetTask(&BSTR::from(path)) }
+}
+
+pub fn enabled(path: &str) -> std::result::Result<bool, String> {
+    let get = || -> Result<bool> {
+        // SAFETY: COM call on a task found above.
+        Ok(unsafe { find(path)?.Enabled()? }.as_bool())
+    };
+    get().map_err(|e| e.message())
+}
+
+pub fn set_enabled(path: &str, on: bool) -> std::result::Result<(), String> {
+    // SAFETY: COM call on a task found above.
+    find(path).and_then(|t| unsafe { t.SetEnabled(on.into()) }).map_err(|e| e.message())
+}
+
+fn read(t: &IRegisteredTask) -> Result<Option<Task>> {
+    // SAFETY: COM calls on interfaces owned by the windows crate, with valid out pointers.
+    unsafe {
+        let def = t.Definition()?;
+        let (triggers, mut n) = (def.Triggers()?, 0);
+        triggers.Count(&mut n)?;
+        let mut starts = false;
+        for i in 1..=n {
+            let mut kind = TASK_TRIGGER_TYPE2::default();
+            triggers.get_Item(i)?.Type(&mut kind)?;
+            starts |= kind == TASK_TRIGGER_LOGON || kind == TASK_TRIGGER_BOOT;
+        }
+        if !starts {
+            return Ok(None);
+        }
+        let mut exe = BSTR::new();
+        if let Ok(a) = def.Actions()?.get_Item(1)
+            && let Ok(x) = a.cast::<IExecAction>()
+        {
+            x.Path(&mut exe)?;
+        }
+        let mut author = BSTR::new();
+        let _ = def.RegistrationInfo()?.Author(&mut author);
+        Ok(Some(Task {
+            path: text(&t.Path()?),
+            name: text(&t.Name()?),
+            author: text(&author),
+            exe: text(&exe).trim_matches('"').to_string(),
+            on: t.Enabled()?.as_bool(),
+        }))
+    }
+}
+
+/// Startup and sign-in tasks outside `\Microsoft\`, which belong to Windows itself.
+pub fn list() -> Vec<Task> {
+    fn walk(f: &ITaskFolder, out: &mut Vec<Task>) -> Result<()> {
+        // SAFETY: as above.
+        unsafe {
+            let tasks = f.GetTasks(TASK_ENUM_HIDDEN.0)?;
+            for i in 1..=tasks.Count()? {
+                if let Ok(Some(t)) = tasks.get_Item(&VARIANT::from(i)).and_then(|t| read(&t)) {
+                    out.push(t);
+                }
+            }
+            let folders = f.GetFolders(0)?;
+            for i in 1..=folders.Count()? {
+                let sub = folders.get_Item(&VARIANT::from(i))?;
+                if text(&sub.Path()?) != "\\Microsoft" {
+                    let _ = walk(&sub, out);
+                }
+            }
+        }
+        Ok(())
+    }
+    let mut out = Vec::new();
+    // SAFETY: as above.
+    if let Ok(root) = service().and_then(|s| unsafe { s.GetFolder(&BSTR::from("\\")) }) {
+        let _ = walk(&root, &mut out);
+    }
+    out
+}

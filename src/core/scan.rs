@@ -1,0 +1,247 @@
+//! The scan: read facts, measure the cleaner, watch for a minute, run every check.
+
+use super::config::Config;
+use super::model::{Check, Finding, Severity, checks, health};
+use super::paths::{Paths, append_line};
+use super::sampler::{Sample, Sampler, Watcher};
+use super::snapshot::Snapshot;
+use super::{collect, online};
+use crate::{cleaner, win};
+use serde::{Deserialize, Serialize};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::time::{Duration, Instant};
+
+/// Lets another thread cancel or pause a long task.
+#[derive(Default)]
+pub struct Control {
+    pub cancel: AtomicBool,
+    pub pause: AtomicBool,
+}
+
+impl Control {
+    /// Lives until the process ends. One small allocation per task the user starts.
+    pub fn new() -> &'static Self {
+        Box::leak(Box::default())
+    }
+    pub fn cancelled(&self) -> bool {
+        self.cancel.load(Relaxed)
+    }
+    /// Waits while paused. False when the task should stop.
+    pub fn go(&self) -> bool {
+        while self.pause.load(Relaxed) && !self.cancelled() {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        !self.cancelled()
+    }
+}
+
+pub enum Event {
+    /// What is happening now, and the total progress from 0 to 1.
+    Stage(String, f32),
+    Running(&'static str),
+    Checked(&'static str, Vec<Finding>),
+    Sample(Box<Sample>),
+    /// What one cleaner rule found.
+    Found(cleaner::Found),
+}
+
+/// A finished scan, as kept in `last-scan.json`.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Scan {
+    pub quick: bool,
+    pub snapshot: Snapshot,
+    pub findings: Vec<Finding>,
+}
+
+impl Scan {
+    pub fn health(&self) -> u8 {
+        health(&self.findings)
+    }
+    pub fn count(&self, s: Severity) -> usize {
+        self.findings.iter().filter(|f| f.severity == s).count()
+    }
+    /// Runs the checks again on the facts it has, for example after admin readings came in.
+    pub fn recheck(&mut self, cfg: &Config) {
+        self.findings = enabled(cfg).iter().flat_map(|c| c.run(&self.snapshot, cfg)).collect();
+    }
+    /// Reads the PC again after a fix. The watch and other slow measurements are kept.
+    pub fn refresh(&mut self, cfg: &Config) {
+        let old = std::mem::replace(&mut self.snapshot, collect::snapshot());
+        let s = &mut self.snapshot;
+        (s.watch, s.online, s.cleanable) = (old.watch, old.online, old.cleanable);
+        if s.boot.ok().is_none() {
+            s.boot = old.boot;
+        }
+        // Boot costs only came from the admin reading.
+        for i in s.startup.iter_mut().filter(|i| i.cost.is_none()) {
+            i.cost = old.startup.iter().find(|o| o.setting == i.setting).and_then(|o| o.cost);
+        }
+        self.recheck(cfg);
+    }
+    pub fn save(&self, paths: &Paths) -> Result<(), String> {
+        let text = serde_json::to_string(self).map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(&paths.data)
+            .and_then(|_| std::fs::write(paths.last_scan(), text))
+            .map_err(|e| format!("could not save the scan: {e}"))
+    }
+    pub fn load(paths: &Paths) -> Option<Self> {
+        serde_json::from_str(&std::fs::read_to_string(paths.last_scan()).ok()?).ok()
+    }
+}
+
+/// One line of scan history.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ScanLine {
+    pub time: i64,
+    pub quick: bool,
+    pub health: u8,
+    pub problems: usize,
+    pub to_fix: usize,
+    pub boot_s: Option<f32>,
+    pub free: u64,
+}
+
+impl ScanLine {
+    pub fn of(s: &Scan) -> Self {
+        ScanLine {
+            time: s.snapshot.taken,
+            quick: s.quick,
+            health: s.health(),
+            problems: s.count(Severity::Problem),
+            to_fix: s.count(Severity::Warn),
+            boot_s: s.snapshot.boot.ok().map(|b| b.total()),
+            free: s.snapshot.system_volume().map_or(0, |v| v.free),
+        }
+    }
+}
+
+pub fn enabled(cfg: &Config) -> Vec<&'static dyn Check> {
+    checks().into_iter().filter(|c| !cfg.checks.off.iter().any(|x| x == c.info().id)).collect()
+}
+
+/// Runs a scan. `None` when it was cancelled. Changes nothing on the PC.
+pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit: &mut dyn FnMut(Event)) -> Option<Scan> {
+    emit(Event::Stage("reading hardware and settings".into(), 0.0));
+    let mut snap = collect::snapshot();
+    ctl.go().then_some(())?;
+    // Quick scans jump from here to the checks.
+    let (cleaned, watched) = if quick { (0.6, 0.6) } else { (0.3, 0.95) };
+    if !quick {
+        let total = cleaner::rules().len() as f32;
+        let mut n = 0.0;
+        let found = cleaner::scan(cfg, paths, Some(&ctl.cancel), &mut |f| {
+            n += 1.0;
+            let what = format!("measuring what can be cleaned · {}", f.info().name.to_lowercase());
+            emit(Event::Stage(what, 0.05 + (cleaned - 0.05) * n / total));
+            emit(Event::Found(f.clone()));
+            ctl.go();
+        });
+        snap.cleanable = Some(cleaner::totals(&found));
+        ctl.go().then_some(())?;
+    }
+    let all = enabled(cfg);
+    let mut findings = Vec::new();
+    let mut check = |c: &&'static dyn Check, snap: &Snapshot, emit: &mut dyn FnMut(Event)| {
+        let id = c.info().id;
+        emit(Event::Running(id));
+        let f = c.run(snap, cfg);
+        emit(Event::Checked(id, f.clone()));
+        findings.extend(f);
+    };
+    for c in all.iter().filter(|c| quick || !c.watches()) {
+        check(c, &snap, emit);
+    }
+    if !quick {
+        snap.watch = Some(watch(cfg.scan.watch_seconds, ctl, cleaned, watched, emit)?);
+        for c in all.iter().filter(|c| c.watches()) {
+            check(c, &snap, emit);
+        }
+    }
+    let mut s = Scan { quick, snapshot: snap, findings };
+    // A stable order, whichever way the checks ran. Findings of one check stay together.
+    s.recheck(cfg);
+    emit(Event::Stage("done".into(), 1.0));
+    ctl.go().then_some(s)
+}
+
+fn watch(seconds: u32, ctl: &Control, from: f32, to: f32, emit: &mut dyn FnMut(Event)) -> Option<super::snapshot::Watch> {
+    let mut sampler = Sampler::new(true);
+    let mut w = Watcher::default();
+    let mut next = Instant::now() + Duration::from_secs(1);
+    for i in 0..seconds {
+        while Instant::now() < next {
+            if !ctl.go() {
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        next = Instant::now() + Duration::from_secs(1);
+        let s = sampler.sample();
+        w.add(&s);
+        emit(Event::Stage(format!("watching the system for {seconds} s"), from + (to - from) * (i + 1) as f32 / seconds as f32));
+        emit(Event::Sample(Box::new(s)));
+    }
+    Some(w.finish())
+}
+
+/// Saves the scan and adds a line to the history.
+pub fn record(s: &Scan, paths: &Paths) -> Result<(), String> {
+    s.save(paths)?;
+    append_line(&paths.scans(), &ScanLine::of(s))
+}
+
+/// The [online] checks. Only called when the user asks for them.
+pub fn go_online(s: &mut Scan, cfg: &Config, ctl: &Control) {
+    s.snapshot.online = online::measure(&s.snapshot.adapters, ctl);
+    s.recheck(cfg);
+}
+
+pub fn new_session() -> String {
+    format!("{}-{}", win::now(), std::process::id())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::core::sample;
+
+    fn scan(s: Snapshot) -> Scan {
+        let mut s = Scan { quick: false, snapshot: s, findings: vec![] };
+        s.recheck(&crate::testutil::public_checks());
+        s
+    }
+
+    #[test]
+    fn saves_and_counts() {
+        let t = crate::testutil::TempDir::new();
+        let p = Paths { config: t.path().into(), data: t.path().join("data") };
+        let s = scan(sample::typical());
+        assert_eq!((s.count(Severity::Problem), s.count(Severity::Warn), s.health()), (0, 2, 84));
+        record(&s, &p).unwrap();
+        assert_eq!(Scan::load(&p).unwrap().findings, s.findings);
+        let l: Vec<ScanLine> = crate::core::paths::read_lines(&p.scans());
+        assert_eq!((l[0].health, l[0].to_fix, l[0].quick), (84, 2, false));
+        assert_eq!(scan(sample::healthy()).health(), 100);
+    }
+
+    #[test]
+    fn checks_can_be_switched_off() {
+        let mut cfg = Config::default();
+        cfg.checks.off = vec!["rated_speed".into()];
+        assert_eq!(enabled(&cfg).len(), checks().len() - 1);
+    }
+
+    /// Read-only, on the real PC.
+    #[test]
+    fn a_quick_scan_runs_every_check_and_can_be_cancelled() {
+        let t = crate::testutil::TempDir::new();
+        let p = Paths { config: t.path().into(), data: t.path().into() };
+        let (cfg, ctl) = (Config::default(), Control::new());
+        let mut done = 0;
+        let s = run(&cfg, &p, true, ctl, &mut |e| done += matches!(e, Event::Checked(..)) as usize).unwrap();
+        assert_eq!(done, checks().len());
+        assert!(s.findings.len() >= done);
+        ctl.cancel.store(true, Relaxed);
+        assert!(run(&cfg, &p, true, ctl, &mut |_| ()).is_none());
+    }
+}

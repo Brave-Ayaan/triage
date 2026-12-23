@@ -1,0 +1,25 @@
+name: Bug report
+description: Something is wrong, unclear or missing
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version
+      description: The output of `triage --version`
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Windows version and terminal
+      placeholder: Windows 11 25H2, Windows Terminal
+  - type: textarea
+    attributes:
+      label: Report
+      description: >
+        Run `triage scan`, then `triage report --md report.md`, and paste the file here. Names, serial numbers
+        and addresses are removed unless you add `--keep-names`. Please read it before you post it.

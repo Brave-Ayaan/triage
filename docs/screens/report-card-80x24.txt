@@ -1,0 +1,24 @@
+  2 TO FIX  ▶ Memory: RAM below its rated speed█
+  1 DASH   ▌2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+┌─ SCAN COMPLETE ────────────────────────────────── 2:09 PM · scan · 53 checks ┐
+│ 2 things worth fixing                        █████████████████░░░  HEALTH 84 │
+│ 0 problems · 51 checks fine                                                  │
+│ 1 can be fixed with one click (press f), 1 guided.                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ CPU ────────────┐┌─ GPU ────────────┐┌─ MEMORY ─────────┐┌─ STORAGE ────────┐
+│ FINE             ││ WORTH FIXING     ││ WORTH FIXING     ││ FINE             │
+│ No background    ││ Display runs at  ││ RAM below its    ││ No background    │
+│ CPU hogs. No app ││ 60 Hz of its 165 ││ rated speed.     ││ disk hogs. C:    │
+│ is slowed down   ││ Hz.              │▶                  ││ has 312 GB free. │
+│ to save power…   ││                  ││                  ││ SSD health 98%…  │
+│ 0 to fix         ││ 1 to fix         ││ 1 to fix         ││ 5.0 GB cleanable │
+└──────────────────┘└──────────────────┘└──────────────────┘└──────────────────┘
+┌─ THERMALS ───────┐┌─ STARTUP ────────┐┌─ NETWORK ────────┐┌─ WINDOWS ────────┐
+│ FINE             ││ FINE             ││ FINE             ││ FINE             │
+│ Battery holds    ││ Boot takes 14.2  ││ Wi-Fi is never   ││ Window           │
+│ 92% of its       ││ s. Fast Startup: ││ switched off.    ││ animations: on.  │
+│ original charge. ││ on. No known     ││ Nothing          ││ Search indexes   │
+│ Charging at 41…  ││ preinstalled…    ││ downloads in t…  ││ your own folde…  │
+│ 0 to fix         ││ 0 to fix         ││ 0 to fix         ││ 7 tips           │
+└──────────────────┘└──────────────────┘└──────────────────┘└──────────────────┘
+  arrows  move   enter  open area   f  fix all safe   e  export    triage 0.1.0

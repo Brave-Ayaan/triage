@@ -1,0 +1,575 @@
+//! Fills a snapshot from the real PC. Read-only.
+
+use super::model;
+use super::paths::env_dir;
+use super::settings::{Hive, RealSystem, Setting, System, Value};
+use super::snapshot::*;
+use crate::win::{self, reg};
+use serde::{Deserialize, Serialize};
+use std::path::Path;
+
+const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved";
+const PACKAGED: &str = r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData";
+
+/// Everything except the watch, the network checks and the cleaner sizes.
+pub fn snapshot() -> Snapshot {
+    let (mut pc, mut ram) = win::firmware::parse(&win::firmware::raw());
+    pc.name = win::net::computer_name();
+    os(&mut pc);
+    memory(&mut ram);
+    let mut power = win::power::read();
+    let battery = win::battery::read().map(|(b, rate)| {
+        power.rate_mw = rate;
+        b
+    });
+    pc.laptop |= battery.is_some();
+    let elevated = win::security::elevated();
+    let mut s = Snapshot {
+        taken: win::now(),
+        elevated,
+        pc,
+        cpu: cpu(),
+        gpus: win::gpu::list(),
+        displays: win::display::list(),
+        ram,
+        volumes: win::disks::volumes(),
+        disks: win::disks::list(),
+        trim_on: reg::dword(Hive::Machine, r"SYSTEM\CurrentControlSet\Control\FileSystem", "DisableDeleteNotification")
+            .map(|v| v == 0)
+            .or(Some(true)),
+        power,
+        battery,
+        boot: Reading::NeedsAdmin,
+        startup: startup(),
+        apps: installed_apps(),
+        adapters: win::net::adapters(),
+        wifi: win::wlan::read(),
+        pending_reboot: pending_reboot(),
+        gpu_prefs: win::gpu::preferences(),
+        settings: settings(),
+        ..Default::default()
+    };
+    if let Some(d) = s.system_disk().and_then(|d| d.health.clone()) {
+        s.temps.push(("System drive".into(), d.temp_c));
+    }
+    if elevated {
+        admin_readings().merge(&mut s);
+    } else if let Some(b) = quick_boot() {
+        // Without admin rights only the parts Windows keeps in the registry are readable.
+        s.boot = b;
+    }
+    s
+}
+
+/// Reads the settings every check asked for.
+fn settings() -> Vec<(Setting, Value)> {
+    let mut v: Vec<(Setting, Value)> = Vec::new();
+    for s in model::checks().iter().flat_map(|c| c.reads()) {
+        if !v.iter().any(|(k, _)| *k == s)
+            && let Ok(x) = RealSystem.read(&s)
+        {
+            v.push((s, x));
+        }
+    }
+    v
+}
+
+fn os(pc: &mut Pc) {
+    const NT: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+    pc.build = reg::text(Hive::Machine, NT, "CurrentBuildNumber").parse().unwrap_or(0);
+    let mut name = reg::text(Hive::Machine, NT, "ProductName");
+    if pc.build >= 22_000 {
+        // Windows 11 still calls itself 10 here.
+        name = name.replace("Windows 10", "Windows 11");
+    }
+    let version = reg::text(Hive::Machine, NT, "DisplayVersion");
+    pc.os = format!("{name} {version}").trim().to_string();
+    // SAFETY: no arguments.
+    pc.uptime_s = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() } / 1000;
+}
+
+fn memory(ram: &mut Ram) {
+    use windows::Win32::System::ProcessStatus::*;
+    let mut i = PERFORMANCE_INFORMATION::default();
+    // SAFETY: `i` is passed with its own size.
+    unsafe {
+        let _ = GetPerformanceInfo(&mut i, size_of::<PERFORMANCE_INFORMATION>() as u32);
+    }
+    let page = i.PageSize as u64;
+    ram.total = i.PhysicalTotal as u64 * page;
+    ram.used = (i.PhysicalTotal - i.PhysicalAvailable) as u64 * page;
+    ram.commit = i.CommitTotal as u64 * page;
+    ram.commit_limit = i.CommitLimit as u64 * page;
+    let key = r"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+    ram.page_files = reg::text(Hive::Machine, key, "ExistingPageFiles")
+        .lines()
+        .map(|l| l.trim_start_matches(r"\??\").to_string())
+        .filter(|l| !l.is_empty())
+        .collect();
+}
+
+fn cpu() -> Cpu {
+    use windows::Win32::System::SystemInformation::*;
+    const KEY: &str = r"HARDWARE\DESCRIPTION\System\CentralProcessor\0";
+    let mut c = Cpu {
+        name: reg::text(Hive::Machine, KEY, "ProcessorNameString").trim().into(),
+        base_mhz: reg::dword(Hive::Machine, KEY, "~MHz").unwrap_or(0),
+        threads: std::thread::available_parallelism().map_or(0, |n| n.get()) as u32,
+        ..Default::default()
+    };
+    let mut classes = Vec::new();
+    // SAFETY: the buffer is aligned and sized by the first call; entries are walked by their own
+    // Size field and only inside the returned length.
+    unsafe {
+        let mut n = 0;
+        let _ = GetLogicalProcessorInformationEx(RelationAll, None, &mut n);
+        let mut buf = win::aligned(n as usize);
+        let p = buf.as_mut_ptr().cast::<SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>();
+        if GetLogicalProcessorInformationEx(RelationAll, Some(p), &mut n).is_ok() {
+            let mut at = 0;
+            while at < n as usize {
+                let e = &*p.byte_add(at);
+                if e.Relationship == RelationProcessorCore {
+                    classes.push(e.Anonymous.Processor.EfficiencyClass);
+                } else if e.Relationship == RelationCache && e.Anonymous.Cache.Level == 3 {
+                    c.cache_mb += e.Anonymous.Cache.CacheSize / MB as u32;
+                }
+                at += (e.Size as usize).max(8);
+            }
+        }
+    }
+    c.cores = classes.len() as u32;
+    let top = classes.iter().max().copied().unwrap_or(0);
+    c.fast_cores = classes.iter().filter(|x| **x == top).count() as u32;
+    c
+}
+
+fn pending_reboot() -> bool {
+    let has = |path: &str, key: &str| reg::subkeys(Hive::Machine, path).iter().any(|k| k == key);
+    has(r"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update", "RebootRequired")
+        || has(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing", "RebootPending")
+}
+
+/// The program at the start of a command line: quoted, or up to ".exe".
+pub fn exe_of(command: &str) -> String {
+    let c = super::paths::expand(command.trim());
+    if let Some(r) = c.strip_prefix('"') {
+        return r.split('"').next().unwrap_or("").into();
+    }
+    match c.to_lowercase().find(".exe") {
+        Some(i) => c.get(..i + 4).unwrap_or(&c).into(),
+        None => c.split(' ').next().unwrap_or("").into(),
+    }
+}
+
+/// Task Manager's own on/off flag: an even first byte means on.
+fn approved_on(v: &Value) -> bool {
+    !matches!(v, Value::Bin(b) if b.first().is_some_and(|x| x & 1 == 1))
+}
+
+fn approved_value(on: bool) -> Value {
+    let mut b = vec![0u8; 12];
+    b[0] = if on { 2 } else { 3 };
+    Value::Bin(b)
+}
+
+fn startup() -> Vec<StartupItem> {
+    let mut out = Vec::new();
+    let mut add = |name: &str, command: String, place: &str, hive: Hive, list: &str| {
+        let path = format!(r"{APPROVED}\{list}");
+        let exe = exe_of(&command);
+        let (title, publisher) = win::procs::describe(&exe);
+        let state = reg::read(hive, &path, name).unwrap_or(Value::Absent);
+        out.push(StartupItem {
+            name: if title.is_empty() { name.trim_end_matches(".lnk").into() } else { title },
+            publisher,
+            place: place.into(),
+            command,
+            on: approved_on(&state),
+            cost: None,
+            setting: Setting::Reg { hive, path, name: name.into() },
+            on_value: approved_value(true),
+            off_value: approved_value(false),
+        });
+    };
+    let run = r"Software\Microsoft\Windows\CurrentVersion\Run";
+    for (hive, path, place, list) in [
+        (Hive::User, run, "Run key (you)", "Run"),
+        (Hive::Machine, run, "Run key (all users)", "Run"),
+        (Hive::Machine, r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "Run key (all users)", "Run32"),
+    ] {
+        for (name, v) in reg::values(hive, path) {
+            if let Some(cmd) = v.text().filter(|c| !c.is_empty()) {
+                add(&name, cmd.into(), place, hive, list);
+            }
+        }
+    }
+    for (hive, dir) in [(Hive::User, env_dir("APPDATA")), (Hive::Machine, env_dir("ProgramData"))] {
+        let dir = dir.join(r"Microsoft\Windows\Start Menu\Programs\Startup");
+        for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let n = e.file_name().to_string_lossy().into_owned();
+            if n != "desktop.ini" {
+                add(&n, e.path().display().to_string(), "Startup folder", hive, "StartupFolder");
+            }
+        }
+    }
+    for t in win::tasks::list() {
+        let publisher = win::procs::describe(&super::paths::expand(&t.exe)).1;
+        out.push(StartupItem {
+            name: t.name,
+            publisher: if publisher.is_empty() { t.author } else { publisher },
+            place: "scheduled task".into(),
+            command: t.exe,
+            on: t.on,
+            cost: None,
+            setting: Setting::Task { path: t.path },
+            on_value: Value::Dword(1),
+            off_value: Value::Dword(0),
+        });
+    }
+    const AUTO: u32 = 2;
+    const MANUAL: u32 = 3;
+    for s in win::services::list().into_iter().filter(|s| s.start == AUTO) {
+        let exe = exe_of(&s.exe);
+        let publisher = win::procs::describe(&exe).1;
+        if !third_party(&exe, &publisher) {
+            continue;
+        }
+        out.push(StartupItem {
+            name: s.title,
+            publisher,
+            place: "service".into(),
+            command: exe,
+            on: true,
+            cost: None,
+            setting: Setting::Service { name: s.name },
+            on_value: Value::Dword(AUTO),
+            off_value: Value::Dword(MANUAL),
+        });
+    }
+    for pkg in reg::subkeys(Hive::User, PACKAGED) {
+        for task in reg::subkeys(Hive::User, &format!(r"{PACKAGED}\{pkg}")) {
+            let path = format!(r"{PACKAGED}\{pkg}\{task}");
+            let Some(state) = reg::dword(Hive::User, &path, "State") else { continue };
+            // StartupTaskState: 0 off, 1 off by the user, 2 on. Policy states are left alone.
+            if state > 2 {
+                continue;
+            }
+            let full = pkg.split('_').next().unwrap_or(&pkg);
+            let (publisher, name) = full.split_once('.').unwrap_or(("", full));
+            out.push(StartupItem {
+                name: spaced(name),
+                publisher: spaced(publisher),
+                place: "packaged app task".into(),
+                command: pkg.clone(),
+                on: state == 2,
+                cost: None,
+                setting: Setting::user(&path, "State"),
+                on_value: Value::Dword(2),
+                off_value: Value::Dword(1),
+            });
+        }
+    }
+    out.sort_by_key(|i| (!i.on, i.name.to_lowercase()));
+    out
+}
+
+/// "WindowsTerminal" to "Windows Terminal". Publisher ids of hex digits become "".
+fn spaced(s: &str) -> String {
+    if s.len() > 6 && s.chars().all(|c| c.is_ascii_hexdigit()) {
+        return String::new();
+    }
+    let mut out = String::new();
+    let mut prev = ' ';
+    for c in s.chars() {
+        if c.is_uppercase() && prev.is_lowercase() {
+            out.push(' ');
+        }
+        out.push(if c == '.' { ' ' } else { c });
+        prev = c;
+    }
+    out
+}
+
+/// Services that belong to Windows or Microsoft are never listed as switchable.
+pub fn third_party(exe: &str, publisher: &str) -> bool {
+    let e = exe.to_lowercase();
+    let win = env_dir("SystemRoot").to_string_lossy().to_lowercase();
+    !e.is_empty()
+        && !publisher.to_lowercase().contains("microsoft")
+        && !e.contains(r"\microsoft\")
+        && !e.contains("windows defender")
+        && (!e.starts_with(&win) || e.contains(r"\driverstore\"))
+        && Path::new(exe).is_absolute()
+}
+
+pub fn installed_apps() -> Vec<InstalledApp> {
+    let used = last_used();
+    let base = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+    let mut out: Vec<InstalledApp> = Vec::new();
+    for (h, p) in
+        [(Hive::Machine, base), (Hive::Machine, r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"), (Hive::User, base)]
+    {
+        for k in reg::subkeys(h, p) {
+            let key = format!(r"{p}\{k}");
+            let name = reg::text(h, &key, "DisplayName");
+            if name.is_empty() || reg::dword(h, &key, "SystemComponent") == Some(1) || out.iter().any(|a| a.name == name) {
+                continue;
+            }
+            let mut location = reg::text(h, &key, "InstallLocation").trim_matches('"').trim_end_matches('\\').to_string();
+            if location.is_empty() {
+                let icon = reg::text(h, &key, "DisplayIcon");
+                let icon = exe_of(icon.split(',').next().unwrap_or(""));
+                location = Path::new(&icon).parent().map(|p| p.display().to_string()).unwrap_or_default();
+            }
+            let date = reg::text(h, &key, "InstallDate");
+            let n = |a, b| date.get(a..b).and_then(|s: &str| s.parse().ok());
+            out.push(InstalledApp {
+                publisher: reg::text(h, &key, "Publisher"),
+                size: reg::dword(h, &key, "EstimatedSize").unwrap_or(0) as u64 * 1024,
+                last_used: match_use(&used, &name, &location),
+                installed: n(0, 4).zip(n(4, 6)).zip(n(6, 8)).map(|((y, m), d)| win::events::days(y, m, d) * 86_400),
+                name,
+                location,
+            });
+        }
+    }
+    out.sort_by_key(|a| a.name.to_lowercase());
+    out
+}
+
+fn match_use(used: &[(String, i64)], name: &str, location: &str) -> Option<i64> {
+    let (n, l) = (name.to_lowercase(), location.to_lowercase());
+    used.iter().filter(|(p, _)| l.len() > 3 && p.starts_with(&l) || p.contains(&format!(r"\{n}.lnk"))).map(|(_, t)| *t).max()
+}
+
+/// Programs started from Explorer and when, which Windows records for the Start menu
+/// (UserAssist: ROT13 names, a file time at byte 60).
+fn last_used() -> Vec<(String, i64)> {
+    let base = r"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist";
+    let known =
+        [("{6d809377-6af0-444b-8957-a3773f02200e}", "ProgramW6432"), ("{7c5a40ef-a0fb-4bfc-874a-c0f2e0b9fa8e}", "ProgramFiles(x86)")];
+    let mut out = Vec::new();
+    for g in reg::subkeys(Hive::User, base) {
+        for (n, v) in reg::values(Hive::User, &format!(r"{base}\{g}\Count")) {
+            let Value::Bin(b) = v else { continue };
+            let Some(t) = b.get(60..68).map(|x| u64::from_le_bytes(x.try_into().unwrap())).filter(|t| *t > 0) else {
+                continue;
+            };
+            let mut path = rot13(&n).to_lowercase();
+            for (id, var) in known {
+                path = path.replace(id, &env_dir(var).to_string_lossy().to_lowercase());
+            }
+            out.push((path, win::filetime_to_unix(t)));
+        }
+    }
+    out
+}
+
+fn rot13(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            'a'..='z' => ((c as u8 - b'a' + 13) % 26 + b'a') as char,
+            'A'..='Z' => ((c as u8 - b'A' + 13) % 26 + b'A') as char,
+            _ => c,
+        })
+        .collect()
+}
+
+/// What only administrators can read.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct AdminReadings {
+    pub boot: Option<Boot>,
+    /// (program name or path, seconds) for the last boot.
+    pub costs: Vec<(String, f32)>,
+}
+
+const DIAG: &str = "Microsoft-Windows-Diagnostics-Performance/Operational";
+
+fn firmware_seconds() -> Option<f32> {
+    reg::dword(Hive::Machine, r"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "FwPOSTTime")
+        .filter(|ms| (1..300_000).contains(ms))
+        .map(|ms| ms as f32 / 1000.0)
+}
+
+/// One boot event (id 100) as phases. Windows logs milliseconds.
+fn boot_phases(xml: &str, firmware: Option<f32>) -> Option<Boot> {
+    let s = |n| win::events::number(xml, n).map(|v| v as f32 / 1000.0);
+    let main = s("MainPathBootTime")?;
+    let signin = s("BootUserProfileProcessingTime").unwrap_or(0.0) + s("BootExplorerInitTime").unwrap_or(0.0);
+    let signin = signin.min(main);
+    let mut phases = Vec::new();
+    if let Some(f) = firmware {
+        phases.push(("firmware".to_string(), f));
+    }
+    phases.push(("Windows".into(), main - signin));
+    phases.push(("sign-in".into(), signin));
+    phases.push(("startup apps".into(), s("BootPostBootTime").unwrap_or(0.0)));
+    Some(Boot { at: win::events::time(xml)?, phases, history: vec![] })
+}
+
+/// CPU seconds per program at the last boot, from the file Task Manager's "startup impact" uses.
+fn startup_info(xml: &str) -> Vec<(String, f32)> {
+    xml.split("<Process ")
+        .skip(1)
+        .filter_map(|p| {
+            let name = p.split("Name=\"").nth(1)?.split('"').next()?;
+            let cpu = p.split("<CpuUsage").nth(1)?.split('>').nth(1)?.split('<').next()?;
+            Some((name.to_string(), cpu.trim().parse::<f32>().ok()? / 1e6))
+        })
+        .collect()
+}
+
+pub fn admin_readings() -> AdminReadings {
+    let mut r = AdminReadings::default();
+    let boots = win::events::query(DIAG, "*[System[EventID=100]]", 60).unwrap_or_default();
+    if let Some(mut b) = boots.first().and_then(|x| boot_phases(x, firmware_seconds())) {
+        // Older boots have no firmware time, so the history compares the Windows part only.
+        b.history = boots.iter().rev().filter_map(|x| boot_phases(x, None)).map(|b| (b.at, b.total())).collect();
+        r.boot = Some(b);
+    }
+    let dir = env_dir("SystemRoot").join(r"System32\WDI\LogFiles\StartupInfo");
+    let newest = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("xml")))
+        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok());
+    if let Some(b) = newest.and_then(|e| std::fs::read(e.path()).ok()) {
+        let wide: Vec<u16> = b.as_chunks().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
+        r.costs = startup_info(&String::from_utf16_lossy(&wide));
+    }
+    // Apps Windows itself flagged as slow (id 101) have an exact total time; prefer it.
+    let since = r.boot.as_ref().map_or(0, |b| b.at - 600);
+    for x in win::events::query(DIAG, "*[System[EventID=101]]", 40).unwrap_or_default() {
+        if win::events::time(&x).unwrap_or(0) < since {
+            break;
+        }
+        if let (Some(n), Some(ms)) = (win::events::field(&x, "Name"), win::events::number(&x, "TotalTime")) {
+            r.costs.retain(|(p, _)| !same_program(p, n));
+            r.costs.push((n.into(), ms as f32 / 1000.0));
+        }
+    }
+    r
+}
+
+fn file_name(p: &str) -> String {
+    p.rsplit('\\').next().unwrap_or(p).to_lowercase()
+}
+
+fn same_program(a: &str, b: &str) -> bool {
+    let (a, b) = (file_name(a), file_name(b));
+    !a.is_empty() && a == b
+}
+
+impl AdminReadings {
+    pub fn merge(&self, s: &mut Snapshot) {
+        s.boot = self.boot.clone().map_or(Reading::Unavailable, Reading::Ok);
+        for i in &mut s.startup {
+            let exe = exe_of(&i.command);
+            let sum: f32 = self.costs.iter().filter(|(p, _)| same_program(p, &exe)).map(|(_, c)| c).sum();
+            if i.on && sum > 0.0 {
+                i.cost = Some(sum);
+            }
+        }
+    }
+}
+
+/// `None` keeps "needs admin". Reading the log fails the same way on every PC without rights,
+/// but some organisations allow it, so it is tried once.
+fn quick_boot() -> Option<Reading<Boot>> {
+    match win::events::query(DIAG, "*[System[EventID=100]]", 1) {
+        Ok(_) => Some(admin_readings().boot.map_or(Reading::Unavailable, Reading::Ok)),
+        Err(win::events::EventError::Denied) => None,
+        Err(_) => Some(Reading::Unavailable),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_the_program_in_a_command() {
+        assert_eq!(exe_of(r#""C:\A b\x.exe" --min"#), r"C:\A b\x.exe");
+        assert_eq!(exe_of(r"C:\A b\x.exe -s"), r"C:\A b\x.exe");
+        assert_eq!(exe_of("tool arg"), "tool");
+    }
+
+    #[test]
+    fn task_manager_flags() {
+        assert!(approved_on(&Value::Absent));
+        assert!(approved_on(&approved_value(true)));
+        assert!(!approved_on(&approved_value(false)));
+        assert!(approved_on(&Value::Bin(vec![6])));
+        assert!(!approved_on(&Value::Bin(vec![7])));
+    }
+
+    #[test]
+    fn windows_services_are_not_third_party() {
+        let win = env_dir("SystemRoot").join(r"System32\svchost.exe");
+        assert!(!third_party(&win.to_string_lossy(), ""));
+        assert!(!third_party(r"C:\ProgramData\Microsoft\Windows Defender\x.exe", "Microsoft Corporation"));
+        assert!(!third_party("", ""));
+        assert!(third_party(r"C:\Program Files\Acme\svc.exe", "Acme"));
+    }
+
+    #[test]
+    fn boot_event_to_phases() {
+        let d = |n: &str, v: u32| format!("<Data Name='{n}'>{v}</Data>");
+        let xml = format!(
+            "<TimeCreated SystemTime='2026-12-23T08:41:02.1Z'/>{}{}{}{}",
+            d("MainPathBootTime", 5900),
+            d("BootPostBootTime", 5200),
+            d("BootUserProfileProcessingTime", 600),
+            d("BootExplorerInitTime", 1000)
+        );
+        let b = boot_phases(&xml, Some(3.1)).unwrap();
+        assert!((b.total() - 14.2).abs() < 0.01);
+        let names: Vec<_> = b.phases.iter().map(|p| p.0.as_str()).collect();
+        assert_eq!(names, ["firmware", "Windows", "sign-in", "startup apps"]);
+        assert!((b.phases[1].1 - 4.3).abs() < 0.01);
+    }
+
+    #[test]
+    fn startup_costs_match_items() {
+        let xml = r#"<StartupData><Process Name="C:\Apps\Chat.exe" PID="4"><StartTime>x</StartTime>
+            <DiskUsage Units="bytes">5</DiskUsage><CpuUsage Units="us">1400000</CpuUsage></Process></StartupData>"#;
+        let costs = startup_info(xml);
+        assert_eq!(costs, [(r"C:\Apps\Chat.exe".to_string(), 1.4)]);
+        let mut s = Snapshot::default();
+        s.startup.push(StartupItem {
+            name: "Chat".into(),
+            publisher: String::new(),
+            place: String::new(),
+            command: r#""C:\Apps\chat.exe" --hidden"#.into(),
+            on: true,
+            cost: None,
+            setting: Setting::PowerPlan,
+            on_value: Value::Absent,
+            off_value: Value::Absent,
+        });
+        AdminReadings { boot: None, costs }.merge(&mut s);
+        assert_eq!(s.startup[0].cost, Some(1.4));
+        assert_eq!(s.boot, Reading::Unavailable);
+    }
+
+    #[test]
+    fn names_and_rot13() {
+        assert_eq!(spaced("WindowsTerminal"), "Windows Terminal");
+        assert_eq!(spaced("5319275A"), "");
+        assert_eq!(rot13("Uryyb"), "Hello");
+        let used = [(r"c:\apps\foo\foo.exe".to_string(), 5), (r"x\bar.lnk".to_string(), 9)];
+        assert_eq!(match_use(&used, "Foo", r"C:\Apps\Foo"), Some(5));
+        assert_eq!(match_use(&used, "Bar", ""), Some(9));
+        assert_eq!(match_use(&used, "Baz", ""), None);
+    }
+
+    /// Reads the real PC. Nothing is changed.
+    #[test]
+    fn reads_this_pc() {
+        let s = snapshot();
+        assert!(s.ram.total > GB && s.cpu.cores > 0 && !s.pc.os.is_empty());
+        assert!(s.system_volume().is_some_and(|v| v.total > v.free));
+    }
+}

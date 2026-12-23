@@ -1,0 +1,162 @@
+//! Runs the real exe for every command. Its home folders point into a temporary folder, so the
+//! PC's own files and Triage's own data are never touched.
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+struct Home(PathBuf);
+
+impl Home {
+    fn new(name: &str) -> Self {
+        let p = std::env::temp_dir().join(format!("triage-cli-{}-{name}", std::process::id()));
+        std::fs::create_dir_all(p.join("Temp")).unwrap();
+        Home(p)
+    }
+    fn file(&self, rel: &str) -> PathBuf {
+        let p = self.0.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, "x".repeat(1000)).unwrap();
+        p
+    }
+    fn run(&self, args: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_triage"))
+            .args(args)
+            .env("USERPROFILE", &self.0)
+            .env("LOCALAPPDATA", self.0.join(r"AppData\Local"))
+            .env("APPDATA", self.0.join(r"AppData\Roaming"))
+            .env("ProgramData", self.0.join("ProgramData"))
+            .env("TEMP", self.0.join("Temp"))
+            .env("TMP", self.0.join("Temp"))
+            .stdin(std::process::Stdio::null())
+            .output()
+            .unwrap()
+    }
+    fn data(&self) -> PathBuf {
+        self.0.join(r"AppData\Local\Triage")
+    }
+}
+
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn text(o: &Output) -> String {
+    String::from_utf8_lossy(&o.stdout).into_owned()
+}
+
+fn code(o: &Output) -> i32 {
+    o.status.code().unwrap()
+}
+
+fn write(p: &Path, s: &str) {
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(p, s).unwrap();
+}
+
+#[test]
+fn version_help_and_mistakes() {
+    let h = Home::new("help");
+    let o = h.run(&["--version"]);
+    assert_eq!((code(&o), text(&o).trim()), (0, concat!("triage ", env!("CARGO_PKG_VERSION"))));
+    assert!(text(&h.run(&["--help"])).contains("triage scan"));
+    for bad in [
+        &["nonsense"][..],
+        &["scan", "--what"],
+        &["fix"],
+        &["fix", "nope"],
+        &["undo"],
+        &["clean", "nope"],
+        &["undo", "77"],
+        &["apply-elevated"],
+    ] {
+        assert_eq!(code(&h.run(bad)), 2, "{bad:?}");
+    }
+    assert!(!h.data().exists(), "looking around writes nothing");
+}
+
+#[test]
+fn scan_then_report() {
+    let h = Home::new("scan");
+    assert_eq!(code(&h.run(&["report", "--html", "x.html"])), 3, "no scan yet");
+    let o = h.run(&["scan", "--quick", "--json"]);
+    assert!(code(&o) <= 1);
+    let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert!(v["findings"].as_array().unwrap().len() > 40 && v["health"].as_u64().unwrap() <= 100);
+    assert!(text(&h.run(&["scan", "--quick"])).contains("Health"));
+    let (html, md) = (h.0.join("r.html"), h.0.join("r.md"));
+    assert_eq!(code(&h.run(&["report", "--html", html.to_str().unwrap()])), 0);
+    assert_eq!(code(&h.run(&["report", "--md", md.to_str().unwrap()])), 0);
+    assert_eq!(code(&h.run(&["report"])), 2);
+    let name = std::env::var("COMPUTERNAME").unwrap();
+    for f in [html, md] {
+        let t = std::fs::read_to_string(f).unwrap();
+        assert!(t.contains("Triage report") && !t.to_lowercase().contains(&name.to_lowercase()));
+    }
+    assert_eq!(std::fs::read_to_string(h.data().join("scans.jsonl")).unwrap().lines().count(), 2);
+}
+
+#[test]
+fn a_fix_needs_confirmation() {
+    let h = Home::new("fix");
+    // Storage Sense always has a switch, so there is always a preview.
+    let o = h.run(&["fix", "storage_sense"]);
+    assert_eq!(code(&o), 4, "{}", text(&o));
+    assert!(text(&o).contains("Storage Sense"));
+    assert!(!h.data().join("changes.jsonl").exists(), "nothing was changed");
+}
+
+#[test]
+fn clean_and_undo() {
+    let h = Home::new("clean");
+    let junk = h.file(r"AppData\Local\npm-cache\_cacache\a");
+    let keep = h.file(r"AppData\Local\pnpm\store\v3\a");
+    let o = h.run(&["clean", "developer"]);
+    assert_eq!(code(&o), 0);
+    assert!(text(&o).contains("npm cache") && text(&o).contains("only a look"));
+    assert!(junk.exists(), "a dry run moves nothing");
+    assert!(text(&h.run(&["clean", "npm_cache", "--older-than", "90d", "--yes"])).contains("Nothing to clean"));
+    let o = h.run(&["clean", "npm_cache", "--yes"]);
+    assert_eq!(code(&o), 0, "{}", text(&o));
+    assert!(!junk.exists() && keep.exists());
+    assert!(text(&h.run(&["changes"])).contains("npm cache"));
+    let v: serde_json::Value = serde_json::from_slice(&h.run(&["changes", "--json"]).stdout).unwrap();
+    assert_eq!(v[0]["state"], "Active");
+    assert_eq!(code(&h.run(&["undo", "--last"])), 0);
+    assert!(junk.exists());
+    assert_eq!(code(&h.run(&["undo", "1"])), 3, "only once");
+    assert!(text(&h.run(&["undo", "--session"])).contains("nothing to undo"));
+}
+
+#[test]
+fn uninstall_leaves_nothing() {
+    let h = Home::new("uninstall");
+    let config = h.0.join(r".config\triage\config.toml");
+    write(&config, "[look]\ntheme = \"light\"\n");
+    write(&h.data().join("scans.jsonl"), "");
+    let other = h.file(r".config\other\keep.txt");
+    assert_eq!(code(&h.run(&["uninstall"])), 4);
+    assert!(config.exists());
+    assert_eq!(code(&h.run(&["uninstall", "--yes"])), 0);
+    assert!(!config.exists() && !h.data().exists() && other.exists());
+}
+
+#[test]
+fn a_broken_config_is_reported_but_not_fatal() {
+    let h = Home::new("config");
+    write(&h.0.join(r".config\triage\config.toml"), "[look\n");
+    let o = h.run(&["changes"]);
+    assert_eq!(code(&o), 0);
+    assert!(String::from_utf8_lossy(&o.stderr).contains("mistake"));
+}
+
+/// Takes about a minute at full size, so it only runs when asked: `cargo test -- --ignored`.
+#[test]
+#[ignore]
+fn bench() {
+    let h = Home::new("bench");
+    let v: serde_json::Value = serde_json::from_slice(&h.run(&["bench", "--json"]).stdout).unwrap();
+    assert!(v["score"].as_f64().unwrap() > 0.0);
+    assert_eq!(std::fs::read_dir(h.data()).unwrap().count(), 1, "the temporary file is gone");
+}

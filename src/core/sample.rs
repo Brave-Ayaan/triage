@@ -1,0 +1,246 @@
+//! Made-up PCs for tests and screenshots: one healthy, one with everything wrong.
+
+use super::settings::{Setting, Value};
+use super::snapshot::*;
+
+pub const NOW: i64 = 1_798_035_240;
+const DAY: i64 = 86_400;
+
+fn app(name: &str, procs: u32, cpu: f32, gb: f32) -> AppWatch {
+    AppWatch {
+        name: name.into(),
+        path: format!(r"C:\Apps\{name}\{name}.exe"),
+        procs,
+        cpu,
+        cpu_peak: cpu * 2.0,
+        mem: vec![(gb * GB as f32) as u64; 60],
+        windowed: true,
+        ..Default::default()
+    }
+}
+
+fn item(name: &str, publisher: &str, place: &str, on: bool, cost: Option<f32>) -> StartupItem {
+    StartupItem {
+        name: name.into(),
+        publisher: publisher.into(),
+        place: place.into(),
+        command: format!(r"C:\Apps\{name}\{name}.exe"),
+        on,
+        cost,
+        setting: Setting::user(r"Software\Test\Run", name),
+        on_value: Value::Bin(vec![2; 12]),
+        off_value: Value::Bin(vec![3; 12]),
+    }
+}
+
+fn module(slot: &str, configured: u32) -> Module {
+    Module { size: 16 * GB, kind: "DDR5".into(), rated: 5600, configured, slot: slot.into(), soldered: false }
+}
+
+pub fn healthy() -> Snapshot {
+    let samples = (0..60)
+        .map(|i| SysSample {
+            cpu: if (40..44).contains(&i) { 62.0 } else { 14.0 + (i % 7) as f32 },
+            gpu: 8.0,
+            disk: 3.0,
+            net: 2.0,
+            mhz: 4800.0,
+            perf_pct: 160.0,
+            limit_pct: 100.0,
+            dpc: 0.3,
+            interrupt: 0.2,
+            pages_in: 12.0,
+            temp_c: Some(61.0),
+            mem_used: 14 * GB,
+            commit: 20 * GB,
+            nvidia: Some(Nvidia { temp_c: 47, vram_used: GB, vram_total: 8 * GB, reasons: 1 }),
+            ..Default::default()
+        })
+        .collect();
+    Snapshot {
+        taken: NOW,
+        pc: Pc {
+            name: "DEMO-PC".into(),
+            maker: "Contoso".into(),
+            model: "Book 16".into(),
+            bios: "1.12".into(),
+            bios_date: "08/14/2026".into(),
+            serial: "SN-12345".into(),
+            os: "Windows 11 Home 25H2".into(),
+            build: 26200,
+            uptime_s: 187_200,
+            laptop: true,
+        },
+        cpu: Cpu { name: "Example Core 9 185X".into(), cores: 24, fast_cores: 8, threads: 24, base_mhz: 2700, cache_mb: 36 },
+        gpus: vec![
+            Gpu {
+                name: "NVIDIA GeForce RTX 4060 Laptop GPU".into(),
+                dedicated: true,
+                vram: 8 * GB,
+                driver: "32.0.15.9144".into(),
+                driver_date: NOW - 21 * DAY,
+                luid: 2,
+            },
+            Gpu {
+                name: "Intel(R) Graphics".into(),
+                vram: GB / 8,
+                driver: "32.0.101.8626".into(),
+                driver_date: NOW - 60 * DAY,
+                luid: 1,
+                ..Default::default()
+            },
+        ],
+        displays: vec![Display {
+            device: r"\\.\DISPLAY1".into(),
+            adapter: "NVIDIA GeForce RTX 4060 Laptop GPU".into(),
+            width: 2560,
+            height: 1600,
+            hz: 165,
+            max_hz: 165,
+            scale: 150,
+        }],
+        ram: Ram {
+            total: 32 * GB,
+            used: 14 * GB,
+            commit: 20 * GB,
+            commit_limit: 48 * GB,
+            modules: vec![module("DIMM A", 5600), module("DIMM B", 5600)],
+            slots: 2,
+            page_files: vec![r"C:\pagefile.sys".into()],
+        },
+        volumes: vec![Volume { letter: 'C', total: 1000 * GB, free: 312 * GB, disk: Some(0), system: true }],
+        disks: vec![Disk {
+            index: 0,
+            model: "Example NVMe 1TB".into(),
+            bus: "NVMe".into(),
+            ssd: Some(true),
+            size: 1000 * GB,
+            health: Some(DiskHealth { temp_c: 41.0, used_pct: 2, written_tb: 31.0, spare_pct: 100, critical: false }),
+        }],
+        trim_on: Some(true),
+        power: Power {
+            on_ac: true,
+            battery: true,
+            percent: 80,
+            plan: crate::win::power::BALANCED.into(),
+            plan_name: "Balanced".into(),
+            mode_ac: crate::win::power::MODE_BALANCED.into(),
+            mode_dc: crate::win::power::MODE_BALANCED.into(),
+            rate_mw: 41_000,
+        },
+        battery: Some(Battery { design_mwh: 83_000, full_mwh: 76_100, cycles: 214 }),
+        boot: Reading::Ok(Boot {
+            at: NOW - 19_980,
+            phases: vec![("firmware".into(), 3.1), ("Windows".into(), 4.3), ("sign-in".into(), 1.6), ("startup apps".into(), 5.2)],
+            history: vec![(NOW - 30 * DAY, 13.4), (NOW - 14 * DAY, 12.0), (NOW - 19_980, 11.1)],
+        }),
+        startup: vec![
+            item("Chat", "Chat Inc.", "Run key (you)", true, Some(1.4)),
+            item("Game Store", "Example Games", "Run key (you)", true, Some(1.1)),
+            item("Cloud Drive", "Example Cloud", "Run key (you)", true, Some(0.9)),
+            item("Laptop Control", "Contoso", "packaged app task", true, Some(0.8)),
+            item("Graphics App", "Example", "service", true, Some(0.6)),
+            item("Music", "Music AB", "Startup folder", true, Some(0.2)),
+            item("Meetings", "Example", "packaged app task", false, None),
+            item("PDF Updater", "PDF Corp", "scheduled task", false, None),
+        ],
+        apps: vec![InstalledApp {
+            name: "Chat".into(),
+            publisher: "Chat Inc.".into(),
+            size: 300 * MB,
+            last_used: Some(NOW - DAY),
+            ..Default::default()
+        }],
+        adapters: vec![Adapter {
+            guid: "{6e282f5d-bc22-43ca-bb97-976998b75b51}".into(),
+            name: "Wi-Fi".into(),
+            desc: "Example Wi-Fi 6E".into(),
+            wifi: true,
+            up: true,
+            link_mbps: 1201,
+            dns: vec!["192.168.1.1".into()],
+            driver_key: r"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}\0002".into(),
+            power_saving: Some(false),
+        }],
+        wifi: Some(Wifi {
+            ssid: "HomeNet".into(),
+            band_ghz: 5.0,
+            dbm: -52,
+            standard: "Wi-Fi 6".into(),
+            link_mbps: 1201,
+            other_bands: vec![(2.4, -48)],
+        }),
+        temps: vec![("System drive".into(), 41.0)],
+        settings: crate::core::model::checks().iter().flat_map(|c| c.reads()).map(|s| (s, Value::Absent)).collect(),
+        watch: Some(Watch {
+            seconds: 60,
+            samples,
+            apps: vec![
+                app("Browser", 31, 4.0, 6.2),
+                app("Code Editor", 4, 1.2, 1.1),
+                app("Chat", 7, 0.8, 0.9),
+                app("Terminal", 3, 0.3, 0.4),
+            ],
+        }),
+        online: Some(Online {
+            dns: vec![("your DNS".into(), "192.168.1.1".into(), 11.0), ("Cloudflare".into(), "1.1.1.1".into(), 9.0)],
+            latency_ms: Some(14.0),
+            jitter_ms: 2.0,
+            lost: 0,
+            sent: 10,
+        }),
+        cleanable: Some((3 * GB, 5 * GB)),
+        ..Default::default()
+    }
+}
+
+/// The two findings of the design mockups: slow RAM, and a slow display on battery power.
+pub fn typical() -> Snapshot {
+    let mut s = healthy();
+    s.ram.modules = vec![module("DIMM A", 4800), module("DIMM B", 4800)];
+    s.displays[0].hz = 60;
+    s
+}
+
+/// Everything wrong at once, so each fix has something to do.
+pub fn troubled() -> Snapshot {
+    let mut s = typical();
+    s.power.plan = crate::win::power::POWER_SAVER.into();
+    s.power.plan_name = "Power saver".into();
+    s.power.mode_ac = crate::win::power::MODE_EFFICIENCY.into();
+    s.pending_reboot = true;
+    s.trim_on = Some(false);
+    s.volumes[0].free = 20 * GB;
+    s.disks[0].health.as_mut().unwrap().critical = true;
+    s.battery.as_mut().unwrap().full_mwh = 45_000;
+    s.gpus[0].driver_date = NOW - 500 * DAY;
+    s.gpu_prefs = vec![(r"C:\Games\Demo\demo.exe".into(), 1)];
+    s.adapters[0].power_saving = Some(true);
+    s.wifi = Some(Wifi { ssid: "HomeNet".into(), band_ghz: 2.4, dbm: -75, other_bands: vec![(5.0, -60)], ..Default::default() });
+    s.online.as_mut().unwrap().dns[0].2 = 80.0;
+    s.startup[0].cost = Some(4.0);
+    let dvr = r"Software\Microsoft\Windows\CurrentVersion\GameDVR";
+    for (set, v) in [
+        (Setting::user(dvr, "HistoricalCaptureEnabled"), 1),
+        (Setting::machine(r"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode"), 1),
+    ] {
+        s.settings.retain(|(k, _)| *k != set);
+        s.settings.push((set, Value::Dword(v)));
+    }
+    s.settings.retain(|(k, _)| *k != Setting::Animations);
+    s.settings.push((Setting::Animations, Value::Dword(1)));
+    let w = s.watch.as_mut().unwrap();
+    let hog = |name: &str| AppWatch { windowed: false, ..app(name, 1, 0.5, 0.3) };
+    w.apps.push(AppWatch { cpu: 18.0, ..hog("Updater") });
+    w.apps.push(AppWatch { disk_bps: 40e6, net_bps: 5e6, ..hog("Sync") });
+    w.apps.push(AppWatch { gpu: 12.0, gpu_luid: 2, ..hog("Wallpaper") });
+    w.apps.push(AppWatch { gpu: 45.0, gpu_luid: 1, ..app("Game", 1, 9.0, 2.0) });
+    w.apps.push(AppWatch { mem: (0..60).map(|i| GB + i * 20 * MB).collect(), ..hog("Leaky") });
+    s
+}
+
+/// Finds one check's findings on a PC.
+pub fn run(id: &str, s: &Snapshot) -> Vec<super::model::Finding> {
+    let c = super::model::checks().into_iter().find(|c| c.info().id == id).expect(id);
+    c.run(s, &Default::default())
+}

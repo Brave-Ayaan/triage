@@ -1,0 +1,36 @@
+  SCANNING 42%  ▶ Watching the system for 60 s█                                                   EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
+
+ ┌─ CHECKS ────────────────────────────────────────── 16 / 53 ┐ ┌─ LIVE WATCH ─────────────────────────── 0:38 / 1:00 ┐
+ │                                                            │ │ CPU                   █                             │
+ │                                                            │ │   24%  ▀ ▀ ▀ ▄▄▀ ▀ ▀ ▄█▀ ▀ ▀ ▄ ▀ ▀                  │
+ │  GPU                                                  8/8  │ │        ▄▄█▄▄▄██▄▄█▄▄▄██▄▄█▄▄▄█▄▄▄█ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄  │
+ │    ✓ Graphics card per app                                 │ │                      ▲ Updater spike 2:13 PM        │
+ │    ✓ Background graphics use                               │ │ GPU                                                 │
+ │    ✓ Graphics driver age                                   │ │    8%  ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀                  │
+ │    ✓ Background game recording                             │ │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄  │
+ │    ✓ Game Mode                                             │ │                                                     │
+ │    ✓ GPU scheduling                                        │ │ DISK                                                │
+ │    ✓ Display refresh rate                                  │ │    3%  ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀                  │
+ │    ! Graphics throttling                     worth fixing  │ │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄  │
+ │                                                            │ │                                                     │
+ │  MEMORY                                               2/7  │ │ NET                                                 │
+ │    ✓ Why RAM boosters don't help                           │ │    2%  ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀                  │
+ │    ✓ Dual channel                                          │ │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄  │
+ │   █▄ Memory growth                               checking  │ │                                                     │
+ │    · Page file                                             │ │                                                     │
+ │    · Memory pressure                                       │ │                                                     │
+ │    · RAM speed                                             │ └─────────────────────────────────────────────────────┘
+ │    · What uses memory                                      │ ┌─ PROGRESS ──────────────────────────────────────────┐
+ │                                                            │ │                                                     │
+ │  STORAGE                                              0/6  │ │ ██████████████████▓▒░······························ │
+ │    · Files that can go                                     │ │ 42% · ~1 min left · read-only, changes nothing      │
+ │    · Background disk use                                   │ │                                          ▄          │
+ │    · Free space                                            │ │          ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │    · Drive health                                          │ │          │ hmm… let me look at │    ████████████    │
+ │    · TRIM                                                  │ │          │ your memory         │    █████▄▄▄████ ▄  │
+ │    · Windows on a hard drive                               │ │          ╰───────────────────┬─╯     ▀█▄▄▄▄▄▄██▄█▀▀ │
+ │                                                            │ │                              ╰─     █▀██▄██▄██      │
+ │                                                            │ │                                       ▄▄▀▀▀▀▄▄      │
+ └────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────┘
+  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.0

@@ -1,0 +1,36 @@
+  CLEANING 43%  ▶ Moving Rust target\ to the undo area · 11.6 GB of 27.3 GB█                      EXAMPLE-PC · 2:14 PM
+  1 DASH    2 DOCTOR   ▌3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
+
+ ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ C:  ·  1 TB  ·  312 GB FREE ───────────────┐
+ │                                                                    │ │█Games███████████▓░free░░░░░░░░░░░░░░░░░░░░░░│
+ │ ▾ [▪] WINDOWS                                              6.2 GB  │ │█412 GB██████████▓░312 GB░░░░░░░░░░░░░░░░░░░░│
+ │      [■] Temp files                          safe          1.8 GB  │ │█████████████████▓░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+ │      [■] Delivery Optimization files         safe          1.2 GB  │ │█████████████████▓░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+ │      [■] Thumbnail and icon caches           safe          600 MB  │ │█████████████████▓░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+ │      [■] Crash dumps                         safe          500 MB  │ │█████████████████▓░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+ │      [ ] Old Windows Update files            check         2.2 GB  │ │█████████████████▓░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+ │▌▾ [▪] APPS                                                 3.3 GB  │ │█████████████████▓░░░░░░░░░░░░░░░░░░░░░░░░░░░│
+ │      [■] Browser caches                      safe          2.1 GB  │ │█████████████████▓█Your files██▓█Dev██▓█████▓│
+ │      [■] Chat app caches                     safe          900 MB  │ │█████████████████▓█168 GB██████▓██████▓█████▓│
+ │      [ ] Steam shader cache                  check         400 MB  │ │█████████████████▓█████████████▓██████▓█████▓│
+ │ ▾ [▪] DEVELOPER                                           27.7 GB  │ │█████████████████▓█████████████▓██████▓█████▓│
+ │      [■] node_modules · 3 items              safe          6.2 GB  │ │█████████████████▓█████████████▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+ │      [■] Rust target\ · 3 items              safe         17.8 GB  │ │█████████████████▓█████████████▓█Apps█▓█████▓│
+ │      [■] cargo registry cache                safe          2.6 GB  │ │█████████████████▓█████████████▓██████▓▓▓▓▓▓▓│
+ │      [ ] Python virtual environments         check         1.1 GB  │ │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+ │ ▾ [ ] DOWNLOADS                                            3.1 GB  │ └─────────────────────────────────────────────┘
+ │      [ ] Old installers                      check         2.0 GB  │ ┌─ CLEANING ──────────────── c again to pause ┐
+ │      [ ] Old archives                        check         1.2 GB  │ │                                             │
+ │                                                                    │ │  ███████████████▓▒░·······················  │
+ │                                                                    │ │  43%  ·  2 of 6 items  ·  11.6 GB so far    │
+ │                                                                    │ │                                             │
+ │                                                                    │ │  ✓ Temporary files   1.8 GB                 │
+ │                                                                    │ │  ✓ Crash dumps       500 MB       ▄         │
+ │                                                                    │ │  ▸ Rust target\      8.8 GB  ▄▄▄▄▄▄▄▄▄▄▄▄   │
+ │ ────────────────────────────────────────────────────────────────── │ │                              ███▄▄██▄▄███   │
+ │          ▄▄▄ ▄▄▄                                                   │ │                              ████▄▄▄▄████   │
+ │  TICKED  ▄▄█ ▄▄█       of 40.4 GB found                            │ │                        ▄      ▀█▄▄▄▄▄▄██▄▀  │
+ │          ▄▄█ ▄▄█ .6 GB goes to the undo area for 7 days            │ │                      ▄  ▄    █▀██▄██▄██ █   │
+ │                        check-first items are never ticked for you  │ │                       ▀        ▄▄▀▀▀▀▄▄▄██▄ │
+ └────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────┘
+  c  pause   esc  stop   ?  help                                                                           triage 0.1.0

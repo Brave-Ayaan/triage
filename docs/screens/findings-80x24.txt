@@ -1,0 +1,24 @@
+  2 TO FIX  ▶ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. The fa█
+  1 DASH   ▌2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+ DOCTOR › MEMORY                                    7 findings · 1 worth fixing
+┌─ FINDINGS ──────────────────┐ ┌─ RAM BELOW ITS RATED SPEED ────── guided fix ┐
+│▌ ! RAM below its rated spe… │ │  Your memory is rated for 5600 MT/s but      │
+│▌   ~5-10% on memory work    │ │  runs at 4800 MT/s. The faster profile       │
+│  i Why RAM boosters don't…  │ │  (XMP/EXPO) is switched off in the BIOS.     │
+│    good to know             │ │                                              │
+│  i Browser holds 6.2 GB (3… │ │  WHY IT MATTERS                              │
+│    info                     │ │  Memory-heavy work (compiling, games, big    │
+│  ✓ Dual channel (2 x 16 GB) │ │  browsers) waits on RAM. Typical gain at     │
+│                             │ │  the rated speed: 5-10%. (estimate)          │
+│  ✓ No leaks during the wat… │ │                                              │
+│                             │ │  EVIDENCE                                    │
+│  ✓ The page file is on and… │ │  configured speed    4800 MT/s               │
+│                             │ │  rated speed (SPD)   5600 MT/s               │
+│  ✓ No memory pressure       │ │  modules             2 x 16 GB DDR5, DIMM…   │
+│                             │ │                                              │
+│                             │ │  speed  ███████████████████░░░ 86% of rated  │
+│                             │ │                                              │
+│                             │ │  HOW TO FIX  (only you can do this)          │
+│                             │ │  source  learn.microsoft.com ·… ↓ page down  │
+└─────────────────────────────┘ └──────────────────────────────────────────────┘
+  esc  back   j/k  move   f  fix   d  details   o  open source     triage 0.1.0

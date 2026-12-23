@@ -1,0 +1,664 @@
+//! Screens drawn with a made-up PC and compared with the files in `docs/screens`.
+//! After a wanted change, run the tests with `TRIAGE_UPDATE=1` and look at the difference.
+
+use super::app::*;
+use super::keys::Action;
+use super::modal::{Modal, Preview};
+use super::*;
+use crate::cleaner::{self, Found, Item};
+use crate::core::bench::{Bench, Part};
+use crate::core::changes::Kind;
+use crate::core::fix::Outcome;
+use crate::core::model::{Finding, Severity};
+use crate::core::paths::append_line;
+use crate::core::sample::{self, NOW};
+use crate::core::sampler::{ProcRow, Sample};
+use crate::core::scan::{Control, Scan, ScanLine};
+use crate::core::settings::{Setting, Value};
+use crate::core::snapshot::{GB, MB, SysSample};
+use crate::testutil::{TempDir, public_checks};
+use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::style::Modifier;
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+const DAY: i64 = 86_400;
+const START: u64 = 100_000;
+const SIZES: [(u16, u16); 3] = [(80, 24), (120, 36), (200, 50)];
+
+fn procs() -> Vec<ProcRow> {
+    let list: [(&str, u32, f32, f32, f32, f32); 11] = [
+        ("Browser", 31, 14.2, 6.2, 3.0, 1.1),
+        ("Code Editor", 4, 1.2, 1.1, 0.0, 0.2),
+        ("Chat", 7, 0.8, 0.9, 1.0, 0.0),
+        ("Terminal", 3, 0.3, 0.4, 0.0, 0.0),
+        ("Microsoft Defender", 1, 2.9, 0.33, 0.0, 3.4),
+        ("Desktop Window Manager", 1, 1.7, 0.3, 4.0, 0.0),
+        ("Windows Explorer", 2, 0.4, 0.2, 0.0, 0.0),
+        ("Cloud Drive", 1, 0.0, 0.12, 0.0, 0.0),
+        ("Search Indexer", 2, 0.2, 0.1, 0.0, 0.8),
+        ("Music", 5, 0.1, 0.09, 0.0, 0.0),
+        ("Memory compression", 1, 0.0, 1.2, 0.0, 0.0),
+    ];
+    let mut out = Vec::new();
+    let mut pid = 100;
+    for (app, n, cpu, gb, gpu, disk) in list {
+        for i in 0..n {
+            pid += 4;
+            // The first processes of an app take the most.
+            let part =
+                if n == 1 { 1.0 } else { [0.4, 0.2, 0.15].get(i as usize).copied().unwrap_or(0.25 / n.saturating_sub(3).max(1) as f32) };
+            let title = (app == "Browser" && i < 2)
+                .then(|| ["Weather – Browser", "A long video about old computers – Browser"][i as usize].to_string());
+            out.push(ProcRow {
+                pid,
+                created: 1,
+                app: app.into(),
+                exe: if app == "Memory compression" {
+                    "Memory Compression".into()
+                } else {
+                    format!("{}.exe", app.to_lowercase().replace(' ', ""))
+                },
+                path: if pid > 270 { String::new() } else { format!(r"C:\Apps\{app}\app.exe") },
+                cpu: cpu * part,
+                mem: (gb * part * GB as f32) as u64,
+                gpu: gpu * part,
+                gpu_luid: 0,
+                disk_bps: disk * part * 1e6,
+                net_bps: 0.0,
+                eco: false,
+                title,
+            });
+        }
+    }
+    out
+}
+
+fn reading(i: i32, ram: f32) -> SysSample {
+    let wave = [12.0, 14.0, 22.0, 30.0, 24.0, 18.0, 16.0, 15.0, 44.0, 52.0, 23.0f32];
+    SysSample {
+        cpu: wave[i as usize % 11],
+        gpu: 8.0,
+        disk: if i % 17 > 14 { 24.0 } else { 3.0 },
+        net: 2.0,
+        mhz: 4800.0,
+        read_bps: 12e6,
+        write_bps: 4e6,
+        mem_used: (ram * GB as f32) as u64,
+        commit: 41 * GB,
+        temp_c: Some(61.0),
+        gpu_temp: Some(47.0),
+        gpu_power: Some(18.0),
+        vram_used: 2 * GB,
+        ..Default::default()
+    }
+}
+
+fn found() -> Vec<Found> {
+    let sizes = [
+        ("temp_files", 1800),
+        ("delivery_optimization", 1200),
+        ("thumbnail_cache", 600),
+        ("crash_dumps", 500),
+        ("component_store", 2300),
+        ("chromium_cache", 2100),
+        ("chat_apps", 900),
+        ("steam_shaders", 400),
+        ("node_modules", 6400),
+        ("rust_target", 18200),
+        ("cargo_cache", 2700),
+        ("python_venv", 1100),
+        ("installers", 2000),
+        ("archives", 1200),
+    ];
+    sizes
+        .into_iter()
+        .map(|(id, mb)| {
+            let n = if mb > 6000 { 3 } else { 1 };
+            let item = |i: u64| Item {
+                path: PathBuf::from(format!(r"C:\Demo\{id}\{i}")),
+                within: PathBuf::from(r"C:\Demo"),
+                label: format!(r"Projects\demo-{i}"),
+                bytes: mb * MB / n,
+                files: 300 + i * 11,
+                touched: NOW - (40 + i as i64 * 9) * DAY,
+            };
+            Found { rule: cleaner::rule(id).expect(id).info().id, items: (0..n).map(item).collect() }
+        })
+        .collect()
+}
+
+fn bench(days: i64, k: f64) -> Bench {
+    let v = [1070.0, 15600.0, 71.0, 112.0, 6400.0, 5100.0, 82.0, 210.0, 1820.0];
+    let gain = [1.009, 1.014, 1.175, 1.0 / 1.125, 1.003, 1.004, 1.011, 1.008, 1.002f64];
+    let parts = Part::ALL.into_iter().zip(v).zip(gain).map(|((p, v), g)| (p, v * g.powf(k))).collect();
+    Bench { time: NOW - days * DAY, parts, on_ac: true, plan: "x".into(), mode: "Balanced".into(), temp_c: Some(46.0) }
+}
+
+/// The app on a made-up PC, with a finished scan.
+fn app(t: &TempDir) -> App {
+    let paths = Paths { config: t.path().join("config"), data: t.path().join("data") };
+    let mut cfg = config::Config::default();
+    cfg.look.clock = "12".into();
+    cfg.checks = public_checks().checks;
+    let mut s = Scan { quick: false, snapshot: sample::typical(), findings: vec![] };
+    s.snapshot.pc.name = "EXAMPLE-PC".into();
+    s.snapshot.ram.used = (22.7 * GB as f32) as u64;
+    s.snapshot.taken = NOW - 300;
+    s.recheck(&cfg);
+    s.save(&paths).unwrap();
+    for (d, health, boot, free) in
+        [(60, 69, 13.4, 210), (45, 69, 13.9, 205), (30, 77, 13.0, 260), (20, 79, 12.1, 280), (9, 79, 11.4, 300), (0, 84, 11.1, 312)]
+    {
+        let l = ScanLine { time: NOW - d * DAY - 300, quick: false, health, problems: 0, to_fix: 2, boot_s: Some(boot), free: free * GB };
+        append_line(&paths.scans(), &l).unwrap();
+    }
+    for (d, k) in [(80, -0.4), (60, -0.2), (41, -0.3), (30, 0.0), (22, -0.1), (12, 0.1), (3, 0.0), (0, 1.0)] {
+        append_line(&paths.benches(), &bench(d, k)).unwrap();
+    }
+    let mut a = App::new(paths, cfg, None);
+    let change = Kind::Setting {
+        label: "Power mode (plugged in)".into(),
+        setting: Setting::PowerMode,
+        old: Value::Absent,
+        new: Value::Dword(1),
+        old_text: "Best power efficiency".into(),
+        new_text: "Balanced".into(),
+    };
+    a.log.add(NOW - DAY, "power_mode", change).unwrap();
+    let files = Kind::Files { label: "Temporary files".into(), batch: "1-1-0".into(), count: 2914, bytes: 1800 * MB, elevated: false };
+    a.log.add(NOW - DAY / 2, "clean", files).unwrap();
+    a.clock = NOW;
+    a.now = START;
+    a.depth = Depth::True;
+    a.nerd = false;
+    for i in 0..60 {
+        a.sample(Sample { sys: reading(i, 22.4 + (i % 9) as f32 / 30.0), procs: procs() });
+    }
+    a.set_found(found());
+    a.maps.insert('C', ([412 * GB, 168 * GB, 41 * GB, 37 * GB, 52 * GB, 22 * GB, 9 * GB], true));
+    a
+}
+
+/// Lets every animation finish.
+fn settle(a: &mut App) {
+    a.tick();
+    a.now += 2_500;
+    a.tab_at = 0;
+    a.tick();
+}
+
+fn draw(a: &App, (w, h): (u16, u16)) -> Buffer {
+    let mut b = Buffer::empty(Rect::new(0, 0, w, h));
+    frame(a, &mut b);
+    b
+}
+
+fn text(b: &Buffer) -> String {
+    let mut out = String::new();
+    for row in b.content.chunks(b.area.width as usize) {
+        let line: String = row.iter().map(|c| c.symbol()).collect();
+        out += line.trim_end();
+        out.push('\n');
+    }
+    out
+}
+
+fn hex(c: Color) -> Option<String> {
+    let Color::Rgb(r, g, b) = c else { return None };
+    Some(format!("#{r:02X}{g:02X}{b:02X}"))
+}
+
+/// The screen as a picture: 10 x 20 units per cell, block characters as exact shapes.
+fn svg(b: &Buffer) -> String {
+    let (w, h) = (b.area.width as usize, b.area.height as usize);
+    let mut s = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {} {}\" font-family=\"JetBrainsMono Nerd Font Mono, JetBrains Mono, Cascadia Mono, Consolas, monospace\" font-size=\"16.6\" xml:space=\"preserve\">\n",
+        w * 10,
+        h * 20
+    );
+    let mut dots: Vec<(usize, usize, usize)> = Vec::new();
+    let mut rects: Vec<(usize, usize, usize, usize, String)> = Vec::new();
+    let mut add = |x: usize, y: usize, h: usize, c: Color| {
+        let Some(c) = hex(c) else { return };
+        match rects.last_mut() {
+            Some(l) if l.0 + l.2 == x && l.1 == y && l.3 == h && l.4 == c => l.2 += 10,
+            _ => rects.push((x, y, 10, h, c)),
+        }
+    };
+    for y in 0..h {
+        (0..w).for_each(|x| add(x * 10, y * 20, 20, b[(x as u16, y as u16)].bg));
+        for x in 0..w {
+            let c = &b[(x as u16, y as u16)];
+            match c.symbol() {
+                "█" => add(x * 10, y * 20, 20, c.fg),
+                "▀" => add(x * 10, y * 20, 10, c.fg),
+                "▄" => add(x * 10, y * 20 + 10, 10, c.fg),
+                _ => {}
+            }
+        }
+    }
+    // The dither characters as dot patterns, so they look the same in every font.
+    let mut shades: Vec<(u8, String)> = Vec::new();
+    for y in 0..h {
+        for x in 0..w {
+            let c = &b[(x as u16, y as u16)];
+            let (Some(k), Some(ink)) = (["░", "▒", "▓"].iter().position(|k| *k == c.symbol()), hex(c.fg)) else { continue };
+            let id = shades.iter().position(|d| *d == (k as u8, ink.clone())).unwrap_or_else(|| {
+                shades.push((k as u8, ink.clone()));
+                shades.len() - 1
+            });
+            dots.push((x * 10, y * 20, id));
+        }
+    }
+    for (i, (k, ink)) in shades.iter().enumerate() {
+        let d = ["M0 0h2v2h-2z", "M0 0h2v2h-2zM2 2h2v2h-2z", "M0 0h4v2h-4zM2 2h2v2h-2z"][*k as usize];
+        let _ = writeln!(
+            s,
+            "<pattern id=\"d{i}\" width=\"4\" height=\"4\" patternUnits=\"userSpaceOnUse\"><path fill=\"{ink}\" shape-rendering=\"crispEdges\" d=\"{d}\"/></pattern>"
+        );
+    }
+    for (x, y, w, h, c) in rects {
+        let _ = writeln!(s, "<path fill=\"{c}\" shape-rendering=\"crispEdges\" d=\"M{x} {y}h{w}v{h}h-{w}z\"/>");
+    }
+    let mut i = 0;
+    while i < dots.len() {
+        let (x, y, id) = dots[i];
+        let n = dots[i..].iter().zip(0..).take_while(|(d, k)| **d == (x + k * 10, y, id)).count();
+        let _ = writeln!(s, "<path fill=\"url(#d{id})\" d=\"M{x} {y}h{0}v20h-{0}z\"/>", n * 10);
+        i += n;
+    }
+    for y in 0..h {
+        let mut x = 0;
+        while x < w {
+            let c = &b[(x as u16, y as u16)];
+            if matches!(c.symbol(), " " | "█" | "▀" | "▄" | "░" | "▒" | "▓") {
+                x += 1;
+                continue;
+            }
+            let from = x;
+            let mut run = String::new();
+            while x < w {
+                let d = &b[(x as u16, y as u16)];
+                if d.fg != c.fg || d.modifier != c.modifier || matches!(d.symbol(), " " | "█" | "▀" | "▄" | "░" | "▒" | "▓") {
+                    break;
+                }
+                run += d.symbol();
+                x += 1;
+            }
+            let run = run.replace('&', "&amp;").replace('<', "&lt;");
+            let bold = if c.modifier.contains(Modifier::BOLD) { " font-weight=\"bold\"" } else { "" };
+            let _ = writeln!(
+                s,
+                "<text x=\"{}\" y=\"{}\" fill=\"{}\" textLength=\"{}\"{bold}>{run}</text>",
+                from * 10,
+                y * 20 + 15,
+                hex(c.fg).unwrap_or_default(),
+                (x - from) * 10
+            );
+        }
+    }
+    s + "</svg>\n"
+}
+
+fn compare(file: &str, new: &str) {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs").join("screens").join(file);
+    if std::env::var("TRIAGE_UPDATE").is_ok() {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, new).unwrap();
+        return;
+    }
+    let old = std::fs::read_to_string(&path).unwrap_or_default().replace("\r\n", "\n");
+    if let Some((i, (a, b))) = old.lines().zip(new.lines()).enumerate().find(|(_, (a, b))| a != b) {
+        panic!("{file} differs in line {}:\n old {a}\n new {b}\nIf that is wanted, run the tests with TRIAGE_UPDATE=1.", i + 1);
+    }
+    assert_eq!(old.lines().count(), new.lines().count(), "{file} differs in length");
+}
+
+/// Text at every size, and a picture at the size of the design.
+fn check(name: &str, a: &App) {
+    for size in SIZES {
+        let b = draw(a, size);
+        compare(&format!("{name}-{}x{}.txt", size.0, size.1), &text(&b));
+        if size.0 == 120 {
+            compare(&format!("{name}.svg"), &svg(&b));
+        }
+    }
+}
+
+fn press(a: &mut App, keys: &str) {
+    for c in keys.chars() {
+        let code = match c {
+            '\n' => KeyCode::Enter,
+            '\x1b' => KeyCode::Esc,
+            '↓' => KeyCode::Down,
+            '→' => KeyCode::Right,
+            '⇥' => KeyCode::Tab,
+            c => KeyCode::Char(c),
+        };
+        a.key(KeyEvent::new(code, KeyModifiers::NONE));
+    }
+}
+
+fn start(a: &mut App, kind: JobKind, part: f32, stage: &str) {
+    a.job = Some(Job {
+        kind,
+        ctl: Control::new(),
+        started: a.now.saturating_sub(5_000),
+        part,
+        stage: stage.into(),
+        done: vec![],
+        steps: 6,
+        bytes: (2900 * MB, 9000 * MB, 28_000 * MB),
+    });
+}
+
+#[test]
+fn dashboard() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "\n");
+    a.touched = false;
+    settle(&mut a);
+    check("dashboard", &a);
+}
+
+#[test]
+fn scanning() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(DOCTOR);
+    start(&mut a, JobKind::Scan, 0.42, "watching the system for 60 s");
+    let all: Vec<_> = crate::core::scan::enabled(&a.cfg).into_iter().filter(|c| !c.online()).map(|c| c.info().id).collect();
+    for (i, id) in all.iter().enumerate().take(16) {
+        let s = if i == 3 || i == 13 { Severity::Warn } else { Severity::Fine };
+        a.view.states.insert(id, CheckState::Done(s));
+    }
+    a.view.states.insert(all[16], CheckState::Running);
+    a.view.running = Some(all[16]);
+    a.view.samples = (0..38).map(|i| SysSample { cpu: if i == 20 { 92.0 } else { reading(i, 9.0).cpu }, ..reading(i, 9.0) }).collect();
+    a.view.spike = Some((20, "Updater".into(), NOW - 18));
+    a.tick();
+    // A whole blink later, so the picture always shows the same frame.
+    a.now = START + 20_004;
+    a.job.as_mut().unwrap().started = a.now - 38_000;
+    a.tab_at = 0;
+    a.tick();
+    check("scanning", &a);
+}
+
+#[test]
+fn report_card() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "2");
+    settle(&mut a);
+    a.sel[DOCTOR] = 2;
+    a.tick();
+    a.now += 5000;
+    check("report-card", &a);
+    // Mid-reveal: the first tiles are done, the last has not started.
+    a.report_at = a.now - 400;
+    let b = text(&draw(&a, (120, 36)));
+    assert!(b.contains("FINE") && b.contains("▒") && !b.contains("WINDOWS SETTINGS"));
+    a.cfg.look.reduce_motion = true;
+    assert!(text(&draw(&a, (120, 36))).contains("WINDOWS SETTINGS"));
+}
+
+#[test]
+fn findings() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "2");
+    a.sel[DOCTOR] = 2;
+    press(&mut a, "\n");
+    settle(&mut a);
+    check("findings", &a);
+    // Every area draws, for every selected finding, on a healthy and on a troubled PC.
+    for s in [sample::healthy(), sample::troubled()] {
+        let mut scan = Scan { quick: false, snapshot: s, findings: vec![] };
+        scan.recheck(&a.cfg);
+        a.scan = Some(scan);
+        for area in 0..8 {
+            (a.area, a.finding, a.details) = (Some(area), 0, true);
+            for i in 0..a.area_findings().len() {
+                a.finding = i;
+                SIZES.iter().for_each(|s| drop(draw(&a, *s)));
+            }
+        }
+    }
+}
+
+#[test]
+fn fix_preview() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "2");
+    let mut s = Scan { quick: false, snapshot: sample::troubled(), findings: vec![] };
+    s.recheck(&a.cfg);
+    let list: Vec<Finding> = s.findings.iter().filter(|f| f.to_fix()).cloned().collect();
+    let mut p = Preview::fixes(&list, 3);
+    p.rows.drain(2..p.rows.len() - 2);
+    p.title = "APPLY 2 FIXES".into();
+    a.open(Modal::Preview(p));
+    settle(&mut a);
+    check("fix-preview", &a);
+}
+
+#[test]
+fn windows() {
+    for (name, keys) in [("changes", "U"), ("help", "?"), ("export", "e"), ("quick-clean", "c")] {
+        let t = TempDir::new();
+        let mut a = app(&t);
+        press(&mut a, keys);
+        assert!(a.modal.is_some(), "{name}");
+        settle(&mut a);
+        check(name, &a);
+        press(&mut a, "↓↓↓\x1b");
+        assert!(a.modal.is_none());
+    }
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.open(Modal::Welcome);
+    settle(&mut a);
+    check("welcome", &a);
+}
+
+#[test]
+fn cleaner_screen() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "3↓↓↓↓↓↓");
+    settle(&mut a);
+    check("cleaner", &a);
+    start(&mut a, JobKind::Clean, 0.43, "Rust target\\");
+    let done = |l: &str, b| Outcome { label: l.into(), ok: true, message: String::new(), bytes: b };
+    a.job.as_mut().unwrap().done = vec![done("Temporary files", 1800 * MB), done("Crash dumps", 500 * MB)];
+    a.now += 100;
+    settle(&mut a);
+    a.now = a.now / 1000 * 1000;
+    check("cleaning", &a);
+    a.job = None;
+    a.cleaned = Some((vec![done("Temporary files", 4100 * MB)], 4100 * MB, 1));
+    assert!(text(&draw(&a, (120, 36))).contains("puts everything back"));
+}
+
+#[test]
+fn startup_hardware_bench_history_settings() {
+    for (name, key) in [("startup", "4"), ("hardware", "5"), ("benchmark", "6"), ("history", "7"), ("settings", "8")] {
+        let t = TempDir::new();
+        let mut a = app(&t);
+        // Without this the settings screen shows the path of the temporary folder.
+        a.cfg.look.screenshot_mode = name == "settings";
+        press(&mut a, key);
+        settle(&mut a);
+        check(name, &a);
+    }
+}
+
+#[test]
+fn splash_screen() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.splash = Some(a.now - 900);
+    // The counts change with every new check, so only the picture parts are compared.
+    let b = text(&draw(&a, (120, 36)));
+    assert!(b.contains("the honest pc doctor") && b.contains("[ok] reading hardware") && b.contains("[..] warming up"));
+    if std::env::var("TRIAGE_UPDATE").is_ok() {
+        compare("splash.svg", &svg(&draw(&a, (120, 36))));
+    }
+}
+
+/// A PC where nothing was read or scanned yet.
+#[test]
+fn empty_states_and_small_windows() {
+    let t = TempDir::new();
+    let paths = Paths { config: t.path().join("config"), data: t.path().join("data") };
+    let mut a = App::new(paths, config::Config::default(), None);
+    for tab in 0..8 {
+        a.go(tab);
+        for (w, h) in SIZES.into_iter().chain([(99, 29), (100, 30), (120, 24), (80, 60), (400, 100)]) {
+            draw(&a, (w, h));
+        }
+        for (w, h) in [(79, 24), (20, 5), (1, 1)] {
+            draw(&a, (w, h));
+        }
+    }
+    assert!(text(&draw(&a, (60, 20))).contains("at least 80"));
+}
+
+/// Every key on every tab: nothing panics and nothing runs without a confirmation.
+#[test]
+fn keys_never_start_a_change_without_asking() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.scan.as_mut().unwrap().snapshot = sample::troubled();
+    let cfg = a.cfg.clone();
+    a.scan.as_mut().unwrap().recheck(&cfg);
+    for tab in 0..7 {
+        for key in "hjlgxv< >?/\x1b"
+            .chars()
+            .chain(['↓', '→', '⇥', '\x1b', 'f', '\x1b', 'c', '\x1b', 'e', '\x1b', 'U', '\x1b', 'k', '\x1b', 'i', '\x1b'])
+        {
+            a.job = None;
+            // Space switches startup items and Enter opens windows: both are tested elsewhere.
+            if (key == ' ' && tab == STARTUP) || (key == 'c' && tab == HARDWARE) {
+                continue;
+            }
+            a.tab = tab;
+            press(&mut a, &key.to_string());
+            assert!(a.job.is_none(), "{key:?} on tab {tab} started a job");
+            SIZES.iter().for_each(|s| drop(draw(&a, *s)));
+        }
+        a.modal = None;
+    }
+}
+
+#[test]
+fn a_fix_starts_only_from_the_preview() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.act(Action::Clean);
+    assert!(matches!(a.modal, Some(Modal::Preview(_))) && a.job.is_none());
+    press(&mut a, "\n");
+    assert!(a.modal.is_none() && a.job.as_ref().is_some_and(|j| j.kind == JobKind::Clean));
+    // "Check first" files are never part of a quick clean.
+    let safe: u64 = found().iter().filter(|f| f.info().safe).map(|f| f.bytes()).sum();
+    assert_eq!(a.job.as_ref().unwrap().bytes.2, safe);
+}
+
+#[test]
+fn ticks_follow_the_rules() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(CLEAN);
+    let safe = a.ticked_bytes();
+    press(&mut a, "n");
+    assert_eq!(a.ticked_bytes(), 0);
+    press(&mut a, "a");
+    assert_eq!(a.ticked_bytes(), safe);
+    // Ticking a category leaves its check-first rules alone; ticking the rule itself works.
+    let at = |a: &App, r: CleanRow| a.clean_rows().iter().position(|x| *x == r).unwrap();
+    a.act(Action::None);
+    a.sel[CLEAN] = at(&a, CleanRow::Category(cleaner::Category::Developer));
+    press(&mut a, " ");
+    let check = a.found.as_ref().unwrap().iter().position(|f| !f.info().safe).unwrap();
+    assert_eq!(a.tick_of(CleanRow::Rule(check)), Tick::None);
+    a.sel[CLEAN] = at(&a, CleanRow::Rule(check));
+    press(&mut a, " ");
+    assert_eq!(a.tick_of(CleanRow::Rule(check)), Tick::All);
+}
+
+#[test]
+fn mouse_works() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let click = |a: &mut App, x, y, kind| {
+        let mut b = Buffer::empty(Rect::new(0, 0, 120, 36));
+        a.hits = frame(a, &mut b).0;
+        a.update(Msg::Input(Event::Mouse(MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE })));
+    };
+    let down = MouseEventKind::Down(MouseButton::Left);
+    click(&mut a, 26, 1, down);
+    assert_eq!(a.tab, CLEAN);
+    click(&mut a, 20, 6, down);
+    assert_eq!(a.sel[CLEAN], 1);
+    click(&mut a, 20, 6, MouseEventKind::ScrollDown);
+    assert_eq!(a.sel[CLEAN], 4);
+    click(&mut a, 14, 1, MouseEventKind::Moved);
+    assert_eq!(a.hover, Some(Hit::Tab(DOCTOR)));
+}
+
+/// Messages are wiped, typed in and, when too long, moved on in steps.
+#[test]
+fn the_message_line_types_and_scrolls() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.say("Freed 4.2 GB");
+    a.tick();
+    let at = |a: &mut App, ms, room| {
+        a.now = START + ms;
+        message(a, room).0
+    };
+    assert_eq!(at(&mut a, 60, 40), "Freed");
+    assert_eq!(at(&mut a, 150, 40), "Freed 4.2 ");
+    assert_eq!(at(&mut a, 400, 40), "Freed 4.2 GB");
+    assert_eq!(at(&mut a, 2000, 8), "Freed 4.");
+    assert_eq!(at(&mut a, 3600, 8), "d 4.2 GB");
+    a.cfg.look.reduce_motion = true;
+    assert_eq!(message(&a, 8), ("Freed 4…".into(), None));
+}
+
+/// With "reduce motion" or without colour nothing asks to be drawn again by itself.
+#[test]
+fn still_screens_do_not_wake_up() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.cfg.look.reduce_motion = true;
+    for tab in 0..8 {
+        a.go(tab);
+        a.tick();
+        let mut b = Buffer::empty(Rect::new(0, 0, 120, 36));
+        assert_eq!(frame(&a, &mut b).1, None, "tab {tab}");
+    }
+    a.depth = Depth::None;
+    a.go(DOCTOR);
+    assert!(draw(&a, (120, 36)).content.iter().all(|c| c.fg == Color::Reset && c.bg == Color::Reset));
+}
+
+/// The numbers in PERF.md: `cargo test --release frame_time -- --ignored --nocapture`.
+#[test]
+#[ignore = "prints timings"]
+fn frame_time() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    for size in SIZES {
+        for tab in [DASH, DOCTOR, CLEAN] {
+            a.go(tab);
+            settle(&mut a);
+            let start = std::time::Instant::now();
+            (0..500).for_each(|_| drop(draw(&a, size)));
+            println!("{size:?} tab {tab}: {:.0} us", start.elapsed().as_micros() as f64 / 500.0);
+        }
+    }
+}

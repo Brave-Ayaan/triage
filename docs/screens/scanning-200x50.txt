@@ -1,0 +1,50 @@
+  SCANNING 42%  ▶ Watching the system for 60 s█                                                                                                                                   EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
+
+ ┌─ CHECKS ─────────────────────────────────────────────────────────────────────────────────── 16 / 53 ┐ ┌─ LIVE WATCH ────────────────────────────────────────────────────────────────── 0:38 / 1:00 ┐
+ │                                                                                                     │ │ CPU                                █                                                       │
+ │  CPU                                                                                           6/6  │ │   24%  ▀ ▀ ▀ ▀ ▀ ▀▄▄▄▀ ▀ ▀ ▀ ▀ ▀ ▄▄█ ▀ ▀ ▀ ▀ ▀ ▀▄▄▄▀ ▀ ▀ ▀                                 │
+ │    ✓ Background CPU hogs                                                                            │ │        ▄▄▄▄▄█▄▄▄▄▄███▄▄▄▄▄▄█▄▄▄▄▄███▄▄▄▄▄▄█▄▄▄▄▄███▄▄▄▄▄▄█ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄   │
+ │    ✓ Efficiency mode                                                                                │ │                                   ▲ Updater spike 2:13 PM                                  │
+ │    ✓ Driver interrupts                                                                              │ │                                                                                            │
+ │    ! Pending restart                                                                  worth fixing  │ │                                                                                            │
+ │    ✓ Power plan and mode                                                                            │ │                                                                                            │
+ │    ✓ CPU throttling                                                                                 │ │                                                                                            │
+ │                                                                                                     │ │ GPU                                                                                        │
+ │  GPU                                                                                           8/8  │ │    8%  ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀                                 │
+ │    ✓ Graphics card per app                                                                          │ │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄   │
+ │    ✓ Background graphics use                                                                        │ │                                                                                            │
+ │    ✓ Graphics driver age                                                                            │ │                                                                                            │
+ │    ✓ Background game recording                                                                      │ │                                                                                            │
+ │    ✓ Game Mode                                                                                      │ │                                                                                            │
+ │    ✓ GPU scheduling                                                                                 │ │                                                                                            │
+ │    ✓ Display refresh rate                                                                           │ │ DISK                                                                                       │
+ │    ! Graphics throttling                                                              worth fixing  │ │    3%  ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀                                 │
+ │                                                                                                     │ │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄   │
+ │  MEMORY                                                                                        2/7  │ │                                                                                            │
+ │    ✓ Why RAM boosters don't help                                                                    │ │                                                                                            │
+ │    ✓ Dual channel                                                                                   │ │                                                                                            │
+ │   █▄ Memory growth                                                                        checking  │ │                                                                                            │
+ │    · Page file                                                                                      │ │                                                                                            │
+ │    · Memory pressure                                                                                │ │ NET                                                                                        │
+ │    · RAM speed                                                                                      │ │    2%  ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀                                 │
+ │    · What uses memory                                                                               │ │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄   │
+ │                                                                                                     │ │                                                                                            │
+ │  STORAGE                                                                                       0/6  │ │                                                                                            │
+ │    · Files that can go                                                                              │ │                                                                                            │
+ │    · Background disk use                                                                            │ │                                                                                            │
+ │    · Free space                                                                                     │ │                                                                                            │
+ │    · Drive health                                                                                   │ └────────────────────────────────────────────────────────────────────────────────────────────┘
+ │    · TRIM                                                                                           │ ┌─ PROGRESS ─────────────────────────────────────────────────────────────────────────────────┐
+ │    · Windows on a hard drive                                                                        │ │                                                                                            │
+ │                                                                                                     │ │ ███████████████████████████████████▓▒░···················································· │
+ │  THERMALS & POWER                                                                              0/6  │ │ 42% · ~1 min left · read-only, changes nothing                                             │
+ │    · Display on battery                                                                             │ │                                                                                 ▄          │
+ │    · Battery wear                                                                                   │ │                                                 ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │    · Charging                                                                                       │ │                                                 │ hmm… let me look at │    ████████████    │
+ │    · Sustained heat                                                                                 │ │                                                 │ your memory         │    █████▄▄▄████ ▄  │
+ │    · Temperatures                                                                                   │ │                                                 ╰───────────────────┬─╯     ▀█▄▄▄▄▄▄██▄█▀▀ │
+ │    · PC maker's performance modes                                                                   │ │                                                                     ╰─     █▀██▄██▄██      │
+ │                                                                                                     │ │                                                                              ▄▄▀▀▀▀▄▄      │
+ └─────────────────────────────────────────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────────────────────────────────────────────────┘
+  esc  cancel scan   space  pause   d  details   ?  help                                                                                                                                   triage 0.1.0

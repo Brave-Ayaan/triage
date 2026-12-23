@@ -1,0 +1,41 @@
+# Triage settings. Lines starting with # show the default. Remove the # to change one.
+# Triage's Settings screen edits this file for you and keeps your comments.
+
+[look]
+# theme = "zinc"            # zinc, light, terminal, or a file name from the themes folder
+# icons = "auto"            # auto, nerd (Nerd Font icons) or plain
+# clock = "auto"            # auto (Windows format), 12 or 24
+# transparent = false       # use the terminal's own background
+# rounded = false           # rounded panel corners
+# mascot = true             # show Medi, the robot medic
+# reduce_motion = false     # no animations
+# splash = false            # show the splash screen at every start, not only the first
+# crt = false               # faint scanlines and a power-on flicker
+# screenshot_mode = false   # hide the computer name
+# mouse = true              # click, scroll and hover
+
+[scan]
+# watch_seconds = 60        # how long a full scan watches the system
+
+[cleaner]
+# Folders the cleaner must never touch. "*.kdbx" protects every file with that ending.
+# protected = []
+# extra_folders = []        # more folders to search for developer junk
+# older_than_days = 30      # only offer developer junk untouched for this long
+# undo_days = 7             # how long cleaned files can be restored
+# rules_off = []            # cleaner rules to skip, by id
+
+[checks]
+# off = []                  # checks to skip, by id
+
+[games]
+# Program names that should run on the dedicated graphics card, such as "game.exe".
+# list = []
+
+[reminder]
+# monthly = false           # a Task Scheduler reminder once a month; nothing runs in between
+
+[keys]
+# Change a key by naming the action, for example:
+# scan = "s"
+# The ? screen lists every action.

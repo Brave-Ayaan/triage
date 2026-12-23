@@ -1,0 +1,156 @@
+//! One file per tab. Each has a `draw` that only reads the app state.
+
+mod bench;
+mod cleaner;
+mod dashboard;
+mod doctor;
+mod findings;
+mod hardware;
+mod history;
+pub mod settings;
+mod startup;
+
+use super::app::{self, App, JobKind};
+use super::keys::Action;
+use super::modal::Modal;
+use super::ui::{Hit, Ui};
+use super::{Cap, cap, facts};
+use ratatui::layout::Rect;
+
+pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
+    match ui.app.tab {
+        app::DASH => dashboard::draw(ui, r, wide),
+        app::DOCTOR if ui.app.area.is_some() && ui.app.scan.is_some() => findings::draw(ui, r, wide),
+        app::DOCTOR => doctor::draw(ui, r, wide),
+        app::CLEAN => cleaner::draw(ui, r, wide),
+        app::STARTUP => startup::draw(ui, r, wide),
+        app::HARDWARE => hardware::draw(ui, r, wide),
+        app::BENCH => bench::draw(ui, r, wide),
+        app::HISTORY => history::draw(ui, r, wide),
+        _ => settings::draw(ui, r, wide),
+    }
+}
+
+/// The key caps in the last row, most useful first.
+pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
+    let fixed = |k: &str, d, h| (k.to_string(), d, h);
+    let help = cap(a, Action::Help, "help");
+    if a.typing_filter {
+        return vec![fixed("enter", "keep", Some(Hit::Enter)), fixed("esc", "clear", Some(Hit::Esc))];
+    }
+    if let Some(m) = &a.modal {
+        let ok = match m {
+            Modal::Preview(_) => "apply",
+            Modal::Export { .. } => "save",
+            Modal::Confirm(c) => c.yes,
+            Modal::Changes(_) => "undo",
+            _ => "close",
+        };
+        let mut v = vec![fixed("enter", ok, Some(Hit::Enter)), fixed("esc", "close", Some(Hit::Esc)), fixed("j/k", "move", None)];
+        match m {
+            Modal::Help(_) => drop(v.remove(0)),
+            Modal::Info(..) | Modal::Welcome => v.truncate(1),
+            Modal::Confirm(_) => v.truncate(2),
+            _ => {}
+        }
+        return v;
+    }
+    let running = a.job.as_ref().map(|j| j.kind);
+    let mut v = match a.tab {
+        app::DASH => vec![
+            cap(a, Action::Scan, "scan"),
+            cap(a, Action::Clean, "clean"),
+            cap(a, Action::EndApp, if wide { "end app" } else { "end" }),
+            cap(a, Action::Filter, "filter"),
+            help,
+            cap(a, Action::Quit, "quit"),
+        ],
+        app::DOCTOR if running == Some(JobKind::Scan) => vec![
+            fixed("esc", "cancel scan", Some(Hit::Esc)),
+            fixed("space", "pause", Some(Hit::Space)),
+            cap(a, Action::Details, "details"),
+            help,
+        ],
+        app::DOCTOR if a.area.is_some() => vec![
+            fixed("esc", "back", Some(Hit::Esc)),
+            fixed("j/k", "move", None),
+            cap(a, Action::Fix, "fix"),
+            cap(a, Action::Details, "details"),
+            cap(a, Action::OpenSource, "open source"),
+            help,
+        ],
+        app::DOCTOR => vec![
+            fixed("arrows", "move", None),
+            fixed("enter", "open area", Some(Hit::Enter)),
+            cap(a, Action::Fix, "fix all safe"),
+            cap(a, Action::Export, "export"),
+            cap(a, Action::Scan, if a.scan.is_some() { "rescan" } else { "scan" }),
+            cap(a, Action::Online, "network"),
+            help,
+        ],
+        app::CLEAN if running == Some(JobKind::Clean) => {
+            vec![cap(a, Action::Clean, "pause"), fixed("esc", "stop", Some(Hit::Esc)), help]
+        }
+        app::CLEAN => vec![
+            fixed("space", "tick", Some(Hit::Space)),
+            cap(a, Action::AllSafe, "all safe"),
+            cap(a, Action::None, "none"),
+            fixed("enter", "expand", Some(Hit::Enter)),
+            cap(a, Action::Clean, "clean ticked"),
+            cap(a, Action::Filter, "filter"),
+            cap(a, Action::Changes, "undo"),
+            help,
+        ],
+        app::STARTUP => vec![
+            fixed("j/k", "move", None),
+            fixed("space", "on/off", Some(Hit::Space)),
+            fixed("enter", "details", Some(Hit::Enter)),
+            cap(a, Action::Undo, "undo"),
+            help,
+        ],
+        app::HARDWARE => vec![cap(a, Action::Clean, "copy all"), cap(a, Action::Export, "export"), help],
+        app::BENCH if running == Some(JobKind::Bench) => {
+            vec![fixed("esc", "cancel", Some(Hit::Esc)), fixed("space", "pause", Some(Hit::Space)), help]
+        }
+        app::BENCH => vec![
+            cap(a, Action::Bench, if a.history.benches.is_empty() { "run" } else { "run again" }),
+            fixed("h", "history", Some(Hit::Tab(app::HISTORY))),
+            cap(a, Action::Export, "export"),
+            help,
+        ],
+        app::HISTORY => vec![cap(a, Action::Changes, "changes and undo"), cap(a, Action::Bench, "benchmark"), help],
+        _ => {
+            vec![fixed("j/k", "move", None), fixed("space", "change", Some(Hit::Space)), cap(a, Action::OpenSource, "open the file"), help]
+        }
+    };
+    if a.tab == app::DASH && wide {
+        v.insert(0, fixed("1-8", "tabs", None));
+    }
+    v
+}
+
+/// Splits a width into equal parts with a gap between them.
+pub fn columns(r: Rect, n: u16, gap: u16) -> Vec<Rect> {
+    let free = r.width - gap * (n - 1);
+    let mut x = r.x;
+    (0..n)
+        .map(|i| {
+            let w = free / n + (i < free % n) as u16;
+            let c = Rect { x, width: w, ..r };
+            x += w + gap;
+            c
+        })
+        .collect()
+}
+
+/// Splits off the left part, with a gap of one column.
+pub fn split(r: Rect, left: u16) -> (Rect, Rect) {
+    let right = Rect { x: r.x + left + 1, width: r.width.saturating_sub(left + 1), ..r };
+    (Rect { width: left, ..r }, right)
+}
+
+pub fn rows(r: Rect, top: u16, gap: u16) -> (Rect, Rect) {
+    let top = top.min(r.height);
+    let y = (r.y + top + gap).min(r.bottom());
+    (Rect { height: top, ..r }, Rect { y, height: r.bottom() - y, ..r })
+}

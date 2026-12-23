@@ -1,0 +1,24 @@
+  2 TO FIX  ▶ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them█
+ ▌1 DASH    2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+┌─░CPU░────────────┐┌─░GPU░────────────┐┌─░RAM░────────────┐┌─░DISK ───────────┐
+│░ ░ ░ ░ ░ ░ ░ 24% ││░ ░ ░ ░ ░ ░ ░ ░8% ││░ ░ ░ ░ ░ ░ ░ 71% ││░ ░ ░ ░ ░ ░ ░ ░3% │
+│ ░ ░ ░ ░ ░ ░ ░ ░ ░││ ░ ░ ░ ░ ░ ░ ░ ░ ░││ ░ ░ ░ ░ ░ ░ ░ ░ ░││ ░ ░ ░ ░ ░ ░ ░ ░ ░│
+│░▀░▀░▀░▀░▄▄▀░▀░▀░ ││░▀░▀░▀░▀░▀░▀░▀░▀░ ││░████████████████ ││░▀░▀░▀░▀░▀░▀░▀░▀░ │
+│ ▄▄▄█▄▄▄┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐▄▄▄▄▄▄▄░│
+│░4.8░GHz│                                                            │▓e░ ░ ░ │
+└────────│  (■) HTML page, opens in any browser                       │▓───────┘
+┌─ APPS░─│  ( ) Markdown text, for forums and issue pages             │▓by RAM ┐
+│ ░APP░ ░│                                                            │▓░ ░ ░ ░│
+│▶ Browse│  [■] Remove identifying info                               │▓ ░ ░ ░ │
+│ ░Memory│      Computer name, user name, serial numbers, network     │▓░ ░ ░ ░│
+│░ Code░E│      name, IP and MAC addresses.                           │▓ ░ ░ ░ │
+│ ░Chat ░│                                                            │▓░ ░ ░ ░│
+│░ Micros│  The file goes to your Downloads folder.                   │▓ ░ ░ ░ │
+│ ░Termin│     enter  SAVE         esc  cancel      ←→  space         │▓░ ░ ░ ░│
+│░ Deskto│                                                            │▓ ░ ░ ░ │
+│ ░Window└────────────────────────────────────────────────────────────┘▓░ ░ ░ ░│
+│░ Cloud D▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ░ ░ ░ │
+│ ░Music░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░5░ ░ ░0.1% ······░ ░0.1G ······░ ░ ░ ░ ░│
+│░enter░expand · < > sort░·░?░lists░all░keys ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
+└──────────────────────────────────────────────────────────────────────────────┘
+  enter  save   esc  close   j/k  move                             triage 0.1.0

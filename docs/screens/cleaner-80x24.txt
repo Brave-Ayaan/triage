@@ -1,0 +1,24 @@
+  2 TO FIX  ▶ Apps: 3 kinds of files█
+  1 DASH    2 DOC   ▌3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+┌─ WHAT CAN GO ──────────────────────────────────────── sizes measured 2:14 PM ┐
+│ ▾ [▪] WINDOWS                                                        6.2 GB  │
+│      [■] Temp files                                         safe     1.8 GB  │
+│      [■] Delivery Optimization files                        safe     1.2 GB  │
+│      [■] Thumbnail and icon caches                          safe     600 MB  │
+│      [■] Crash dumps                                        safe     500 MB  │
+│      [ ] Old Windows Update files                           check    2.2 GB  │
+│▌▾ [▪] APPS                                                           3.3 GB  │
+│      [■] Browser caches                                     safe     2.1 GB  │
+│      [■] Chat app caches                                    safe     900 MB  │
+│      [ ] Steam shader cache                                 check    400 MB  │
+│ ▾ [▪] DEVELOPER                                                     27.7 GB  │
+│      [■] node_modules · 3 items                             safe     6.2 GB  │
+│      [■] Rust target\ · 3 items                             safe    17.8 GB  │
+│      [■] cargo registry cache                               safe     2.6 GB  │
+│      [ ] Python virtual environments                        check    1.1 GB  │
+│ ▾ [ ] DOWNLOADS                                                      3.1 GB  │
+│      [ ] Old installers                                     check    2.0 GB  │
+│                                                                    ↓ 1 more  │
+│ TICKED 33.6 GB of 40.4 GB · undo for 7 days                                  │
+└──────────────────────────────────────────────────────────────────────────────┘
+  space  tick   a  all safe   n  none   enter  expand              triage 0.1.0

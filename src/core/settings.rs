@@ -1,0 +1,192 @@
+//! Every setting Triage can read or change, behind one trait so fixes can be tested on a mock.
+
+use serde::{Deserialize, Serialize};
+#[cfg(test)]
+use std::collections::HashMap;
+use std::fmt;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Hive {
+    /// HKEY_CURRENT_USER
+    User,
+    /// HKEY_LOCAL_MACHINE (writing needs admin)
+    Machine,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Setting {
+    Reg {
+        hive: Hive,
+        path: String,
+        name: String,
+    },
+    /// Service start type: 2 automatic, 3 manual, 4 disabled.
+    Service {
+        name: String,
+    },
+    /// Scheduled task on (1) or off (0), by full path.
+    Task {
+        path: String,
+    },
+    /// Refresh rate in Hz of a display device such as `\\.\DISPLAY1`.
+    Refresh {
+        device: String,
+    },
+    /// Active power plan, by GUID.
+    PowerPlan,
+    /// Windows power mode slider for the current power source, by overlay GUID.
+    PowerMode,
+    /// Window animations, through SystemParametersInfo: 1 on, 0 off.
+    Animations,
+    /// IPv4 DNS servers of a network adapter, by interface GUID. Empty text means automatic.
+    Dns {
+        adapter: String,
+    },
+}
+
+impl Setting {
+    pub fn user(path: &str, name: &str) -> Self {
+        Setting::Reg { hive: Hive::User, path: path.into(), name: name.into() }
+    }
+    pub fn machine(path: &str, name: &str) -> Self {
+        Setting::Reg { hive: Hive::Machine, path: path.into(), name: name.into() }
+    }
+    /// Whether changing this can show up in the benchmark. Everything else is never credited for a
+    /// better result: a refresh rate does not make memory faster.
+    pub fn affects_speed(&self) -> bool {
+        match self {
+            Setting::PowerPlan | Setting::PowerMode => true,
+            Setting::Reg { path, .. } => path.contains("GraphicsDrivers") || path.contains(r"Control\Power"),
+            _ => false,
+        }
+    }
+    pub fn needs_admin(&self) -> bool {
+        matches!(self, Setting::Reg { hive: Hive::Machine, .. } | Setting::Service { .. } | Setting::Task { .. } | Setting::Dns { .. })
+    }
+}
+
+impl fmt::Display for Setting {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Setting::Reg { hive, path, name } => {
+                let h = if *hive == Hive::User { "HKCU" } else { "HKLM" };
+                write!(f, "{h}\\{path}\\{name}")
+            }
+            Setting::Service { name } => write!(f, "service {name}"),
+            Setting::Task { path } => write!(f, "task {path}"),
+            Setting::Refresh { device } => write!(f, "refresh rate of {device}"),
+            Setting::PowerPlan => write!(f, "power plan"),
+            Setting::PowerMode => write!(f, "power mode"),
+            Setting::Animations => write!(f, "window animations"),
+            Setting::Dns { adapter } => write!(f, "DNS of adapter {adapter}"),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Value {
+    /// The registry value does not exist. Writing this deletes the value, which is how undo
+    /// restores a setting that was never set.
+    Absent,
+    Dword(u32),
+    Text(String),
+    Bin(Vec<u8>),
+}
+
+impl Value {
+    pub fn num(&self) -> Option<u32> {
+        match self {
+            Value::Dword(n) => Some(*n),
+            _ => None,
+        }
+    }
+    pub fn text(&self) -> Option<&str> {
+        match self {
+            Value::Text(s) => Some(s),
+            _ => None,
+        }
+    }
+}
+
+impl fmt::Display for Value {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Value::Absent => write!(f, "not set"),
+            Value::Dword(n) => write!(f, "{n}"),
+            Value::Text(s) if s.is_empty() => write!(f, "automatic"),
+            Value::Text(s) => write!(f, "{s}"),
+            Value::Bin(b) => b.iter().try_for_each(|x| write!(f, "{x:02x}")),
+        }
+    }
+}
+
+pub trait System {
+    fn read(&self, s: &Setting) -> Result<Value, String>;
+    fn write(&mut self, s: &Setting, v: &Value) -> Result<(), String>;
+}
+
+/// The real Windows settings.
+pub struct RealSystem;
+
+impl System for RealSystem {
+    fn read(&self, s: &Setting) -> Result<Value, String> {
+        use crate::win;
+        match s {
+            Setting::Reg { hive, path, name } => win::reg::read(*hive, path, name),
+            Setting::Service { name } => win::services::start_type(name).map(Value::Dword),
+            Setting::Task { path } => win::tasks::enabled(path).map(|b| Value::Dword(b as u32)),
+            Setting::Refresh { device } => win::display::refresh(device).map(Value::Dword),
+            Setting::PowerPlan => win::power::plan().map(|p| Value::Text(p.0)),
+            Setting::PowerMode => win::power::mode().map(Value::Text),
+            Setting::Animations => win::display::animations().map(|b| Value::Dword(b as u32)),
+            Setting::Dns { adapter } => win::reg::read(
+                Hive::Machine,
+                &format!(r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter}"),
+                "NameServer",
+            )
+            .map(|v| Value::Text(v.text().unwrap_or("").into())),
+        }
+    }
+
+    fn write(&mut self, s: &Setting, v: &Value) -> Result<(), String> {
+        use crate::win;
+        let bad = || format!("{v} is not a valid value for {s}");
+        match s {
+            Setting::Reg { hive, path, name } => win::reg::write(*hive, path, name, v),
+            Setting::Service { name } => win::services::set_start_type(name, v.num().ok_or_else(bad)?),
+            Setting::Task { path } => win::tasks::set_enabled(path, v.num().ok_or_else(bad)? != 0),
+            Setting::Refresh { device } => win::display::set_refresh(device, v.num().ok_or_else(bad)?),
+            Setting::PowerPlan => win::power::set_plan(v.text().ok_or_else(bad)?),
+            Setting::PowerMode => win::power::set_mode(v.text().ok_or_else(bad)?),
+            Setting::Animations => win::display::set_animations(v.num().ok_or_else(bad)? != 0),
+            Setting::Dns { adapter } => win::net::set_dns(adapter, v.text().ok_or_else(bad)?),
+        }
+    }
+}
+
+/// An in-memory system for tests. Unset registry values read as `Absent`, like the real one.
+#[cfg(test)]
+#[derive(Default, Clone, Debug, PartialEq)]
+pub struct MockSystem {
+    pub values: HashMap<Setting, Value>,
+    /// Writes to these settings fail.
+    pub broken: Vec<Setting>,
+}
+
+#[cfg(test)]
+impl System for MockSystem {
+    fn read(&self, s: &Setting) -> Result<Value, String> {
+        Ok(self.values.get(s).cloned().unwrap_or(Value::Absent))
+    }
+    fn write(&mut self, s: &Setting, v: &Value) -> Result<(), String> {
+        if self.broken.contains(s) {
+            return Err("access denied".into());
+        }
+        if *v == Value::Absent {
+            self.values.remove(s);
+        } else {
+            self.values.insert(s.clone(), v.clone());
+        }
+        Ok(())
+    }
+}

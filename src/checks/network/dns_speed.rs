@@ -1,0 +1,76 @@
+//! DNS speed.
+
+use crate::core::prelude::*;
+
+static CHECK: Simple = Simple::new(
+    Info {
+        id: "dns_speed",
+        area: Area::Network,
+        name: "DNS speed",
+        explain: "How fast names such as example.com turn into addresses, with your DNS server and well-known public ones.",
+        why: "Every new site starts with a DNS lookup. It affects how quickly pages begin to load, not download speed.",
+        fix: "One click: switches this adapter to the fastest server. Needs admin. Undo puts the old servers back.",
+        source: "https://learn.microsoft.com/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings",
+    },
+    run,
+)
+.online();
+inventory::submit!(CheckEntry(&CHECK));
+
+fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
+    let Some(o) = &s.online else { return vec![] };
+    let Some((_, my_ip, mine)) = o.dns.first() else {
+        return Finding::skipped(i, "The DNS test got no answer. Check the internet connection.");
+    };
+    let ms = |v: f32| if v < 9999.0 { format!("{v:.0} ms") } else { "no answer".into() };
+    let best = o.dns.iter().skip(1).filter(|d| d.2 < 9999.0).min_by(|a, b| a.2.total_cmp(&b.2));
+    let mut f = Finding::new(i, Severity::Fine, format!("DNS answers in {}", ms(*mine)));
+    for (n, ip, t) in &o.dns {
+        f = f.ev(format!("{n} ({ip})"), ms(*t));
+    }
+    let adapter = s.adapters.iter().find(|a| a.up && a.dns.contains(my_ip));
+    let (Some((name, ip, t)), Some(a)) = (best.filter(|b| b.2 * 2.0 < *mine && b.2 + 15.0 < *mine), adapter) else {
+        return vec![f];
+    };
+    f.severity = Severity::Warn;
+    f.title = format!("{name} answers DNS {}x faster", dec((mine / t).min(99.0) as f64, 0));
+    vec![f.impact(format!("{} less per new site (measured)", ms(mine - t))).one_click(
+        vec![Change {
+            label: format!("DNS server of {}", a.name),
+            setting: Setting::Dns { adapter: a.guid.clone() },
+            new: Value::Text(servers(ip)),
+            new_text: format!("{name} ({ip})"),
+            old_text: my_ip.clone(),
+        }],
+        "That company then sees which sites you look up, instead of your internet provider.",
+    )]
+}
+
+/// The resolver plus its documented second address.
+fn servers(ip: &str) -> String {
+    match ip {
+        "1.1.1.1" => "1.1.1.1,1.0.0.1",
+        "8.8.8.8" => "8.8.8.8,8.8.4.4",
+        "9.9.9.9" => "9.9.9.9,149.112.112.112",
+        x => x,
+    }
+    .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::core::sample;
+
+    #[test]
+    fn clearly_faster_only() {
+        let mut s = sample::healthy();
+        assert_eq!(sample::run("dns_speed", &s)[0].severity, Severity::Fine);
+        s.online.as_mut().unwrap().dns[0].2 = 80.0;
+        let f = &sample::run("dns_speed", &s)[0];
+        let Fix::OneClick { changes, .. } = &f.fix else { panic!() };
+        assert_eq!(changes[0].new, Value::Text("1.1.1.1,1.0.0.1".into()));
+        s.online = None;
+        assert!(sample::run("dns_speed", &s)[0].what.contains("[online]"));
+    }
+}

@@ -1,0 +1,109 @@
+# Triage
+
+**An honest PC doctor for Windows 10 and 11, in your terminal.** It finds what really slows a computer down, explains it
+in plain words, fixes what is safe to fix with undo, and measures before and after so you see what helped.
+
+![The dashboard](docs/screens/dashboard.svg)
+
+| | |
+|---|---|
+| ![Report card](docs/screens/report-card.svg) | ![A finding](docs/screens/findings.svg) |
+| ![Fix preview](docs/screens/fix-preview.svg) | ![Cleaner](docs/screens/cleaner.svg) |
+| ![Startup](docs/screens/startup.svg) | ![Benchmark](docs/screens/benchmark.svg) |
+
+*Drawn from made-up data by the tests. Recording: [PLACEHOLDER].*
+
+## What it never does
+
+- No registry cleaning, no RAM boosters, no "optimising" without a documented effect
+- Never turns off or weakens Windows security, never installs drivers
+- No service, nothing in the background, no telemetry, no account
+- Never changes anything before showing you exactly what, and asking
+
+## Install
+
+Download `triage-x86_64.exe` (or `triage-aarch64.exe` for ARM) from the releases page and run it in a terminal, best in
+Windows Terminal. It is one file with no installer.
+
+The exe is **not signed**, so SmartScreen may warn about it. Compare its checksum with `SHA256SUMS.txt` first:
+
+```powershell
+Get-FileHash .\triage-x86_64.exe -Algorithm SHA256
+```
+
+Or build it from source with [Rust](https://rustup.rs): `cargo build --release`.
+
+An empty file named `portable` next to the exe keeps settings and data in that folder.
+
+## Use
+
+Run `triage`. Press `s` to scan, `1` to `8` to switch screens, `?` for every key. The mouse works too.
+
+A full scan reads settings and hardware, then watches the PC for 60 seconds. It changes nothing. The same exe works in
+scripts:
+
+```
+triage scan --quick --json
+triage clean developer --older-than 90d      only shows what can go; --yes moves it
+triage undo --last
+triage report --html report.html
+triage --help
+```
+
+Triage runs as a normal user. A few checks and fixes need administrator rights; Windows then asks for that one step.
+
+## Undo
+
+- **Settings:** the old value is saved before a change. `u` undoes the last fix, `U` lists every change ever made.
+- **Files:** cleaned files move to an undo area on the same drive for 7 days. The space is free after that, or when you
+  empty the area yourself.
+- **Cannot be undone:** emptying the Recycle Bin and Windows' own cleanup of old updates and Delivery Optimization
+  files. The preview says so.
+
+## Privacy
+
+Everything stays on your PC. Triage uses the network only for the checks marked *network*, when you start them:
+they measure delay and DNS speed against your router and the servers they name. Reports leave out the computer name,
+user name, serial numbers, network names and addresses unless you ask for them.
+
+## Remove it
+
+`triage uninstall`, or Settings, *Remove everything*. It tells you when cleaned files can still be restored, then asks, and deletes the settings
+(`%USERPROFILE%\.config\triage`), the data (`%LOCALAPPDATA%\Triage`), the undo areas and the reminder task. Then delete
+the exe.
+
+## What it checks and cleans
+
+Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are in [PERF.md](PERF.md).
+
+<!-- list -->
+| Checks | |
+|---|---|
+| **CPU** | Background CPU hogs · Efficiency mode · Driver interrupts · Pending restart · Power plan and mode · CPU throttling |
+| **GPU** | Graphics card per app · Background graphics use · Graphics driver age · Background game recording · Game Mode · GPU scheduling · Display refresh rate · Graphics throttling |
+| **MEMORY** | Why RAM boosters don't help · Dual channel · Memory growth · Page file · Memory pressure · RAM speed · What uses memory |
+| **STORAGE** | Files that can go · Background disk use · Free space · Drive health · TRIM · Windows on a hard drive |
+| **THERMALS & POWER** | Display on battery · Battery wear · Charging · Sustained heat · Temperatures · PC maker's performance modes |
+| **STARTUP & BOOT** | Boot time · Fast Startup · Preinstalled apps · Startup programs · Unused apps |
+| **NETWORK** | Network adapter power saving · Background downloads · DNS speed · Connection delay · Link speed · Wi-Fi band · Wi-Fi signal |
+| **WINDOWS SETTINGS** | Advertising ID · Window animations · Background apps · Websites see your languages · App launch tracking · Search indexing · Storage Sense · Suggestions and tips · Tailored experiences · Transparency effects |
+| **Cleaner** |  |
+| **WINDOWS** | Crash dumps · Delivery Optimization files · Error reports · System crash dumps · Temp files · Thumbnail and icon caches · Windows temp files · Old Windows Update files · Recycle Bin |
+| **APPS** | Chat app caches · Browser caches · Firefox cache · Spotify cache · Teams cache · Graphics shader caches · Steam shader cache |
+| **DEVELOPER** | cargo registry cache · Go build and module cache · Gradle and Maven build folders · node\_modules · npm cache · NuGet cache · pip cache · Python \_\_pycache\_\_ · Rust target\ · CMake build folders · Gradle and Maven caches · pnpm store · Python virtual environments |
+| **DOWNLOADS** | Old archives · Old installers · Large files |
+| **DUPLICATES** | Files with the same content |
+| **APP LEFTOVERS** | App data without an app · Program folders without an app |
+<!-- end -->
+
+## Limits
+
+- Temperatures come from what Windows offers without a driver. Many PCs offer little.
+- Windows shows boot times only to administrators.
+- Network use per app is an estimate, because Windows does not give the exact number to normal programs.
+- Wi-Fi band and signal need Windows' location permission, a Windows rule for reading Wi-Fi details.
+- The power mode slider has no documented Windows function for programs; Triage uses the one Windows itself uses.
+
+## License
+
+[MIT](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) to add a check.

@@ -1,0 +1,18 @@
+name: Check or cleaner rule request
+description: Something Triage should find or clean
+labels: [check request]
+body:
+  - type: textarea
+    attributes:
+      label: What should Triage look at, and why does it slow a PC down?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Source
+      description: Documentation from Microsoft, the maker or a measurement. Checks without a source are not added.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How can it be fixed, and how can the fix be undone?

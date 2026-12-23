@@ -1,0 +1,24 @@
+//! Triage: an honest, offline PC doctor for Windows, in the terminal.
+
+mod checks;
+mod cleaner;
+mod cli;
+mod core;
+#[cfg(test)]
+mod docs;
+#[cfg(test)]
+mod testutil;
+mod tui;
+mod win;
+
+use std::io::IsTerminal;
+
+include!(concat!(env!("OUT_DIR"), "/personal.rs"));
+
+fn main() {
+    win::shell::harden();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    // Without arguments in a terminal, Triage is a full-screen app.
+    let both = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
+    std::process::exit(if args.is_empty() && both { tui::run() } else { cli::run(&args) });
+}

@@ -1,0 +1,613 @@
+//! Windows on top of a screen: the fix preview, changes and undo, help, export, questions.
+
+use super::app::{App, sentence};
+use super::keys::{Action, FIXED, KEYS};
+use super::ui::{Hit, Ui, bold, fg, width, window, wrap};
+use crate::cleaner::{self, Item, Method};
+use crate::core::changes::State;
+use crate::core::fmt::{count, size};
+use crate::core::model::{Area, Change, Finding, Fix};
+use crate::core::ops;
+use crate::core::report::{self, Secrets};
+use crate::win::{locale, shell};
+use ratatui::crossterm::event::{KeyCode, KeyEvent};
+use ratatui::layout::Rect;
+use ratatui::style::Color;
+
+pub enum Modal {
+    Preview(Preview),
+    /// The selected row.
+    Changes(usize),
+    /// The first line shown.
+    Help(usize),
+    Confirm(Confirm),
+    Info(String, Vec<String>),
+    Export {
+        html: bool,
+        redact: bool,
+    },
+    Welcome,
+}
+
+pub struct Confirm {
+    pub title: String,
+    pub lines: Vec<String>,
+    /// The label of the pink button.
+    pub yes: &'static str,
+    pub then: Then,
+}
+
+pub enum Then {
+    Quit,
+    EndApp(String, Vec<(u32, i64)>),
+    FreeUndo,
+    RemoveAll,
+}
+
+pub enum What {
+    Set { title: String, area: Area, change: Change, note: String },
+    Clean { rule: &'static str, items: Vec<Item> },
+    RestorePoint,
+    Measure,
+}
+
+pub struct Preview {
+    pub title: String,
+    pub rows: Vec<(bool, What)>,
+    pub sel: usize,
+}
+
+impl Preview {
+    pub fn fixes(list: &[Finding], n: usize) -> Self {
+        let mut rows = Vec::new();
+        for f in list {
+            let Fix::OneClick { changes, note, .. } = &f.fix else { continue };
+            for c in changes {
+                rows.push((true, What::Set { title: f.title.clone(), area: f.area, change: c.clone(), note: note.clone() }));
+            }
+        }
+        // Taste settings do not change a benchmark, so only real fixes measure by default.
+        let real = list.iter().any(|f| f.to_fix());
+        if list.iter().any(|f| matches!(&f.fix, Fix::OneClick { changes, .. } if changes.iter().any(|c| c.setting.needs_admin()))) {
+            rows.push((true, What::RestorePoint));
+        }
+        rows.push((real, What::Measure));
+        Preview { title: format!("APPLY {}", count(n as u64, "fix").to_uppercase()), rows, sel: 0 }
+    }
+
+    pub fn clean(cleans: Vec<(&'static str, Vec<Item>)>, quick: bool) -> Self {
+        let rows = cleans.into_iter().map(|(rule, items)| (true, What::Clean { rule, items })).collect();
+        Preview { title: if quick { "QUICK CLEAN" } else { "CLEAN WHAT IS TICKED" }.into(), rows, sel: 0 }
+    }
+
+    fn job(&self) -> (ops::Job, bool) {
+        let (mut job, mut measure) = (ops::Job::default(), false);
+        for (_, w) in self.rows.iter().filter(|r| r.0) {
+            match w {
+                What::Set { title, change, .. } => job.sets.push((title.clone(), change.clone())),
+                What::Clean { rule, items } => job.cleans.push((rule, items.clone())),
+                What::RestorePoint => job.restore_point = true,
+                What::Measure => measure = true,
+            }
+        }
+        (job, measure)
+    }
+
+    fn areas(&self) -> Vec<Area> {
+        let area = |w: &What| match w {
+            What::Set { area, .. } => Some(*area),
+            What::Clean { .. } => Some(Area::Storage),
+            _ => None,
+        };
+        self.rows.iter().filter(|r| r.0).filter_map(|r| area(&r.1)).collect()
+    }
+}
+
+/// The rows of the changes window, newest first.
+fn change_ids(app: &App) -> Vec<u32> {
+    app.log.changes().iter().rev().map(|c| c.0.id).collect()
+}
+
+fn rows(app: &App) -> usize {
+    match &app.modal {
+        Some(Modal::Preview(p)) => p.rows.len(),
+        Some(Modal::Changes(_)) => app.log.changes().len(),
+        Some(Modal::Help(_)) => help_lines(app).len(),
+        Some(Modal::Export { .. }) => 3,
+        _ => 0,
+    }
+}
+
+pub fn scroll(app: &mut App, d: i32) {
+    let last = rows(app).saturating_sub(1) as i32;
+    if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Help(sel)) = &mut app.modal {
+        *sel = (*sel as i32 + d).clamp(0, last.max(0)) as usize;
+    }
+}
+
+pub fn click(app: &mut App, i: usize) {
+    match &mut app.modal {
+        Some(Modal::Preview(p)) => {
+            p.sel = i;
+            p.rows[i].0 ^= true;
+        }
+        Some(Modal::Changes(sel)) => *sel = i,
+        Some(Modal::Export { html, redact }) => match i {
+            2 => *redact = !*redact,
+            _ => *html = i == 0,
+        },
+        _ => {}
+    }
+}
+
+pub fn key(app: &mut App, k: KeyEvent) {
+    let action = app.keys.find(&k);
+    match k.code {
+        KeyCode::Esc | KeyCode::Char('q') => return app.close(),
+        KeyCode::Up | KeyCode::Char('k') => return scroll(app, -1),
+        KeyCode::Down | KeyCode::Char('j') => return scroll(app, 1),
+        KeyCode::PageUp => return scroll(app, -10),
+        KeyCode::PageDown => return scroll(app, 10),
+        _ => {}
+    }
+    match app.modal.as_mut().expect("only called with a window open") {
+        Modal::Preview(p) => match k.code {
+            KeyCode::Char(' ') => {
+                if let Some(r) = p.rows.get_mut(p.sel) {
+                    r.0 = !r.0;
+                }
+            }
+            KeyCode::Enter => {
+                let ((job, measure), areas) = (p.job(), p.areas());
+                if job.sets.is_empty() && job.cleans.is_empty() {
+                    return app.say("Everything is unticked, so there is nothing to do");
+                }
+                app.close();
+                app.will_touch(areas);
+                app.start_apply(job, measure);
+            }
+            _ => {}
+        },
+        Modal::Changes(sel) => {
+            let sel = *sel;
+            let ids = change_ids(app);
+            let Some(id) = ids.get(sel).copied() else { return };
+            let undo = match k.code {
+                KeyCode::Enter | KeyCode::Char(' ') => vec![id],
+                KeyCode::Char('f') => app.log.same_fix(id),
+                KeyCode::Char('s') => app.log.get(id).map(|r| app.log.same_session(&r.session)).unwrap_or_default(),
+                KeyCode::Char('x') => {
+                    let bytes: u64 = ops::waiting(&app.log).iter().map(|w| w.2).sum();
+                    if bytes == 0 {
+                        return app.say("The undo area is empty");
+                    }
+                    return app.open(Modal::Confirm(free_undo(bytes)));
+                }
+                _ => return,
+            };
+            app.close();
+            app.start_undo(undo);
+        }
+        Modal::Confirm(_) => {
+            if k.code == KeyCode::Enter
+                && let Some(Modal::Confirm(c)) = app.modal.take()
+            {
+                app.confirmed(c.then);
+            }
+        }
+        Modal::Export { html, redact } => match k.code {
+            KeyCode::Char(' ') => *redact = !*redact,
+            KeyCode::Left | KeyCode::Right | KeyCode::Tab => *html = !*html,
+            KeyCode::Enter => {
+                let (h, r) = (*html, *redact);
+                app.close();
+                match export(app, h, r) {
+                    Ok(f) => app.say(format!("Saved {f}")),
+                    Err(e) => app.say(e),
+                }
+            }
+            _ => {}
+        },
+        Modal::Help(_) if action == Some(Action::Help) => app.close(),
+        Modal::Help(_) => {}
+        Modal::Info(..) | Modal::Welcome => {
+            if k.code == KeyCode::Enter || k.code == KeyCode::Char(' ') {
+                app.close();
+            }
+        }
+    }
+}
+
+pub fn free_undo(bytes: u64) -> Confirm {
+    Confirm {
+        title: "EMPTY THE UNDO AREA?".into(),
+        lines: vec![format!("This frees {} for good.", size(bytes)), "The cleaned files in it can no longer be restored.".into()],
+        yes: "free the space",
+        then: Then::FreeUndo,
+    }
+}
+
+fn export(app: &App, html: bool, redact: bool) -> Result<String, String> {
+    let s = app.scan.as_ref().ok_or("there is no scan to export")?;
+    let text = if html { report::html(s) } else { report::markdown(s) };
+    let text = if redact { Secrets::real(s).remove(&text) } else { text };
+    let dir = shell::downloads().ok_or("your Downloads folder was not found")?;
+    let t = locale::local(app.clock);
+    let name = format!("triage-report-{}-{:02}-{:02}-{:02}{:02}{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
+    let file = dir.join(name).with_extension(if html { "html" } else { "md" });
+    std::fs::write(&file, text).map_err(|e| format!("Could not save the report: {e}"))?;
+    Ok(file.display().to_string())
+}
+
+/// (key, text), with headings as ("", text).
+fn help_lines(app: &App) -> Vec<(String, String)> {
+    let mut v = vec![(String::new(), "MOVING".to_string())];
+    v.extend(FIXED.iter().map(|(k, d)| (k.to_string(), d.to_string())));
+    for g in ["Everywhere", "Dashboard", "Doctor", "Cleaner"] {
+        v.push((String::new(), g.to_uppercase()));
+        let own = KEYS.iter().filter(|k| k.3 == g);
+        v.extend(own.map(|k| (app.keys.label(k.0).to_string(), if app.details { format!("{} [{}]", k.4, k.1) } else { k.4.to_string() })));
+    }
+    v
+}
+
+/// The size a window wants, before it is fitted to the screen.
+fn wanted(app: &App, m: &Modal) -> (u16, u16) {
+    let lines = |l: &[String], w: u16| l.iter().map(|l| wrap(l, w - 6).len() as u16).sum::<u16>();
+    match m {
+        Modal::Preview(p) => {
+            let groups = headings(p).iter().flatten().count() as u16;
+            let total = p.rows.iter().any(|r| matches!(r.1, What::Clean { .. })) as u16 * 2;
+            (76, p.rows.len() as u16 + groups * 2 + total + 12)
+        }
+        Modal::Changes(_) => (96, app.log.changes().len().clamp(4, 22) as u16 + 7),
+        Modal::Help(_) => (72, help_lines(app).len() as u16 + 4),
+        Modal::Confirm(c) => (62, lines(&c.lines, 62) + 6),
+        Modal::Info(_, l) => (76, lines(l, 76) + 6),
+        Modal::Export { .. } => (62, 13),
+        Modal::Welcome => (76, 23),
+    }
+}
+
+pub fn rect(app: &App, m: &Modal, screen: Rect) -> Rect {
+    let (w, h) = wanted(app, m);
+    let (w, h) = (w.min(screen.width - 4), h.min(screen.height - 4));
+    Rect { x: (screen.width - w) / 2, y: 2 + (screen.height - 3 - h) / 2, width: w, height: h }
+}
+
+/// Which rows start a new group, and what it is called.
+fn headings(p: &Preview) -> Vec<Option<String>> {
+    let name = |w: &What| match w {
+        What::Set { area, .. } => area.title().to_string(),
+        What::Clean { rule, .. } => format!("CLEAN · {}", cleaner::rule(rule).map_or("", |r| r.info().category.title())),
+        What::RestorePoint | What::Measure => "ALSO".into(),
+    };
+    let mut last = String::new();
+    p.rows
+        .iter()
+        .map(|r| {
+            let n = name(&r.1);
+            (n != last).then(|| {
+                last = n.clone();
+                n
+            })
+        })
+        .collect()
+}
+
+pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
+    let t = ui.t();
+    // The dithered shadow falls to the right and below.
+    for p in (Rect { x: r.x + 1, y: r.y + 1, ..r }).intersection(ui.buf.area).positions() {
+        if p.x == r.right() || p.y == r.bottom() {
+            ui.buf[p].set_symbol("▓").set_fg(t.surface).set_bg(t.bg);
+        }
+    }
+    let (title, info) = match m {
+        Modal::Preview(p) => (p.title.as_str(), "nothing changes until you confirm"),
+        Modal::Changes(_) => ("CHANGES & UNDO", "everything Triage ever changed here"),
+        Modal::Help(_) => ("KEYS", ""),
+        Modal::Confirm(c) => (c.title.as_str(), ""),
+        Modal::Info(title, _) => (title.as_str(), ""),
+        Modal::Export { .. } => ("EXPORT THE REPORT", "saved on this PC only"),
+        Modal::Welcome => ("WELCOME TO TRIAGE", "the honest pc doctor"),
+    };
+    let area = ui.panel_in(r, title, info, t.pink, bold(t.bright), t.strip);
+    let body = Rect { x: area.x + 2, width: area.width.saturating_sub(4), ..area };
+    match m {
+        Modal::Preview(p) => preview(ui, p, body),
+        Modal::Changes(sel) => changes(ui, *sel, body),
+        Modal::Help(top) => help(ui, *top, body),
+        Modal::Confirm(c) => {
+            paragraphs(ui, &c.lines, body);
+            let x = ui.button(body.x, body.bottom() - 2, &format!("enter  {}", c.yes), true, Hit::Enter);
+            ui.button(x, body.bottom() - 2, "esc  cancel", false, Hit::Esc);
+        }
+        Modal::Info(_, lines) => {
+            paragraphs(ui, lines, body);
+            ui.button(body.x, body.bottom() - 2, "enter  close", false, Hit::Enter);
+        }
+        Modal::Export { html, redact } => export_form(ui, *html, *redact, body),
+        Modal::Welcome => welcome(ui, body),
+    }
+}
+
+fn paragraphs(ui: &mut Ui, lines: &[String], r: Rect) {
+    for (y, l) in (r.y + 1..).zip(lines.iter().flat_map(|l| wrap(l, r.width))) {
+        if y + 3 > r.bottom() {
+            break;
+        }
+        ui.text(r.x, y, &l, fg(ui.t().text));
+    }
+}
+
+fn preview(ui: &mut Ui, p: &Preview, r: Rect) {
+    let t = ui.t();
+    let heads = headings(p);
+    // Each row with its heading lines above it. Scrolls when the screen is small.
+    let mut lines: Vec<(Option<usize>, Option<&str>)> = Vec::new();
+    for (i, h) in heads.iter().enumerate() {
+        if let Some(h) = h {
+            if i > 0 {
+                lines.push((None, None));
+            }
+            lines.push((None, Some(h)));
+        }
+        lines.push((Some(i), None));
+    }
+    let bytes: u64 = p.job().0.bytes();
+    let cleans = p.rows.iter().any(|x| matches!(x.1, What::Clean { .. }));
+    let note = undo_text(ui.app, p);
+    let note: Vec<String> = note.iter().flat_map(|n| wrap(n, r.width)).collect();
+    let foot = note.len() as u16 + 5 + cleans as u16 * 2;
+    let room = r.height.saturating_sub(foot + 1) as usize;
+    let at = lines.iter().position(|l| l.0 == Some(p.sel)).unwrap_or(0);
+    let top = window(lines.len(), at, room);
+    let mut y = r.y + 1;
+    for (row, head) in lines.iter().skip(top).take(room) {
+        if let Some(h) = head {
+            ui.text(r.x, y, h, bold(t.dim));
+        }
+        if let Some(i) = row {
+            preview_row(ui, p, *i, Rect { y, height: 1, ..r });
+        }
+        y += 1;
+    }
+    if cleans {
+        ui.text(r.x + 4, y, "─".repeat(r.width as usize - 4), fg(t.border));
+        ui.text(r.x + 4, y + 1, "total", fg(t.soft));
+        ui.right(r.right(), y + 1, size(bytes), bold(t.green));
+        y += 2;
+    }
+    y += 1;
+    ui.text(r.x, y, "UNDO", bold(t.dim));
+    for n in &note {
+        y += 1;
+        let c = if n.contains("cannot be undone") { t.pink } else { t.dim };
+        ui.text(r.x, y, n, fg(c));
+    }
+    let y = r.bottom() - 2;
+    let x = ui.button(r.x, y, "enter  APPLY", true, Hit::Enter);
+    let x = ui.button(x, y, "esc  cancel", false, Hit::Esc);
+    ui.text_in(x, y, r.right().saturating_sub(x), "space toggle item", fg(t.dim));
+}
+
+fn preview_row(ui: &mut Ui, p: &Preview, i: usize, r: Rect) {
+    let t = ui.t();
+    let (on, what) = &p.rows[i];
+    let line = Rect { x: r.x - 1, width: r.width + 2, ..r };
+    ui.hit(line, Hit::Item(i));
+    if i == p.sel {
+        ui.tint(line, t.surface);
+        ui.text(r.x, r.y, "▶", fg(t.pink));
+    }
+    let ink = |c: Color| fg(if *on { c } else { t.faint });
+    let (x, y) = (r.x + 4, r.y);
+    let mark = |s| if *on { s } else { "·" };
+    match what {
+        What::Set { change: c, .. } => {
+            ui.text(r.x + 2, y, mark("~"), ink(t.amber));
+            let name = r.width * 2 / 5;
+            ui.text_in(x, y, name, &c.label, ink(t.text));
+            let half = (r.width - name - 8) / 2;
+            let x = ui.text_in(x + name + 1, y, half, &c.old_text, ink(t.pink));
+            let x = ui.text(x, y, " → ", fg(t.dim));
+            ui.text_in(x, y, r.right().saturating_sub(x), &c.new_text, if *on { bold(t.green) } else { fg(t.faint) });
+        }
+        What::Clean { rule, items } => {
+            let Some(info) = cleaner::rule(rule).map(|r| r.info()) else { return };
+            let files: u64 = items.iter().map(|i| i.files).sum();
+            let bytes: u64 = items.iter().map(|i| i.bytes).sum();
+            ui.text(r.x + 2, y, mark("-"), ink(t.pink));
+            ui.text_in(x, y, r.width * 3 / 5 - 8, info.name, ink(t.text));
+            ui.right(r.right() - 20, y, count(files, "file"), fg(t.dim));
+            ui.right(r.right(), y, size(bytes), ink(t.bright));
+        }
+        What::RestorePoint | What::Measure => {
+            ui.text(r.x + 2, y, mark("+"), ink(t.green));
+            let s = if matches!(what, What::Measure) {
+                "Benchmark before and after (about 2 min)"
+            } else {
+                "Create a System Restore point first"
+            };
+            ui.text_in(x, y, r.width - 4, s, ink(t.text));
+        }
+    }
+}
+
+/// How to reverse exactly what is ticked, and the trade-off of the selected row.
+fn undo_text(app: &App, p: &Preview) -> Vec<String> {
+    let (job, _) = p.job();
+    let mut s = String::new();
+    if !job.sets.is_empty() {
+        s += &format!("Settings: one click in Changes ({}). ", app.keys.label(Action::Changes));
+    }
+    let method = |id: &str| cleaner::rule(id).map(|r| (r.info().method, r.info().name));
+    let gone: Vec<_> = job.cleans.iter().filter_map(|c| method(c.0)).filter(|m| m.0 != Method::Move).map(|m| m.1).collect();
+    if job.cleans.len() > gone.len() {
+        let d = app.cfg.cleaner.undo_days;
+        s += &format!("Files: kept in the undo area for {d} days, then removed. The space comes back then, or when you empty it.");
+    }
+    if s.is_empty() && gone.is_empty() {
+        s = "Nothing is ticked.".into();
+    }
+    let mut v = vec![s];
+    if !gone.is_empty() {
+        v.push(format!("{}: cannot be undone.", gone.join(", ")));
+    }
+    if job.needs_admin() {
+        v.push("Windows will ask for administrator approval.".into());
+    }
+    if let Some((_, What::Set { note, .. })) = p.rows.get(p.sel)
+        && !note.is_empty()
+    {
+        v.push(format!("Good to know: {note}"));
+    }
+    v.retain(|l| !l.is_empty());
+    v
+}
+
+fn changes(ui: &mut Ui, sel: usize, r: Rect) {
+    let t = ui.t();
+    let app = ui.app;
+    let list: Vec<_> = app.log.changes().into_iter().rev().collect();
+    let body = Rect { y: r.y + 1, height: r.height.saturating_sub(5), ..r };
+    if list.is_empty() {
+        ui.empty(
+            body,
+            &super::pixel::CHECK,
+            &["Triage has not changed anything on this PC", "Every fix and clean will be listed here, with undo"],
+        );
+    }
+    let top = window(list.len(), sel, body.height as usize);
+    for (i, (rec, state)) in list.iter().enumerate().skip(top).take(body.height as usize) {
+        let y = body.y + (i - top) as u16;
+        let line = Rect { x: r.x - 1, y, width: r.width + 2, height: 1 };
+        ui.hit(line, Hit::Item(i));
+        if i == sel {
+            ui.tint(line, t.surface);
+            ui.text(r.x - 1, y, "▌", fg(t.pink));
+        }
+        let live = *state == State::Active;
+        ui.text(r.x + 1, y, format!("{} {}", locale::day(rec.time), app.time(rec.time)), fg(t.dim));
+        let w = (r.width - 34) / 2;
+        ui.text_in(r.x + 18, y, w, rec.label(), if live { fg(t.text) } else { fg(t.dim) });
+        ui.text_in(r.x + 19 + w, y, w, &rec.detail(), if live { fg(t.green) } else { fg(t.faint) });
+        let word = match state {
+            State::Active => ("can undo", t.soft),
+            State::Undone => ("undone", t.faint),
+            State::Failed => ("did not work", t.pink),
+            State::Final => ("permanent", t.faint),
+        };
+        ui.right(r.right(), y, word.0, fg(word.1));
+    }
+    let waiting: u64 = ops::waiting(&app.log).iter().map(|w| w.2).sum();
+    let y = r.bottom() - 3;
+    if waiting > 0 {
+        ui.text_in(r.x, y, r.width, &format!("{} wait in the undo area. Press x to free the space for good.", size(waiting)), fg(t.dim));
+    }
+    let mut x = r.x;
+    for (k, d) in [("enter", "undo this"), ("f", "undo the whole fix"), ("s", "undo that session"), ("esc", "close")] {
+        if x + width(k) + width(d) + 4 > r.right() {
+            break;
+        }
+        x = ui.key(x, y + 1, k, t.soft) + 1;
+        x = ui.text(x, y + 1, d, fg(t.dim)) + 2;
+    }
+}
+
+fn help(ui: &mut Ui, top: usize, r: Rect) {
+    let t = ui.t();
+    let l = help_lines(ui.app);
+    let room = r.height.saturating_sub(2) as usize;
+    let top = top.min(l.len().saturating_sub(room));
+    for (i, (k, d)) in l.iter().skip(top).take(room).enumerate() {
+        let y = r.y + 1 + i as u16;
+        if k.is_empty() {
+            ui.text(r.x, y, d, bold(t.dim));
+        } else {
+            let x = ui.text(r.x + 1, y, format!(" {k} "), bold(t.ink).bg(t.soft));
+            let x = x.max(r.x + 20);
+            ui.text_in(x, y, r.right().saturating_sub(x), &sentence(d), fg(t.text));
+        }
+    }
+    if l.len() > room {
+        ui.right(r.right(), r.bottom() - 1, "↓ more", fg(t.dim));
+    }
+}
+
+fn export_form(ui: &mut Ui, html: bool, redact: bool, r: Rect) {
+    let t = ui.t();
+    let mut y = r.y + 1;
+    let mark = |on| if on { "■" } else { " " };
+    for (i, (on, s)) in
+        [(html, "HTML page, opens in any browser"), (!html, "Markdown text, for forums and issue pages")].into_iter().enumerate()
+    {
+        ui.hit(Rect { y, height: 1, ..r }, Hit::Item(i));
+        ui.text(r.x, y, format!("({})", mark(on)), fg(if on { t.pink } else { t.dim }));
+        ui.text_in(r.x + 4, y, r.width - 4, s, fg(if on { t.bright } else { t.dim }));
+        y += 1;
+    }
+    y += 1;
+    ui.hit(Rect { y, height: 1, ..r }, Hit::Item(2));
+    ui.text(r.x, y, format!("[{}]", mark(redact)), fg(t.pink));
+    ui.text_in(r.x + 4, y, r.width - 4, "Remove identifying info", fg(t.bright));
+    for l in wrap("Computer name, user name, serial numbers, network name, IP and MAC addresses.", r.width - 4) {
+        y += 1;
+        ui.text(r.x + 4, y, l, fg(t.dim));
+    }
+    ui.text_in(r.x, y + 2, r.width, "The file goes to your Downloads folder.", fg(t.dim));
+    let y = r.bottom() - 2;
+    let x = ui.button(r.x, y, "enter  SAVE", true, Hit::Enter);
+    let x = ui.button(x, y, "esc  cancel", false, Hit::Esc);
+    ui.text_in(x, y, r.right().saturating_sub(x), "←→  space", fg(t.dim));
+}
+
+fn welcome(ui: &mut Ui, r: Rect) {
+    let t = ui.t();
+    let mut y = r.y + 1;
+    let blocks: [(&str, Color, &[&str]); 2] = [
+        (
+            "WHAT IT DOES",
+            t.green,
+            &[
+                "Finds what slows this PC down and explains it in plain words",
+                "Shows every change before it happens, and can undo it",
+                "Measures before and after, so you see what really helped",
+            ],
+        ),
+        (
+            "WHAT IT NEVER DOES",
+            t.pink,
+            &[
+                "No registry cleaning, RAM boosters or other tricks",
+                "Never weakens Windows security, never installs drivers",
+                "Sends nothing anywhere. Runs only while it is open",
+            ],
+        ),
+    ];
+    for (title, c, lines) in blocks {
+        ui.text(r.x, y, title, bold(t.dim));
+        for l in lines {
+            y += 1;
+            ui.text(r.x + 1, y, if c == t.green { "✓" } else { "✗" }, fg(c));
+            ui.text_in(r.x + 4, y, r.width - 4, l, fg(t.text));
+        }
+        y += 2;
+    }
+    ui.text(r.x, y, "THE MAIN KEYS", bold(t.dim));
+    for (k, d) in [
+        ("s", "scan this PC (reads only, changes nothing)"),
+        ("1-8", "switch tabs"),
+        ("arrows", "move, and enter to open"),
+        ("?", "every key"),
+    ] {
+        y += 1;
+        if y + 2 >= r.bottom() {
+            break;
+        }
+        ui.key(r.x + 1, y, k, if k == "s" { t.pink } else { t.soft });
+        ui.text_in(r.x + 12, y, r.width - 12, d, fg(t.text));
+    }
+    ui.button(r.x, r.bottom() - 2, "enter  start", true, Hit::Enter);
+}

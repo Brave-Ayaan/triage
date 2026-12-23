@@ -1,0 +1,36 @@
+  2 TO FIX  ▶ Memory: RAM below its rated speed█                                                  EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
+
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 53 checks ┐
+ │  ▄▄▄                                                                                                    ▄    ▄█    │
+ │  ▄▄█  things worth fixing                                        HEALTH                            ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │  █▄▄  0 problems · 51 checks fine                                ████████████████████░░░░ 84       ██▄▄▄██▄▄▄██    │
+ │                                                                  last week 79  ▲ +5                ████▄▄▄▄████    │
+ │  Display runs at 60 Hz of its 165 Hz: up to 2.8x smoother                                           ▀█▄▄▄▄▄▄█▀     │
+ │  motion                                                                                            █▀██▄██▄██▀█    │
+ │  1 can be fixed with one click (press f), 1 guided.                                                  ▄▄▀▀▀▀▄▄      │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ ┌─ CPU ─────────────────────┐ ┌─ GPU ─────────────────────┐ ┌─ MEMORY ──────────────────┐ ┌─ STORAGE ────────────────┐
+ │      ▄█                   │ │   ██                      │ │   ██                      │ │      ▄█                  │
+ │ █▄ ▄█▀   FINE             │ │   ██     WORTH FIXING     │ │   ██     WORTH FIXING     │ │ █▄ ▄█▀   FINE            │
+ │  ▀█▀                      │ │   ▄▄                      │ │   ▄▄                      │ │  ▀█▀                     │
+ │                           │ │                           │ │                           │ │                          │
+ │ No background CPU hogs.   │ │ Display runs at 60 Hz of  │ ▶ RAM below its rated       │ │ No background disk hogs. │
+ │ No app is slowed down to  │ │ its 165 Hz.               │ │ speed.                    │ │ C: has 312 GB free. SSD  │
+ │ save power. Drivers use…  │ │                           │ │                           │ │ health 98%. TRIM is on…  │
+ │                           │ │                           │ │                           │ │                          │
+ │ 0 to fix                  │ │ 1 to fix · one click      │ │ 1 to fix · guided         │ │ 5.0 GB cleanable         │
+ └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
+ ┌─ THERMALS & POWER ────────┐ ┌─ STARTUP & BOOT ──────────┐ ┌─ NETWORK ─────────────────┐ ┌─ WINDOWS SETTINGS ───────┐
+ │      ▄█                   │ │      ▄█                   │ │      ▄█                   │ │      ▄█                  │
+ │ █▄ ▄█▀   FINE             │ │ █▄ ▄█▀   FINE             │ │ █▄ ▄█▀   FINE             │ │ █▄ ▄█▀   FINE            │
+ │  ▀█▀                      │ │  ▀█▀                      │ │  ▀█▀                      │ │  ▀█▀                     │
+ │                           │ │                           │ │                           │ │                          │
+ │ Battery holds 92% of its  │ │ Boot takes 14.2 s. Fast   │ │ Wi-Fi is never switched   │ │ Window animations: on.   │
+ │ original charge. Charging │ │ Startup: on. No known     │ │ off. Nothing downloads in │ │ Search indexes your own  │
+ │ at 41 W. No sustained…    │ │ preinstalled extras. 6…   │ │ the background (0 B/s in… │ │ folders only (Classic)…  │
+ │                           │ │                           │ │                           │ │                          │
+ │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 7 tips                   │
+ └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
+  arrows  move   enter  open area   f  fix all safe   e  export   s  rescan   t  network   ?  help         triage 0.1.0

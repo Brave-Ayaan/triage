@@ -1,0 +1,24 @@
+  2 TO FIX  ▶ Colours. Your own theme files in the themes folder show up here █
+  1 DASH    2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST   ▌8 SET
+┌─ SETTINGS ────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────┐
+│  LOOK                                          │ │                           │
+│▌  Theme                              ‹ zinc ›  │ │  Theme                    │
+│   Icons                                  auto  │ │  Colours. Your own theme  │
+│   Clock                                    12  │ │  files in the themes      │
+│   Transparent background                  OFF  │ │  folder show up here too  │
+│   Rounded corners                         OFF  │ │                           │
+│   Medi the robot medic                    ON   │ │  THEME                    │
+│   Reduce motion                           OFF  │ │  ████████████████████     │
+│   Splash screen                           OFF  │ │  ████████████████████     │
+│   CRT mode                                OFF  │ │                           │
+│   Screenshot mode                         ON   │ │  undo area  1.8 GB        │
+│   Mouse                                   ON   │ │  protected  0 of your o…  │
+│                                                │ │  network    off, except…  │
+│  SCAN & CLEANER                                │ │  file       config.toml   │
+│   Watch time                       60 seconds  │ │  o  opens it: keys, gam…  │
+│   Keep cleaned files                   7 days  │ │                           │
+│   Developer junk older than           30 days  │ │                           │
+│   Monthly reminder                        OFF  │ │                           │
+│                                                │ │                           │
+└────────────────────────────────────────────────┘ └───────────────────────────┘
+  j/k  move   space  change   o  open the file   ?  help           triage 0.1.0

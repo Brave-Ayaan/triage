@@ -1,0 +1,338 @@
+//! Shared drawing helpers: panels, key caps, meters, graphs, and the areas the mouse can hit.
+
+use super::app::App;
+use super::keys::Action;
+use super::pixel;
+use super::theme::Theme;
+use crate::core::model::Severity;
+use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::Span;
+
+/// What a click or hover on an area means.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Hit {
+    Tab(usize),
+    Do(Action),
+    /// A row of the current screen's list.
+    Row(usize),
+    /// A row in the open window.
+    Item(usize),
+    Enter,
+    Esc,
+    Space,
+}
+
+pub struct Ui<'a> {
+    pub app: &'a App,
+    pub buf: &'a mut Buffer,
+    pub hits: Vec<(Rect, Hit)>,
+    /// When something on screen will next look different.
+    pub wake: Option<u64>,
+}
+
+pub fn fg(c: Color) -> Style {
+    Style::new().fg(c)
+}
+pub fn bold(c: Color) -> Style {
+    Style::new().fg(c).add_modifier(Modifier::BOLD)
+}
+pub fn width(s: &str) -> u16 {
+    Span::raw(s).width() as u16
+}
+
+/// Shortens a text to fit, ending in "…".
+pub fn cut(s: &str, max: u16) -> String {
+    if width(s) <= max {
+        return s.into();
+    }
+    let mut out = String::new();
+    for c in s.chars() {
+        if width(&out) + width(c.encode_utf8(&mut [0; 4])) + 1 > max {
+            break;
+        }
+        out.push(c);
+    }
+    if max > 0 {
+        out = out.trim_end().to_string() + "…";
+    }
+    out
+}
+
+/// Breaks a text into lines at spaces.
+pub fn wrap(s: &str, max: u16) -> Vec<String> {
+    let mut out = vec![String::new()];
+    for word in s.split_whitespace() {
+        let line = out.last_mut().expect("never empty");
+        if line.is_empty() {
+            *line = cut(word, max);
+        } else if width(line) + 1 + width(word) <= max {
+            line.push(' ');
+            line.push_str(word);
+        } else {
+            out.push(cut(word, max));
+        }
+    }
+    out
+}
+
+pub fn inner(r: Rect) -> Rect {
+    Rect { x: r.x + 1, y: r.y + 1, width: r.width.saturating_sub(2), height: r.height.saturating_sub(2) }
+}
+
+/// The part of a list to show so that `sel` is visible.
+pub fn window(len: usize, sel: usize, height: usize) -> usize {
+    if len <= height { 0 } else { sel.saturating_sub(height / 2).min(len - height) }
+}
+
+impl<'a> Ui<'a> {
+    pub fn t(&self) -> &'a Theme {
+        &self.app.theme
+    }
+
+    pub fn wake(&mut self, at: u64) {
+        self.wake = Some(self.wake.map_or(at, |w| w.min(at)));
+    }
+
+    pub fn hit(&mut self, r: Rect, h: Hit) {
+        self.hits.push((r, h));
+    }
+
+    /// Writes text and returns the column after it.
+    pub fn text(&mut self, x: u16, y: u16, s: impl AsRef<str>, st: impl Into<Style>) -> u16 {
+        if y >= self.buf.area.bottom() || x >= self.buf.area.right() {
+            return x;
+        }
+        self.buf.set_string(x, y, s.as_ref(), st);
+        x + width(s.as_ref())
+    }
+    /// Text that must not pass `max` columns.
+    pub fn text_in(&mut self, x: u16, y: u16, max: u16, s: &str, st: impl Into<Style>) -> u16 {
+        self.text(x, y, cut(s, max), st)
+    }
+    /// Text that ends before column `x`.
+    pub fn right(&mut self, x: u16, y: u16, s: impl AsRef<str>, st: impl Into<Style>) {
+        let w = width(s.as_ref());
+        self.text(x.saturating_sub(w), y, s, st);
+    }
+    pub fn center(&mut self, r: Rect, y: u16, s: &str, st: impl Into<Style>) {
+        let s = cut(s, r.width);
+        self.text(r.x + (r.width - width(&s)) / 2, y, s, st);
+    }
+
+    pub fn fill(&mut self, r: Rect, c: Color) {
+        for p in r.intersection(self.buf.area).positions() {
+            self.buf[p].reset();
+            self.buf[p].set_bg(c);
+        }
+    }
+    /// Colours a row's background without touching its text.
+    pub fn tint(&mut self, r: Rect, c: Color) {
+        for p in r.intersection(self.buf.area).positions() {
+            self.buf[p].set_bg(c);
+        }
+    }
+
+    pub fn panel(&mut self, r: Rect, title: &str, info: &str) -> Rect {
+        let t = self.t();
+        self.panel_in(r, title, info, t.border, bold(t.bright), t.panel)
+    }
+
+    pub fn panel_in(&mut self, r: Rect, title: &str, info: &str, border: Color, title_st: Style, fill: Color) -> Rect {
+        let r = r.intersection(self.buf.area);
+        if r.width < 4 || r.height < 2 {
+            return Rect::ZERO;
+        }
+        self.fill(r, fill);
+        let c = if self.app.cfg.look.rounded { ["╭", "╮", "╰", "╯"] } else { ["┌", "┐", "└", "┘"] };
+        let line = "─".repeat(r.width as usize - 2);
+        let (last_x, last_y) = (r.right() - 1, r.bottom() - 1);
+        self.text(r.x, r.y, format!("{}{line}{}", c[0], c[1]), fg(border));
+        self.text(r.x, last_y, format!("{}{line}{}", c[2], c[3]), fg(border));
+        for y in r.y + 1..last_y {
+            self.text(r.x, y, "│", fg(border));
+            self.text(last_x, y, "│", fg(border));
+        }
+        let mut end = r.x + 1;
+        if !title.is_empty() {
+            let s = format!(" {} ", cut(title, r.width.saturating_sub(6)));
+            end = self.text(r.x + 2, r.y, s, title_st);
+        }
+        let s = format!(" {info} ");
+        // Info that does not fit next to the title is left out, never cut.
+        if !info.is_empty() && end + width(&s) + 2 < last_x {
+            self.right(last_x, r.y, s, fg(self.t().dim));
+        }
+        inner(r)
+    }
+
+    pub fn icon(&self, s: Severity) -> (&'static str, Color) {
+        let t = self.t();
+        match s {
+            Severity::Skipped => ("·", t.faint),
+            Severity::Fine => ("✓", t.green),
+            Severity::Info => ("i", t.soft),
+            Severity::Warn => ("!", t.amber),
+            Severity::Problem => ("✗", t.pink),
+        }
+    }
+    pub fn color(&self, s: Severity) -> Color {
+        let t = self.t();
+        match s {
+            Severity::Warn => t.amber,
+            Severity::Problem => t.pink,
+            Severity::Fine => t.green,
+            _ => t.dim,
+        }
+    }
+
+    /// A small solid key label. Returns the column after it.
+    pub fn key(&mut self, x: u16, y: u16, key: &str, bg: Color) -> u16 {
+        let st = bold(self.t().ink).bg(bg);
+        self.text(x, y, format!(" {key} "), st)
+    }
+
+    /// A button: wide key label with a caption.
+    pub fn button(&mut self, x: u16, y: u16, label: &str, main: bool, hit: Hit) -> u16 {
+        let t = self.t();
+        let st = if main { bold(t.ink).bg(t.pink) } else { fg(t.text).bg(t.surface) };
+        let end = self.text(x, y, format!("   {label}   "), st);
+        self.hit(Rect::new(x, y, end - x, 1), hit);
+        end + 3
+    }
+
+    /// A block bar on a dithered track.
+    pub fn bar(&mut self, x: u16, y: u16, w: u16, part: f32, c: Color) {
+        let n = (part.clamp(0.0, 1.0) * w as f32).round() as u16;
+        for i in 0..w {
+            let (s, col) = if i < n { ("█", c) } else { ("░", self.t().border) };
+            self.text(x + i, y, s, fg(col));
+        }
+    }
+
+    /// A progress bar with a dithered leading edge.
+    pub fn progress(&mut self, x: u16, y: u16, w: u16, part: f32, c: Color) {
+        let n = (part.clamp(0.0, 1.0) * w as f32).round() as i32;
+        for i in 0..w as i32 {
+            let (s, col) = match n - i {
+                4.. => ("█", c),
+                3 if n < w as i32 => ("▓", c),
+                2 if n < w as i32 => ("▒", c),
+                1 if n < w as i32 => ("░", c),
+                1..4 => ("█", c),
+                _ => ("·", self.t().border),
+            };
+            self.text(x + i as u16, y, s, fg(col));
+        }
+    }
+
+    /// Six little squares that fill as a value rises.
+    pub fn mini(&mut self, x: u16, y: u16, part: f32) {
+        let t = self.t();
+        let n = if part <= 0.02 { 0 } else { (part * 6.0).ceil().clamp(1.0, 6.0) as usize };
+        let c = match n {
+            0..=1 => t.soft,
+            2..=3 => t.amber,
+            _ => t.pink,
+        };
+        let x = self.text(x, y, "▪".repeat(n), fg(c));
+        self.text(x, y, "·".repeat(6 - n), fg(t.border));
+    }
+
+    /// A stepped graph, newest value at the right. `color` picks each column's ink.
+    /// `future` columns at the right stay empty and dotted.
+    pub fn graph(&mut self, r: Rect, values: &[f32], future: u16, color: &dyn Fn(f32) -> Color) {
+        let t = self.t();
+        let h = r.height * 2;
+        let (top, now) = (r.y * 2, r.width.saturating_sub(future));
+        for x in (0..now).step_by(2) {
+            pixel::dot(self.buf, r.x + x, top + h / 2 - 1, t.surface);
+        }
+        for x in (now + 1..r.width).step_by(2) {
+            pixel::dot(self.buf, r.x + x, top + h - 1, t.surface);
+        }
+        let skip = values.len().saturating_sub(now as usize);
+        let shown = &values[skip..];
+        for (i, v) in shown.iter().enumerate() {
+            let x = r.x + now - shown.len() as u16 + i as u16;
+            let n = ((v / 100.0).clamp(0.0, 1.0) * h as f32).round().max(1.0) as u16;
+            for k in 0..n {
+                pixel::dot(self.buf, x, top + h - 1 - k, color(*v));
+            }
+        }
+    }
+
+    pub fn big(&mut self, x: u16, y: u16, s: &str, c: Color) -> u16 {
+        pixel::big(self.buf, x, y, s, c);
+        x + pixel::big_width(s)
+    }
+    pub fn sprite(&mut self, x: u16, y: u16, rows: &[&str]) {
+        pixel::sprite(self.buf, self.app_theme(), x, y * 2, rows);
+    }
+    fn app_theme(&self) -> &'a Theme {
+        &self.app.theme
+    }
+
+    /// Medi with an optional speech bubble to the left. `x`, `y` is the sprite's top left.
+    pub fn medi(&mut self, x: u16, y: u16, mood: pixel::Mood, say: &[&str]) {
+        if !self.app.show_mascot(self.buf.area) {
+            return;
+        }
+        let (frame, next) = self.app.mascot_frame(mood);
+        next.into_iter().for_each(|n| self.wake(n));
+        self.sprite(x, y, &pixel::medi(mood, frame));
+        let Some(w) = say.iter().map(|s| width(s)).max() else { return };
+        let t = self.t();
+        let (bx, by) = (x.saturating_sub(w + 6), y + 5u16.saturating_sub(say.len() as u16 + 2).min(2));
+        let line = "─".repeat(w as usize + 2);
+        self.text(bx, by, format!("╭{line}╮"), fg(t.faint));
+        for (i, s) in say.iter().enumerate() {
+            self.text(bx, by + 1 + i as u16, format!("│ {} │", " ".repeat(w as usize)), fg(t.faint));
+            self.text(bx + 2, by + 1 + i as u16, s, fg(t.soft));
+        }
+        let end = by + 1 + say.len() as u16;
+        self.text(bx, end, format!("╰{line}╯"), fg(t.faint));
+        self.text(bx + w + 1, end, "┬", fg(t.faint));
+        self.text(bx + w + 1, end + 1, "╰─", fg(t.faint));
+    }
+
+    /// A 2x2-pixel square turning through four frames.
+    pub fn spinner(&mut self, x: u16, y: u16) {
+        let t = self.t();
+        let (f, next) = self.app.frame(super::fx::TICK, 4);
+        next.into_iter().for_each(|n| self.wake(n));
+        for (i, (dx, dy)) in [(0, 0), (1, 0), (1, 1), (0, 1)].into_iter().enumerate() {
+            pixel::dot(self.buf, x + dx, y * 2 + dy, if i == f { t.amber } else { t.faint });
+        }
+    }
+
+    /// Centred text for an empty or loading list.
+    pub fn empty(&mut self, r: Rect, art: &[&str], lines: &[&str]) {
+        let t = self.t();
+        let h = art.len() as u16 / 2 + 1 + lines.len() as u16;
+        let mut y = r.y + r.height.saturating_sub(h) / 2;
+        if r.height > h {
+            let w = art.first().map_or(0, |a| a.len() as u16);
+            self.sprite(r.x + r.width.saturating_sub(w) / 2, y, art);
+            y += art.len() as u16 / 2 + 1;
+        }
+        for (i, l) in lines.iter().enumerate().take(r.height as usize) {
+            self.center(r, y + i as u16, l, fg(if i == 0 { t.soft } else { t.dim }));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cuts_and_wraps() {
+        assert_eq!(cut("Desktop Window Manager", 10), "Desktop W…");
+        assert_eq!(cut("日本語テキスト", 5), "日本…");
+        assert_eq!(wrap("one two three", 7), ["one two", "three"]);
+        assert_eq!(wrap("", 7), [""]);
+        assert_eq!((window(5, 4, 10), window(100, 50, 10), window(100, 99, 10)), (0, 45, 90));
+    }
+}

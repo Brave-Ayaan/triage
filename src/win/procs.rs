@@ -1,0 +1,215 @@
+//! Processes: one system call lists them all, so sampling once a second stays cheap.
+
+use super::{Owned, aligned, unwide, wide};
+use std::collections::HashMap;
+use std::ffi::c_void;
+use windows::Win32::Foundation::*;
+use windows::Win32::Storage::FileSystem::*;
+use windows::Win32::System::Threading::*;
+use windows::Win32::UI::WindowsAndMessaging::*;
+use windows::core::{BOOL, PCWSTR, PWSTR};
+
+/// The documented prefix of SYSTEM_PROCESS_INFORMATION, with the fields Task Manager reads.
+#[repr(C)]
+struct Raw {
+    next: u32,
+    threads: u32,
+    private_ws: i64,
+    hard_faults: u32,
+    _peak_threads: u32,
+    _cycles: u64,
+    created: i64,
+    user: i64,
+    kernel: i64,
+    name_len: u16,
+    _name_max: u16,
+    name: *const u16,
+    _priority: i32,
+    pid: usize,
+    _parent: usize,
+    _handles: u32,
+    session: u32,
+    _key: usize,
+    _sizes: [usize; 2],
+    _faults: u32,
+    _peak_ws: usize,
+    _ws: usize,
+    _pools: [usize; 4],
+    _pagefile: [usize; 3],
+    _ops: [i64; 3],
+    read: i64,
+    write: i64,
+    other: i64,
+}
+
+#[link(name = "ntdll", kind = "raw-dylib")]
+unsafe extern "system" {
+    fn NtQuerySystemInformation(class: u32, buf: *mut c_void, len: u32, ret: *mut u32) -> i32;
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Proc {
+    pub pid: u32,
+    pub name: String,
+    /// Creation time; together with the pid it identifies a process even if the pid is reused.
+    pub created: i64,
+    /// CPU time used so far, in 100 ns units.
+    pub cpu_time: u64,
+    pub mem: u64,
+    pub disk_bytes: u64,
+    pub other_bytes: u64,
+}
+
+pub fn list() -> Vec<Proc> {
+    const PROCESS_INFO: u32 = 5;
+    let mut size = 512 * 1024;
+    // SAFETY: the buffer is aligned and its size is passed; entries are walked only while `next`
+    // stays inside the bytes Windows wrote, and names point into the same buffer.
+    unsafe {
+        loop {
+            let mut buf = aligned(size);
+            let mut got = 0;
+            let r = NtQuerySystemInformation(PROCESS_INFO, buf.as_mut_ptr().cast(), size as u32, &mut got);
+            if r == 0xC000_0004u32 as i32 {
+                size = got as usize + 64 * 1024;
+                continue;
+            }
+            if r != 0 {
+                return Vec::new();
+            }
+            let (mut out, base, mut at) = (Vec::with_capacity(256), buf.as_ptr().cast::<u8>(), 0usize);
+            while at + size_of::<Raw>() <= got as usize {
+                let p = &*base.add(at).cast::<Raw>();
+                let name = if p.name.is_null() {
+                    "Idle".to_string()
+                } else {
+                    String::from_utf16_lossy(std::slice::from_raw_parts(p.name, p.name_len as usize / 2))
+                };
+                if p.pid != 0 {
+                    out.push(Proc {
+                        pid: p.pid as u32,
+                        name,
+                        created: p.created,
+                        cpu_time: (p.user + p.kernel) as u64,
+                        mem: p.private_ws.max(0) as u64,
+                        disk_bytes: (p.read + p.write) as u64,
+                        other_bytes: p.other as u64,
+                    });
+                }
+                if p.next == 0 {
+                    break;
+                }
+                at += p.next as usize;
+            }
+            return out;
+        }
+    }
+}
+
+fn open(pid: u32, access: PROCESS_ACCESS_RIGHTS) -> Option<Owned> {
+    // SAFETY: plain call; the handle is closed by `Owned`.
+    unsafe { OpenProcess(access, false, pid).ok().map(Owned) }
+}
+
+pub fn path(pid: u32) -> Option<String> {
+    let h = open(pid, PROCESS_QUERY_LIMITED_INFORMATION)?;
+    let mut buf = [0u16; 1024];
+    let mut n = buf.len() as u32;
+    // SAFETY: `n` is the buffer length in characters.
+    unsafe { QueryFullProcessImageNameW(h.0, PROCESS_NAME_WIN32, PWSTR(buf.as_mut_ptr()), &mut n).ok()? };
+    Some(unwide(&buf))
+}
+
+/// True when Windows runs the process in efficiency mode (EcoQoS).
+pub fn eco(pid: u32) -> bool {
+    let Some(h) = open(pid, PROCESS_QUERY_LIMITED_INFORMATION) else { return false };
+    let mut s = PROCESS_POWER_THROTTLING_STATE { Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION, ..Default::default() };
+    // SAFETY: `s` matches the requested class and size.
+    unsafe {
+        GetProcessInformation(h.0, ProcessPowerThrottling, (&raw mut s).cast(), size_of_val(&s) as u32).is_ok()
+            && s.StateMask & PROCESS_POWER_THROTTLING_EXECUTION_SPEED != 0
+    }
+}
+
+/// Ends a process, but only if it is still the same one the user saw.
+pub fn end(pid: u32, created: i64) -> Result<(), String> {
+    if !list().iter().any(|p| p.pid == pid && p.created == created) {
+        return Err("it already closed".into());
+    }
+    let h = open(pid, PROCESS_TERMINATE).ok_or("Windows does not allow ending it without admin rights")?;
+    // SAFETY: the handle was opened with terminate rights.
+    unsafe { TerminateProcess(h.0, 1).map_err(|e| e.message()) }
+}
+
+/// (FileDescription, CompanyName) from a program's version info.
+pub fn describe(path: &str) -> (String, String) {
+    let w = wide(path);
+    let p = PCWSTR(w.as_ptr());
+    // SAFETY: the block is sized by GetFileVersionInfoSizeW; VerQueryValueW returns pointers into
+    // it, and every string is copied before the block is dropped.
+    unsafe {
+        let n = GetFileVersionInfoSizeW(p, None);
+        if n == 0 {
+            return Default::default();
+        }
+        let mut buf = aligned(n as usize);
+        if GetFileVersionInfoW(p, None, n, buf.as_mut_ptr().cast()).is_err() {
+            return Default::default();
+        }
+        let query = |what: &str| {
+            let (w, mut out, mut len) = (wide(what), std::ptr::null_mut(), 0u32);
+            VerQueryValueW(buf.as_ptr().cast(), PCWSTR(w.as_ptr()), &mut out, &mut len)
+                .as_bool()
+                .then_some((out, len as usize))
+                .filter(|(p, n)| !p.is_null() && *n > 0)
+        };
+        let Some((t, _)) = query(r"\VarFileInfo\Translation").filter(|(_, n)| *n >= 4) else {
+            return Default::default();
+        };
+        let lang = std::slice::from_raw_parts(t.cast::<u16>(), 2);
+        let get = |k: &str| {
+            query(&format!(r"\StringFileInfo\{:04x}{:04x}\{k}", lang[0], lang[1]))
+                .map(|(p, n)| unwide(std::slice::from_raw_parts(p.cast::<u16>(), n)).trim().to_string())
+                .unwrap_or_default()
+        };
+        (get("FileDescription"), get("CompanyName"))
+    }
+}
+
+/// Titles of visible top-level windows, by process id.
+pub fn window_titles() -> HashMap<u32, String> {
+    unsafe extern "system" fn each(h: HWND, out: LPARAM) -> BOOL {
+        // SAFETY: `out` is the map passed below, alive for the whole enumeration.
+        unsafe {
+            let map = &mut *(out.0 as *mut HashMap<u32, String>);
+            if IsWindowVisible(h).as_bool() {
+                let mut t = [0u16; 128];
+                let (n, mut pid) = (GetWindowTextW(h, &mut t), 0);
+                GetWindowThreadProcessId(h, Some(&mut pid));
+                if n > 0 {
+                    map.entry(pid).or_insert_with(|| unwide(&t));
+                }
+            }
+        }
+        true.into()
+    }
+    let mut map = HashMap::new();
+    // SAFETY: the callback only runs during this call.
+    unsafe {
+        let _ = EnumWindows(Some(each), LPARAM(&raw mut map as isize));
+    }
+    map
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn finds_itself() {
+        let me = std::process::id();
+        let all = super::list();
+        let p = all.iter().find(|p| p.pid == me).expect("own process");
+        assert!(p.mem > 100_000 && p.name.contains("triage"));
+        assert!(super::path(me).unwrap().to_lowercase().contains("triage"));
+        assert!(super::end(me, p.created + 1).is_err(), "a reused pid must not be ended");
+    }
+}

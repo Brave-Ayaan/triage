@@ -1,0 +1,77 @@
+//! Thin wrappers around the Windows API. All `unsafe` code lives in this folder and in
+//! `core::delete` (file handles). Each wrapper returns plain data and never keeps raw pointers.
+
+pub mod battery;
+pub mod disks;
+pub mod display;
+pub mod events;
+pub mod firmware;
+pub mod gpu;
+pub mod gpubench;
+pub mod locale;
+pub mod net;
+pub mod pdh;
+pub mod power;
+pub mod procs;
+pub mod reg;
+pub mod security;
+pub mod services;
+pub mod shell;
+pub mod tasks;
+pub mod wlan;
+
+use windows::Win32::Foundation::{CloseHandle, HANDLE};
+use windows::core::PWSTR;
+
+/// NUL-terminated UTF-16.
+pub fn wide(s: impl AsRef<std::ffi::OsStr>) -> Vec<u16> {
+    use std::os::windows::ffi::OsStrExt;
+    s.as_ref().encode_wide().chain([0]).collect()
+}
+
+/// Reads UTF-16 up to the first NUL.
+pub fn unwide(s: &[u16]) -> String {
+    let n = s.iter().position(|c| *c == 0).unwrap_or(s.len());
+    String::from_utf16_lossy(&s[..n])
+}
+
+/// Copies a NUL-terminated string owned by Windows.
+///
+/// # Safety
+/// `p` must be null or point to a NUL-terminated UTF-16 string.
+pub unsafe fn from_pwstr(p: PWSTR) -> String {
+    if p.is_null() { String::new() } else { unsafe { p.to_string() }.unwrap_or_default() }
+}
+
+/// A buffer aligned for any Windows struct.
+pub fn aligned(bytes: usize) -> Vec<u64> {
+    vec![0; bytes.div_ceil(8)]
+}
+
+/// Closes the handle when dropped.
+pub struct Owned(pub HANDLE);
+impl Drop for Owned {
+    fn drop(&mut self) {
+        // SAFETY: the handle was returned by a successful open call and is closed only here.
+        unsafe {
+            let _ = CloseHandle(self.0);
+        }
+    }
+}
+
+/// 100 ns ticks since 1601 to Unix seconds.
+pub fn filetime_to_unix(ft: u64) -> i64 {
+    (ft / 10_000_000) as i64 - 11_644_473_600
+}
+
+pub fn now() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+}
+
+/// Loads a DLL from System32 only, so a planted file next to the exe is never used.
+pub fn system_dll(name: &str) -> Option<windows::Win32::Foundation::HMODULE> {
+    use windows::Win32::System::LibraryLoader::*;
+    let w = wide(name);
+    // SAFETY: the name is NUL-terminated; the module stays loaded for the whole process.
+    unsafe { LoadLibraryExW(windows::core::PCWSTR(w.as_ptr()), None, LOAD_LIBRARY_SEARCH_SYSTEM32).ok() }
+}

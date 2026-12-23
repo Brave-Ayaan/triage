@@ -1,0 +1,51 @@
+# Performance
+
+Measured on a 2025 gaming laptop (24-core Intel Core Ultra 9, 32 GB DDR5, NVMe SSD, Windows 11), plugged in, with the
+release build (`lto`, one codegen unit, `opt-level = 3`, `panic = "abort"`, stripped).
+
+| What | Goal | Measured |
+|---|---|---|
+| Size of the exe | under 10 MB | 2.7 MB |
+| Start to the first frame, including the terminal | under 150 ms | 47-53 ms |
+| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 7.4-8.2 MB |
+| CPU on the Dashboard, one reading a second | under 1% | 0.02-0.03% of all cores |
+| CPU on a still screen | 0% | not measurable in 15 s |
+| Output to the terminal on the Dashboard | | about 700 bytes a second |
+| Quick scan | | 0.2 s (up to a few seconds the first time) |
+| Full scan | about 2 min | 65-90 s, 60 of them watching |
+| Benchmark | 1-2 min | 40 s |
+
+The first start after a download can take up to a second, while Defender looks at the new file.
+
+Counting DLLs shared with other programs, the working set is about 25 MB. A full scan also loads NVIDIA's own library
+for its throttle reasons. The library does not give its 20 MB back, so after a scan on an NVIDIA PC Triage uses about
+30 MB until it is closed. The Dashboard uses Windows' own sensors to avoid that.
+
+## Drawing
+
+ratatui draws into a buffer and sends only the cells that changed. Time for one whole frame, without the terminal:
+
+| Window | Dashboard | Doctor | Cleaner |
+|---|---|---|---|
+| 80 x 24 | 0.08 ms | 0.09 ms | 0.51 ms |
+| 120 x 36 | 0.19 ms | 0.11 ms | 0.56 ms |
+| 200 x 50 | 0.18 ms | 0.16 ms | 0.59 ms |
+
+An animation tick lasts 83 ms, so drawing takes under 1% of it. Measure it again with
+`cargo test --release frame_time -- --ignored --nocapture`.
+
+## Noise of the benchmark
+
+Five runs in a row with nothing changed. The benchmark calls a difference real only above the limit.
+
+| Part | Largest difference | Limit |
+|---|---|---|
+| CPU single-thread | 0.8% | 2% |
+| CPU multi-thread | 1.4% | 2% |
+| Memory bandwidth | 1.3% | 2% |
+| Memory latency | 4.8% | 6% |
+| Disk read | 11.3% | 15% |
+| Disk write | 2.9% | 15% |
+| Disk random read | 11.0% | 15% |
+| Disk random write | 3.1% | 15% |
+| GPU (light) | 0.8% | 2% |

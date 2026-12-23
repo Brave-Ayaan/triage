@@ -1,0 +1,62 @@
+# Contributing
+
+## Build and test
+
+You need stable Rust on Windows.
+
+```
+cargo build --release
+cargo test
+cargo clippy --all-targets -- -D warnings
+sh fmt.sh --check        # Git Bash. Plain `cargo fmt` misses the check and rule files
+```
+
+Tests use temporary folders and made-up data. They never change the PC they run on. Keep it that way.
+
+`TRIAGE_UPDATE=1 cargo test` rewrites `CHECKS.md`, the list in `README.md` and the pictures in `docs/screens`. Look at
+the difference before you commit it.
+
+## Safety rules
+
+1. A check only reads. A fix is a list of settings with their new values; the engine shows it, writes the old values
+   to the changes log, applies it and undoes it. No check changes anything itself.
+2. Only `src/core/delete.rs` moves or deletes files. It never follows links and refuses system and protected folders.
+3. Every fix can be undone. What cannot be undone says so before it runs and is never ticked for the user.
+4. No drivers, no services, nothing in the background, no telemetry. The network is used only by checks marked
+   `.online()`, and only when the user starts them.
+5. No registry cleaning, no RAM boosters, no weaker security, no "tweaks" without a documented effect.
+6. Administrator rights go through the helper in `src/core/elevate.rs`, which accepts a fixed list of settings.
+
+## Add a check
+
+Add one file, `src/checks/<area>/<id>.rs`. The build finds it by itself. Copy a small one such as
+`src/checks/storage/trim.rs`: an `Info` with plain words and a **source link**, a function from a `Snapshot` to
+findings, and tests with made-up data. A new fact about the PC goes into `src/core/collect.rs`.
+
+## Add a cleaner rule
+
+Add `src/cleaner/<category>/<id>.rs`, for example like `src/cleaner/developer/pip_cache.rs`. Set `safe: true` only when
+the files come back by themselves. The test must show what the rule finds **and what it leaves alone**.
+
+## Private extensions
+
+A `personal/` folder is ignored by git. When `personal/src/mod.rs` exists, the build includes it, and
+`personal/defaults.toml` (it may be empty, but must exist) becomes a settings layer under the user's own file:
+
+```rust
+use crate::cleaner::*;
+
+struct Old;
+inventory::submit!(RuleEntry(&Old));
+static INFO: RuleInfo = RuleInfo {
+    id: "render_cache", category: Category::Apps, name: "Render cache", safe: false,
+    explain: "Old renders.", effect: "Rendered again when needed.", source: "https://example.com",
+    admin: false, method: Method::Move,
+};
+impl CleanRule for Old {
+    fn info(&self) -> &RuleInfo { &INFO }
+    fn find(&self, ctx: &Ctx) -> Vec<Item> { ctx.folders(&ctx.home, &["RenderCache"]) }
+}
+```
+
+Checks (`CheckEntry`) and `ConfigHook`, which adjusts the finished settings, work the same way.

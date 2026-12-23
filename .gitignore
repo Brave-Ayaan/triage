@@ -1,0 +1,12 @@
+/target/
+/personal/
+/.tools/
+
+# editors and OS
+.vscode/
+.idea/
+.zed/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

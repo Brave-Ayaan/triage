@@ -1,0 +1,1078 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="JetBrainsMono Nerd Font Mono, JetBrains Mono, Cascadia Mono, Consolas, monospace" font-size="16.6" xml:space="preserve">
+<pattern id="d0" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#18181B" shape-rendering="crispEdges" d="M0 0h2v2h-2z"/></pattern>
+<pattern id="d1" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#27272A" shape-rendering="crispEdges" d="M0 0h4v2h-4zM2 2h2v2h-2z"/></pattern>
+<path fill="#18181B" shape-rendering="crispEdges" d="M0 0h10v20h-10z"/>
+<path fill="#D6B26E" shape-rendering="crispEdges" d="M10 0h100v20h-100z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M110 0h1090v20h-1090z"/>
+<path fill="#D6B26E" shape-rendering="crispEdges" d="M770 0h10v20h-10z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M0 20h10v20h-10z"/>
+<path fill="#27272A" shape-rendering="crispEdges" d="M10 20h80v20h-80z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M90 20h1110v20h-1110z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 40h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 40h720v20h-720z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 40h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 60h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 60h720v20h-720z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 60h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 80h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 80h720v20h-720z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 80h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M30 90h30v10h-30z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M70 90h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M90 90h10v10h-10z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 100h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 100h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 100h50v20h-50z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M330 100h630v20h-630z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 100h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M30 110h20v10h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M50 100h10v20h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M70 100h10v20h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M80 110h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M90 100h10v20h-10z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 120h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 120h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 120h170v20h-170z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M450 120h510v20h-510z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 120h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M30 120h10v20h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M40 130h20v10h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M90 120h10v20h-10z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 140h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 140h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 140h50v20h-50z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M330 140h630v20h-630z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 140h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 160h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 160h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 160h70v20h-70z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M350 160h610v20h-610z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 160h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 180h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 180h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 180h50v20h-50z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M330 180h630v20h-630z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 180h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M30 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M50 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M70 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M90 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M110 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M130 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M150 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M170 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M190 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M210 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M230 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M970 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M990 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1010 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1030 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1050 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1070 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1090 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1110 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1130 190h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1150 190h10v10h-10z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 200h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 200h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 200h70v20h-70z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M350 200h610v20h-610z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 200h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M90 200h20v20h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M200 200h20v20h-20z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 220h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 220h720v20h-720z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 220h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M30 220h30v20h-30z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M60 230h30v10h-30z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M90 220h30v20h-30z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M120 230h20v10h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M140 220h30v20h-30z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M170 230h30v10h-30z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M200 220h30v20h-30z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M230 230h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M970 230h90v10h-90z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1060 220h20v20h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1080 230h90v10h-90z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 240h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 240h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 240h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 240h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 240h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 260h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 260h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 260h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 260h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 260h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 280h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 280h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 280h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 280h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 280h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 300h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 300h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 300h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 300h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 300h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 320h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 320h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 320h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 320h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 320h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 340h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 340h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 340h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 340h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 340h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 360h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 360h720v20h-720z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 360h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 380h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 380h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 380h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 380h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 380h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 400h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 400h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 400h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 400h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 400h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 420h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 420h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 420h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 420h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 420h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 440h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 440h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 440h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 440h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 440h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 460h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 460h720v20h-720z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 460h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 480h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 480h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 480h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 480h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 480h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 500h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 500h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 500h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 500h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 500h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 520h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 520h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 520h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 520h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 520h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 540h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 540h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 540h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 540h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 540h240v20h-240z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 560h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 560h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 560h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 560h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 560h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1090 570h10v10h-10z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 580h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 580h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 580h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 580h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 580h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1040 590h120v10h-120z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 600h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 600h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 600h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 600h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 600h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1040 600h120v20h-120z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 620h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 620h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 620h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 620h650v20h-650z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 620h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1040 620h40v20h-40z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1080 630h40v10h-40z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1120 620h40v20h-40z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 640h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 640h720v20h-720z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 640h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1050 640h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1060 640h10v20h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1070 650h60v10h-60z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1130 640h10v20h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1140 640h10v10h-10z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 660h240v20h-240z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 660h720v20h-720z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M960 660h240v20h-240z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1040 660h10v20h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1050 660h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1060 660h20v20h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1080 670h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1090 660h20v20h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1110 670h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1120 660h20v20h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1140 660h10v10h-10z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1150 660h10v20h-10z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M0 680h1200v20h-1200z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1060 690h20v10h-20z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1080 680h40v10h-40z"/>
+<path fill="#3F3F46" shape-rendering="crispEdges" d="M1120 690h20v10h-20z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M0 700h10v20h-10z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h50v20h-50z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M60 700h80v20h-80z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M140 700h50v20h-50z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M190 700h1010v20h-1010z"/>
+<path fill="url(#d0)" d="M0 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M960 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1080 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M1180 40h10v20h-10z"/>
+<path fill="url(#d0)" d="M30 60h10v20h-10z"/>
+<path fill="url(#d0)" d="M70 60h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 60h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 60h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 80h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 80h10v20h-10z"/>
+<path fill="url(#d0)" d="M110 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M130 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M150 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M170 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 100h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M970 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M990 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M1010 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M1050 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 100h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 120h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 120h10v20h-10z"/>
+<path fill="url(#d0)" d="M30 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M70 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M90 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M110 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M130 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M150 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M170 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 140h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M970 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M990 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1010 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1050 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1070 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1090 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1110 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1130 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1150 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 140h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 160h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1080 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 160h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 160h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 180h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 180h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 180h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 200h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1080 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 200h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 200h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 220h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 220h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 220h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 240h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 240h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 240h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 240h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 240h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 240h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 240h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 240h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 240h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 240h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 260h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 260h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 280h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 280h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 280h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 280h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 280h10v20h-10z"/>
+<path fill="url(#d0)" d="M30 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M90 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M110 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M130 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M150 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M170 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 300h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M970 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M990 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1010 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1050 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1070 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1090 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1110 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1130 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 300h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 320h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M1080 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 320h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M150 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M170 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 340h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M990 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M1010 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M1050 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M1070 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M1090 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 340h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 360h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M1080 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 360h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M110 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 380h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1050 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1070 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1090 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1110 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1130 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1150 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 380h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 400h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1080 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 400h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 420h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 420h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 420h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 440h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 440h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 460h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 460h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 460h10v20h-10z"/>
+<path fill="url(#d0)" d="M970 460h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 460h10v20h-10z"/>
+<path fill="url(#d0)" d="M1090 460h10v20h-10z"/>
+<path fill="url(#d0)" d="M1130 460h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 460h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 460h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 480h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 480h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 500h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M990 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M1050 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M1070 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M1090 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M1110 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M1130 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M1150 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 500h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 520h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1080 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 520h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 540h10v20h-10z"/>
+<path fill="url(#d0)" d="M130 540h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 540h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 540h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 540h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 540h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 560h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M980 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1060 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1080 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1100 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1120 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M1180 560h10v20h-10z"/>
+<path fill="url(#d0)" d="M30 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M70 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M90 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M110 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M130 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M150 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M170 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 580h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M970 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M990 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M1010 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 580h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 600h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M1180 600h10v20h-10z"/>
+<path fill="url(#d0)" d="M30 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M50 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M70 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M90 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M110 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M130 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M150 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M170 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M210 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 620h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M1010 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 620h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M20 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M40 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M60 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M80 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M100 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M120 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M140 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M160 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M180 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M200 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M220 640h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M1180 640h10v20h-10z"/>
+<path fill="url(#d0)" d="M150 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M170 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M190 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M230 660h10v20h-10z"/>
+<path fill="url(#d1)" d="M960 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M990 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M1010 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M1030 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M1170 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M1190 660h10v20h-10z"/>
+<path fill="url(#d0)" d="M0 680h10v20h-10z"/>
+<path fill="url(#d1)" d="M250 680h720v20h-720z"/>
+<path fill="url(#d0)" d="M980 680h10v20h-10z"/>
+<path fill="url(#d0)" d="M1000 680h10v20h-10z"/>
+<path fill="url(#d0)" d="M1020 680h10v20h-10z"/>
+<path fill="url(#d0)" d="M1040 680h10v20h-10z"/>
+<path fill="url(#d0)" d="M1140 680h10v20h-10z"/>
+<path fill="url(#d0)" d="M1160 680h10v20h-10z"/>
+<path fill="url(#d0)" d="M1180 680h10v20h-10z"/>
+<text x="20" y="15" fill="#0E0E10" textLength="10" font-weight="bold">2</text>
+<text x="40" y="15" fill="#0E0E10" textLength="20" font-weight="bold">TO</text>
+<text x="70" y="15" fill="#0E0E10" textLength="30" font-weight="bold">FIX</text>
+<text x="120" y="15" fill="#D6B26E" textLength="10">▶</text>
+<text x="140" y="15" fill="#E5E7EB" textLength="40">Last</text>
+<text x="190" y="15" fill="#E5E7EB" textLength="40">scan</text>
+<text x="240" y="15" fill="#E5E7EB" textLength="40">2:09</text>
+<text x="290" y="15" fill="#E5E7EB" textLength="20">PM</text>
+<text x="320" y="15" fill="#E5E7EB" textLength="10">·</text>
+<text x="340" y="15" fill="#E5E7EB" textLength="10">2</text>
+<text x="360" y="15" fill="#E5E7EB" textLength="60">things</text>
+<text x="430" y="15" fill="#E5E7EB" textLength="50">worth</text>
+<text x="490" y="15" fill="#E5E7EB" textLength="60">fixing</text>
+<text x="560" y="15" fill="#E5E7EB" textLength="10">·</text>
+<text x="580" y="15" fill="#E5E7EB" textLength="50">press</text>
+<text x="640" y="15" fill="#E5E7EB" textLength="10">2</text>
+<text x="660" y="15" fill="#E5E7EB" textLength="20">to</text>
+<text x="690" y="15" fill="#E5E7EB" textLength="30">see</text>
+<text x="730" y="15" fill="#E5E7EB" textLength="40">them</text>
+<text x="980" y="15" fill="#71717A" textLength="100">EXAMPLE-PC</text>
+<text x="1090" y="15" fill="#71717A" textLength="10">·</text>
+<text x="1110" y="15" fill="#71717A" textLength="40">2:14</text>
+<text x="1160" y="15" fill="#71717A" textLength="20">PM</text>
+<text x="10" y="35" fill="#DF8CA3" textLength="10">▌</text>
+<text x="20" y="35" fill="#DF8CA3" textLength="10" font-weight="bold">1</text>
+<text x="40" y="35" fill="#FAFAFA" textLength="40" font-weight="bold">DASH</text>
+<text x="120" y="35" fill="#52525B" textLength="10">2</text>
+<text x="140" y="35" fill="#71717A" textLength="60">DOCTOR</text>
+<text x="240" y="35" fill="#52525B" textLength="10">3</text>
+<text x="260" y="35" fill="#71717A" textLength="50">CLEAN</text>
+<text x="350" y="35" fill="#52525B" textLength="10">4</text>
+<text x="370" y="35" fill="#71717A" textLength="70">STARTUP</text>
+<text x="480" y="35" fill="#52525B" textLength="10">5</text>
+<text x="500" y="35" fill="#71717A" textLength="80">HARDWARE</text>
+<text x="620" y="35" fill="#52525B" textLength="10">6</text>
+<text x="640" y="35" fill="#71717A" textLength="50">BENCH</text>
+<text x="730" y="35" fill="#52525B" textLength="10">7</text>
+<text x="750" y="35" fill="#71717A" textLength="70">HISTORY</text>
+<text x="860" y="35" fill="#52525B" textLength="10">8</text>
+<text x="880" y="35" fill="#71717A" textLength="80">SETTINGS</text>
+<text x="240" y="55" fill="#DF8CA3" textLength="20">┌─</text>
+<text x="270" y="55" fill="#FAFAFA" textLength="40" font-weight="bold">KEYS</text>
+<text x="320" y="55" fill="#DF8CA3" textLength="640">───────────────────────────────────────────────────────────────┐</text>
+<text x="10" y="75" fill="#3F3F46" textLength="20">┌─</text>
+<text x="40" y="75" fill="#3F3F46" textLength="30">CPU</text>
+<text x="80" y="75" fill="#3F3F46" textLength="160">────────────────</text>
+<text x="240" y="75" fill="#DF8CA3" textLength="10">│</text>
+<text x="950" y="75" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="75" fill="#3F3F46" textLength="10">K</text>
+<text x="990" y="75" fill="#3F3F46" textLength="200">───────────────────┐</text>
+<text x="10" y="95" fill="#3F3F46" textLength="10">│</text>
+<text x="210" y="95" fill="#3F3F46" textLength="30">4.8</text>
+<text x="240" y="95" fill="#DF8CA3" textLength="10">│</text>
+<text x="270" y="95" fill="#71717A" textLength="60" font-weight="bold">MOVING</text>
+<text x="950" y="95" fill="#DF8CA3" textLength="10">│</text>
+<text x="1080" y="95" fill="#3F3F46" textLength="10">R</text>
+<text x="1100" y="95" fill="#3F3F46" textLength="20">12</text>
+<text x="1130" y="95" fill="#3F3F46" textLength="40">MB/s</text>
+<text x="1180" y="95" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="115" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="115" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="115" fill="#0E0E10" textLength="30" font-weight="bold">1-8</text>
+<text x="470" y="115" fill="#E5E7EB" textLength="60">Switch</text>
+<text x="540" y="115" fill="#E5E7EB" textLength="40">tabs</text>
+<text x="950" y="115" fill="#DF8CA3" textLength="10">│</text>
+<text x="1070" y="115" fill="#3F3F46" textLength="10">W</text>
+<text x="1090" y="115" fill="#3F3F46" textLength="30">4.0</text>
+<text x="1130" y="115" fill="#3F3F46" textLength="40">MB/s</text>
+<text x="1180" y="115" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="135" fill="#3F3F46" textLength="10">│</text>
+<text x="110" y="135" fill="#3F3F46" textLength="10">%</text>
+<text x="180" y="135" fill="#3F3F46" textLength="20">24</text>
+<text x="210" y="135" fill="#3F3F46" textLength="30">thr</text>
+<text x="240" y="135" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="135" fill="#0E0E10" textLength="70" font-weight="bold">arrows,</text>
+<text x="370" y="135" fill="#0E0E10" textLength="10" font-weight="bold">h</text>
+<text x="390" y="135" fill="#0E0E10" textLength="10" font-weight="bold">j</text>
+<text x="410" y="135" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
+<text x="430" y="135" fill="#0E0E10" textLength="10" font-weight="bold">l</text>
+<text x="470" y="135" fill="#E5E7EB" textLength="40">Move</text>
+<text x="520" y="135" fill="#E5E7EB" textLength="30">(on</text>
+<text x="560" y="135" fill="#E5E7EB" textLength="30">the</text>
+<text x="600" y="135" fill="#E5E7EB" textLength="100">Dashboard,</text>
+<text x="710" y="135" fill="#E5E7EB" textLength="10">k</text>
+<text x="730" y="135" fill="#E5E7EB" textLength="40">ends</text>
+<text x="780" y="135" fill="#E5E7EB" textLength="20">an</text>
+<text x="810" y="135" fill="#E5E7EB" textLength="40">app)</text>
+<text x="950" y="135" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="135" fill="#3F3F46" textLength="10">%</text>
+<text x="1030" y="135" fill="#3F3F46" textLength="20">C:</text>
+<text x="1060" y="135" fill="#3F3F46" textLength="30">312</text>
+<text x="1100" y="135" fill="#3F3F46" textLength="20">GB</text>
+<text x="1130" y="135" fill="#3F3F46" textLength="40">free</text>
+<text x="1180" y="135" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="155" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="155" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="155" fill="#0E0E10" textLength="30" font-weight="bold">tab</text>
+<text x="470" y="155" fill="#E5E7EB" textLength="60">Switch</text>
+<text x="540" y="155" fill="#E5E7EB" textLength="70">between</text>
+<text x="620" y="155" fill="#E5E7EB" textLength="50">panes</text>
+<text x="950" y="155" fill="#DF8CA3" textLength="10">│</text>
+<text x="1180" y="155" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="175" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="175" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="175" fill="#0E0E10" textLength="50" font-weight="bold">enter</text>
+<text x="470" y="175" fill="#E5E7EB" textLength="40">Open</text>
+<text x="950" y="175" fill="#DF8CA3" textLength="10">│</text>
+<text x="1180" y="175" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="195" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="195" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="195" fill="#0E0E10" textLength="30" font-weight="bold">esc</text>
+<text x="470" y="195" fill="#E5E7EB" textLength="50">Back,</text>
+<text x="530" y="195" fill="#E5E7EB" textLength="20">or</text>
+<text x="560" y="195" fill="#E5E7EB" textLength="60">cancel</text>
+<text x="950" y="195" fill="#DF8CA3" textLength="10">│</text>
+<text x="1180" y="195" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="215" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="215" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="215" fill="#0E0E10" textLength="50" font-weight="bold">space</text>
+<text x="470" y="215" fill="#E5E7EB" textLength="50">Tick,</text>
+<text x="530" y="215" fill="#E5E7EB" textLength="60">switch</text>
+<text x="600" y="215" fill="#E5E7EB" textLength="20">or</text>
+<text x="630" y="215" fill="#E5E7EB" textLength="50">pause</text>
+<text x="950" y="215" fill="#DF8CA3" textLength="10">│</text>
+<text x="1180" y="215" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="235" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="235" fill="#DF8CA3" textLength="10">│</text>
+<text x="270" y="235" fill="#71717A" textLength="100" font-weight="bold">EVERYWHERE</text>
+<text x="950" y="235" fill="#DF8CA3" textLength="10">│</text>
+<text x="1180" y="235" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="255" fill="#3F3F46" textLength="10">│</text>
+<text x="90" y="255" fill="#3F3F46" textLength="70">Example</text>
+<text x="170" y="255" fill="#3F3F46" textLength="40">Core</text>
+<text x="220" y="255" fill="#3F3F46" textLength="10">9</text>
+<text x="240" y="255" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="255" fill="#0E0E10" textLength="10" font-weight="bold">b</text>
+<text x="470" y="255" fill="#E5E7EB" textLength="30">Run</text>
+<text x="510" y="255" fill="#E5E7EB" textLength="30">the</text>
+<text x="550" y="255" fill="#E5E7EB" textLength="90">benchmark</text>
+<text x="950" y="255" fill="#DF8CA3" textLength="10">│</text>
+<text x="1000" y="255" fill="#3F3F46" textLength="40">NVMe</text>
+<text x="1050" y="255" fill="#3F3F46" textLength="10">·</text>
+<text x="1070" y="255" fill="#3F3F46" textLength="60">health</text>
+<text x="1140" y="255" fill="#3F3F46" textLength="30">98%</text>
+<text x="1180" y="255" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="275" fill="#3F3F46" textLength="230">└──────────────────────</text>
+<text x="240" y="275" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="275" fill="#0E0E10" textLength="10" font-weight="bold">u</text>
+<text x="470" y="275" fill="#E5E7EB" textLength="40">Undo</text>
+<text x="520" y="275" fill="#E5E7EB" textLength="30">the</text>
+<text x="560" y="275" fill="#E5E7EB" textLength="40">last</text>
+<text x="610" y="275" fill="#E5E7EB" textLength="60">change</text>
+<text x="950" y="275" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="275" fill="#3F3F46" textLength="220">─────────────────────┘</text>
+<text x="10" y="295" fill="#3F3F46" textLength="20">┌─</text>
+<text x="40" y="295" fill="#3F3F46" textLength="40">APPS</text>
+<text x="90" y="295" fill="#3F3F46" textLength="10">&amp;</text>
+<text x="110" y="295" fill="#3F3F46" textLength="90">PROCESSES</text>
+<text x="210" y="295" fill="#3F3F46" textLength="30">───</text>
+<text x="240" y="295" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="295" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
+<text x="470" y="295" fill="#E5E7EB" textLength="70">Changes</text>
+<text x="550" y="295" fill="#E5E7EB" textLength="30">and</text>
+<text x="590" y="295" fill="#E5E7EB" textLength="40">undo</text>
+<text x="950" y="295" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="295" fill="#3F3F46" textLength="220">─────────────────────┐</text>
+<text x="10" y="315" fill="#3F3F46" textLength="10">│</text>
+<text x="50" y="315" fill="#3F3F46" textLength="30">APP</text>
+<text x="240" y="315" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="315" fill="#0E0E10" textLength="10" font-weight="bold">/</text>
+<text x="470" y="315" fill="#E5E7EB" textLength="60">Filter</text>
+<text x="540" y="315" fill="#E5E7EB" textLength="30">the</text>
+<text x="580" y="315" fill="#E5E7EB" textLength="40">list</text>
+<text x="950" y="315" fill="#DF8CA3" textLength="10">│</text>
+<text x="1120" y="315" fill="#3F3F46" textLength="10">2</text>
+<text x="1140" y="315" fill="#3F3F46" textLength="30">min</text>
+<text x="1180" y="315" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="335" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="335" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="335" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="470" y="335" fill="#E5E7EB" textLength="30">All</text>
+<text x="510" y="335" fill="#E5E7EB" textLength="40">keys</text>
+<text x="950" y="335" fill="#DF8CA3" textLength="10">│</text>
+<text x="1140" y="335" fill="#3F3F46" textLength="10">5</text>
+<text x="1160" y="335" fill="#3F3F46" textLength="10">s</text>
+<text x="1180" y="335" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="355" fill="#3F3F46" textLength="30">│▶▸</text>
+<text x="70" y="355" fill="#3F3F46" textLength="70">Browser</text>
+<text x="240" y="355" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="355" fill="#0E0E10" textLength="10" font-weight="bold">q</text>
+<text x="470" y="355" fill="#E5E7EB" textLength="40">Quit</text>
+<text x="950" y="355" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="355" fill="#3F3F46" textLength="10">n</text>
+<text x="1100" y="355" fill="#3F3F46" textLength="40">33.6</text>
+<text x="1150" y="355" fill="#3F3F46" textLength="20">GB</text>
+<text x="1180" y="355" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="375" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="375" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="375" fill="#3F3F46" textLength="60">Memory</text>
+<text x="140" y="375" fill="#3F3F46" textLength="100">compressio</text>
+<text x="240" y="375" fill="#DF8CA3" textLength="10">│</text>
+<text x="270" y="375" fill="#71717A" textLength="90" font-weight="bold">DASHBOARD</text>
+<text x="950" y="375" fill="#DF8CA3" textLength="10">│</text>
+<text x="1120" y="375" fill="#3F3F46" textLength="10">1</text>
+<text x="1140" y="375" fill="#3F3F46" textLength="30">min</text>
+<text x="1180" y="375" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="395" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="395" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="395" fill="#3F3F46" textLength="40">Code</text>
+<text x="120" y="395" fill="#3F3F46" textLength="60">Editor</text>
+<text x="240" y="395" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="395" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
+<text x="470" y="395" fill="#E5E7EB" textLength="30">End</text>
+<text x="510" y="395" fill="#E5E7EB" textLength="30">the</text>
+<text x="550" y="395" fill="#E5E7EB" textLength="80">selected</text>
+<text x="640" y="395" fill="#E5E7EB" textLength="30">app</text>
+<text x="950" y="395" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="395" fill="#3F3F46" textLength="60">change</text>
+<text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="415" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="415" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="415" fill="#3F3F46" textLength="40">Chat</text>
+<text x="240" y="415" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="415" fill="#0E0E10" textLength="10" font-weight="bold">i</text>
+<text x="470" y="415" fill="#E5E7EB" textLength="40">What</text>
+<text x="520" y="415" fill="#E5E7EB" textLength="20">is</text>
+<text x="550" y="415" fill="#E5E7EB" textLength="50">this?</text>
+<text x="950" y="415" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="415" fill="#3F3F46" textLength="30">ort</text>
+<text x="1180" y="415" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="435" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="435" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="435" fill="#3F3F46" textLength="90">Microsoft</text>
+<text x="170" y="435" fill="#3F3F46" textLength="70">Defende</text>
+<text x="240" y="435" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="435" fill="#0E0E10" textLength="10" font-weight="bold">&lt;</text>
+<text x="470" y="435" fill="#E5E7EB" textLength="40">Sort</text>
+<text x="520" y="435" fill="#E5E7EB" textLength="20">by</text>
+<text x="550" y="435" fill="#E5E7EB" textLength="30">the</text>
+<text x="590" y="435" fill="#E5E7EB" textLength="60">column</text>
+<text x="660" y="435" fill="#E5E7EB" textLength="20">to</text>
+<text x="690" y="435" fill="#E5E7EB" textLength="30">the</text>
+<text x="730" y="435" fill="#E5E7EB" textLength="40">left</text>
+<text x="950" y="435" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="435" fill="#3F3F46" textLength="220">─────────────────────┘</text>
+<text x="10" y="455" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="455" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="455" fill="#3F3F46" textLength="80">Terminal</text>
+<text x="240" y="455" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="455" fill="#0E0E10" textLength="10" font-weight="bold">></text>
+<text x="470" y="455" fill="#E5E7EB" textLength="40">Sort</text>
+<text x="520" y="455" fill="#E5E7EB" textLength="20">by</text>
+<text x="550" y="455" fill="#E5E7EB" textLength="30">the</text>
+<text x="590" y="455" fill="#E5E7EB" textLength="60">column</text>
+<text x="660" y="455" fill="#E5E7EB" textLength="20">to</text>
+<text x="690" y="455" fill="#E5E7EB" textLength="30">the</text>
+<text x="730" y="455" fill="#E5E7EB" textLength="50">right</text>
+<text x="950" y="455" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="455" fill="#3F3F46" textLength="120">────────────</text>
+<text x="1100" y="455" fill="#3F3F46" textLength="40">2:09</text>
+<text x="1150" y="455" fill="#3F3F46" textLength="20">PM</text>
+<text x="1180" y="455" fill="#3F3F46" textLength="10">┐</text>
+<text x="10" y="475" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="475" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="475" fill="#3F3F46" textLength="70">Desktop</text>
+<text x="150" y="475" fill="#3F3F46" textLength="60">Window</text>
+<text x="220" y="475" fill="#3F3F46" textLength="20">Ma</text>
+<text x="240" y="475" fill="#DF8CA3" textLength="10">│</text>
+<text x="270" y="475" fill="#71717A" textLength="60" font-weight="bold">DOCTOR</text>
+<text x="950" y="475" fill="#DF8CA3" textLength="10">│</text>
+<text x="980" y="475" fill="#3F3F46" textLength="20">at</text>
+<text x="1010" y="475" fill="#3F3F46" textLength="20">60</text>
+<text x="1040" y="475" fill="#3F3F46" textLength="20">Hz</text>
+<text x="1070" y="475" fill="#3F3F46" textLength="20">of</text>
+<text x="1100" y="475" fill="#3F3F46" textLength="30">its</text>
+<text x="1140" y="475" fill="#3F3F46" textLength="30">16…</text>
+<text x="1180" y="475" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="495" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="495" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="495" fill="#3F3F46" textLength="70">Windows</text>
+<text x="150" y="495" fill="#3F3F46" textLength="80">Explorer</text>
+<text x="240" y="495" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="495" fill="#0E0E10" textLength="10" font-weight="bold">s</text>
+<text x="470" y="495" fill="#E5E7EB" textLength="40">Full</text>
+<text x="520" y="495" fill="#E5E7EB" textLength="40">scan</text>
+<text x="950" y="495" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="495" fill="#3F3F46" textLength="10">s</text>
+<text x="990" y="495" fill="#3F3F46" textLength="50">rated</text>
+<text x="1050" y="495" fill="#3F3F46" textLength="50">speed</text>
+<text x="1180" y="495" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="515" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="515" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="515" fill="#3F3F46" textLength="50">Cloud</text>
+<text x="130" y="515" fill="#3F3F46" textLength="50">Drive</text>
+<text x="240" y="515" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="515" fill="#0E0E10" textLength="10" font-weight="bold">S</text>
+<text x="470" y="515" fill="#E5E7EB" textLength="50">Quick</text>
+<text x="530" y="515" fill="#E5E7EB" textLength="50">scan,</text>
+<text x="590" y="515" fill="#E5E7EB" textLength="70">without</text>
+<text x="670" y="515" fill="#E5E7EB" textLength="30">the</text>
+<text x="710" y="515" fill="#E5E7EB" textLength="90">60-second</text>
+<text x="810" y="515" fill="#E5E7EB" textLength="50">watch</text>
+<text x="950" y="515" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="515" fill="#3F3F46" textLength="20">ok</text>
+<text x="1000" y="515" fill="#3F3F46" textLength="40">fine</text>
+<text x="1180" y="515" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="535" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="535" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="535" fill="#3F3F46" textLength="50">Music</text>
+<text x="240" y="535" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="535" fill="#0E0E10" textLength="10" font-weight="bold">f</text>
+<text x="470" y="535" fill="#E5E7EB" textLength="30">Fix</text>
+<text x="510" y="535" fill="#E5E7EB" textLength="30">the</text>
+<text x="550" y="535" fill="#E5E7EB" textLength="80">selected</text>
+<text x="640" y="535" fill="#E5E7EB" textLength="80">finding,</text>
+<text x="730" y="535" fill="#E5E7EB" textLength="20">or</text>
+<text x="760" y="535" fill="#E5E7EB" textLength="30">all</text>
+<text x="800" y="535" fill="#E5E7EB" textLength="40">safe</text>
+<text x="850" y="535" fill="#E5E7EB" textLength="40">ones</text>
+<text x="950" y="535" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="535" fill="#3F3F46" textLength="30">tor</text>
+<text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="555" fill="#3F3F46" textLength="10">▸</text>
+<text x="70" y="555" fill="#3F3F46" textLength="60">Search</text>
+<text x="140" y="555" fill="#3F3F46" textLength="70">Indexer</text>
+<text x="240" y="555" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="555" fill="#0E0E10" textLength="10" font-weight="bold">t</text>
+<text x="470" y="555" fill="#E5E7EB" textLength="30">Run</text>
+<text x="510" y="555" fill="#E5E7EB" textLength="30">the</text>
+<text x="550" y="555" fill="#E5E7EB" textLength="80">[online]</text>
+<text x="640" y="555" fill="#E5E7EB" textLength="70">network</text>
+<text x="720" y="555" fill="#E5E7EB" textLength="60">checks</text>
+<text x="950" y="555" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="555" fill="#3F3F46" textLength="220">─────────────────────┘</text>
+<text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="575" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="575" fill="#0E0E10" textLength="10" font-weight="bold">A</text>
+<text x="470" y="575" fill="#E5E7EB" textLength="50">Rerun</text>
+<text x="530" y="575" fill="#E5E7EB" textLength="60">checks</text>
+<text x="600" y="575" fill="#E5E7EB" textLength="40">that</text>
+<text x="650" y="575" fill="#E5E7EB" textLength="40">need</text>
+<text x="700" y="575" fill="#E5E7EB" textLength="130">administrator</text>
+<text x="840" y="575" fill="#E5E7EB" textLength="60">rights</text>
+<text x="950" y="575" fill="#DF8CA3" textLength="10">│</text>
+<text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="595" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="595" fill="#0E0E10" textLength="10" font-weight="bold">o</text>
+<text x="470" y="595" fill="#E5E7EB" textLength="40">Open</text>
+<text x="520" y="595" fill="#E5E7EB" textLength="30">the</text>
+<text x="560" y="595" fill="#E5E7EB" textLength="40">link</text>
+<text x="610" y="595" fill="#E5E7EB" textLength="20">of</text>
+<text x="640" y="595" fill="#E5E7EB" textLength="10">a</text>
+<text x="660" y="595" fill="#E5E7EB" textLength="70">finding</text>
+<text x="950" y="595" fill="#DF8CA3" textLength="10">│</text>
+<text x="10" y="615" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="615" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="615" fill="#0E0E10" textLength="10" font-weight="bold">d</text>
+<text x="470" y="615" fill="#E5E7EB" textLength="40">Show</text>
+<text x="520" y="615" fill="#E5E7EB" textLength="20">or</text>
+<text x="550" y="615" fill="#E5E7EB" textLength="40">hide</text>
+<text x="600" y="615" fill="#E5E7EB" textLength="90">technical</text>
+<text x="700" y="615" fill="#E5E7EB" textLength="70">details</text>
+<text x="950" y="615" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="615" fill="#3F3F46" textLength="30">──╮</text>
+<text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="635" fill="#DF8CA3" textLength="10">│</text>
+<text x="290" y="635" fill="#0E0E10" textLength="10" font-weight="bold">e</text>
+<text x="470" y="635" fill="#E5E7EB" textLength="60">Export</text>
+<text x="540" y="635" fill="#E5E7EB" textLength="30">the</text>
+<text x="580" y="635" fill="#E5E7EB" textLength="60">report</text>
+<text x="950" y="635" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="635" fill="#3F3F46" textLength="10">s</text>
+<text x="990" y="635" fill="#3F3F46" textLength="10">│</text>
+<text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
+<text x="240" y="655" fill="#DF8CA3" textLength="10">│</text>
+<text x="870" y="655" fill="#71717A" textLength="10">↓</text>
+<text x="890" y="655" fill="#71717A" textLength="40">more</text>
+<text x="950" y="655" fill="#DF8CA3" textLength="10">│</text>
+<text x="970" y="655" fill="#3F3F46" textLength="30">┬─╯</text>
+<text x="10" y="675" fill="#3F3F46" textLength="10">│</text>
+<text x="30" y="675" fill="#3F3F46" textLength="50">enter</text>
+<text x="90" y="675" fill="#3F3F46" textLength="60">expand</text>
+<text x="180" y="675" fill="#3F3F46" textLength="10">k</text>
+<text x="200" y="675" fill="#3F3F46" textLength="30">end</text>
+<text x="240" y="675" fill="#DF8CA3" textLength="720">└──────────────────────────────────────────────────────────────────────┘</text>
+<text x="970" y="675" fill="#3F3F46" textLength="20">╰─</text>
+<text x="10" y="695" fill="#3F3F46" textLength="240">└───────────────────────</text>
+<text x="20" y="715" fill="#0E0E10" textLength="30" font-weight="bold">esc</text>
+<text x="70" y="715" fill="#71717A" textLength="50">close</text>
+<text x="150" y="715" fill="#0E0E10" textLength="30" font-weight="bold">j/k</text>
+<text x="200" y="715" fill="#71717A" textLength="40">move</text>
+<text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
+<text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
+</svg>

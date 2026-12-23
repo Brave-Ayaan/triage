@@ -1,0 +1,24 @@
+  2 TO FIX  ▶ Chat adds 1.4 s to every boot · press space to turn it off (undo█
+  1 DASH    2 DOC    3 CLEAN   ▌4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+┌─ LAST BOOT ──────────────────────────── today 8:41 AM · from boot event logs ┐
+│ 14.2 s to a usable desktop  ▼ 2.3 s vs Nov 23                                │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ STARTS WITH WINDOWS ───────────────────────────── 6 on · 2 off · adds 5.0 s ┐
+│      APP                        WHERE                 BOOT COST              │
+│▌ ON  Chat                       Run key (you)         ▄▄▄▄▄▄▄▄▄▄  1.4 s      │
+│  ON  Game Store                 Run key (you)         ▄▄▄▄▄▄▄▄··  1.1 s      │
+│  ON  Cloud Drive                Run key (you)         ▄▄▄▄▄▄····  0.9 s      │
+│  ON  Laptop Control             packaged app task     ▄▄▄▄▄▄····  0.8 s      │
+│  ON  Graphics App               service               ▄▄▄▄······  0.6 s      │
+│  ON  Music                      Startup folder        ▄·········  0.2 s      │
+│  OFF Meetings                   packaged app task     ··········  off        │
+│  OFF PDF Updater                scheduled task        ··········  off        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│  Turning an item off never uninstalls it. Every switch can be undone (U).    │
+└──────────────────────────────────────────────────────────────────────────────┘
+  j/k  move   space  on/off   enter  details   u  undo   ?  help   triage 0.1.0

@@ -1,0 +1,943 @@
+# Checks and cleaner rules
+
+This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.
+
+**55 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
+old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
+
+## Health score
+
+100, minus 15 for every problem and 8 for everything worth fixing, never below 0. Tips do not count.
+
+## CPU
+
+### Background CPU hogs
+
+`background_hogs` · full scan only
+
+Programs without a window that kept the processor busy during the watch.
+
+- **Why it matters:** Work you did not ask for takes processor time from what you are doing, and costs battery and fan noise.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-server/administration/performance-tuning/>
+
+### Efficiency mode
+
+`efficiency_mode` · full scan only
+
+Programs Windows runs in efficiency mode (slower, on the small cores).
+
+- **Why it matters:** It saves power for background work, but makes a program you care about slow.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows/win32/procthread/quality-of-service>
+
+### Driver interrupts
+
+`interrupts` · full scan only
+
+How much processor time goes to hardware interrupts and drivers.
+
+- **Why it matters:** A misbehaving driver interrupts everything else, which shows up as stutter and crackling sound.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/test/wpt/cpu-analysis>
+
+### Pending restart
+
+`pending_update`
+
+Whether Windows waits for a restart to finish an update.
+
+- **Why it matters:** Half-installed updates keep retrying in the background, and long uptimes let small leaks add up.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows/deployment/update/how-windows-update-works>
+
+### Power plan and mode
+
+`power_mode`
+
+The Windows power plan and power mode for the current power source.
+
+- **Why it matters:** A power-saving mode keeps the processor at low clock speeds, even when the PC is plugged in.
+- **Fix and undo:** One click: switches to Balanced. Undo puts the old plan or mode back.
+- **Source:** <https://support.microsoft.com/windows/change-the-power-mode-for-your-windows-pc-c2aff038-22c9-f46d-5ca0-78696fdf2de8>
+
+### CPU throttling
+
+`throttling` · full scan only
+
+Whether the processor was held below its normal speed while it was working.
+
+- **Why it matters:** A chip that is too hot or short of power slows itself down, so heavy work takes longer.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/static-configuration-options-for-the-performance-state-engine>
+
+## GPU
+
+### Graphics card per app
+
+`app_preference`
+
+Which graphics chip demanding programs use, on PCs that have two.
+
+- **Why it matters:** A game on the small built-in graphics runs many times slower than on the dedicated card.
+- **Fix and undo:** One click: tells Windows to use the high-performance card for the program. Undo restores the old choice.
+- **Source:** <https://support.microsoft.com/windows/system-display-settings-in-windows-37f0e05e-98a9-474c-317a-e85422daa8bb>
+
+### Background graphics use
+
+`background_gpu` · full scan only
+
+Programs without a window that used the graphics card during the watch: overlays, wallpapers, recorders.
+
+- **Why it matters:** They take graphics power from games and keep a laptop's dedicated card awake.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/>
+
+### Graphics driver age
+
+`driver_age`
+
+How old each graphics driver is.
+
+- **Why it matters:** New drivers fix crashes and often make new games faster. Old ones are rarely a problem for everything else.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/drivers/dashboard/understanding-windows-update-automatic-and-optional-rules-for-driver-distribution>
+
+### Background game recording
+
+`game_dvr`
+
+Whether Windows keeps recording your games in the background, so you can save the last minutes.
+
+- **Why it matters:** Constant recording costs graphics power and writes to the drive all the time.
+- **Fix and undo:** One click: turns background recording off. Undo turns it on again.
+- **Source:** <https://support.microsoft.com/windows/record-game-clips-on-your-windows-device-2f477001-54d4-1276-9144-b0416a307f3c>
+
+### Game Mode
+
+`game_mode`
+
+Windows gives the game in front priority and holds back updates while you play.
+
+- **Why it matters:** With it off, background work can cause stutter during games.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://support.microsoft.com/windows/use-game-mode-while-gaming-on-your-windows-device-95b7b0f7-f7f9-0c70-8dbe-3dc64cb41aa7>
+
+### GPU scheduling
+
+`gpu_scheduling`
+
+Hardware-accelerated GPU scheduling, a Windows option that lets the card manage its own memory.
+
+- **Why it matters:** It can lower delay a little and is required for frame generation. Some older drivers are more stable without it.
+- **Fix and undo:** One click, optional. Needs admin and a restart. Undo restores the old value.
+- **Source:** <https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/>
+
+### Display refresh rate
+
+`refresh_rate`
+
+Whether each display runs at the highest refresh rate it supports.
+
+- **Why it matters:** At 60 Hz a fast display redraws less than half as often as it could, so motion and scrolling look less smooth.
+- **Fix and undo:** One click: switches to the highest rate at the current resolution. Undo switches back.
+- **Source:** <https://support.microsoft.com/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a>
+
+### Graphics throttling
+
+`throttle_reasons` · full scan only
+
+Why an NVIDIA card held its speed back while it was working, as reported by its driver.
+
+- **Why it matters:** Heat or a weak power supply makes the card run slower than it can.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://docs.nvidia.com/deploy/nvml-api/group__nvmlClocksEventReasons.html>
+
+## MEMORY
+
+### Why RAM boosters don't help
+
+`boosters`
+
+Apps that promise to "free" memory push programs' data out to the drive.
+
+- **Why it matters:** The number looks better for a moment, then everything has to be read back, so the PC gets slower. Windows already uses free memory as a cache and gives it back the instant a program needs it.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows/win32/memory/working-set>
+
+### Dual channel
+
+`dual_channel`
+
+Whether the memory sticks work as a pair.
+
+- **Why it matters:** Two sticks move twice as much data at once as one. It matters most with built-in graphics.
+- **Fix and undo:** Guided: add or move a memory stick.
+- **Source:** <https://learn.microsoft.com/windows/win32/cimwin32prov/win32-physicalmemory>
+
+### Memory growth
+
+`growth` · full scan only
+
+Programs whose memory kept growing during the watch.
+
+- **Why it matters:** A program that never gives memory back (a leak) fills it up over hours, until everything slows down.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows/win32/win7appqual/preventing-memory-leaks-in-windows-applications>
+
+### Page file
+
+`page_file`
+
+The file Windows uses when memory is full: whether it exists, and which drive it is on.
+
+- **Why it matters:** Without one, programs crash when memory runs out. On a hard drive, it is very slow.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/troubleshoot/windows-client/performance/introduction-to-the-page-file>
+
+### Memory pressure
+
+`pressure`
+
+Whether programs ask for more memory than the PC has.
+
+- **Why it matters:** When memory runs out, Windows moves data to the drive and back, which is hundreds of times slower.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/troubleshoot/windows-client/performance/introduction-to-the-page-file>
+
+### RAM speed
+
+`rated_speed`
+
+Whether the memory runs at the speed it is rated for.
+
+- **Why it matters:** Memory-heavy work (compiling, games, big browsers) waits on RAM. Typical gain at the rated speed: 5-10%. (estimate)
+- **Fix and undo:** Guided: a BIOS setting called XMP or EXPO.
+- **Source:** <https://learn.microsoft.com/windows/win32/cimwin32prov/win32-physicalmemory>
+
+### What uses memory
+
+`usage`
+
+The programs that hold the most memory.
+
+- **Why it matters:** Used memory is not bad in itself. It only slows the PC down when there is none left.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows/win32/memory/working-set>
+
+## STORAGE
+
+### Files that can go
+
+`cleanable`
+
+Temporary files, caches and leftovers the Cleaner found.
+
+- **Why it matters:** They do not slow a PC down by themselves, but on a full drive the space matters.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+### Background disk use
+
+`disk_hogs` · full scan only
+
+Programs without a window that read or wrote a lot during the watch.
+
+- **Why it matters:** Everything else has to wait for the drive, most of all on hard drives.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-server/administration/performance-tuning/>
+
+### Free space
+
+`free_space`
+
+How full each drive is.
+
+- **Why it matters:** SSDs need free space to write quickly, and Windows needs some for updates and the page file.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+### Drive health
+
+`ssd_health`
+
+Wear and warnings reported by the drive itself.
+
+- **Why it matters:** A worn drive gets slow, and a failing one loses your files.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://nvmexpress.org/specifications/>
+
+### TRIM
+
+`trim`
+
+Whether Windows tells the SSD which blocks are free.
+
+- **Why it matters:** Without TRIM an SSD gets slower the more you write.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior>
+
+### Windows on a hard drive
+
+`windows_on_hdd`
+
+Whether Windows itself is on an SSD.
+
+- **Why it matters:** A hard drive has moving parts and is 10 to 100 times slower for the small reads Windows does all day.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/design/minimum/minimum-hardware-requirements-overview>
+
+## THERMALS & POWER
+
+### Display on battery
+
+`battery_refresh`
+
+The refresh rate while running on battery.
+
+- **Why it matters:** A lower rate saves power; a higher one looks smoother. Neither is wrong.
+- **Fix and undo:** One click, optional: switches to the highest rate. Undo switches back.
+- **Source:** <https://support.microsoft.com/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a>
+
+### Battery wear
+
+`battery_wear`
+
+How much charge the battery still holds compared with when it was new.
+
+- **Why it matters:** A worn battery lasts less long, and some laptops slow down when it cannot deliver enough power.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
+
+### Charging
+
+`charge_rate`
+
+Whether the battery really charges while plugged in, and how fast.
+
+- **Why it matters:** A charger that is too weak drains the battery under load and makes the laptop slow itself down.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/design/component-guidelines/battery-charging>
+
+### Sustained heat
+
+`sustained_heat` · full scan only
+
+Whether the PC stayed hot or limited itself for a good part of the watch.
+
+- **Why it matters:** Short peaks are normal. Staying at the limit means the cooling cannot keep up.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/static-configuration-options-for-the-performance-state-engine>
+
+### Temperatures
+
+`temperatures`
+
+The temperatures Windows and the drivers report.
+
+- **Why it matters:** Hot parts slow themselves down and wear out sooner.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/design-guide>
+
+### PC maker's performance modes
+
+`vendor_modes`
+
+Many laptops have their own quiet, balanced and performance modes, besides the Windows one.
+
+- **Why it matters:** The maker's mode decides how much power and fan speed the laptop allows, which can matter more than the Windows setting.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://support.microsoft.com/windows/change-the-power-mode-for-your-windows-pc-c2aff038-22c9-f46d-5ca0-78696fdf2de8>
+
+## STARTUP & BOOT
+
+### Boot time
+
+`boot_time`
+
+How long the last start took, from Windows' own boot log.
+
+- **Why it matters:** Startup programs and slow drivers add up to the time you wait for a usable desktop.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/test/wpt/boot-and-shutdown-scenario>
+
+### Fast Startup
+
+`fast_startup`
+
+Shut down saves part of Windows to the drive, so the next start is quicker.
+
+- **Why it matters:** It helps on hard drives. On SSDs the gain is small, and because Windows never fully restarts, it can keep driver problems alive and block dual-boot drives.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://learn.microsoft.com/troubleshoot/windows-client/setup-upgrade-and-drivers/updates-not-install-with-fast-startup>
+
+### Preinstalled apps
+
+`preinstalled`
+
+Trials and extras that came with the PC.
+
+- **Why it matters:** Many start with Windows and show ads for paid versions.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://support.microsoft.com/windows/uninstall-or-remove-apps-and-programs-in-windows-4b55f974-2cc6-2d2b-d092-5905080eaf98>
+
+### Startup programs
+
+`startup_items`
+
+Programs that start with Windows, and what each one cost at the last start.
+
+- **Why it matters:** They compete for the processor and drive just when you want to begin working, and many stay in memory all day.
+- **Fix and undo:** One click, optional: turns off the slowest ones. Undo turns them on again. Nothing is uninstalled.
+- **Source:** <https://support.microsoft.com/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473>
+
+### Unused apps
+
+`unused_apps`
+
+Large apps that have not been opened for half a year.
+
+- **Why it matters:** They take space, and some keep updaters running.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://support.microsoft.com/windows/uninstall-or-remove-apps-and-programs-in-windows-4b55f974-2cc6-2d2b-d092-5905080eaf98>
+
+## NETWORK
+
+### Network adapter power saving
+
+`adapter_power`
+
+Whether Windows may switch the network adapter off to save power.
+
+- **Why it matters:** It is the default and usually fine. On some PCs it causes short drop-outs or extra delay.
+- **Fix and undo:** One click, optional: keeps the adapter on. Needs admin and a restart. Undo restores the old value.
+- **Source:** <https://learn.microsoft.com/troubleshoot/windows-client/networking/power-management-on-network-adapter>
+
+### Background downloads
+
+`bandwidth_hogs` · full scan only
+
+Programs without a window that moved a lot of data over the network during the watch.
+
+- **Why it matters:** They take bandwidth from calls, games and downloads.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable>
+
+### DNS speed
+
+`dns_speed` · uses the network, only when you start it
+
+How fast names such as example.com turn into addresses, with your DNS server and well-known public ones.
+
+- **Why it matters:** Every new site starts with a DNS lookup. It affects how quickly pages begin to load, not download speed.
+- **Fix and undo:** One click: switches this adapter to the fastest server. Needs admin. Undo puts the old servers back.
+- **Source:** <https://learn.microsoft.com/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings>
+
+### Connection delay
+
+`latency` · uses the network, only when you start it
+
+How long a round trip to a well-known server takes, and how steady it is.
+
+- **Why it matters:** High or jumpy delay is what makes calls and games lag, even on a fast line.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/microsoftteams/prepare-network>
+
+### Link speed
+
+`link_speed`
+
+The speed the network adapter agreed on with the router.
+
+- **Why it matters:** A damaged or old cable makes a fast adapter fall back to 100 Mbit/s.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-choose-nic>
+
+### Wi-Fi band
+
+`wifi_band`
+
+Whether Wi-Fi uses the fast 5 or 6 GHz band.
+
+- **Why it matters:** The 2.4 GHz band is slower and shared with neighbours, Bluetooth and microwave ovens.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://support.microsoft.com/windows/wi-fi-problems-and-your-home-layout-e1ed42e7-a3c5-d1be-2abb-e8fad00ad32a>
+
+### Wi-Fi signal
+
+`wifi_signal`
+
+How strong the Wi-Fi signal is where the PC stands.
+
+- **Why it matters:** A weak signal means slower transfers and drop-outs in calls and games.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://support.microsoft.com/windows/wi-fi-problems-and-your-home-layout-e1ed42e7-a3c5-d1be-2abb-e8fad00ad32a>
+
+## WINDOWS SETTINGS
+
+### Advertising ID
+
+`advertising_id`
+
+A number Windows gives you, so apps can show ads based on what you do.
+
+- **Why it matters:** It does not slow the PC down. It is a privacy choice.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://support.microsoft.com/windows/general-privacy-settings-in-windows-7c7f6a09-cebd-5589-c376-7f505e5bf65a>
+
+### Window animations
+
+`animations`
+
+Windows fade and slide when they open, close and move.
+
+- **Why it matters:** They cost almost no speed on a normal PC, but without them everything feels more immediate.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://support.microsoft.com/windows/make-windows-easier-to-see-c97c2b0d-cadb-93f0-5fd1-59ccfe19345d>
+
+### Background apps
+
+`background_apps`
+
+Whether apps from the Store may run while you are not using them.
+
+- **Why it matters:** Each one takes a little memory and battery.
+- **Fix and undo:** One click, optional (Windows 10). On Windows 11 it is set per app, so it is guided.
+- **Source:** <https://support.microsoft.com/windows/windows-background-apps-and-your-privacy-83f2de44-d2d9-2b29-4649-2afe0913360a>
+
+### Websites see your languages
+
+`language_list`
+
+Lets websites read your language list to show local content.
+
+- **Why it matters:** It does not slow the PC down. It is a privacy choice.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### App launch tracking
+
+`launch_tracking`
+
+Windows remembers which apps you open, to improve Start and search.
+
+- **Why it matters:** It does not slow the PC down. It is a privacy choice.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Search indexing
+
+`search_indexing`
+
+How much of the PC Windows search keeps an index of.
+
+- **Why it matters:** "Enhanced" indexes every file on the PC, which keeps the drive and processor busy after big changes.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://support.microsoft.com/windows/search-indexing-in-windows-da061c83-af6b-095c-0f7a-4dfecda4d15a>
+
+### Storage Sense
+
+`storage_sense`
+
+Windows' own cleaner: removes temporary files by itself when the drive gets full.
+
+- **Why it matters:** It keeps the drive from filling up without you thinking about it.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://support.microsoft.com/windows/manage-drive-space-with-storage-sense-654f6ada-7bfc-45e5-966b-e24aded96ad5>
+
+### Suggestions and tips
+
+`suggested_content`
+
+Suggested apps in Start, and tips and offers in Windows and its settings.
+
+- **Why it matters:** Fewer interruptions. Windows also stops fetching this content in the background.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Tailored experiences
+
+`tailored_experiences`
+
+Lets Microsoft use diagnostic data for personal tips and ads.
+
+- **Why it matters:** It does not slow the PC down. It is a privacy choice.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://support.microsoft.com/windows/diagnostics-feedback-and-privacy-in-windows-28808a2b-a31b-dd73-dcd3-4559a5199319>
+
+### Transparency effects
+
+`transparency`
+
+See-through taskbar, menus and window edges.
+
+- **Why it matters:** The graphics chip has to blur what is behind them. That is only noticeable on weak built-in graphics or on battery.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://support.microsoft.com/windows/make-windows-easier-to-see-c97c2b0d-cadb-93f0-5fd1-59ccfe19345d>
+
+# Cleaner rules
+
+**Safe** files come back by themselves when they are needed, and are ticked for you. **Check first** files are
+never ticked for you. Files older than the undo time (7 days by default) leave the undo area for good.
+
+## WINDOWS
+
+### Crash dumps
+
+`crash_dumps` · safe
+
+Memory copies saved when a program crashed.
+
+- **What happens:** Only developers need them to find out why a program crashed.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://learn.microsoft.com/windows/win32/wer/collecting-user-mode-dumps>
+
+### Delivery Optimization files
+
+`delivery_optimization` · safe · needs administrator rights
+
+Update files Windows keeps to share with other PCs.
+
+- **What happens:** Windows downloads them again if it needs them. Windows' own command does the work, so there is no undo.
+- **Undo:** none: Windows' own cleanup is permanent, and Windows downloads the files again if needed
+- **Source:** <https://learn.microsoft.com/windows/deployment/do/waas-delivery-optimization-reference>
+
+### Error reports
+
+`error_reports` · safe
+
+Reports about crashes that Windows collected to send to Microsoft.
+
+- **What happens:** Nothing breaks. Reports that were not sent yet are lost.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://learn.microsoft.com/windows/win32/wer/windows-error-reporting>
+
+### System crash dumps
+
+`system_dumps` · safe · needs administrator rights
+
+Memory copies saved when Windows itself crashed (blue screens).
+
+- **What happens:** Only needed to investigate a blue screen. Keep them if you are doing that now.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://learn.microsoft.com/troubleshoot/windows-server/performance/memory-dump-file-options>
+
+### Temp files
+
+`temp_files` · safe
+
+Files programs left in your temp folder.
+
+- **What happens:** Nothing breaks: programs make new ones when they need them. Files from the last day are left alone.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+### Thumbnail and icon caches
+
+`thumbnail_cache` · safe
+
+Small preview pictures Explorer saved.
+
+- **What happens:** Explorer makes them again, so folders with pictures open a little slower the first time. Files in use are skipped.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+### Windows temp files
+
+`windows_temp` · safe · needs administrator rights
+
+Files Windows and installers left in the system's temp folder.
+
+- **What happens:** Nothing breaks. Files from the last day are left alone.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+### Old Windows Update files
+
+`component_store` · check first · needs administrator rights
+
+Older versions of Windows files, kept so updates can be uninstalled.
+
+- **What happens:** Installed updates can no longer be uninstalled. Windows' own tool (DISM) does the work. It takes a few minutes and has no undo.
+- **Undo:** none: Windows' own component cleanup is permanent
+- **Source:** <https://learn.microsoft.com/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder>
+
+### Recycle Bin
+
+`recycle_bin` · check first
+
+Files you deleted that can still be brought back.
+
+- **What happens:** They are gone for good. There is no undo.
+- **Undo:** none: emptying the Recycle Bin is permanent
+- **Source:** <https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-shemptyrecyclebinw>
+
+## APPS
+
+### Chat app caches
+
+`chat_apps` · safe
+
+Pictures and code cached by Discord, Slack, Signal, WhatsApp and similar apps.
+
+- **What happens:** The app downloads them again. Messages and sign-ins are never touched. Close the app first, or files in use are skipped.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://www.electronjs.org/docs/latest/api/session>
+
+### Browser caches
+
+`chromium_cache` · safe
+
+Copies of web pages and pictures kept by Chrome, Edge and other Chromium browsers.
+
+- **What happens:** Sites load a little slower the first time. History, cookies, passwords and tabs are never touched.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.google.com/chrome/answer/2392709>
+
+### Firefox cache
+
+`firefox_cache` · safe
+
+Copies of web pages and pictures kept by Firefox and its relatives.
+
+- **What happens:** Sites load a little slower the first time. History, cookies and passwords are never touched.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.mozilla.org/kb/how-clear-firefox-cache>
+
+### Spotify cache
+
+`spotify` · safe
+
+Songs and pictures Spotify stored to play them faster.
+
+- **What happens:** They stream again. Playlists stay. Songs you downloaded for offline use are kept in another folder, which is not touched.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.spotify.com/article/storage-information/>
+
+### Teams cache
+
+`teams` · safe
+
+Files cached by Microsoft Teams.
+
+- **What happens:** Teams starts slower once. Chats and files are kept on the server.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://learn.microsoft.com/troubleshoot/microsoftteams/teams-administration/clear-teams-cache>
+
+### Graphics shader caches
+
+`gpu_shaders` · check first
+
+Graphics code prepared by the NVIDIA, AMD and Windows drivers.
+
+- **What happens:** Games may stutter for a while until it is built again. Clearing it can fix graphics glitches after a driver update.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://learn.microsoft.com/windows/win32/direct3d12/shader-cache>
+
+### Steam shader cache
+
+`steam_shaders` · check first
+
+Graphics code Steam prepared so games start and run smoothly.
+
+- **What happens:** Games may stutter for a while until it is built again. Only worth it when you need the space.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://help.steampowered.com/faqs/view/2AF3-7F8E-3D6B-9F1D>
+
+## DEVELOPER
+
+### cargo registry cache
+
+`cargo_cache` · safe
+
+Rust packages cargo downloaded before.
+
+- **What happens:** Packages are downloaded again when a project needs them.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://doc.rust-lang.org/cargo/guide/cargo-home.html>
+
+### Go build and module cache
+
+`go_cache` · safe
+
+Go packages and build results.
+
+- **What happens:** Packages are downloaded again when a project needs them. The next build takes longer.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://pkg.go.dev/cmd/go#hdr-Build_and_test_caching>
+
+### Gradle and Maven build folders
+
+`java_build` · safe
+
+Build output of Java and Android projects you have not touched for a while.
+
+- **What happens:** The next build of that project takes longer.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://docs.gradle.org/current/userguide/base_plugin.html>
+
+### node_modules
+
+`node_modules` · safe
+
+Packages of JavaScript projects you have not touched for a while.
+
+- **What happens:** Run npm install (or your package manager) again before working on that project.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://docs.npmjs.com/cli/commands/npm-ci>
+
+### npm cache
+
+`npm_cache` · safe
+
+Packages npm downloaded before.
+
+- **What happens:** Packages are downloaded again when a project needs them.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://docs.npmjs.com/cli/commands/npm-cache>
+
+### NuGet cache
+
+`nuget_cache` · safe
+
+.NET packages downloaded before.
+
+- **What happens:** Packages are downloaded again when a project needs them.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://learn.microsoft.com/nuget/consume-packages/managing-the-global-packages-and-cache-folders>
+
+### pip cache
+
+`pip_cache` · safe
+
+Python packages pip downloaded before.
+
+- **What happens:** Packages are downloaded again when a project needs them.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://pip.pypa.io/en/stable/topics/caching/>
+
+### Python __pycache__
+
+`pycache` · safe
+
+Compiled copies of Python files.
+
+- **What happens:** Python makes them again when the program runs.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://docs.python.org/3/tutorial/modules.html>
+
+### Rust target\
+
+`rust_target` · safe
+
+Build output of Rust projects you have not touched for a while.
+
+- **What happens:** The next build of that project takes longer. Source code is never touched.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://doc.rust-lang.org/cargo/commands/cargo-clean.html>
+
+### CMake build folders
+
+`cmake_build` · check first
+
+Build output of C and C++ projects you have not touched for a while.
+
+- **What happens:** The project is configured and built again. Options you typed for that build are lost.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://cmake.org/cmake/help/latest/manual/cmake.1.html>
+
+### Gradle and Maven caches
+
+`gradle_cache` · check first
+
+Java packages downloaded before.
+
+- **What happens:** Packages are downloaded again when a project needs them.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://docs.gradle.org/current/userguide/directory_layout.html>
+
+### pnpm store
+
+`pnpm_cache` · check first
+
+Packages pnpm keeps in one place for all projects.
+
+- **What happens:** pnpm downloads packages again. Projects that are already installed keep working.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://pnpm.io/cli/store>
+
+### Python virtual environments
+
+`python_venv` · check first
+
+Python environments of projects you have not touched for a while.
+
+- **What happens:** You have to create it again and reinstall its packages. Check that the project has a requirements file.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://docs.python.org/3/library/venv.html>
+
+## DOWNLOADS
+
+### Old archives
+
+`archives` · check first
+
+Zip and other archives in Downloads, older than a month.
+
+- **What happens:** Check that you unpacked what you need. They are often extracted already.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+### Old installers
+
+`installers` · check first
+
+Setup files in Downloads, older than a month.
+
+- **What happens:** You would have to download a setup file again to reinstall that program.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+### Large files
+
+`large_files` · check first
+
+Files over 1 GB in your own folders, not changed for half a year.
+
+- **What happens:** These are your own files. Look at each one before ticking it.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+## DUPLICATES
+
+### Files with the same content
+
+`same_content` · check first
+
+Copies of the same file (over 1 MB) in your own folders. The oldest copy is kept and not listed.
+
+- **What happens:** One copy always stays. Make sure you do not need the file in both places.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
+
+## APP LEFTOVERS
+
+### App data without an app
+
+`appdata` · check first
+
+Folders in AppData whose app is no longer installed, untouched for half a year.
+
+- **What happens:** The old app's settings are lost. Triage guesses from names, so check each folder.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://learn.microsoft.com/windows/apps/design/app-settings/store-and-retrieve-app-data>
+
+### Program folders without an app
+
+`program_files` · check first · needs administrator rights
+
+Folders in Program Files that no installed app claims, untouched for half a year.
+
+- **What happens:** If it is a portable program you copied there yourself, it is gone. Triage guesses from names, so check each folder.
+- **Undo:** moved to the undo area, so it can be put back
+- **Source:** <https://learn.microsoft.com/windows/win32/msi/uninstall-registry-key>

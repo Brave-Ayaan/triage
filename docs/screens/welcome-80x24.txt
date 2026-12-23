@@ -1,0 +1,24 @@
+  2 TO FIX  ▶ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them█
+ ▌1 DASH    2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+┌─┌─ WELCOME TO TRIAGE ──────────────────────────────── the honest pc doctor ┐─┐
+│░│                                                                          │▓│
+│ │  WHAT IT DOES                                                            │▓│
+│░│   ✓  Finds what slows this PC down and explains it in plain words        │▓│
+│ │   ✓  Shows every change before it happens, and can undo it               │▓│
+│░│   ✓  Measures before and after, so you see what really helped            │▓│
+└─│                                                                          │▓┘
+┌─│  WHAT IT NEVER DOES                                                      │▓┐
+│ │   ✗  No registry cleaning, RAM boosters or other tricks                  │▓│
+│▶│   ✗  Never weakens Windows security, never installs drivers              │▓│
+│ │   ✗  Sends nothing anywhere. Runs only while it is open                  │▓│
+│░│                                                                          │▓│
+│ │  THE MAIN KEYS                                                           │▓│
+│░│    s         scan this PC (reads only, changes nothing)                  │▓│
+│ │    1-8       switch tabs                                                 │▓│
+│░│    arrows    move, and enter to open                                     │▓│
+│ │    ?         every key                                                   │▓│
+│░│     enter  start                                                         │▓│
+│ │                                                                          │▓│
+│░└──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  enter  close                                                     triage 0.1.0

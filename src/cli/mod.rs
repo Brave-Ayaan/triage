@@ -1,0 +1,511 @@
+//! The plain command line. Same engine as the TUI, text or JSON output, meaningful exit codes.
+
+use crate::cleaner::{self, Category, Found};
+use crate::core::bench::{self, Bench};
+use crate::core::changes::{Log, State};
+use crate::core::config::{self, Config};
+use crate::core::fmt::{ago, count, size};
+use crate::core::model::{Area, Fix, Severity, checks};
+use crate::core::ops::{self, Job, Progress};
+use crate::core::paths::{Paths, append_line};
+use crate::core::report::{self, Secrets};
+use crate::core::scan::{self, Control, Event, Scan};
+use crate::core::settings::RealSystem;
+use crate::core::{elevate, fix::Outcome};
+use crate::win::{self, locale};
+use std::io::{IsTerminal, Write};
+
+pub const OK: i32 = 0;
+/// A scan found something worth fixing.
+pub const FOUND: i32 = 1;
+pub const USAGE: i32 = 2;
+pub const FAILED: i32 = 3;
+/// Nothing was done because it was not confirmed.
+pub const NOT_CONFIRMED: i32 = 4;
+
+const HELP: &str = "\
+Triage, the honest PC doctor. Run it without arguments to open the app.
+
+  triage scan [--quick] [--json]        find what slows this PC down (changes nothing)
+  triage report --html FILE | --md FILE save the last scan as a file
+         [--keep-names]                 keep computer name, user name, serial and addresses
+  triage fix ID... [--yes] [--bench]    preview and apply one-click fixes
+  triage undo ID | --last | --session   undo one change, the last fix, or the last session
+  triage changes [--json]               list everything Triage ever changed
+  triage clean [NAME] [--older-than 90d] [--yes]
+                                        show what can go; only --yes moves it (with undo)
+  triage bench [--json]                 run the benchmark (about a minute)
+  triage uninstall [--yes]              remove Triage's settings, data and undo area
+  triage --version
+
+NAME is windows, apps, developer, downloads, duplicates, leftovers, or one rule's id.
+
+Exit codes: 0 fine, 1 something is worth fixing, 2 wrong command, 3 failed, 4 not confirmed.
+";
+
+struct Args {
+    names: Vec<String>,
+    flags: Vec<(String, Option<String>)>,
+}
+
+impl Args {
+    /// `flags` lists what the command knows; a trailing "=" means the flag takes a value.
+    fn parse(args: &[String], known: &[&str]) -> Result<Self, String> {
+        let mut out = Args { names: vec![], flags: vec![] };
+        let mut it = args.iter();
+        while let Some(a) = it.next() {
+            if !a.starts_with("--") {
+                out.names.push(a.clone());
+                continue;
+            }
+            let (name, inline) = a.split_once('=').map_or((a.as_str(), None), |(n, v)| (n, Some(v.to_string())));
+            if known.contains(&name) && inline.is_none() {
+                out.flags.push((name.into(), None));
+            } else if known.contains(&format!("{name}=").as_str()) {
+                let v = inline.or_else(|| it.next().cloned()).ok_or(format!("{name} needs a value"))?;
+                out.flags.push((name.into(), Some(v)));
+            } else {
+                return Err(format!("unknown option {a}"));
+            }
+        }
+        Ok(out)
+    }
+    fn has(&self, f: &str) -> bool {
+        self.flags.iter().any(|x| x.0 == f)
+    }
+    fn value(&self, f: &str) -> Option<&str> {
+        self.flags.iter().find(|x| x.0 == f)?.1.as_deref()
+    }
+}
+
+struct Cli {
+    paths: Paths,
+    cfg: Config,
+}
+
+type Exit = Result<i32, String>;
+
+pub fn run(args: &[String]) -> i32 {
+    let (cmd, rest) = args.split_first().map_or(("help", args), |(c, r)| (c.as_str(), r));
+    // The helper reads no settings: its plan is all it gets.
+    if cmd == "apply-elevated" {
+        let [plan, token] = rest else { return usage("this command is started by Triage itself") };
+        return match elevate::helper(plan.as_ref(), token) {
+            Ok(()) => OK,
+            Err(e) => {
+                eprintln!("{e}");
+                FAILED
+            }
+        };
+    }
+    let known: &[&str] = match cmd {
+        "scan" => &["--quick", "--json"],
+        "report" => &["--html=", "--md=", "--keep-names"],
+        "fix" => &["--yes", "--bench"],
+        "undo" => &["--last", "--session"],
+        "changes" | "bench" => &["--json"],
+        "clean" => &["--older-than=", "--dry-run", "--yes"],
+        "uninstall" => &["--yes"],
+        "remind" => &[],
+        "--version" | "-V" | "version" => {
+            println!("triage {}", env!("CARGO_PKG_VERSION"));
+            return OK;
+        }
+        "--help" | "-h" | "help" => {
+            print!("{HELP}");
+            return OK;
+        }
+        _ => return usage(&format!("unknown command {cmd}")),
+    };
+    let a = match Args::parse(rest, known) {
+        Ok(a) => a,
+        Err(e) => return usage(&e),
+    };
+    let paths = Paths::find();
+    let (cfg, problem) = config::load(&paths);
+    if let Some(p) = problem {
+        eprintln!("{p}");
+    }
+    let c = Cli { paths, cfg };
+    let r = match cmd {
+        "scan" => c.scan(&a),
+        "report" => c.report(&a),
+        "fix" => c.fix(&a),
+        "undo" => c.undo(&a),
+        "changes" => c.changes(&a),
+        "clean" => {
+            ops::tidy(&c.paths, &c.cfg);
+            c.clean(&a)
+        }
+        "bench" => c.bench(&a),
+        "uninstall" => c.uninstall(&a),
+        _ => remind(),
+    };
+    r.unwrap_or_else(|e| {
+        eprintln!("{e}");
+        FAILED
+    })
+}
+
+fn usage(e: &str) -> i32 {
+    eprintln!("{e}\nRun triage --help to see every command.");
+    USAGE
+}
+
+/// Asks on the terminal. Scripts must pass --yes instead.
+fn confirm(question: &str) -> bool {
+    if !std::io::stdin().is_terminal() {
+        eprintln!("Nothing was changed. Add --yes to go ahead.");
+        return false;
+    }
+    print!("{question} [y/N] ");
+    let _ = std::io::stdout().flush();
+    let mut s = String::new();
+    let _ = std::io::stdin().read_line(&mut s);
+    s.trim().eq_ignore_ascii_case("y")
+}
+
+/// A progress line on stderr, so stdout stays clean for scripts.
+fn status(text: &str) {
+    if std::io::stderr().is_terminal() {
+        let short: String = text.chars().take(78).collect();
+        eprint!("\r{short:<78}");
+        let _ = std::io::stderr().flush();
+    }
+}
+
+fn mark(s: Severity) -> &'static str {
+    match s {
+        Severity::Skipped => "-",
+        Severity::Fine => "✓",
+        Severity::Info => "i",
+        Severity::Warn => "!",
+        Severity::Problem => "✗",
+    }
+}
+
+fn show(outcomes: &[Outcome]) -> i32 {
+    for o in outcomes {
+        let freed = if o.bytes > 0 { format!(" ({})", size(o.bytes)) } else { String::new() };
+        println!("{} {}: {}{freed}", if o.ok { "✓" } else { "✗" }, o.label, o.message);
+    }
+    if outcomes.iter().all(|o| o.ok) { OK } else { FAILED }
+}
+
+fn print_progress(p: Progress) {
+    match p {
+        Progress::Now(s) => status(&s),
+        Progress::Bytes(b) => status(&size(b)),
+        Progress::Done(_) => status(""),
+    }
+}
+
+impl Cli {
+    fn log(&self) -> Log {
+        Log::open(self.paths.changes(), scan::new_session())
+    }
+
+    fn scan(&self, a: &Args) -> Exit {
+        let mut emit = |e: Event| {
+            if let Event::Stage(s, p) = e {
+                status(&format!("{:3.0}%  {s}", p * 100.0));
+            }
+        };
+        let s = scan::run(&self.cfg, &self.paths, a.has("--quick"), Control::new(), &mut emit).ok_or("the scan was cancelled")?;
+        status("");
+        eprint!("\r");
+        scan::record(&s, &self.paths)?;
+        if a.has("--json") {
+            let v = serde_json::json!({
+                "version": env!("CARGO_PKG_VERSION"),
+                "taken": s.snapshot.taken,
+                "quick": s.quick,
+                "health": s.health(),
+                "findings": s.findings,
+            });
+            println!("{}", serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?);
+        } else {
+            print_scan(&s);
+        }
+        let found = s.findings.iter().any(|f| f.to_fix());
+        Ok(if found { FOUND } else { OK })
+    }
+
+    fn last_scan(&self) -> Result<Scan, String> {
+        Scan::load(&self.paths).ok_or_else(|| "There is no scan yet. Run triage scan first.".into())
+    }
+
+    fn report(&self, a: &Args) -> Exit {
+        let s = self.last_scan()?;
+        let (file, text) = match (a.value("--html"), a.value("--md")) {
+            (Some(f), None) => (f, report::html(&s)),
+            (None, Some(f)) => (f, report::markdown(&s)),
+            _ => return Ok(usage("report needs --html FILE or --md FILE")),
+        };
+        let text = if a.has("--keep-names") { text } else { Secrets::real(&s).remove(&text) };
+        std::fs::write(file, text).map_err(|e| format!("could not write {file}: {e}"))?;
+        println!("Saved {file}");
+        Ok(OK)
+    }
+
+    fn fix(&self, a: &Args) -> Exit {
+        if a.names.is_empty() {
+            return Ok(usage("fix needs at least one check id. triage scan lists them"));
+        }
+        if let Some(bad) = a.names.iter().find(|n| !checks().iter().any(|c| c.info().id == *n)) {
+            return Ok(usage(&format!("there is no check called {bad}")));
+        }
+        // Fresh facts, so the preview shows today's values. Slow measurements come from the last scan.
+        let mut s = Scan::load(&self.paths).unwrap_or(Scan { quick: true, snapshot: Default::default(), findings: vec![] });
+        s.refresh(&self.cfg);
+        let mut job = Job::default();
+        for f in s.findings.iter().filter(|f| a.names.contains(&f.check)) {
+            match &f.fix {
+                Fix::OneClick { changes, note, .. } => {
+                    println!("{}\n  {note}", f.title);
+                    for c in changes {
+                        println!("  ~ {}: {} → {}", c.label, c.old_text, c.new_text);
+                        job.sets.push((f.title.clone(), c.clone()));
+                    }
+                }
+                Fix::Guided { steps, note, .. } => {
+                    println!("{} (only you can do this)", f.title);
+                    steps.iter().enumerate().for_each(|(i, s)| println!("  {}. {s}", i + 1));
+                    println!("  {note}");
+                }
+                Fix::None => println!("{}: nothing to fix", f.title),
+            }
+        }
+        if job.sets.is_empty() {
+            return Ok(OK);
+        }
+        if job.needs_admin() {
+            println!("Windows will ask for administrator approval.");
+        }
+        if !a.has("--yes") && !confirm("Apply? triage undo --last puts it back.") {
+            return Ok(NOT_CONFIRMED);
+        }
+        if a.has("--bench") {
+            self.run_bench()?;
+        }
+        let o = ops::apply(&mut RealSystem, &self.paths, &self.cfg, &mut self.log(), &job, Control::new(), &mut print_progress);
+        status("\r");
+        let code = show(&o);
+        if a.has("--bench") {
+            self.print_bench(&self.run_bench()?);
+        }
+        Ok(code)
+    }
+
+    fn undo(&self, a: &Args) -> Exit {
+        let mut log = self.log();
+        let newest = log.active().first().copied();
+        let ids = match (a.names.as_slice(), a.has("--last"), a.has("--session")) {
+            ([], true, false) => newest.map(|n| log.same_fix(n)).unwrap_or_default(),
+            ([], false, true) => {
+                let s = newest.and_then(|n| log.get(n)).map(|r| r.session.clone()).unwrap_or_default();
+                log.same_session(&s)
+            }
+            ([id], false, false) => match id.parse::<u32>().ok().filter(|i| log.get(*i).is_some()) {
+                Some(i) => vec![i],
+                None => return Ok(usage(&format!("there is no change {id}. triage changes lists them"))),
+            },
+            _ => return Ok(usage("undo needs a change id, --last or --session")),
+        };
+        if ids.is_empty() {
+            println!("There is nothing to undo.");
+            return Ok(OK);
+        }
+        let o = ops::undo(&mut RealSystem, &self.paths, &self.cfg, &mut log, &ids, &mut print_progress);
+        status("\r");
+        Ok(show(&o))
+    }
+
+    fn changes(&self, a: &Args) -> Exit {
+        let log = self.log();
+        let list = log.changes();
+        if a.has("--json") {
+            let v: Vec<_> = list.iter().map(|(r, s)| serde_json::json!({"change": r, "state": format!("{s:?}")})).collect();
+            println!("{}", serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?);
+            return Ok(OK);
+        }
+        if list.is_empty() {
+            println!("Triage has not changed anything on this PC.");
+        }
+        for (r, s) in list {
+            let state = match s {
+                State::Active => "can be undone",
+                State::Undone => "undone",
+                State::Failed => "failed, nothing changed",
+                State::Final => "permanent",
+            };
+            println!("{:>4}  {}  {}  {}  ({state})", r.id, locale::date(r.time), r.label(), r.detail());
+        }
+        Ok(OK)
+    }
+
+    fn clean(&self, a: &Args) -> Exit {
+        let mut cfg = self.cfg.clone();
+        if let Some(v) = a.value("--older-than") {
+            let days = v.trim_end_matches('d').parse::<u32>();
+            let Ok(days) = days else { return Ok(usage("--older-than needs a number of days, such as 90d")) };
+            cfg.cleaner.older_than_days = days;
+        }
+        let wanted = a.names.first().map(String::as_str);
+        let category = Category::ALL.into_iter().find(|c| Some(format!("{c:?}").to_lowercase().as_str()) == wanted);
+        let single = wanted.and_then(cleaner::rule);
+        if a.names.len() > 1 || (wanted.is_some() && category.is_none() && single.is_none()) {
+            return Ok(usage(&format!("nothing to clean is called {}", a.names.join(" "))));
+        }
+        let min_age = a.value("--older-than").map(|_| win::now() - cfg.cleaner.older_than_days as i64 * 86_400);
+        let ctx = cleaner::Ctx::real(&cfg, crate::core::collect::installed_apps(), None);
+        let (guard, area) = (cleaner::guard(&cfg, &self.paths), cleaner::area(&self.paths));
+        let mut found = Vec::new();
+        for r in cleaner::rules() {
+            let i = r.info();
+            let pick = match (single, category) {
+                (Some(s), _) => s.info().id == i.id,
+                (_, Some(c)) => i.category == c && !cfg.cleaner.rules_off.iter().any(|x| x == i.id),
+                _ => !cfg.cleaner.rules_off.iter().any(|x| x == i.id),
+            };
+            if !pick {
+                continue;
+            }
+            status(i.name);
+            let mut items = cleaner::find(r, &ctx, &guard, &area);
+            items.retain(|x| min_age.is_none_or(|m| x.touched <= m));
+            if !items.is_empty() {
+                found.push(Found { rule: i.id, items });
+            }
+        }
+        status("");
+        eprint!("\r");
+        if found.is_empty() {
+            println!("Nothing to clean here.");
+            return Ok(OK);
+        }
+        for f in &found {
+            let i = f.info();
+            println!("{}  {}  {}  [{}]", i.name, size(f.bytes()), if i.safe { "safe" } else { "check first" }, i.id);
+            println!("    {}", i.effect);
+            for x in f.items.iter().take(10) {
+                println!("    {:>9}  {}  ({})", size(x.bytes), x.path.display(), ago(x.touched, win::now()));
+            }
+            if f.items.len() > 10 {
+                println!("    and {} more", f.items.len() - 10);
+            }
+        }
+        // "Check first" rules only go when the user names that one rule.
+        found.retain(|f| f.info().safe || single.is_some());
+        let job = Job { cleans: found.into_iter().map(|f| (f.rule, f.items)).collect(), ..Default::default() };
+        if !a.has("--yes") || a.has("--dry-run") {
+            println!("\nThis was only a look. Add --yes to clean {} of it.", size(job.bytes()));
+            return Ok(OK);
+        }
+        let o = ops::apply(&mut RealSystem, &self.paths, &cfg, &mut self.log(), &job, Control::new(), &mut print_progress);
+        status("\r");
+        println!();
+        let code = show(&o);
+        println!("The space comes back when the undo area is emptied, after {} days or from the app.", cfg.cleaner.undo_days);
+        Ok(code)
+    }
+
+    fn run_bench(&self) -> Result<Bench, String> {
+        let mut each = |p: bench::Part, f: f32| status(&format!("{:3.0}%  {}", f * 100.0, p.title()));
+        let b = bench::run(&self.paths, &bench::FULL, Control::new(), &mut each).ok_or("the benchmark was cancelled")?;
+        status("");
+        eprint!("\r");
+        append_line(&self.paths.benches(), &b)?;
+        Ok(b)
+    }
+
+    fn print_bench(&self, b: &Bench) {
+        let all: Vec<Bench> = crate::core::paths::read_lines(&self.paths.benches());
+        let before = all.iter().rev().find(|x| x.time < b.time);
+        let c = before.map(|x| bench::compare(x, b));
+        println!("Score {:.0} ({})", b.score(), b.state());
+        for (p, v) in &b.parts {
+            let change = c.as_ref().and_then(|c| c.rows.iter().find(|r| r.0 == *p));
+            let noise = if change.is_some_and(|r| r.3.abs() < p.noise()) { " (noise)" } else { "" };
+            let change = change.map(|r| crate::core::history::percent(r.3)).unwrap_or_default();
+            println!("  {:<20} {:>9} {:<7} {change}{noise}", p.title(), p.text(*v), p.unit());
+        }
+        if let Some(c) = c {
+            println!("Overall {} compared with the last run.", crate::core::history::percent(c.overall));
+            c.differs.iter().for_each(|d| println!("Not comparable: {d}."));
+        }
+    }
+
+    fn bench(&self, a: &Args) -> Exit {
+        let b = self.run_bench()?;
+        if a.has("--json") {
+            let v = serde_json::json!({ "score": b.score(), "result": b });
+            println!("{}", serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?);
+        } else {
+            self.print_bench(&b);
+        }
+        Ok(OK)
+    }
+
+    fn uninstall(&self, a: &Args) -> Exit {
+        let mut log = self.log();
+        let (files, bytes) = ops::waiting(&log).iter().fold((0, 0), |(n, b), w| (n + 1, b + w.2));
+        println!("This deletes Triage's settings, history, reminder and undo area.");
+        if files > 0 {
+            println!("{} ({}) can still be restored. Run triage undo first if you want them back.", count(files, "clean"), size(bytes));
+        }
+        println!("Settings you changed stay as they are, and can no longer be undone.");
+        if !a.has("--yes") && !confirm("Remove everything?") {
+            return Ok(NOT_CONFIRMED);
+        }
+        ops::remove_everything(&self.paths, &self.cfg, &mut log)?;
+        println!("Done. Delete triage.exe to finish.");
+        Ok(OK)
+    }
+}
+
+fn print_scan(s: &Scan) {
+    for area in Area::ALL {
+        println!("\n{}", area.title());
+        for f in s.findings.iter().filter(|f| f.area == area) {
+            println!(
+                "  {} {:<50} {}",
+                mark(f.severity),
+                f.title,
+                if f.to_fix() { format!("[{}] {}", f.check, f.impact) } else { String::new() }
+            );
+        }
+    }
+    println!(
+        "\nHealth {} of 100 · {} · {} worth fixing",
+        s.health(),
+        count(s.count(Severity::Problem) as u64, "problem"),
+        s.count(Severity::Warn)
+    );
+}
+
+/// Started by the optional monthly Task Scheduler entry.
+fn remind() -> Exit {
+    if win::shell::message_box("Triage", "It has been a month. Check your PC now?") {
+        use std::os::windows::process::CommandExt;
+        const NEW_CONSOLE: u32 = 0x10;
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        std::process::Command::new(exe).creation_flags(NEW_CONSOLE).spawn().map_err(|e| e.to_string())?;
+    }
+    Ok(OK)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_flags() {
+        let v = |s: &str| s.split(' ').map(String::from).collect::<Vec<_>>();
+        let a = Args::parse(&v("apps --older-than 90d --yes"), &["--older-than=", "--yes"]).unwrap();
+        assert_eq!((a.names.as_slice(), a.value("--older-than"), a.has("--yes")), (&["apps".to_string()][..], Some("90d"), true));
+        assert_eq!(Args::parse(&v("--html=x.html"), &["--html="]).unwrap().value("--html"), Some("x.html"));
+        assert!(Args::parse(&v("--what"), &["--yes"]).is_err());
+        assert!(Args::parse(&v("--html"), &["--html="]).is_err());
+    }
+}

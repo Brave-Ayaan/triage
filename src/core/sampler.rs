@@ -1,0 +1,392 @@
+//! One reading of the whole system: totals plus every process. Runs once a second while needed.
+
+use super::snapshot::{AppWatch, SysSample, Watch};
+use crate::win::{
+    gpu::{self, Nvml, Sensor},
+    net,
+    pdh::Query,
+    power, procs,
+};
+use std::collections::{HashMap, HashSet};
+use std::time::Instant;
+
+const COUNTERS: [&str; 13] = [
+    r"\Processor Information(_Total)\% Processor Time",
+    r"\Processor Information(_Total)\% Processor Performance",
+    r"\Processor Information(_Total)\Processor Frequency",
+    r"\Processor Information(_Total)\% Performance Limit",
+    r"\Processor Information(_Total)\% DPC Time",
+    r"\Processor Information(_Total)\% Interrupt Time",
+    r"\PhysicalDisk(_Total)\% Idle Time",
+    r"\PhysicalDisk(_Total)\Disk Read Bytes/sec",
+    r"\PhysicalDisk(_Total)\Disk Write Bytes/sec",
+    r"\Memory\Pages Input/sec",
+    r"\GPU Engine(*)\Utilization Percentage",
+    r"\GPU Adapter Memory(*)\Dedicated Usage",
+    r"\Thermal Zone Information(*)\Temperature",
+];
+
+#[derive(Clone, Debug, Default)]
+pub struct ProcRow {
+    pub pid: u32,
+    pub created: i64,
+    /// The app it belongs to: the program's own description, or its file name.
+    pub app: String,
+    pub exe: String,
+    pub path: String,
+    pub cpu: f32,
+    pub mem: u64,
+    pub gpu: f32,
+    pub gpu_luid: u64,
+    pub disk_bps: f32,
+    pub net_bps: f32,
+    pub eco: bool,
+    pub title: Option<String>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Sample {
+    pub sys: SysSample,
+    pub procs: Vec<ProcRow>,
+}
+
+struct Known {
+    app: String,
+    path: String,
+    eco: bool,
+}
+
+pub struct Sampler {
+    q: Option<Query>,
+    nvml: Option<Nvml>,
+    nvml_tried: bool,
+    sensor: Option<Sensor>,
+    prev: HashMap<(u32, i64), (u64, u64, u64)>,
+    known: HashMap<(u32, i64), Known>,
+    names: HashMap<String, String>,
+    last: Instant,
+    last_net: u64,
+    cores: f32,
+    ticks: u32,
+    /// Bytes compressed by Windows at the last sample.
+    pub compressed: u64,
+}
+
+/// `pid_1234_luid_0x00000000_0x0000D1F4_phys_0_eng_0_engtype_3D` to (pid, luid, engine).
+fn parse_engine(s: &str) -> Option<(u32, u64, String)> {
+    let p: Vec<&str> = s.split('_').collect();
+    let hex = |i: usize| u64::from_str_radix(p.get(i)?.trim_start_matches("0x"), 16).ok();
+    (p.first() == Some(&"pid")).then_some(())?;
+    Some((p.get(1)?.parse().ok()?, hex(3)? << 32 | hex(4)?, p.get(5..9)?.join("_")))
+}
+
+impl Sampler {
+    /// `deep` also loads NVIDIA's library for its throttle reasons. That costs 20 MB for as long
+    /// as the program runs, so only scans ask for it.
+    pub fn new(deep: bool) -> Self {
+        let gpus = gpu::list();
+        let card = gpus.iter().find(|g| g.dedicated).or(gpus.first());
+        let q = Query::new(&COUNTERS);
+        if let Some(q) = &q {
+            q.collect();
+        }
+        let mut s = Sampler {
+            q,
+            nvml: None,
+            nvml_tried: !deep,
+            sensor: card.and_then(|g| Sensor::open(g.luid)),
+            prev: HashMap::new(),
+            known: HashMap::new(),
+            names: HashMap::new(),
+            last: Instant::now(),
+            last_net: net::totals().0,
+            cores: std::thread::available_parallelism().map_or(1, |n| n.get()) as f32,
+            ticks: 0,
+            compressed: 0,
+        };
+        s.prev = procs::list().iter().map(|p| ((p.pid, p.created), (p.cpu_time, p.disk_bytes, p.other_bytes))).collect();
+        s
+    }
+
+    /// Readings from the card itself. Skipped on battery while it is idle, because asking would wake it.
+    fn card(&mut self, s: &mut SysSample) {
+        if power::status().ACLineStatus == 0 && s.gpu <= 2.0 {
+            return;
+        }
+        if let Some(x) = &self.sensor {
+            (s.gpu_temp, s.gpu_power) = x.read();
+        }
+        if !self.nvml_tried {
+            self.nvml_tried = true;
+            self.nvml = Nvml::load();
+        }
+        s.nvidia = self.nvml.as_ref().map(Nvml::read);
+    }
+
+    pub fn sample(&mut self) -> Sample {
+        let dt = self.last.elapsed().as_secs_f32().max(0.05);
+        self.last = Instant::now();
+        let mut s = SysSample::default();
+        // Per process: summed use per engine, and the adapter it uses most.
+        let mut by_pid: HashMap<u32, (f32, u64)> = HashMap::new();
+        if let Some(q) = &self.q {
+            q.collect();
+            let v = |i| q.value(i).unwrap_or(0.0) as f32;
+            s.cpu = v(0).clamp(0.0, 100.0);
+            s.perf_pct = v(1);
+            s.mhz = v(2) * if v(1) > 0.0 { v(1) / 100.0 } else { 1.0 };
+            s.limit_pct = q.value(3).unwrap_or(100.0) as f32;
+            s.dpc = v(4);
+            s.interrupt = v(5);
+            s.disk = q.value(6).map_or(0.0, |i| (100.0 - i as f32).clamp(0.0, 100.0));
+            (s.read_bps, s.write_bps) = (v(7), v(8));
+            s.pages_in = v(9);
+            let mut engines: HashMap<(u64, String), f32> = HashMap::new();
+            for (name, pct) in q.array(10) {
+                if pct <= 0.0 {
+                    continue;
+                }
+                if let Some((pid, luid, eng)) = parse_engine(&name) {
+                    *engines.entry((luid, eng)).or_default() += pct as f32;
+                    let e = by_pid.entry(pid).or_default();
+                    // Like Task Manager: an app's use is its busiest engine.
+                    if pct as f32 > e.0 {
+                        *e = (pct as f32, luid);
+                    }
+                }
+            }
+            s.gpu = engines.values().fold(0.0f32, |a, b| a.max(*b)).min(100.0);
+            s.vram_used = q.array(11).iter().map(|x| x.1 as u64).max().unwrap_or(0);
+            // Thermal zones report whole kelvins; some firmware reports a fixed dummy value.
+            let hottest = q.array(12).iter().map(|x| x.1 as f32 - 273.15).fold(0.0f32, f32::max);
+            s.temp_c = (30.0..115.0).contains(&hottest).then_some(hottest);
+        }
+        let (bytes, link) = net::totals();
+        s.net_bps = bytes.saturating_sub(self.last_net) as f32 / dt;
+        self.last_net = bytes;
+        s.net = if link > 0 { (s.net_bps * 8.0 / link as f32 * 100.0).min(100.0) } else { 0.0 };
+        self.card(&mut s);
+        (s.mem_used, s.commit) = memory();
+
+        let online = net::connected_pids();
+        let titles = procs::window_titles();
+        let list = procs::list();
+        self.ticks += 1;
+        let refresh = self.ticks % 10 == 1;
+        let mut out = Vec::with_capacity(list.len());
+        let mut prev = HashMap::with_capacity(list.len());
+        for p in list {
+            let key = (p.pid, p.created);
+            let now = (p.cpu_time, p.disk_bytes, p.other_bytes);
+            let old = self.prev.get(&key).copied().unwrap_or(now);
+            prev.insert(key, now);
+            if p.name == "Memory Compression" {
+                self.compressed = p.mem;
+            }
+            let names = &mut self.names;
+            let k = self.known.entry(key).or_insert_with(|| {
+                let path = procs::path(p.pid).unwrap_or_default();
+                let app = if path.is_empty() {
+                    protected_name(&p.name).to_string()
+                } else {
+                    names.entry(path.clone()).or_insert_with(|| app_name(&path, &p.name)).clone()
+                };
+                Known { app, path, eco: procs::eco(p.pid) }
+            });
+            if refresh {
+                k.eco = procs::eco(p.pid);
+            }
+            let gpu = by_pid.get(&p.pid).copied().unwrap_or_default();
+            out.push(ProcRow {
+                pid: p.pid,
+                created: p.created,
+                app: k.app.clone(),
+                path: k.path.clone(),
+                cpu: now.0.saturating_sub(old.0) as f32 / 1e5 / dt / self.cores,
+                mem: p.mem,
+                gpu: gpu.0.min(100.0),
+                gpu_luid: gpu.1,
+                disk_bps: now.1.saturating_sub(old.1) as f32 / dt,
+                net_bps: if online.contains(&p.pid) { now.2.saturating_sub(old.2) as f32 / dt } else { 0.0 },
+                eco: k.eco,
+                title: titles.get(&p.pid).cloned(),
+                exe: p.name,
+            });
+        }
+        self.known.retain(|k, _| prev.contains_key(k));
+        self.prev = prev;
+        Sample { sys: s, procs: out }
+    }
+}
+
+fn app_name(path: &str, exe: &str) -> String {
+    let d = procs::describe(path).0;
+    // Some programs put a whole sentence or nothing useful in their description.
+    if d.is_empty() || d.chars().count() > 48 { exe.trim_end_matches(".exe").to_string() } else { d }
+}
+
+/// Windows does not let normal users read these programs' own descriptions.
+const PROTECTED: [(&str, &str); 14] = [
+    ("dwm.exe", "Desktop Window Manager"),
+    ("msmpeng.exe", "Microsoft Defender"),
+    ("nissrv.exe", "Microsoft Defender"),
+    ("mpdefendercoreservice.exe", "Microsoft Defender"),
+    ("securityhealthservice.exe", "Windows Security"),
+    ("system", "Windows"),
+    ("registry", "Windows"),
+    ("secure system", "Windows"),
+    ("memory compression", "Memory compression"),
+    ("csrss.exe", "Windows"),
+    ("smss.exe", "Windows"),
+    ("wininit.exe", "Windows"),
+    ("services.exe", "Windows"),
+    ("lsaiso.exe", "Windows"),
+];
+
+fn protected_name(exe: &str) -> &str {
+    let e = exe.to_lowercase();
+    PROTECTED.iter().find(|p| p.0 == e).map_or(exe.trim_end_matches(".exe"), |p| p.1)
+}
+
+/// Parts of Windows itself: nothing a user could or should close.
+pub fn part_of_windows(app: &str) -> bool {
+    matches!(app, "Windows" | "Desktop Window Manager" | "Memory compression")
+}
+
+/// (physical memory in use, committed memory) in bytes.
+pub fn memory() -> (u64, u64) {
+    use windows::Win32::System::ProcessStatus::*;
+    let mut i = PERFORMANCE_INFORMATION::default();
+    // SAFETY: `i` is passed with its own size.
+    unsafe {
+        let _ = GetPerformanceInfo(&mut i, size_of::<PERFORMANCE_INFORMATION>() as u32);
+    }
+    let page = i.PageSize as u64;
+    ((i.PhysicalTotal - i.PhysicalAvailable) as u64 * page, i.CommitTotal as u64 * page)
+}
+
+/// Processes of one app, added up.
+#[derive(Clone, Debug, Default)]
+pub struct AppRow {
+    pub name: String,
+    pub path: String,
+    pub procs: Vec<ProcRow>,
+    pub cpu: f32,
+    pub mem: u64,
+    pub gpu: f32,
+    pub disk_bps: f32,
+    pub net_bps: f32,
+}
+
+pub fn group(procs: &[ProcRow]) -> Vec<AppRow> {
+    let mut map: HashMap<&str, AppRow> = HashMap::new();
+    for p in procs {
+        let a = map.entry(&p.app).or_insert_with(|| AppRow { name: p.app.clone(), ..Default::default() });
+        if a.path.is_empty() {
+            a.path = p.path.clone();
+        }
+        a.cpu += p.cpu;
+        a.mem += p.mem;
+        a.gpu = (a.gpu + p.gpu).min(100.0);
+        a.disk_bps += p.disk_bps;
+        a.net_bps += p.net_bps;
+        a.procs.push(p.clone());
+    }
+    let mut v: Vec<AppRow> = map.into_values().collect();
+    for a in &mut v {
+        a.procs.sort_by_key(|p| std::cmp::Reverse(p.mem));
+    }
+    v.sort_by(|a, b| b.mem.cmp(&a.mem).then_with(|| a.name.cmp(&b.name)));
+    v
+}
+
+/// Builds the watch result from samples, one second at a time.
+#[derive(Default)]
+pub struct Watcher {
+    pub watch: Watch,
+    apps: HashMap<String, AppWatch>,
+}
+
+impl Watcher {
+    pub fn add(&mut self, s: &Sample) {
+        let n = self.watch.samples.len() as f32;
+        let mut seen = HashSet::new();
+        for a in group(&s.procs) {
+            seen.insert(a.name.clone());
+            let w = self.apps.entry(a.name.clone()).or_insert_with(|| AppWatch {
+                name: a.name.clone(),
+                path: a.path.clone(),
+                ..Default::default()
+            });
+            let avg = |old: f32, new: f32| (old * n + new) / (n + 1.0);
+            w.procs = a.procs.len() as u32;
+            (w.cpu, w.gpu) = (avg(w.cpu, a.cpu), avg(w.gpu, a.gpu));
+            (w.disk_bps, w.net_bps) = (avg(w.disk_bps, a.disk_bps), avg(w.net_bps, a.net_bps));
+            w.cpu_peak = w.cpu_peak.max(a.cpu);
+            w.mem.push(a.mem);
+            w.eco |= a.procs.iter().any(|p| p.eco);
+            w.windowed |= a.procs.iter().any(|p| p.title.is_some());
+            if let Some(p) = a.procs.iter().max_by(|x, y| x.gpu.total_cmp(&y.gpu)).filter(|p| p.gpu > 0.5) {
+                w.gpu_luid = p.gpu_luid;
+            }
+        }
+        // Apps that closed still count, with zero use from now on.
+        for w in self.apps.values_mut().filter(|w| !seen.contains(&w.name)) {
+            for v in [&mut w.cpu, &mut w.gpu, &mut w.disk_bps, &mut w.net_bps] {
+                *v = *v * n / (n + 1.0);
+            }
+        }
+        self.watch.samples.push(s.sys.clone());
+        self.watch.seconds += 1;
+    }
+
+    pub fn finish(mut self) -> Watch {
+        self.watch.apps = self.apps.into_values().collect();
+        self.watch.apps.sort_by(|a, b| b.cpu.total_cmp(&a.cpu));
+        self.watch
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_gpu_engine_names() {
+        let e = parse_engine("pid_42_luid_0x00000001_0x0000D1F4_phys_0_eng_3_engtype_3D").unwrap();
+        assert_eq!(e, (42, 0x1_0000_D1F4, "phys_0_eng_3".into()));
+        assert!(parse_engine("_Total").is_none());
+        assert_eq!((protected_name("MsMpEng.exe"), protected_name("foo.exe")), ("Microsoft Defender", "foo"));
+    }
+
+    fn row(app: &str, cpu: f32, mem: u64) -> ProcRow {
+        ProcRow { app: app.into(), cpu, mem, ..Default::default() }
+    }
+
+    #[test]
+    fn groups_by_app() {
+        let g = group(&[row("A", 1.0, 5), row("B", 9.0, 7), row("A", 2.0, 6)]);
+        assert_eq!((g[0].name.as_str(), g[0].procs.len(), g[0].mem, g[0].cpu), ("A", 2, 11, 3.0));
+    }
+
+    #[test]
+    fn watch_averages_include_quiet_seconds() {
+        let mut w = Watcher::default();
+        w.add(&Sample { procs: vec![row("A", 10.0, 5)], ..Default::default() });
+        w.add(&Sample::default());
+        w.add(&Sample { procs: vec![row("A", 2.0, 9), row("B", 3.0, 1)], ..Default::default() });
+        let r = w.finish();
+        let get = |n: &str| r.apps.iter().find(|a| a.name == n).unwrap().clone();
+        assert_eq!((get("A").cpu, get("A").cpu_peak, get("B").cpu), (4.0, 10.0, 1.0));
+        assert_eq!((get("A").mem, r.seconds), (vec![5, 9], 3));
+    }
+
+    #[test]
+    fn samples_the_real_system() {
+        let mut s = Sampler::new(false);
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        let x = s.sample();
+        assert!(x.sys.mem_used > 0 && x.procs.len() > 5);
+        assert!((0.0..=100.0).contains(&x.sys.cpu));
+    }
+}

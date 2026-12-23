@@ -1,0 +1,36 @@
+  2 TO FIX  ▶ Colours. Your own theme files in the themes folder show up here too█                             2:14 PM
+  1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY   ▌8 SETTINGS
+
+ ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
+ │                                                                 │ │                                                │
+ │  LOOK                                                           │ │  Theme                                         │
+ │▌  Theme                                               ‹ zinc ›  │ │  Colours. Your own theme files in the themes   │
+ │   Icons                                                   auto  │ │  folder show up here too                       │
+ │   Clock                                                     12  │ │                                                │
+ │   Transparent background                                   OFF  │ │  THEME                                         │
+ │   Rounded corners                                          OFF  │ │  ████████████████████████████████████████      │
+ │   Medi the robot medic                                     ON   │ │  ████████████████████████████████████████      │
+ │   Reduce motion                                            OFF  │ │                                                │
+ │   Splash screen                                            OFF  │ │  undo area  1.8 GB                             │
+ │   CRT mode                                                 OFF  │ │  protected  0 of your own                      │
+ │   Screenshot mode                                          ON   │ │  network    off, except [online] checks        │
+ │   Mouse                                                    ON   │ │  file       config.toml                        │
+ │                                                                 │ │  o  opens it: keys, games, protected           │
+ │  SCAN & CLEANER                                                 │ │                                                │
+ │   Watch time                                        60 seconds  │ │                                                │
+ │   Keep cleaned files                                    7 days  │ │                                                │
+ │   Developer junk older than                            30 days  │ │                                                │
+ │   Monthly reminder                                         OFF  │ │                                                │
+ │                                                                 │ │                                                │
+ │  YOUR DATA                                                      │ │                                                │
+ │   Free the undo area now                                 enter  │ │                                                │
+ │   Remove everything                                      enter  │ │                                                │
+ │                                                                 │ │                                     ▄          │
+ │                                                                 │ │                                ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │                                                                 │ │           ╭───────────────╮    ████████████    │
+ │                                                                 │ │           │ make it yours │    ████▄▄▄▄████    │
+ │                                                                 │ │           ╰─────────────┬─╯     ▀█▄▄▄▄▄▄█▀     │
+ │                                                                 │ │                         ╰─     █▀██▄██▄██▀█    │
+ │                                                                 │ │                                  ▄▄▀▀▀▀▄▄      │
+ └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
+  j/k  move   space  change   o  open the file   ?  help                                                   triage 0.1.0
