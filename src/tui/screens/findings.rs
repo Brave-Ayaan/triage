@@ -293,10 +293,6 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
         }
         Area::Network => {
             let mut v = Vec::new();
-            if let Some(w) = &snap.wifi {
-                let p = ((w.dbm + 90) as f32 / 40.0).clamp(0.05, 1.0);
-                v.push(("Wi-Fi signal".to_string(), p, format!("{} dBm", w.dbm), if p < 0.5 { t.amber } else { t.green }));
-            }
             for (n, _, ms) in snap.online.iter().flat_map(|o| &o.dns).take(3) {
                 v.push((
                     format!("DNS {n}"),
@@ -305,7 +301,7 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
                     t.soft,
                 ));
             }
-            meters(ui, r, "SIGNAL AND ANSWER TIMES", &v);
+            meters(ui, r, "DNS ANSWER TIMES", &v);
         }
         Area::Cpu | Area::Gpu => {
             let Some(w) = &snap.watch else { return };

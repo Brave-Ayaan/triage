@@ -26,14 +26,15 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
     let pref = |p: &str| s.gpu_prefs.iter().find(|(x, _)| x.eq_ignore_ascii_case(p)).map_or(0, |x| x.1);
     let mut wrong: Vec<(String, String)> = Vec::new();
     for a in s.watch.iter().flat_map(|w| &w.apps) {
-        let heavy = a.windowed && a.gpu >= 15.0 && small.contains(&a.gpu_luid);
-        if !a.path.is_empty() && pref(&a.path) != 2 && (heavy || game(&a.path)) {
+        // Listed games count sooner, but only when they were seen on the integrated chip.
+        let busy = a.windowed && a.gpu >= if game(&a.path) { 1.0 } else { 15.0 };
+        if !a.path.is_empty() && pref(&a.path) != 2 && busy && small.contains(&a.gpu_luid) {
             wrong.push((a.name.clone(), a.path.clone()));
         }
     }
     // Games that were set to the power-saving chip on purpose or by mistake.
     for (p, v) in &s.gpu_prefs {
-        if *v != 2 && game(p) && !wrong.iter().any(|(_, x)| x.eq_ignore_ascii_case(p)) {
+        if *v == 1 && game(p) && !wrong.iter().any(|(_, x)| x.eq_ignore_ascii_case(p)) {
             wrong.push((file_name(p).into(), p.clone()));
         }
     }
@@ -89,6 +90,18 @@ mod tests {
         let Fix::OneClick { changes, .. } = &f.fix else { panic!() };
         assert_eq!(changes.len(), 1);
         assert_eq!(changes[0].setting, Setting::user(PREFS, r"C:\Apps\Game\Game.exe"));
+    }
+
+    #[test]
+    fn a_running_game_is_not_blamed_without_evidence() {
+        let mut s = sample::troubled();
+        s.gpu_prefs.clear();
+        let mut cfg = Config::default();
+        cfg.games.list = vec!["game".into()];
+        assert_eq!(CHECK.run(&s, &cfg)[0].severity, Severity::Problem);
+        let card = s.dedicated_gpu().unwrap().luid;
+        s.watch.as_mut().unwrap().apps.iter_mut().for_each(|a| a.gpu_luid = card);
+        assert_ne!(CHECK.run(&s, &cfg)[0].severity, Severity::Problem);
     }
 
     #[test]

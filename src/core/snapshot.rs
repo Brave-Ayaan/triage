@@ -44,7 +44,6 @@ pub struct Snapshot {
     pub startup: Vec<StartupItem>,
     pub apps: Vec<InstalledApp>,
     pub adapters: Vec<Adapter>,
-    pub wifi: Option<Wifi>,
     pub temps: Vec<(String, f32)>,
     pub pending_reboot: bool,
     /// Per-app graphics choices: exe path and 0 auto, 1 power saving, 2 high performance.
@@ -255,17 +254,6 @@ pub struct Adapter {
     /// The driver's registry key under HKLM, and whether Windows may power the adapter down.
     pub driver_key: String,
     pub power_saving: Option<bool>,
-}
-
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
-pub struct Wifi {
-    pub ssid: String,
-    pub band_ghz: f32,
-    pub dbm: i32,
-    pub standard: String,
-    pub link_mbps: u32,
-    /// Other bands of the same network in range: (GHz, dBm).
-    pub other_bands: Vec<(f32, i32)>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

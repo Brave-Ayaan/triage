@@ -23,8 +23,8 @@
 ░│░▸░ ░Terminal ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│  ( ) Markdown text, for forums and issue pages             │▓░0.0░ ░│░┌─ TOP FINDINGS░──────────────────────────────── 2:09░PM ┐
  │ ▸ ░ Desktop Window░Manager░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │                                                            │▓ 0.0 ░ │ │ ! Display runs░at 60░Hz of░its░165░Hz ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░▸░ ░Windows░Explorer ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│  [■] Remove identifying info                               │▓░0.0░ ░│░│░!░RAM░below░its░rated░speed░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▸ ░ Cloud Drive ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │      Computer name, user name, serial numbers, network     │▓ 0.0 ░ │ │ ✓ 42░checks look░fine ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
-░│░▸░ ░Music░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│      name, IP and MAC addresses.                           │▓░0.0░ ░│░│░2░ open░in Doctor░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
+ │ ▸ ░ Cloud Drive ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │      Computer name, user name, serial numbers, IP and MAC  │▓ 0.0 ░ │ │ ✓ 40░checks look░fine ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
+░│░▸░ ░Music░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│      addresses.                                            │▓░0.0░ ░│░│░2░ open░in Doctor░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ▸ ░ Search░Indexer░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │                                                            │▓ 0.5 ░ │ └────────────────────────────────────────────────────────┘░
 ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│  The file goes to your Downloads folder.                   │▓░ ░ ░ ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░
  │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │     enter  SAVE         esc  cancel      ←→  space         │▓ ░ ░ ░ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░

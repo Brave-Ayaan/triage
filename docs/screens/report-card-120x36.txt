@@ -1,10 +1,10 @@
   2 TO FIX  ▶ Memory: RAM below its rated speed█                                                  EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 53 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 51 checks ┐
  │  ▄▄▄                                                                                                    ▄    ▄█    │
  │  ▄▄█  things worth fixing                                        HEALTH                            ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │  █▄▄  0 problems · 51 checks fine                                ████████████████████░░░░ 84       ██▄▄▄██▄▄▄██    │
+ │  █▄▄  0 problems · 49 checks fine                                ████████████████████░░░░ 84       ██▄▄▄██▄▄▄██    │
  │                                                                  last week 79  ▲ +5                ████▄▄▄▄████    │
  │  Display runs at 60 Hz of its 165 Hz: up to 2.8x smoother                                           ▀█▄▄▄▄▄▄█▀     │
  │  motion                                                                                            █▀██▄██▄██▀█    │

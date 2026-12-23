@@ -23,7 +23,7 @@
 ░│░▸░ ░Terminal ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │   ✗  No registry cleaning, RAM boosters or other tricks                  │▓│░┌─ TOP FINDINGS░──────────────────────────────── 2:09░PM ┐
  │ ▸ ░ Desktop Window░Manager░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│   ✗  Never weakens Windows security, never installs drivers              │▓│ │ ! Display runs░at 60░Hz of░its░165░Hz ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░▸░ ░Windows░Explorer ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │   ✗  Sends nothing anywhere. Runs only while it is open                  │▓│░│░!░RAM░below░its░rated░speed░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▸ ░ Cloud Drive ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│                                                                          │▓│ │ ✓ 42░checks look░fine ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
+ │ ▸ ░ Cloud Drive ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│                                                                          │▓│ │ ✓ 40░checks look░fine ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░▸░ ░Music░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │  THE MAIN KEYS                                                           │▓│░│░2░ open░in Doctor░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ▸ ░ Search░Indexer░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    s         scan this PC (reads only, changes nothing)                  │▓│ └────────────────────────────────────────────────────────┘░
 ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    1-8       switch tabs                                                 │▓│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░

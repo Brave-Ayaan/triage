@@ -150,9 +150,6 @@ impl Secrets {
             (p.pc.serial.clone(), "[serial number]"),
             (user.to_string(), "[user name]"),
         ];
-        if let Some(w) = &p.wifi {
-            v.push((w.ssid.clone(), "[network name]"));
-        }
         v.retain(|x| !x.0.trim().is_empty());
         // Longest first, so a name inside a longer one does not break it up.
         v.sort_by_key(|x| std::cmp::Reverse(x.0.len()));
@@ -253,7 +250,7 @@ mod tests {
         let x = Secrets::new(&s, "Sam", r"C:\Users\Sam");
         for t in [markdown(&s), html(&s)] {
             let t = x.remove(&t);
-            for secret in ["DEMO-PC", "SN-12345", "HomeNet", "192.168.1.1"] {
+            for secret in ["DEMO-PC", "SN-12345", "192.168.1.1"] {
                 assert!(!t.contains(secret), "{secret} leaked");
             }
         }

@@ -162,14 +162,6 @@ pub fn healthy() -> Snapshot {
             driver_key: r"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}\0002".into(),
             power_saving: Some(false),
         }],
-        wifi: Some(Wifi {
-            ssid: "HomeNet".into(),
-            band_ghz: 5.0,
-            dbm: -52,
-            standard: "Wi-Fi 6".into(),
-            link_mbps: 1201,
-            other_bands: vec![(2.4, -48)],
-        }),
         temps: vec![("System drive".into(), 41.0)],
         settings: crate::core::model::checks().iter().flat_map(|c| c.reads()).map(|s| (s, Value::Absent)).collect(),
         watch: Some(Watch {
@@ -216,7 +208,6 @@ pub fn troubled() -> Snapshot {
     s.gpus[0].driver_date = NOW - 500 * DAY;
     s.gpu_prefs = vec![(r"C:\Games\Demo\demo.exe".into(), 1)];
     s.adapters[0].power_saving = Some(true);
-    s.wifi = Some(Wifi { ssid: "HomeNet".into(), band_ghz: 2.4, dbm: -75, other_bands: vec![(5.0, -60)], ..Default::default() });
     s.online.as_mut().unwrap().dns[0].2 = 80.0;
     s.startup[0].cost = Some(4.0);
     let dvr = r"Software\Microsoft\Windows\CurrentVersion\GameDVR";

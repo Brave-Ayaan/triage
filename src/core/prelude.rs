@@ -43,19 +43,6 @@ pub fn driver_version(g: &Gpu) -> String {
     g.driver.clone()
 }
 
-/// The answer of the Wi-Fi checks when there is no Wi-Fi reading.
-pub fn no_wifi(i: &Info, s: &Snapshot) -> Vec<Finding> {
-    let hidden = s.adapters.iter().any(|a| a.wifi && a.up);
-    Finding::skipped(
-        i,
-        if hidden {
-            "Windows only shows Wi-Fi details to apps with location access. Turn on \"Let desktop apps access your location\" in Settings, Privacy, to use this check."
-        } else {
-            "No Wi-Fi is connected."
-        },
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -18,7 +18,6 @@ pub mod security;
 pub mod services;
 pub mod shell;
 pub mod tasks;
-pub mod wlan;
 
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::core::PWSTR;

@@ -10,8 +10,8 @@
 ┌─ APPS░─│  ( ) Markdown text, for forums and issue pages             │▓by RAM ┐
 │ ░APP░ ░│                                                            │▓░ ░ ░ ░│
 │▶ Browse│  [■] Remove identifying info                               │▓ ░ ░ ░ │
-│ ░Memory│      Computer name, user name, serial numbers, network     │▓░ ░ ░ ░│
-│░ Code░E│      name, IP and MAC addresses.                           │▓ ░ ░ ░ │
+│ ░Memory│      Computer name, user name, serial numbers, IP and MAC  │▓░ ░ ░ ░│
+│░ Code░E│      addresses.                                            │▓ ░ ░ ░ │
 │ ░Chat ░│                                                            │▓░ ░ ░ ░│
 │░ Micros│  The file goes to your Downloads folder.                   │▓ ░ ░ ░ │
 │ ░Termin│     enter  SAVE         esc  cancel      ←→  space         │▓░ ░ ░ ░│

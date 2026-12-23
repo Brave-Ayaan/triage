@@ -552,7 +552,7 @@ fn export_form(ui: &mut Ui, html: bool, redact: bool, r: Rect) {
     ui.hit(Rect { y, height: 1, ..r }, Hit::Item(2));
     ui.text(r.x, y, format!("[{}]", mark(redact)), fg(t.pink));
     ui.text_in(r.x + 4, y, r.width - 4, "Remove identifying info", fg(t.bright));
-    for l in wrap("Computer name, user name, serial numbers, network name, IP and MAC addresses.", r.width - 4) {
+    for l in wrap("Computer name, user name, serial numbers, IP and MAC addresses.", r.width - 4) {
         y += 1;
         ui.text(r.x + 4, y, l, fg(t.dim));
     }

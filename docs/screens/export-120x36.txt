@@ -16,8 +16,8 @@
  │ ░ APP ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │  ( ) Markdown text, for forums and issue pages             │▓scan ░ ░ ░ ░ ░ ░ ░ ░2░min░│░
 ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│                                                            │▓░scan ░ ░ ░ ░ ░ ░ ░ ░ 5 s │
  │▶▸ ░ Browser ░ ░ ░ ░ ░ ░ ░ │  [■] Remove identifying info                               │▓ clean ░ ░ ░ ░ ░ ░33.6 GB░│░
-░│░▸░ ░Memory compression ░ ░│      Computer name, user name, serial numbers, network     │▓mark░ ░ ░ ░ ░ ░ ░ ░ 1 min │
- │ ▸ ░ Code░Editor ░ ░ ░ ░ ░ │      name, IP and MAC addresses.                           │▓last change░ ░ ░ ░ ░ ░ ░ ░│░
+░│░▸░ ░Memory compression ░ ░│      Computer name, user name, serial numbers, IP and MAC  │▓mark░ ░ ░ ░ ░ ░ ░ ░ 1 min │
+ │ ▸ ░ Code░Editor ░ ░ ░ ░ ░ │      addresses.                                            │▓last change░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░▸░ ░Chat ░ ░ ░ ░ ░ ░ ░ ░ ░│                                                            │▓t report░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ▸ ░ Microsoft Defender░ ░ │  The file goes to your Downloads folder.                   │▓──────────────────────────┘░
 ░│░▸░ ░Terminal ░ ░ ░ ░ ░ ░ ░│     enter  SAVE         esc  cancel      ←→  space         │▓INGS░──────────── 2:09░PM ┐

@@ -27,7 +27,7 @@ Everything applied -> changes.jsonl -> undo
 | `src/core/elevate.rs` | plan file, launch through UAC, validation, helper |
 | `src/core/config.rs`, `paths.rs` | layered TOML config, portable mode |
 | `src/core/bench.rs`, `history.rs`, `report.rs`, `online.rs` | benchmark, history, exports, user-started network checks |
-| `src/win/*` | registry, PDH, processes, displays, power, services, tasks, event log, storage, Wi-Fi, NVML |
+| `src/win/*` | registry, PDH, processes, displays, power, services, tasks, event log, storage, NVML |
 | `src/checks/<area>/<check>.rs` | one file per check |
 | `src/cleaner/<category>/<rule>.rs` | one file per cleaner rule |
 | `src/tui/*` | event loop, state, theme, pixel art, animations, one file per screen |
@@ -71,7 +71,7 @@ diagonal dither reveal with tiles 80 ms apart, modal dim (2 steps) then column w
 - **Storage:** free_space, trim, ssd_health, windows_on_hdd, disk_hogs, cleanable
 - **Thermals and power:** temperatures, sustained_heat, battery_refresh, battery_wear, charge_rate, vendor_modes
 - **Startup and boot:** boot_time, startup_items, fast_startup, preinstalled, unused_apps
-- **Network:** wifi_band, wifi_signal, link_speed, dns_speed [online], latency [online], adapter_power, bandwidth_hogs
+- **Network:** link_speed, dns_speed [online], latency [online], adapter_power, bandwidth_hogs
 - **Windows settings:** animations, transparency, background_apps, search_indexing, storage_sense,
   advertising_id, tailored_experiences, suggested_content, launch_tracking, language_list
 

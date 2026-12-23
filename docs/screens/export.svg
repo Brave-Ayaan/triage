@@ -1318,7 +1318,9 @@
 <text x="560" y="375" fill="#71717A" textLength="50">name,</text>
 <text x="620" y="375" fill="#71717A" textLength="60">serial</text>
 <text x="690" y="375" fill="#71717A" textLength="80">numbers,</text>
-<text x="780" y="375" fill="#71717A" textLength="70">network</text>
+<text x="780" y="375" fill="#71717A" textLength="20">IP</text>
+<text x="810" y="375" fill="#71717A" textLength="30">and</text>
+<text x="850" y="375" fill="#71717A" textLength="30">MAC</text>
 <text x="900" y="375" fill="#DF8CA3" textLength="10">│</text>
 <text x="920" y="375" fill="#3F3F46" textLength="40">mark</text>
 <text x="1120" y="375" fill="#3F3F46" textLength="10">1</text>
@@ -1329,11 +1331,7 @@
 <text x="70" y="395" fill="#3F3F46" textLength="40">Code</text>
 <text x="120" y="395" fill="#3F3F46" textLength="60">Editor</text>
 <text x="290" y="395" fill="#DF8CA3" textLength="10">│</text>
-<text x="360" y="395" fill="#71717A" textLength="50">name,</text>
-<text x="420" y="395" fill="#71717A" textLength="20">IP</text>
-<text x="450" y="395" fill="#71717A" textLength="30">and</text>
-<text x="490" y="395" fill="#71717A" textLength="30">MAC</text>
-<text x="530" y="395" fill="#71717A" textLength="100">addresses.</text>
+<text x="360" y="395" fill="#71717A" textLength="100">addresses.</text>
 <text x="900" y="395" fill="#DF8CA3" textLength="10">│</text>
 <text x="920" y="395" fill="#3F3F46" textLength="40">last</text>
 <text x="970" y="395" fill="#3F3F46" textLength="60">change</text>

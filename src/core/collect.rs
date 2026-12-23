@@ -43,7 +43,6 @@ pub fn snapshot() -> Snapshot {
         startup: startup(),
         apps: installed_apps(),
         adapters: win::net::adapters(),
-        wifi: win::wlan::read(),
         pending_reboot: pending_reboot(),
         gpu_prefs: win::gpu::preferences(),
         settings: settings(),

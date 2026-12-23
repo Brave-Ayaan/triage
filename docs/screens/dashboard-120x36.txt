@@ -23,7 +23,7 @@
  │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │ ┌─ TOP FINDINGS ──────────── 2:09 PM ┐
  │ ▸   Code Editor               4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │ │ ! Display runs at 60 Hz of its 16… │
  │ ▸   Chat                      7     0.8% ▪·····   0.9G ▪·····  1%     0.0   │ │ ! RAM below its rated speed        │
- │ ▸   Microsoft Defender        1     2.9% ▪·····   0.3G ▪·····  0%     3.4   │ │ ✓ 42 checks look fine              │
+ │ ▸   Microsoft Defender        1     2.9% ▪·····   0.3G ▪·····  0%     3.4   │ │ ✓ 40 checks look fine              │
  │ ▸   Terminal                  3     0.2% ······   0.3G ▪·····  0%     0.0   │ │ 2  open in Doctor                  │
  │ ▸   Desktop Window Manager    1     1.7% ▪·····   0.3G ▪·····  4%     0.0   │ └────────────────────────────────────┘
  │ ▸   Windows Explorer          2     0.2% ······   0.1G ······  0%     0.0   │                             ▄

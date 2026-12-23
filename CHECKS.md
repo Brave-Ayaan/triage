@@ -2,7 +2,7 @@
 
 This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.
 
-**55 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
+**53 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
 old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
 
 ## Health score
@@ -452,26 +452,6 @@ The speed the network adapter agreed on with the router.
 - **Why it matters:** A damaged or old cable makes a fast adapter fall back to 100 Mbit/s.
 - **Fix and undo:** nothing to change, for your information only
 - **Source:** <https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-choose-nic>
-
-### Wi-Fi band
-
-`wifi_band`
-
-Whether Wi-Fi uses the fast 5 or 6 GHz band.
-
-- **Why it matters:** The 2.4 GHz band is slower and shared with neighbours, Bluetooth and microwave ovens.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://support.microsoft.com/windows/wi-fi-problems-and-your-home-layout-e1ed42e7-a3c5-d1be-2abb-e8fad00ad32a>
-
-### Wi-Fi signal
-
-`wifi_signal`
-
-How strong the Wi-Fi signal is where the PC stands.
-
-- **Why it matters:** A weak signal means slower transfers and drop-outs in calls and games.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://support.microsoft.com/windows/wi-fi-problems-and-your-home-layout-e1ed42e7-a3c5-d1be-2abb-e8fad00ad32a>
 
 ## WINDOWS SETTINGS
 

@@ -23,7 +23,7 @@
 ░│░▸░ ░Terminal ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    q                 Quit                                            │▓ ░│░┌─ TOP FINDINGS░──────────────────────────────── 2:09░PM ┐
  │ ▸ ░ Desktop Window░Manager░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│  DASHBOARD                                                           │▓░ │ │ ! Display runs░at 60░Hz of░its░165░Hz ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░▸░ ░Windows░Explorer ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    k                 End the selected app                            │▓ ░│░│░!░RAM░below░its░rated░speed░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▸ ░ Cloud Drive ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    i                 What is this?                                   │▓░ │ │ ✓ 42░checks look░fine ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
+ │ ▸ ░ Cloud Drive ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    i                 What is this?                                   │▓░ │ │ ✓ 40░checks look░fine ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░▸░ ░Music░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    <                 Sort by the column to the left                  │▓ ░│░│░2░ open░in Doctor░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ▸ ░ Search░Indexer░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    >                 Sort by the column to the right                 │▓░ │ └────────────────────────────────────────────────────────┘░
 ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │  DOCTOR                                                              │▓ ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░

@@ -1,8 +1,8 @@
   2 TO FIX  ▶ Memory: RAM below its rated speed█
   1 DASH   ▌2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
-┌─ SCAN COMPLETE ────────────────────────────────── 2:09 PM · scan · 53 checks ┐
+┌─ SCAN COMPLETE ────────────────────────────────── 2:09 PM · scan · 51 checks ┐
 │ 2 things worth fixing                        █████████████████░░░  HEALTH 84 │
-│ 0 problems · 51 checks fine                                                  │
+│ 0 problems · 49 checks fine                                                  │
 │ 1 can be fixed with one click (press f), 1 guided.                           │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ CPU ────────────┐┌─ GPU ────────────┐┌─ MEMORY ─────────┐┌─ STORAGE ────────┐

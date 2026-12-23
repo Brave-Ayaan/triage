@@ -64,7 +64,7 @@ Triage runs as a normal user. A few checks and fixes need administrator rights; 
 
 Everything stays on your PC. Triage uses the network only for the checks marked *network*, when you start them:
 they measure delay and DNS speed against your router and the servers they name. Reports leave out the computer name,
-user name, serial numbers, network names and addresses unless you ask for them.
+user name, serial numbers and addresses unless you ask for them.
 
 ## Remove it
 
@@ -85,7 +85,7 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 | **STORAGE** | Files that can go · Background disk use · Free space · Drive health · TRIM · Windows on a hard drive |
 | **THERMALS & POWER** | Display on battery · Battery wear · Charging · Sustained heat · Temperatures · PC maker's performance modes |
 | **STARTUP & BOOT** | Boot time · Fast Startup · Preinstalled apps · Startup programs · Unused apps |
-| **NETWORK** | Network adapter power saving · Background downloads · DNS speed · Connection delay · Link speed · Wi-Fi band · Wi-Fi signal |
+| **NETWORK** | Network adapter power saving · Background downloads · DNS speed · Connection delay · Link speed |
 | **WINDOWS SETTINGS** | Advertising ID · Window animations · Background apps · Websites see your languages · App launch tracking · Search indexing · Storage Sense · Suggestions and tips · Tailored experiences · Transparency effects |
 | **Cleaner** |  |
 | **WINDOWS** | Crash dumps · Delivery Optimization files · Error reports · System crash dumps · Temp files · Thumbnail and icon caches · Windows temp files · Old Windows Update files · Recycle Bin |
@@ -101,7 +101,7 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 - Temperatures come from what Windows offers without a driver. Many PCs offer little.
 - Windows shows boot times only to administrators.
 - Network use per app is an estimate, because Windows does not give the exact number to normal programs.
-- Wi-Fi band and signal need Windows' location permission, a Windows rule for reading Wi-Fi details.
+- No Wi-Fi band or signal check: Windows counts reading them as using your location, and Triage never does that.
 - The power mode slider has no documented Windows function for programs; Triage uses the one Windows itself uses.
 
 ## License

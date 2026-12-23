@@ -23,7 +23,7 @@
 ░│░▸░ ░Terminal ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │                                                                          │▓│░┌─ TOP FINDINGS░──────────────────────────────── 2:09░PM ┐
  │ ▸ ░ Desktop Window░Manager░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│  CLEAN · DEVELOPER                                                       │▓│ │ ! Display runs░at 60░Hz of░its░165░Hz ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░▸░ ░Windows░Explorer ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    - node_modules                         933 files              6.2 GB  │▓│░│░!░RAM░below░its░rated░speed░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▸ ░ Cloud Drive ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    - Rust target\                         933 files             17.8 GB  │▓│ │ ✓ 42░checks look░fine ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
+ │ ▸ ░ Cloud Drive ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    - Rust target\                         933 files             17.8 GB  │▓│ │ ✓ 40░checks look░fine ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░▸░ ░Music░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    - cargo registry cache                 300 files              2.6 GB  │▓│░│░2░ open░in Doctor░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ▸ ░ Search░Indexer░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│      ──────────────────────────────────────────────────────────────────  │▓│ └────────────────────────────────────────────────────────┘░
 ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │      total                                                      33.6 GB  │▓│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░

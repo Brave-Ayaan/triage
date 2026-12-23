@@ -24,8 +24,9 @@ the difference before you commit it.
 3. Every fix can be undone. What cannot be undone says so before it runs and is never ticked for the user.
 4. No drivers, no services, nothing in the background, no telemetry. The network is used only by checks marked
    `.online()`, and only when the user starts them.
-5. No registry cleaning, no RAM boosters, no weaker security, no "tweaks" without a documented effect.
-6. Administrator rights go through the helper in `src/core/elevate.rs`, which accepts a fixed list of settings.
+5. Nothing that uses location. Windows counts reading Wi-Fi names, bands or signal as location access.
+6. No registry cleaning, no RAM boosters, no weaker security, no "tweaks" without a documented effect.
+7. Administrator rights go through the helper in `src/core/elevate.rs`, which accepts a fixed list of settings.
 
 ## Add a check
 
