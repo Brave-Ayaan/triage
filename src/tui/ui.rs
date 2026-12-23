@@ -20,6 +20,8 @@ pub enum Hit {
     /// A row in the open window.
     Item(usize),
     Enter,
+    /// The button of a question that needs its own key.
+    Yes,
     Esc,
     Space,
 }

@@ -19,8 +19,8 @@ jobs:
       - run: |
           mkdir dist
           for t in x86_64 aarch64; do
-            cargo build --locked --release --target $t-pc-windows-msvc
-            cp target/$t-pc-windows-msvc/release/triage.exe dist/triage-$t.exe
+            sh release.sh $t-pc-windows-msvc
+            cp target/public/$t-pc-windows-msvc/release/triage.exe dist/triage-$t.exe
           done
           cd dist && sha256sum *.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
       - run: gh release create "$TAG" dist/* --verify-tag --title "Triage $TAG" --notes "See CHANGELOG.md. Checksums are in SHA256SUMS.txt."

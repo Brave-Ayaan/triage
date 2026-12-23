@@ -103,7 +103,13 @@ pub struct Bench {
     pub plan: String,
     pub mode: String,
     pub temp_c: Option<f32>,
+    /// Which way the graphics part was measured. Results of different ways cannot be compared.
+    #[serde(default)]
+    pub gpu_way: u32,
 }
+
+/// 1: long batches. 0: short ones, which mostly measured the waiting on fast cards.
+pub const GPU_WAY: u32 = 1;
 
 impl Bench {
     pub fn get(&self, p: Part) -> Option<f64> {
@@ -145,6 +151,7 @@ pub struct Comparison {
 pub fn compare(before: &Bench, after: &Bench) -> Comparison {
     let rows: Vec<_> = Part::ALL
         .into_iter()
+        .filter(|p| *p != Part::Gpu || before.gpu_way == after.gpu_way)
         .filter_map(|p| Some((p, before.get(p)?, after.get(p)?)))
         .map(|(p, b, a)| (p, b, a, ratio(p, b, a) - 1.0))
         .collect();
@@ -155,6 +162,9 @@ pub fn compare(before: &Bench, after: &Bench) -> Comparison {
     }
     if before.mode != after.mode || before.plan != after.plan {
         differs.push(format!("power mode {} vs {}", before.mode, after.mode));
+    }
+    if before.gpu_way != after.gpu_way {
+        differs.push("the older run measured graphics differently, so that part is left out".into());
     }
     if let (Some(a), Some(b)) = (before.temp_c, after.temp_c)
         && (a - b).abs() > 20.0
@@ -356,6 +366,7 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
         mode: if mode.is_empty() { power.plan_name.clone() } else { win::power::mode_name(mode).into() },
         plan: power.plan.clone(),
         temp_c: start_temperature(),
+        gpu_way: GPU_WAY,
     };
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
     let mut disk = None;
@@ -419,6 +430,7 @@ mod tests {
             plan: "p".into(),
             mode: "Balanced".into(),
             temp_c: Some(46.0),
+            gpu_way: GPU_WAY,
         }
     }
 

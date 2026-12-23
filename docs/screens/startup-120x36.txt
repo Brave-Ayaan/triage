@@ -1,4 +1,4 @@
-  2 TO FIX  ▶ Chat adds 1.4 s to every boot · press space to turn it off (undo with u)█           EXAMPLE-PC · 2:14 PM
+  2 TO FIX  ▶ Chat used 1.4 s of processor time at the last start · press space to turn it off █  EXAMPLE-PC · 2:14 PM
   1 DASH    2 DOCTOR    3 CLEAN   ▌4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
 
  ┌─ LAST BOOT ────────────────────────────────────────────────────────────────── today 8:41 AM · from boot event logs ┐
@@ -15,8 +15,8 @@
  │                                                                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
- ┌─ STARTS WITH WINDOWS ─────────────────────────────────────────────────────────────────── 6 on · 2 off · adds 5.0 s ┐
- │      APP                              WHERE                 BOOT COST                     PUBLISHER                │
+ ┌─ STARTS WITH WINDOWS ──────────────────────────────────────────────────────────────────────────────── 6 on · 2 off ┐
+ │      APP                              WHERE                 CPU TIME AT START             PUBLISHER                │
  │                                                                                                                    │
  │▌ ON  Chat                             Run key (you)         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄  1.4 s   Chat Inc.                │
  │  ON  Game Store                       Run key (you)         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄····  1.1 s   Example Games            │

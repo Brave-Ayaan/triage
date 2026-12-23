@@ -21,7 +21,7 @@ use crate::core::paths::{Paths, append_line};
 use crate::core::sampler::{AppRow, Sample, group};
 use crate::core::scan::{self, Control, Scan};
 use crate::core::settings::RealSystem;
-use crate::core::snapshot::{Snapshot, SysSample};
+use crate::core::snapshot::{Snapshot, StartupItem, SysSample};
 use crate::core::{collect, elevate};
 use crate::win::{self, locale, shell};
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
@@ -183,6 +183,12 @@ pub struct App {
     /// Memory Windows compressed instead of writing it to disk.
     pub compressed: u64,
     pub focused: bool,
+    /// The key that is down, and when it was pressed or last repeated.
+    down: Option<(KeyCode, u64)>,
+    /// The key press being handled is only a repeat of a held key.
+    pub held: bool,
+    /// The PC is being read again after a change, so lists may still show the old state.
+    stale: bool,
     /// First line shown of a finding's details.
     pub scroll: usize,
     pub values: [Stepped; 4],
@@ -256,6 +262,9 @@ impl App {
             procs: 0,
             compressed: 0,
             focused: true,
+            down: None,
+            held: false,
+            stale: false,
             scroll: 0,
             values: [Stepped::default(); 4],
             sort: 2,
@@ -546,8 +555,19 @@ impl App {
         self.facts.iter().flat_map(|f| f.volumes.iter().map(|v| v.letter)).collect()
     }
 
+    /// New facts about the PC. The selection on the Startup tab stays on the same program.
+    fn set_facts(&mut self, f: Snapshot) {
+        let at = self.startup_items().get(self.sel[STARTUP]).map(|x| x.setting.clone());
+        self.facts = Some(f);
+        self.stale = false;
+        let new = self.startup_items().iter().position(|x| Some(&x.setting) == at.as_ref());
+        let last = self.startup_items().len().saturating_sub(1);
+        self.sel[STARTUP] = new.unwrap_or(self.sel[STARTUP]).min(last);
+    }
+
     /// Reads the PC again after something changed, keeping slow measurements.
-    fn refresh(&self) {
+    fn refresh(&mut self) {
+        self.stale = self.tx.is_some();
         let cfg = self.cfg.clone();
         match self.scan.clone() {
             Some(mut s) => {
@@ -566,17 +586,24 @@ impl App {
 
     pub fn update(&mut self, m: Msg) {
         match m {
-            Msg::Input(Event::Key(k)) if k.kind != KeyEventKind::Release => self.key(k),
+            Msg::Input(Event::Key(k)) if k.kind == KeyEventKind::Release => self.down = None,
+            Msg::Input(Event::Key(k)) => {
+                // Windows repeats a held key as if it were pressed again and again.
+                self.held = self.down.is_some_and(|(c, at)| c == k.code && self.now - at < 700);
+                self.down = Some((k.code, self.now));
+                self.key(k);
+                self.held = false;
+            }
             Msg::Input(Event::Mouse(e)) => self.mouse(e),
-            Msg::Input(Event::FocusLost) => self.focused = false,
+            Msg::Input(Event::FocusLost) => (self.focused, self.down) = (false, None),
             Msg::Input(Event::FocusGained) => self.focused = true,
             Msg::Input(_) => {}
             Msg::Sample(s) => self.sample(*s),
-            Msg::Facts(f) => self.facts = Some(*f),
+            Msg::Facts(f) => self.set_facts(*f),
             Msg::Scan(e) => self.scan_event(e),
             Msg::ScanDone(s) => self.scan_done(s.map(|s| *s)),
             Msg::Refreshed(s) => {
-                self.facts = Some(s.snapshot.clone());
+                self.set_facts(s.snapshot.clone());
                 self.scan = Some(*s);
             }
             Msg::Bench(p, f) => self.stage(format!("measuring {}", p.title()), f),
@@ -586,7 +613,8 @@ impl App {
             Msg::Measured(f) => {
                 self.measuring = false;
                 self.set_found(f);
-                if std::mem::take(&mut self.clean_after) {
+                // Never in place of a window the user is looking at.
+                if std::mem::take(&mut self.clean_after) && self.modal.is_none() {
                     self.open_clean(false);
                 }
             }
@@ -652,7 +680,7 @@ impl App {
         } else {
             self.event = None;
         }
-        self.facts = Some(s.snapshot.clone());
+        self.set_facts(s.snapshot.clone());
         self.report_at = self.now;
         self.touched = false;
         // Start on the first area that needs attention.
@@ -697,7 +725,7 @@ impl App {
             return self.say(sentence(&e));
         }
         if let Some(s) = d.scan {
-            self.facts = Some(s.snapshot.clone());
+            self.set_facts(s.snapshot.clone());
             self.scan = Some(s);
             self.report_at = self.now;
             return self.say(if j.kind == JobKind::Online { "Network checks done" } else { "Administrator checks done" });
@@ -891,7 +919,7 @@ impl App {
                 let x = self.startup_items().get(i).copied()?;
                 Some(match (x.on, x.cost) {
                     (true, Some(c)) => format!(
-                        "{} adds {} s to every boot · press space to turn it off (undo with u)",
+                        "{} used {} s of processor time at the last start · press space to turn it off (undo with u)",
                         x.name,
                         crate::core::fmt::dec(c as f64, 1)
                     ),
@@ -1090,6 +1118,7 @@ impl App {
             self.tab_at = self.now;
             self.touched = false;
             self.hover = None;
+            self.clean_after = false;
             self.filter.clear();
             self.typing_filter = false;
         }
@@ -1120,6 +1149,8 @@ impl App {
         if self.splash.take().is_some() {
             return;
         }
+        // Doing something else means the user no longer waits for the "quick clean" preview.
+        self.clean_after = false;
         // Any key ends the running effects.
         self.tab_at = 0;
         self.report_at = 0;
@@ -1304,12 +1335,14 @@ impl App {
             }
             STARTUP => {
                 let Some(x) = self.startup_items().get(self.sel[STARTUP]).copied().cloned() else { return };
-                let cost = x.cost.map_or("not measured".into(), |c| format!("{} s at the last boot", crate::core::fmt::dec(c as f64, 1)));
+                let cost = x.cost.map_or("not measured".into(), |c| format!("{} s of processor time", crate::core::fmt::dec(c as f64, 1)));
+                let disk = if x.disk > 0 { format!(", {} read or written", size(x.disk)) } else { String::new() };
+                let delay = x.delay.map_or(String::new(), |d| format!(", {} s slower than usual", crate::core::fmt::dec(d as f64, 1)));
                 let lines = vec![
                     format!("Publisher: {}", x.publisher),
                     format!("Starts from: {}", x.place),
                     format!("Command: {}", x.command),
-                    format!("Boot cost: {cost}"),
+                    format!("At the last start: {cost}{disk}{delay}"),
                     String::new(),
                     "Turning it off never uninstalls it.".into(),
                 ];
@@ -1356,7 +1389,30 @@ impl App {
     }
 
     fn toggle_startup(&mut self) {
+        if self.held {
+            return;
+        }
+        if self.stale {
+            return self.say("One moment: Triage is still reading the last change");
+        }
         let Some(x) = self.startup_items().get(self.sel[STARTUP]).copied().cloned() else { return };
+        if x.on && x.guards() {
+            return self.say(format!("{} protects this PC, so Triage leaves it on. Its own settings can change that", x.name));
+        }
+        if x.on && (x.service() || x.updater()) {
+            let what = if x.service() {
+                "It is a background service. It will only start when something asks for it, and parts of its program may stop working until then."
+            } else {
+                "Its only job is to run by itself, for example to install updates. That stops until you turn it on again."
+            };
+            let lines = vec![what.into(), "You can undo this at any time.".into()];
+            let title = format!("TURN OFF {}?", x.name.to_uppercase());
+            return self.open(Modal::Confirm(Confirm { title, lines, yes: "turn it off", then: Then::Startup(Box::new(x)) }));
+        }
+        self.switch_startup(x);
+    }
+
+    fn switch_startup(&mut self, x: StartupItem) {
         let word = |b: bool| if b { "on" } else { "off" }.to_string();
         let change = Change {
             label: format!("Start {} with Windows", x.name),
@@ -1555,6 +1611,7 @@ impl App {
 
     pub fn confirmed(&mut self, t: Then) {
         match t {
+            Then::Startup(x) => self.switch_startup(*x),
             Then::Quit => {
                 if let Some(j) = &self.job {
                     j.ctl.cancel.store(true, Relaxed);
@@ -1617,6 +1674,7 @@ impl App {
                         }
                     }
                     Some(Hit::Item(i)) => super::modal::click(self, i),
+                    Some(Hit::Yes) => self.key(key(KeyCode::Char('y'))),
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
                     Some(Hit::Esc) => self.key(key(KeyCode::Esc)),
                     Some(Hit::Space) => self.key(key(KeyCode::Char(' '))),

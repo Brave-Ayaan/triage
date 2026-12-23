@@ -27,6 +27,8 @@ fn item(name: &str, publisher: &str, place: &str, on: bool, cost: Option<f32>) -
         command: format!(r"C:\Apps\{name}\{name}.exe"),
         on,
         cost,
+        disk: cost.map_or(0, |c| (c * 9.0) as u64 * MB),
+        delay: None,
         setting: Setting::user(r"Software\Test\Run", name),
         on_value: Value::Bin(vec![2; 12]),
         off_value: Value::Bin(vec![3; 12]),
@@ -45,7 +47,7 @@ pub fn healthy() -> Snapshot {
             disk: 3.0,
             net: 2.0,
             mhz: 4800.0,
-            perf_pct: 160.0,
+            perf_pct: Some(160.0),
             limit_pct: 100.0,
             dpc: 0.3,
             interrupt: 0.2,
@@ -71,7 +73,15 @@ pub fn healthy() -> Snapshot {
             uptime_s: 187_200,
             laptop: true,
         },
-        cpu: Cpu { name: "Example Core 9 185X".into(), cores: 24, fast_cores: 8, threads: 24, base_mhz: 2700, cache_mb: 36 },
+        cpu: Cpu {
+            name: "Example Core 9 185X".into(),
+            cores: 24,
+            fast_cores: 8,
+            threads: 24,
+            base_mhz: 2700,
+            cache_mb: 36,
+            fast: (0..24).map(|i| i < 8).collect(),
+        },
         gpus: vec![
             Gpu {
                 name: "NVIDIA GeForce RTX 4060 Laptop GPU".into(),
@@ -175,7 +185,7 @@ pub fn healthy() -> Snapshot {
             ],
         }),
         online: Some(Online {
-            dns: vec![("your DNS".into(), "192.168.1.1".into(), 11.0), ("Cloudflare".into(), "1.1.1.1".into(), 9.0)],
+            dns: vec![("your DNS".into(), "192.168.1.1".into(), Some(11.0)), ("Cloudflare".into(), "1.1.1.1".into(), Some(9.0))],
             latency_ms: Some(14.0),
             jitter_ms: 2.0,
             lost: 0,
@@ -208,7 +218,7 @@ pub fn troubled() -> Snapshot {
     s.gpus[0].driver_date = NOW - 500 * DAY;
     s.gpu_prefs = vec![(r"C:\Games\Demo\demo.exe".into(), 1)];
     s.adapters[0].power_saving = Some(true);
-    s.online.as_mut().unwrap().dns[0].2 = 80.0;
+    s.online.as_mut().unwrap().dns[0].2 = Some(80.0);
     s.startup[0].cost = Some(4.0);
     let dvr = r"Software\Microsoft\Windows\CurrentVersion\GameDVR";
     for (set, v) in [
@@ -225,7 +235,14 @@ pub fn troubled() -> Snapshot {
     w.apps.push(AppWatch { cpu: 18.0, ..hog("Updater") });
     w.apps.push(AppWatch { disk_bps: 40e6, net_bps: 5e6, ..hog("Sync") });
     w.apps.push(AppWatch { gpu: 12.0, gpu_luid: 2, ..hog("Wallpaper") });
-    w.apps.push(AppWatch { gpu: 45.0, gpu_luid: 1, ..app("Game", 1, 9.0, 2.0) });
+    // In a game folder, so nobody has to list it.
+    w.apps.push(AppWatch {
+        path: r"C:\Program Files (x86)\Steam\steamapps\common\Game\Game.exe".into(),
+        gpu: 45.0,
+        gpu_3d: 45.0,
+        gpu_luid: 1,
+        ..app("Game", 1, 9.0, 2.0)
+    });
     w.apps.push(AppWatch { mem: (0..60).map(|i| GB + i * 20 * MB).collect(), ..hog("Leaky") });
     s
 }

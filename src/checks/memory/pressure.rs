@@ -23,11 +23,24 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     }
     let share = r.commit as f32 / r.commit_limit as f32;
     let paging = s.watch.as_ref().map_or(0.0, |w| w.avg(|x| x.pages_in));
+    // Reading files counts as paging too, so it only means something when memory is nearly full.
+    let used_now = s.watch.as_ref().map_or(r.used, |w| w.avg(|x| x.mem_used as f32) as u64);
+    let free = r.total.saturating_sub(used_now);
+    let short = paging > 1000.0 && free < r.total / 10;
     let (used, limit) = (size(r.commit), size(r.commit_limit));
     let sev = if share > 0.9 {
         Severity::Problem
-    } else if share > 0.8 || paging > 1000.0 {
+    } else if share > 0.8 {
         Severity::Warn
+    } else if short {
+        return vec![
+            Finding::new(i, Severity::Warn, "Memory was full during the watch")
+                .impact(format!("{paging:.0} pages a second came back from the drive (measured)"))
+                .what("Almost no memory was free, so Windows kept moving data to the drive and back.")
+                .ev("free on average", format!("{} of {}", size(free), size(r.total)))
+                .ev("promised to programs", format!("{used} of {limit}"))
+                .guided(&["Close programs and browser tabs you do not need.", "Happens often? More RAM is the real fix."], "", None),
+        ];
     } else {
         return vec![
             Finding::new(i, Severity::Fine, "No memory pressure")
@@ -65,6 +78,8 @@ mod tests {
         let mut s = sample::healthy();
         assert_eq!(sample::run("pressure", &s)[0].severity, Severity::Fine);
         s.watch.as_mut().unwrap().samples.iter_mut().for_each(|x| x.pages_in = 5000.0);
+        assert_eq!(sample::run("pressure", &s)[0].severity, Severity::Fine, "reading files is not pressure");
+        s.watch.as_mut().unwrap().samples.iter_mut().for_each(|x| x.mem_used = 31 * GB);
         assert_eq!(sample::run("pressure", &s)[0].severity, Severity::Warn);
         s.ram.commit = 47 * GB;
         assert_eq!(sample::run("pressure", &s)[0].severity, Severity::Problem);

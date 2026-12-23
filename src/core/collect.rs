@@ -117,6 +117,8 @@ fn cpu() -> Cpu {
         ..Default::default()
     };
     let mut classes = Vec::new();
+    // (group, number, speed class) of every logical processor.
+    let mut logical = Vec::new();
     // SAFETY: the buffer is aligned and sized by the first call; entries are walked by their own
     // Size field and only inside the returned length.
     unsafe {
@@ -129,7 +131,11 @@ fn cpu() -> Cpu {
             while at < n as usize {
                 let e = &*p.byte_add(at);
                 if e.Relationship == RelationProcessorCore {
-                    classes.push(e.Anonymous.Processor.EfficiencyClass);
+                    let core = &e.Anonymous.Processor;
+                    classes.push(core.EfficiencyClass);
+                    // A core always belongs to exactly one group.
+                    let m = core.GroupMask[0];
+                    logical.extend((0..64).filter(|b| m.Mask as u64 >> b & 1 == 1).map(|b| (m.Group, b, core.EfficiencyClass)));
                 } else if e.Relationship == RelationCache && e.Anonymous.Cache.Level == 3 {
                     c.cache_mb += e.Anonymous.Cache.CacheSize / MB as u32;
                 }
@@ -139,6 +145,8 @@ fn cpu() -> Cpu {
     }
     c.cores = classes.len() as u32;
     let top = classes.iter().max().copied().unwrap_or(0);
+    logical.sort();
+    c.fast = logical.iter().map(|l| l.2 == top).collect();
     c.fast_cores = classes.iter().filter(|x| **x == top).count() as u32;
     c
 }
@@ -186,6 +194,8 @@ fn startup() -> Vec<StartupItem> {
             command,
             on: approved_on(&state),
             cost: None,
+            disk: 0,
+            delay: None,
             setting: Setting::Reg { hive, path, name: name.into() },
             on_value: approved_value(true),
             off_value: approved_value(false),
@@ -221,6 +231,8 @@ fn startup() -> Vec<StartupItem> {
             command: t.exe,
             on: t.on,
             cost: None,
+            disk: 0,
+            delay: None,
             setting: Setting::Task { path: t.path },
             on_value: Value::Dword(1),
             off_value: Value::Dword(0),
@@ -241,6 +253,8 @@ fn startup() -> Vec<StartupItem> {
             command: exe,
             on: true,
             cost: None,
+            disk: 0,
+            delay: None,
             setting: Setting::Service { name: s.name },
             on_value: Value::Dword(AUTO),
             off_value: Value::Dword(MANUAL),
@@ -263,6 +277,8 @@ fn startup() -> Vec<StartupItem> {
                 command: pkg.clone(),
                 on: state == 2,
                 cost: None,
+                disk: 0,
+                delay: None,
                 setting: Setting::user(&path, "State"),
                 on_value: Value::Dword(2),
                 off_value: Value::Dword(1),
@@ -411,8 +427,19 @@ fn rot13(s: &str) -> String {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct AdminReadings {
     pub boot: Option<Boot>,
-    /// (program name or path, seconds) for the last boot.
-    pub costs: Vec<(String, f32)>,
+    pub costs: Vec<Cost>,
+}
+
+/// What one program did at the last start.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Cost {
+    /// Name or path.
+    pub program: String,
+    /// Seconds of processor time.
+    pub cpu: f32,
+    pub disk: u64,
+    /// Seconds slower than usual, when Windows noticed that.
+    pub delay: Option<f32>,
 }
 
 const DIAG: &str = "Microsoft-Windows-Diagnostics-Performance/Operational";
@@ -439,14 +466,15 @@ fn boot_phases(xml: &str, firmware: Option<f32>) -> Option<Boot> {
     Some(Boot { at: win::events::time(xml)?, phases, history: vec![] })
 }
 
-/// CPU seconds per program at the last boot, from the file Task Manager's "startup impact" uses.
-fn startup_info(xml: &str) -> Vec<(String, f32)> {
+/// Processor time and disk use at the last boot, from the file Task Manager's "startup impact" uses.
+fn startup_info(xml: &str) -> Vec<Cost> {
     xml.split("<Process ")
         .skip(1)
         .filter_map(|p| {
             let name = p.split("Name=\"").nth(1)?.split('"').next()?;
-            let cpu = p.split("<CpuUsage").nth(1)?.split('>').nth(1)?.split('<').next()?;
-            Some((name.to_string(), cpu.trim().parse::<f32>().ok()? / 1e6))
+            let number = |tag: &str| p.split(tag).nth(1)?.split('>').nth(1)?.split('<').next()?.trim().parse::<f64>().ok();
+            let cpu = number("<CpuUsage")? as f32 / 1e6;
+            Some(Cost { program: name.to_string(), cpu, disk: number("<DiskUsage").unwrap_or(0.0) as u64, delay: None })
         })
         .collect()
 }
@@ -470,15 +498,18 @@ pub fn admin_readings() -> AdminReadings {
         let wide: Vec<u16> = b.as_chunks().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
         r.costs = startup_info(&String::from_utf16_lossy(&wide));
     }
-    // Apps Windows itself flagged as slow (id 101) have an exact total time; prefer it.
+    // Apps Windows itself flagged as slower than usual (id 101).
     let since = r.boot.as_ref().map_or(0, |b| b.at - 600);
     for x in win::events::query(DIAG, "*[System[EventID=101]]", 40).unwrap_or_default() {
         if win::events::time(&x).unwrap_or(0) < since {
             break;
         }
-        if let (Some(n), Some(ms)) = (win::events::field(&x, "Name"), win::events::number(&x, "TotalTime")) {
-            r.costs.retain(|(p, _)| !same_program(p, n));
-            r.costs.push((n.into(), ms as f32 / 1000.0));
+        if let (Some(n), Some(ms)) = (win::events::field(&x, "Name"), win::events::number(&x, "DegradationTime")) {
+            let delay = Some(ms as f32 / 1000.0).filter(|s| *s > 0.0);
+            match r.costs.iter_mut().find(|c| same_program(&c.program, n)) {
+                Some(c) => c.delay = delay,
+                None => r.costs.push(Cost { program: n.into(), delay, ..Default::default() }),
+            }
         }
     }
     r
@@ -497,10 +528,14 @@ impl AdminReadings {
     pub fn merge(&self, s: &mut Snapshot) {
         s.boot = self.boot.clone().map_or(Reading::Unavailable, Reading::Ok);
         for i in &mut s.startup {
+            (i.cost, i.disk, i.delay) = (None, 0, None);
             let exe = exe_of(&i.command);
-            let sum: f32 = self.costs.iter().filter(|(p, _)| same_program(p, &exe)).map(|(_, c)| c).sum();
-            if i.on && sum > 0.0 {
-                i.cost = Some(sum);
+            for c in self.costs.iter().filter(|c| i.on && same_program(&c.program, &exe)) {
+                if c.cpu > 0.0 {
+                    i.cost = Some(i.cost.unwrap_or(0.0) + c.cpu);
+                }
+                i.disk += c.disk;
+                i.delay = i.delay.or(c.delay);
             }
         }
     }
@@ -567,7 +602,7 @@ mod tests {
         let xml = r#"<StartupData><Process Name="C:\Apps\Chat.exe" PID="4"><StartTime>x</StartTime>
             <DiskUsage Units="bytes">5</DiskUsage><CpuUsage Units="us">1400000</CpuUsage></Process></StartupData>"#;
         let costs = startup_info(xml);
-        assert_eq!(costs, [(r"C:\Apps\Chat.exe".to_string(), 1.4)]);
+        assert_eq!(costs, [Cost { program: r"C:\Apps\Chat.exe".into(), cpu: 1.4, disk: 5, delay: None }]);
         let mut s = Snapshot::default();
         s.startup.push(StartupItem {
             name: "Chat".into(),
@@ -576,6 +611,8 @@ mod tests {
             command: r#""C:\Apps\chat.exe" --hidden"#.into(),
             on: true,
             cost: None,
+            disk: 0,
+            delay: None,
             setting: Setting::PowerPlan,
             on_value: Value::Absent,
             off_value: Value::Absent,

@@ -10,7 +10,7 @@ use crate::win::{
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
 
-const COUNTERS: [&str; 13] = [
+const COUNTERS: [&str; 14] = [
     r"\Processor Information(_Total)\% Processor Time",
     r"\Processor Information(_Total)\% Processor Performance",
     r"\Processor Information(_Total)\Processor Frequency",
@@ -24,6 +24,7 @@ const COUNTERS: [&str; 13] = [
     r"\GPU Engine(*)\Utilization Percentage",
     r"\GPU Adapter Memory(*)\Dedicated Usage",
     r"\Thermal Zone Information(*)\Temperature",
+    r"\Processor Information(*)\% Processor Time",
 ];
 
 #[derive(Clone, Debug, Default)]
@@ -37,6 +38,8 @@ pub struct ProcRow {
     pub cpu: f32,
     pub mem: u64,
     pub gpu: f32,
+    /// Only the engine that draws: playing a video does not count here.
+    pub gpu_3d: f32,
     pub gpu_luid: u64,
     pub disk_bps: f32,
     pub net_bps: f32,
@@ -47,6 +50,8 @@ pub struct ProcRow {
 #[derive(Clone, Debug, Default)]
 pub struct Sample {
     pub sys: SysSample,
+    /// Use of each logical processor in percent.
+    pub cores: Vec<f32>,
     pub procs: Vec<ProcRow>,
 }
 
@@ -72,12 +77,25 @@ pub struct Sampler {
     pub compressed: u64,
 }
 
-/// `pid_1234_luid_0x00000000_0x0000D1F4_phys_0_eng_0_engtype_3D` to (pid, luid, engine).
-fn parse_engine(s: &str) -> Option<(u32, u64, String)> {
+/// `pid_1234_luid_0x00000000_0x0000D1F4_phys_0_eng_0_engtype_3D` to (pid, luid, engine, is 3D).
+fn parse_engine(s: &str) -> Option<(u32, u64, String, bool)> {
     let p: Vec<&str> = s.split('_').collect();
     let hex = |i: usize| u64::from_str_radix(p.get(i)?.trim_start_matches("0x"), 16).ok();
     (p.first() == Some(&"pid")).then_some(())?;
-    Some((p.get(1)?.parse().ok()?, hex(3)? << 32 | hex(4)?, p.get(5..9)?.join("_")))
+    Some((p.get(1)?.parse().ok()?, hex(3)? << 32 | hex(4)?, p.get(5..9)?.join("_"), p.get(10) == Some(&"3D")))
+}
+
+/// Processor instances are called "0,5" (group, number), with totals in between.
+fn core_loads(all: Vec<(String, f64)>) -> Vec<f32> {
+    let mut v: Vec<((u32, u32), f32)> = all
+        .into_iter()
+        .filter_map(|(n, pct)| {
+            let (g, i) = n.split_once(',')?;
+            Some(((g.parse().ok()?, i.parse().ok()?), (pct as f32).clamp(0.0, 100.0)))
+        })
+        .collect();
+    v.sort_by_key(|x| x.0);
+    v.into_iter().map(|x| x.1).collect()
 }
 
 impl Sampler {
@@ -127,14 +145,16 @@ impl Sampler {
         let dt = self.last.elapsed().as_secs_f32().max(0.05);
         self.last = Instant::now();
         let mut s = SysSample::default();
-        // Per process: summed use per engine, and the adapter it uses most.
-        let mut by_pid: HashMap<u32, (f32, u64)> = HashMap::new();
+        // Per process: its busiest engine, the adapter that is on, and its 3D use.
+        let mut by_pid: HashMap<u32, (f32, u64, f32)> = HashMap::new();
+        let mut cores = vec![];
         if let Some(q) = &self.q {
             q.collect();
             let v = |i| q.value(i).unwrap_or(0.0) as f32;
             s.cpu = v(0).clamp(0.0, 100.0);
-            s.perf_pct = v(1);
-            s.mhz = v(2) * if v(1) > 0.0 { v(1) / 100.0 } else { 1.0 };
+            s.perf_pct = q.value(1).map(|x| x as f32).filter(|x| *x > 0.0);
+            s.mhz = v(2) * s.perf_pct.map_or(1.0, |p| p / 100.0);
+            cores = core_loads(q.array(13));
             s.limit_pct = q.value(3).unwrap_or(100.0) as f32;
             s.dpc = v(4);
             s.interrupt = v(5);
@@ -146,12 +166,15 @@ impl Sampler {
                 if pct <= 0.0 {
                     continue;
                 }
-                if let Some((pid, luid, eng)) = parse_engine(&name) {
+                if let Some((pid, luid, eng, draws)) = parse_engine(&name) {
                     *engines.entry((luid, eng)).or_default() += pct as f32;
                     let e = by_pid.entry(pid).or_default();
                     // Like Task Manager: an app's use is its busiest engine.
                     if pct as f32 > e.0 {
-                        *e = (pct as f32, luid);
+                        (e.0, e.1) = (pct as f32, luid);
+                    }
+                    if draws {
+                        e.2 = e.2.max(pct as f32);
                     }
                 }
             }
@@ -205,6 +228,7 @@ impl Sampler {
                 cpu: now.0.saturating_sub(old.0) as f32 / 1e5 / dt / self.cores,
                 mem: p.mem,
                 gpu: gpu.0.min(100.0),
+                gpu_3d: gpu.2.min(100.0),
                 gpu_luid: gpu.1,
                 disk_bps: now.1.saturating_sub(old.1) as f32 / dt,
                 net_bps: if online.contains(&p.pid) { now.2.saturating_sub(old.2) as f32 / dt } else { 0.0 },
@@ -215,7 +239,7 @@ impl Sampler {
         }
         self.known.retain(|k, _| prev.contains_key(k));
         self.prev = prev;
-        Sample { sys: s, procs: out }
+        Sample { sys: s, cores, procs: out }
     }
 }
 
@@ -274,6 +298,7 @@ pub struct AppRow {
     pub cpu: f32,
     pub mem: u64,
     pub gpu: f32,
+    pub gpu_3d: f32,
     pub disk_bps: f32,
     pub net_bps: f32,
 }
@@ -288,6 +313,7 @@ pub fn group(procs: &[ProcRow]) -> Vec<AppRow> {
         a.cpu += p.cpu;
         a.mem += p.mem;
         a.gpu = (a.gpu + p.gpu).min(100.0);
+        a.gpu_3d = (a.gpu_3d + p.gpu_3d).min(100.0);
         a.disk_bps += p.disk_bps;
         a.net_bps += p.net_bps;
         a.procs.push(p.clone());
@@ -320,7 +346,7 @@ impl Watcher {
             });
             let avg = |old: f32, new: f32| (old * n + new) / (n + 1.0);
             w.procs = a.procs.len() as u32;
-            (w.cpu, w.gpu) = (avg(w.cpu, a.cpu), avg(w.gpu, a.gpu));
+            (w.cpu, w.gpu, w.gpu_3d) = (avg(w.cpu, a.cpu), avg(w.gpu, a.gpu), avg(w.gpu_3d, a.gpu_3d));
             (w.disk_bps, w.net_bps) = (avg(w.disk_bps, a.disk_bps), avg(w.net_bps, a.net_bps));
             w.cpu_peak = w.cpu_peak.max(a.cpu);
             w.mem.push(a.mem);
@@ -332,7 +358,7 @@ impl Watcher {
         }
         // Apps that closed still count, with zero use from now on.
         for w in self.apps.values_mut().filter(|w| !seen.contains(&w.name)) {
-            for v in [&mut w.cpu, &mut w.gpu, &mut w.disk_bps, &mut w.net_bps] {
+            for v in [&mut w.cpu, &mut w.gpu, &mut w.gpu_3d, &mut w.disk_bps, &mut w.net_bps] {
                 *v = *v * n / (n + 1.0);
             }
         }
@@ -354,8 +380,10 @@ mod tests {
     #[test]
     fn parses_gpu_engine_names() {
         let e = parse_engine("pid_42_luid_0x00000001_0x0000D1F4_phys_0_eng_3_engtype_3D").unwrap();
-        assert_eq!(e, (42, 0x1_0000_D1F4, "phys_0_eng_3".into()));
+        assert_eq!(e, (42, 0x1_0000_D1F4, "phys_0_eng_3".into(), true));
         assert!(parse_engine("_Total").is_none());
+        let c = [("0,10", 3.0), ("0,_Total", 9.0), ("0,2", 1.0), ("_Total", 9.0), ("1,0", 4.0)];
+        assert_eq!(core_loads(c.map(|(n, v)| (n.into(), v)).into()), [1.0, 3.0, 4.0]);
         assert_eq!((protected_name("MsMpEng.exe"), protected_name("foo.exe")), ("Microsoft Defender", "foo"));
     }
 
@@ -388,5 +416,6 @@ mod tests {
         let x = s.sample();
         assert!(x.sys.mem_used > 0 && x.procs.len() > 5);
         assert!((0.0..=100.0).contains(&x.sys.cpu));
+        assert!(x.cores.is_empty() || x.cores.len() >= std::thread::available_parallelism().unwrap().get());
     }
 }

@@ -17,6 +17,15 @@ pub fn same_exe(path: &str, name: &str) -> bool {
     !name.is_empty() && clean(path) == clean(name)
 }
 
+/// Whether a path lies in a folder that game stores use for games.
+pub fn game_folder(path: &str) -> bool {
+    let p = path.to_lowercase();
+    [r"\steamapps\common\", r"\epic games\", r"\xboxgames\", r"\gog galaxy\games\", r"\riot games\", r"\ubisoft game launcher\games\"]
+        .iter()
+        .any(|x| p.contains(x))
+        && !p.contains("launcher.exe")
+}
+
 /// "NVIDIA GeForce RTX 4060 Laptop GPU" to "RTX 4060 Laptop", "Intel(R) Core(TM) i7" to "Core i7".
 pub fn short_name(name: &str) -> String {
     let mut n = name.to_string();

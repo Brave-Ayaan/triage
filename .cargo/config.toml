@@ -1,0 +1,3 @@
+# Microsoft's C runtime goes into the exe, because a fresh Windows does not have the DLL.
+[target.'cfg(target_env = "msvc")']
+rustflags = ["-C", "target-feature=+crt-static"]

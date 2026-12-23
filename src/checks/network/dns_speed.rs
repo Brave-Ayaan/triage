@@ -22,14 +22,23 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let Some((_, my_ip, mine)) = o.dns.first() else {
         return Finding::skipped(i, "The DNS test got no answer. Check the internet connection.");
     };
-    let ms = |v: f32| if v < 9999.0 { format!("{v:.0} ms") } else { "no answer".into() };
-    let best = o.dns.iter().skip(1).filter(|d| d.2 < 9999.0).min_by(|a, b| a.2.total_cmp(&b.2));
-    let mut f = Finding::new(i, Severity::Fine, format!("DNS answers in {}", ms(*mine)));
-    for (n, ip, t) in &o.dns {
-        f = f.ev(format!("{n} ({ip})"), ms(*t));
-    }
+    let ms = |v: f32| format!("{v:.0} ms");
+    let best = o.dns.iter().skip(1).filter_map(|d| Some((&d.0, &d.1, d.2?))).min_by(|a, b| a.2.total_cmp(&b.2));
+    let evidence = |mut f: Finding| {
+        for (n, ip, t) in &o.dns {
+            f = f.ev(format!("{n} ({ip})"), t.map_or("no answer".into(), ms));
+        }
+        f
+    };
+    let Some(mine) = *mine else {
+        let f = Finding::new(i, Severity::Info, "Your DNS server did not answer the test")
+            .impact("not a fault if websites open normally")
+            .what("Some servers ignore quick test questions or only talk encrypted, so there is nothing to compare.");
+        return vec![evidence(f)];
+    };
+    let mut f = evidence(Finding::new(i, Severity::Fine, format!("DNS answers in {}", ms(mine))));
     let adapter = s.adapters.iter().find(|a| a.up && a.dns.contains(my_ip));
-    let (Some((name, ip, t)), Some(a)) = (best.filter(|b| b.2 * 2.0 < *mine && b.2 + 15.0 < *mine), adapter) else {
+    let (Some((name, ip, t)), Some(a)) = (best.filter(|b| b.2 * 2.0 < mine && b.2 + 15.0 < mine), adapter) else {
         return vec![f];
     };
     f.severity = Severity::Warn;
@@ -66,7 +75,10 @@ mod tests {
     fn clearly_faster_only() {
         let mut s = sample::healthy();
         assert_eq!(sample::run("dns_speed", &s)[0].severity, Severity::Fine);
-        s.online.as_mut().unwrap().dns[0].2 = 80.0;
+        s.online.as_mut().unwrap().dns[0].2 = None;
+        let f = &sample::run("dns_speed", &s)[0];
+        assert!(!f.to_fix() && f.fix == Fix::None, "no answer is no number");
+        s.online.as_mut().unwrap().dns[0].2 = Some(80.0);
         let f = &sample::run("dns_speed", &s)[0];
         let Fix::OneClick { changes, .. } = &f.fix else { panic!() };
         assert_eq!(changes[0].new, Value::Text("1.1.1.1,1.0.0.1".into()));

@@ -40,7 +40,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if mode == power::MODE_EFFICIENCY {
         changes.push(Change {
             label: format!("Power mode ({source})"),
-            setting: Setting::PowerMode,
+            setting: Setting::ModeOn { ac: p.on_ac },
             new: Value::Text(power::MODE_BALANCED.into()),
             new_text: "Balanced".into(),
             old_text: name.into(),

@@ -74,7 +74,9 @@ impl Scan {
         }
         // Boot costs only came from the admin reading.
         for i in s.startup.iter_mut().filter(|i| i.cost.is_none()) {
-            i.cost = old.startup.iter().find(|o| o.setting == i.setting).and_then(|o| o.cost);
+            if let Some(o) = old.startup.iter().find(|o| o.setting == i.setting) {
+                (i.cost, i.disk, i.delay) = (o.cost, o.disk, o.delay);
+            }
         }
         self.recheck(cfg);
     }

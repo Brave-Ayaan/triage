@@ -34,8 +34,12 @@ pub enum Setting {
     },
     /// Active power plan, by GUID.
     PowerPlan,
-    /// Windows power mode slider for the current power source, by overlay GUID.
+    /// The plugged-in power mode, as older versions of Triage logged it.
     PowerMode,
+    /// Windows power mode slider for one power source, by overlay GUID.
+    ModeOn {
+        ac: bool,
+    },
     /// Window animations, through SystemParametersInfo: 1 on, 0 off.
     Animations,
     /// IPv4 DNS servers of a network adapter, by interface GUID. Empty text means automatic.
@@ -55,7 +59,7 @@ impl Setting {
     /// better result: a refresh rate does not make memory faster.
     pub fn affects_speed(&self) -> bool {
         match self {
-            Setting::PowerPlan | Setting::PowerMode => true,
+            Setting::PowerPlan | Setting::PowerMode | Setting::ModeOn { .. } => true,
             Setting::Reg { path, .. } => path.contains("GraphicsDrivers") || path.contains(r"Control\Power"),
             _ => false,
         }
@@ -77,6 +81,7 @@ impl fmt::Display for Setting {
             Setting::Refresh { device } => write!(f, "refresh rate of {device}"),
             Setting::PowerPlan => write!(f, "power plan"),
             Setting::PowerMode => write!(f, "power mode"),
+            Setting::ModeOn { ac } => write!(f, "power mode {}", if *ac { "when plugged in" } else { "on battery" }),
             Setting::Animations => write!(f, "window animations"),
             Setting::Dns { adapter } => write!(f, "DNS of adapter {adapter}"),
         }
@@ -137,7 +142,8 @@ impl System for RealSystem {
             Setting::Task { path } => win::tasks::enabled(path).map(|b| Value::Dword(b as u32)),
             Setting::Refresh { device } => win::display::refresh(device).map(Value::Dword),
             Setting::PowerPlan => win::power::plan().map(|p| Value::Text(p.0)),
-            Setting::PowerMode => win::power::mode().map(Value::Text),
+            Setting::PowerMode => win::power::mode(true).map(Value::Text),
+            Setting::ModeOn { ac } => win::power::mode(*ac).map(Value::Text),
             Setting::Animations => win::display::animations().map(|b| Value::Dword(b as u32)),
             Setting::Dns { adapter } => win::reg::read(
                 Hive::Machine,
@@ -157,7 +163,8 @@ impl System for RealSystem {
             Setting::Task { path } => win::tasks::set_enabled(path, v.num().ok_or_else(bad)? != 0),
             Setting::Refresh { device } => win::display::set_refresh(device, v.num().ok_or_else(bad)?),
             Setting::PowerPlan => win::power::set_plan(v.text().ok_or_else(bad)?),
-            Setting::PowerMode => win::power::set_mode(v.text().ok_or_else(bad)?),
+            Setting::PowerMode => win::power::set_mode(true, v.text().ok_or_else(bad)?),
+            Setting::ModeOn { ac } => win::power::set_mode(*ac, v.text().ok_or_else(bad)?),
             Setting::Animations => win::display::set_animations(v.num().ok_or_else(bad)? != 0),
             Setting::Dns { adapter } => win::net::set_dns(adapter, v.text().ok_or_else(bad)?),
         }

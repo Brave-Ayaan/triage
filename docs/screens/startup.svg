@@ -2,7 +2,7 @@
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 0h10v20h-10z"/>
 <path fill="#D6B26E" shape-rendering="crispEdges" d="M10 0h100v20h-100z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M110 0h1090v20h-1090z"/>
-<path fill="#D6B26E" shape-rendering="crispEdges" d="M860 0h10v20h-10z"/>
+<path fill="#D6B26E" shape-rendering="crispEdges" d="M950 0h10v20h-10z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 20h340v20h-340z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M340 20h110v20h-110z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M450 20h750v20h-750z"/>
@@ -162,22 +162,23 @@
 <text x="70" y="15" fill="#0E0E10" textLength="30" font-weight="bold">FIX</text>
 <text x="120" y="15" fill="#D6B26E" textLength="10">▶</text>
 <text x="140" y="15" fill="#E5E7EB" textLength="40">Chat</text>
-<text x="190" y="15" fill="#E5E7EB" textLength="40">adds</text>
+<text x="190" y="15" fill="#E5E7EB" textLength="40">used</text>
 <text x="240" y="15" fill="#E5E7EB" textLength="30">1.4</text>
 <text x="280" y="15" fill="#E5E7EB" textLength="10">s</text>
-<text x="300" y="15" fill="#E5E7EB" textLength="20">to</text>
-<text x="330" y="15" fill="#E5E7EB" textLength="50">every</text>
-<text x="390" y="15" fill="#E5E7EB" textLength="40">boot</text>
-<text x="440" y="15" fill="#E5E7EB" textLength="10">·</text>
-<text x="460" y="15" fill="#E5E7EB" textLength="50">press</text>
-<text x="520" y="15" fill="#E5E7EB" textLength="50">space</text>
-<text x="580" y="15" fill="#E5E7EB" textLength="20">to</text>
-<text x="610" y="15" fill="#E5E7EB" textLength="40">turn</text>
-<text x="660" y="15" fill="#E5E7EB" textLength="20">it</text>
-<text x="690" y="15" fill="#E5E7EB" textLength="30">off</text>
-<text x="730" y="15" fill="#E5E7EB" textLength="50">(undo</text>
-<text x="790" y="15" fill="#E5E7EB" textLength="40">with</text>
-<text x="840" y="15" fill="#E5E7EB" textLength="20">u)</text>
+<text x="300" y="15" fill="#E5E7EB" textLength="20">of</text>
+<text x="330" y="15" fill="#E5E7EB" textLength="90">processor</text>
+<text x="430" y="15" fill="#E5E7EB" textLength="40">time</text>
+<text x="480" y="15" fill="#E5E7EB" textLength="20">at</text>
+<text x="510" y="15" fill="#E5E7EB" textLength="30">the</text>
+<text x="550" y="15" fill="#E5E7EB" textLength="40">last</text>
+<text x="600" y="15" fill="#E5E7EB" textLength="50">start</text>
+<text x="660" y="15" fill="#E5E7EB" textLength="10">·</text>
+<text x="680" y="15" fill="#E5E7EB" textLength="50">press</text>
+<text x="740" y="15" fill="#E5E7EB" textLength="50">space</text>
+<text x="800" y="15" fill="#E5E7EB" textLength="20">to</text>
+<text x="830" y="15" fill="#E5E7EB" textLength="40">turn</text>
+<text x="880" y="15" fill="#E5E7EB" textLength="20">it</text>
+<text x="910" y="15" fill="#E5E7EB" textLength="30">off</text>
 <text x="980" y="15" fill="#71717A" textLength="100">EXAMPLE-PC</text>
 <text x="1090" y="15" fill="#71717A" textLength="10">·</text>
 <text x="1110" y="15" fill="#71717A" textLength="40">2:14</text>
@@ -275,22 +276,20 @@
 <text x="40" y="355" fill="#FAFAFA" textLength="60" font-weight="bold">STARTS</text>
 <text x="110" y="355" fill="#FAFAFA" textLength="40" font-weight="bold">WITH</text>
 <text x="160" y="355" fill="#FAFAFA" textLength="70" font-weight="bold">WINDOWS</text>
-<text x="240" y="355" fill="#3F3F46" textLength="670">───────────────────────────────────────────────────────────────────</text>
-<text x="920" y="355" fill="#71717A" textLength="10">6</text>
-<text x="940" y="355" fill="#71717A" textLength="20">on</text>
-<text x="970" y="355" fill="#71717A" textLength="10">·</text>
-<text x="990" y="355" fill="#71717A" textLength="10">2</text>
-<text x="1010" y="355" fill="#71717A" textLength="30">off</text>
-<text x="1050" y="355" fill="#71717A" textLength="10">·</text>
-<text x="1070" y="355" fill="#71717A" textLength="40">adds</text>
-<text x="1120" y="355" fill="#71717A" textLength="30">5.0</text>
-<text x="1160" y="355" fill="#71717A" textLength="10">s</text>
+<text x="240" y="355" fill="#3F3F46" textLength="800">────────────────────────────────────────────────────────────────────────────────</text>
+<text x="1050" y="355" fill="#71717A" textLength="10">6</text>
+<text x="1070" y="355" fill="#71717A" textLength="20">on</text>
+<text x="1100" y="355" fill="#71717A" textLength="10">·</text>
+<text x="1120" y="355" fill="#71717A" textLength="10">2</text>
+<text x="1140" y="355" fill="#71717A" textLength="30">off</text>
 <text x="1180" y="355" fill="#3F3F46" textLength="10">┐</text>
 <text x="10" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="80" y="375" fill="#71717A" textLength="30" font-weight="bold">APP</text>
 <text x="410" y="375" fill="#71717A" textLength="50" font-weight="bold">WHERE</text>
-<text x="630" y="375" fill="#71717A" textLength="40" font-weight="bold">BOOT</text>
-<text x="680" y="375" fill="#71717A" textLength="40" font-weight="bold">COST</text>
+<text x="630" y="375" fill="#71717A" textLength="30" font-weight="bold">CPU</text>
+<text x="670" y="375" fill="#71717A" textLength="40" font-weight="bold">TIME</text>
+<text x="720" y="375" fill="#71717A" textLength="20" font-weight="bold">AT</text>
+<text x="750" y="375" fill="#71717A" textLength="50" font-weight="bold">START</text>
 <text x="930" y="375" fill="#71717A" textLength="90" font-weight="bold">PUBLISHER</text>
 <text x="1180" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="395" fill="#3F3F46" textLength="10">│</text>

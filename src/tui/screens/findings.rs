@@ -296,8 +296,8 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
             for (n, _, ms) in snap.online.iter().flat_map(|o| &o.dns).take(3) {
                 v.push((
                     format!("DNS {n}"),
-                    (ms / 100.0).min(1.0),
-                    if *ms > 9000.0 { "no answer".into() } else { format!("{ms:.0} ms") },
+                    (ms.unwrap_or(0.0) / 100.0).min(1.0),
+                    ms.map_or("no answer".into(), |ms| format!("{ms:.0} ms")),
                     t.soft,
                 ));
             }

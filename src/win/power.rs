@@ -70,16 +70,21 @@ pub fn modes() -> (String, String) {
     (get("ActiveOverlayAcPowerScheme"), get("ActiveOverlayDcPowerScheme"))
 }
 
-/// The power mode for the current power source.
-pub fn mode() -> Result<String, String> {
-    let (ac, dc) = modes();
-    let m = if status().ACLineStatus == 0 { dc } else { ac };
+/// The power mode while plugged in, or on battery.
+pub fn mode(ac: bool) -> Result<String, String> {
+    let (on, off) = modes();
+    let m = if ac { on } else { off };
     if m.is_empty() { Err("this PC has no power mode setting".into()) } else { Ok(m) }
 }
 
-/// Sets the power mode for the current power source: the call behind the slider in Settings.
+/// Sets a power mode: the call behind the slider in Settings. It only works on the mode of the
+/// power source in use, so the other one is refused instead of changing the wrong mode.
 /// Windows exports it from powrprof.dll but has no header for it, so it is looked up by name.
-pub fn set_mode(guid: &str) -> Result<(), String> {
+pub fn set_mode(ac: bool, guid: &str) -> Result<(), String> {
+    if (status().ACLineStatus != 0) != ac {
+        let what = if ac { "Plug the PC in first" } else { "Unplug the charger first" };
+        return Err(format!("{what}: Windows only changes the power mode of the power source in use"));
+    }
     let g = parse_guid(guid).ok_or("not a power mode id")?;
     let dll = system_dll("powrprof.dll").ok_or("power management is not available")?;
     // SAFETY: the export takes one GUID by value and returns a Win32 error code.

@@ -65,7 +65,7 @@ pub fn measure(adapters: &[Adapter], ctl: &Control) -> Option<Online> {
         }
         // Lost questions make a server useless, however fast the rest was.
         let ms = if times.len() >= NAMES.len() { median(times) } else { None };
-        o.dns.push((name, ip, ms.unwrap_or(9999.0)));
+        o.dns.push((name, ip, ms));
     }
     let target: SocketAddr = ([1, 1, 1, 1], 443).into();
     let mut times = Vec::new();

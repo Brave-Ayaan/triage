@@ -105,6 +105,9 @@ pub struct Cpu {
     pub threads: u32,
     pub base_mhz: u32,
     pub cache_mb: u32,
+    /// For each logical processor, whether it belongs to a fast core.
+    #[serde(default)]
+    pub fast: Vec<bool>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -227,12 +230,64 @@ pub struct StartupItem {
     pub place: String,
     pub command: String,
     pub on: bool,
-    /// Measured seconds at the last boot, when Windows recorded them.
+    /// Seconds of processor time it used at the last start, when Windows recorded them. Programs
+    /// start side by side, so this is not time added to the start.
     pub cost: Option<f32>,
+    /// Bytes it read and wrote at the last start.
+    #[serde(default)]
+    pub disk: u64,
+    /// Seconds Windows says this program was slower than usual at the last start.
+    #[serde(default)]
+    pub delay: Option<f32>,
     /// What to write to turn it on or off.
     pub setting: Setting,
     pub on_value: Value,
     pub off_value: Value,
+}
+
+impl StartupItem {
+    /// Part of what protects this PC. Triage never switches such a thing off.
+    // shortcut: a list of names, because Windows only tells registered antivirus programs apart
+    // through WMI. Add a name when one is missing.
+    pub fn guards(&self) -> bool {
+        const NAMES: [&str; 24] = [
+            "securityhealth",
+            "windows defender",
+            "windows security",
+            "antivirus",
+            "anti-virus",
+            "firewall",
+            "avast",
+            "avira",
+            "bitdefender",
+            "eset",
+            "kaspersky",
+            "mcafee",
+            "norton",
+            "symantec",
+            "malwarebytes",
+            "sophos",
+            "trend micro",
+            "f-secure",
+            "webroot",
+            "crowdstrike",
+            "sentinelone",
+            "g data",
+            "panda security",
+            "avg technologies",
+        ];
+        let all = format!("{} {} {}", self.name, self.publisher, self.command).to_lowercase();
+        // Whole words only: "eset" is also part of "reset".
+        let edge = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric());
+        NAMES.iter().any(|n| all.match_indices(n).any(|(i, _)| edge(all[..i].chars().next_back())))
+    }
+    pub fn service(&self) -> bool {
+        self.place == "service"
+    }
+    /// Its only job is to run by itself: it would do nothing at all when switched off.
+    pub fn updater(&self) -> bool {
+        self.place == "scheduled task" || self.name.to_lowercase().contains("update")
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -276,7 +331,7 @@ pub struct SysSample {
     pub net: f32,
     pub mhz: f32,
     /// Clock speed as a percentage of the rated speed.
-    pub perf_pct: f32,
+    pub perf_pct: Option<f32>,
     /// How far firmware lets the CPU go, in percent (100 = no limit).
     pub limit_pct: f32,
     pub dpc: f32,
@@ -303,6 +358,8 @@ pub struct AppWatch {
     pub cpu: f32,
     pub cpu_peak: f32,
     pub gpu: f32,
+    #[serde(default)]
+    pub gpu_3d: f32,
     pub disk_bps: f32,
     /// Bytes moved by apps with open internet connections. An estimate.
     pub net_bps: f32,
@@ -328,8 +385,8 @@ impl Watch {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Online {
-    /// (resolver name, address, median ms), current resolver first.
-    pub dns: Vec<(String, String, f32)>,
+    /// (resolver name, address, median ms or none without an answer), current resolver first.
+    pub dns: Vec<(String, String, Option<f32>)>,
     pub latency_ms: Option<f32>,
     pub jitter_ms: f32,
     pub lost: u32,

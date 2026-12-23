@@ -20,7 +20,7 @@
  │ to░save power.░Drivers░use░0.5% of░the░CPU. ░ │ │ ░ ░ ░ ░ ░│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓░ ░ ░ ░ ░ │ │ SSD health░98%. TRIM░is on. Windows is░on an░│░
 ░│░No restart needed░(up░2░d░4░h).░Power░mode is░│░│░ ░ ░ ░ ░ │                                                                          │▓ ░ ░ ░ ░ ░│░│░SSD. ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ Balanced, plugged in. No░throttling seen░(the │ │ ░ ░ ░ ░ ░│  ALSO                                                                    │▓░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
-░▶░PC was mostly░idle). ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ │    + Create a System Restore point first                                 │▓ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
+░▶░PC was not busy░enough to░tell). ░ ░ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ │    + Create a System Restore point first                                 │▓ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░│    + Benchmark before and after (about 2 min)                            │▓░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ │                                                                          │▓ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░│  UNDO                                                                    │▓░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
@@ -35,8 +35,8 @@
 ░│░ ▀█▀ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░│░ ▀█▀ ░ ░ └──────────────────────────────────────────────────────────────────────────┘▓ ░ ░ ░ ░ ░│░│░ ▀█▀ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░Battery░holds░92%░of its original░charge.░ ░ ░│░│░Boot takes 14.2░s. Fast░Startup: on. No░known░│░│░Wi-Fi░is never switched░off. Nothing ░ ░ ░ ░ ░│░│░Window animations: on. Search░indexes░your ░ │
- │ Charging░at 41░W. No░sustained░heat or░power░ │ │ preinstalled░extras.░6░startup░apps,░5.0░s░ ░ │ │ downloads in░the░background (0░B/s░in total). │ │ own folders only░(Classic). Transparency░ ░ ░│░
-░│░limits.░Temperatures are fine░(highest 61░ ░ ░│░│░added. No░large░unused apps. ░ ░ ░ ░ ░ ░ ░ ░ ░│░│░DNS░answers░in 11░ms.░Connection delay is░14 ░│░│░effects: on. ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
+ │ Charging░at 41░W. No░sustained░heat or░power░ │ │ preinstalled░extras.░6░startup░apps.░No large │ │ downloads in░the░background (0░B/s░in total). │ │ own folders only░(Classic). Transparency░ ░ ░│░
+░│░limits.░Temperatures are fine░(highest 61░ ░ ░│░│░unused apps. ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░│░DNS░answers░in 11░ms.░Connection delay is░14 ░│░│░effects: on. ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ °C).░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │ │ ms. Wi-Fi link░at 1201░Mbit/s.░ ░ ░ ░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
 ░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
  │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │ │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░

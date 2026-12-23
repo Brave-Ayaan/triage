@@ -39,6 +39,8 @@ pub struct Confirm {
 
 pub enum Then {
     Quit,
+    /// Turns off a program that starts with Windows.
+    Startup(Box<crate::core::snapshot::StartupItem>),
     EndApp(String, Vec<(u32, i64)>),
     FreeUndo,
     RemoveAll,
@@ -103,6 +105,13 @@ impl Preview {
     }
 }
 
+impl Then {
+    /// Cannot be undone, so it needs a key of its own instead of enter.
+    fn for_good(&self) -> bool {
+        matches!(self, Then::EndApp(..) | Then::FreeUndo | Then::RemoveAll)
+    }
+}
+
 /// The rows of the changes window, newest first.
 fn change_ids(app: &App) -> Vec<u32> {
     app.log.changes().iter().rev().map(|c| c.0.id).collect()
@@ -140,8 +149,15 @@ pub fn click(app: &mut App, i: usize) {
     }
 }
 
+/// A window must have been on the screen this long before a key confirms it.
+const READ: u64 = 350;
+
 pub fn key(app: &mut App, k: KeyEvent) {
     let action = app.keys.find(&k);
+    // A held enter, or one meant for the screen below, must not confirm anything.
+    if matches!(k.code, KeyCode::Enter | KeyCode::Char('y' | ' ')) && (app.held || app.now < app.modal_at + READ) {
+        return;
+    }
     match k.code {
         KeyCode::Esc | KeyCode::Char('q') => return app.close(),
         KeyCode::Up | KeyCode::Char('k') => return scroll(app, -1),
@@ -188,8 +204,8 @@ pub fn key(app: &mut App, k: KeyEvent) {
             app.close();
             app.start_undo(undo);
         }
-        Modal::Confirm(_) => {
-            if k.code == KeyCode::Enter
+        Modal::Confirm(c) => {
+            if k.code == if c.then.for_good() { KeyCode::Char('y') } else { KeyCode::Enter }
                 && let Some(Modal::Confirm(c)) = app.modal.take()
             {
                 app.confirmed(c.then);
@@ -319,7 +335,8 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Help(top) => help(ui, *top, body),
         Modal::Confirm(c) => {
             paragraphs(ui, &c.lines, body);
-            let x = ui.button(body.x, body.bottom() - 2, &format!("enter  {}", c.yes), true, Hit::Enter);
+            let (key, hit) = if c.then.for_good() { ("y", Hit::Yes) } else { ("enter", Hit::Enter) };
+            let x = ui.button(body.x, body.bottom() - 2, &format!("{key}  {}", c.yes), true, hit);
             ui.button(x, body.bottom() - 2, "esc  cancel", false, Hit::Esc);
         }
         Modal::Info(_, lines) => {
@@ -371,6 +388,12 @@ fn preview(ui: &mut Ui, p: &Preview, r: Rect) {
             preview_row(ui, p, *i, Rect { y, height: 1, ..r });
         }
         y += 1;
+    }
+    let below = lines.len().saturating_sub(top + room);
+    if below > 0 || top > 0 {
+        let s = if below > 0 { format!("↓ {below} more lines") } else { format!("↑ {top} more lines") };
+        ui.right(r.right(), y, s, bold(t.amber));
+        y += (!cleans) as u16;
     }
     if cleans {
         ui.text(r.x + 4, y, "─".repeat(r.width as usize - 4), fg(t.border));

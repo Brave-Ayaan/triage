@@ -1,4 +1,5 @@
-//! A light graphics test: a compute shader on the fastest adapter, timed on the GPU's own work.
+//! A light graphics test: a compute shader on the fastest adapter, in batches long enough that
+//! waiting for the result does not count.
 
 use std::time::{Duration, Instant};
 use windows::Win32::Graphics::Direct3D::Fxc::D3DCompile;
@@ -66,31 +67,36 @@ pub fn run(time: Duration, stop: &dyn Fn() -> bool) -> Option<f64> {
         let q = D3D11_QUERY_DESC { Query: D3D11_QUERY_EVENT, MiscFlags: 0 };
         dev.CreateQuery(&q, Some(&mut done)).ok()?;
         let done: ID3D11Asynchronous = done?.cast().ok()?;
-        // Short batches keep the desktop responsive. The first one warms the GPU up.
-        let batch = || -> Option<()> {
-            for _ in 0..8 {
+        let batch = |n: u32| -> Option<Duration> {
+            let t = Instant::now();
+            for _ in 0..n {
                 ctx.Dispatch(GROUPS, 1, 1);
             }
             ctx.End(&done);
-            let t = Instant::now();
             let mut ready = 0i32;
-            while ready == 0 {
+            loop {
                 ctx.GetData(&done, Some((&raw mut ready).cast()), 4, 0).ok()?;
+                if ready != 0 {
+                    break;
+                }
                 std::thread::sleep(Duration::from_micros(50));
                 if t.elapsed() > Duration::from_secs(3) {
                     return None;
                 }
             }
-            Some(())
+            Some(t.elapsed())
         };
-        let warm = Instant::now();
-        while warm.elapsed() < Duration::from_millis(500) && !stop() {
-            batch()?;
+        // The card wakes up here, and the batch grows until one takes 15 ms or so: long enough to
+        // keep the card busy between two looks, short enough to keep the desktop smooth.
+        let (warm, mut size) = (Instant::now(), 4u32);
+        while warm.elapsed() < Duration::from_millis(600) && !stop() {
+            let took = batch(size)?.as_secs_f64().max(1e-6);
+            size = (size as f64 * (0.015 / took).clamp(0.5, 4.0)).clamp(1.0, 8192.0) as u32;
         }
         let (t, mut n) = (Instant::now(), 0u32);
         while t.elapsed() < time && !stop() {
-            batch()?;
-            n += 8;
+            batch(size)?;
+            n += size;
         }
         (n > 0).then(|| n as f64 * OPS / t.elapsed().as_secs_f64() / 1e9)
     }

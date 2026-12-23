@@ -37,7 +37,9 @@ fn main() {
     println!("cargo:rerun-if-changed=personal");
     let personal = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("personal/src/mod.rs");
     let mut module = String::new();
-    if personal.exists() {
+    // `release.sh` builds without it, so nothing personal ends up in a shared exe.
+    println!("cargo:rerun-if-env-changed=TRIAGE_PUBLIC");
+    if personal.exists() && env::var_os("TRIAGE_PUBLIC").is_none() {
         println!("cargo:rustc-cfg=personal");
         module = format!("#[path = {:?}] mod personal;", personal.display().to_string());
     }

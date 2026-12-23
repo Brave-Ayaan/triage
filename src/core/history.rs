@@ -90,7 +90,7 @@ mod tests {
     use crate::core::settings::{Setting, Value};
 
     fn bench(time: i64, v: f64) -> Bench {
-        Bench { time, parts: vec![(Part::MemBandwidth, v)], on_ac: true, plan: "".into(), mode: "".into(), temp_c: None }
+        Bench { time, parts: vec![(Part::MemBandwidth, v)], on_ac: true, plan: "".into(), mode: "".into(), temp_c: None, gpu_way: 1 }
     }
 
     #[test]

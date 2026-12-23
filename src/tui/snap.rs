@@ -17,7 +17,7 @@ use crate::core::scan::{Control, Scan, ScanLine};
 use crate::core::settings::{Setting, Value};
 use crate::core::snapshot::{GB, MB, SysSample};
 use crate::testutil::{TempDir, public_checks};
-use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::style::Modifier;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -63,6 +63,7 @@ fn procs() -> Vec<ProcRow> {
                 cpu: cpu * part,
                 mem: (gb * part * GB as f32) as u64,
                 gpu: gpu * part,
+                gpu_3d: 0.0,
                 gpu_luid: 0,
                 disk_bps: disk * part * 1e6,
                 net_bps: 0.0,
@@ -133,7 +134,15 @@ fn bench(days: i64, k: f64) -> Bench {
     let v = [1070.0, 15600.0, 71.0, 112.0, 6400.0, 5100.0, 82.0, 210.0, 1820.0];
     let gain = [1.009, 1.014, 1.175, 1.0 / 1.125, 1.003, 1.004, 1.011, 1.008, 1.002f64];
     let parts = Part::ALL.into_iter().zip(v).zip(gain).map(|((p, v), g)| (p, v * g.powf(k))).collect();
-    Bench { time: NOW - days * DAY, parts, on_ac: true, plan: "x".into(), mode: "Balanced".into(), temp_c: Some(46.0) }
+    Bench {
+        time: NOW - days * DAY,
+        parts,
+        on_ac: true,
+        plan: "x".into(),
+        mode: "Balanced".into(),
+        temp_c: Some(46.0),
+        gpu_way: crate::core::bench::GPU_WAY,
+    }
 }
 
 /// The app on a made-up PC, with a finished scan.
@@ -160,7 +169,7 @@ fn app(t: &TempDir) -> App {
     let mut a = App::new(paths, cfg, None);
     let change = Kind::Setting {
         label: "Power mode (plugged in)".into(),
-        setting: Setting::PowerMode,
+        setting: Setting::ModeOn { ac: true },
         old: Value::Absent,
         new: Value::Dword(1),
         old_text: "Best power efficiency".into(),
@@ -174,7 +183,8 @@ fn app(t: &TempDir) -> App {
     a.depth = Depth::True;
     a.nerd = false;
     for i in 0..60 {
-        a.sample(Sample { sys: reading(i, 22.4 + (i % 9) as f32 / 30.0), procs: procs() });
+        let cores = (0..24).map(|c| ((c * 37 + i as usize * 7) % 60) as f32).collect();
+        a.sample(Sample { sys: reading(i, 22.4 + (i % 9) as f32 / 30.0), cores, procs: procs() });
     }
     a.set_found(found());
     a.maps.insert('C', ([412 * GB, 168 * GB, 41 * GB, 37 * GB, 52 * GB, 22 * GB, 9 * GB], true));
@@ -562,10 +572,80 @@ fn a_fix_starts_only_from_the_preview() {
     a.act(Action::Clean);
     assert!(matches!(a.modal, Some(Modal::Preview(_))) && a.job.is_none());
     press(&mut a, "\n");
+    assert!(a.job.is_none(), "too soon to have been read");
+    a.now += 1000;
+    press(&mut a, "\n");
     assert!(a.modal.is_none() && a.job.as_ref().is_some_and(|j| j.kind == JobKind::Clean));
     // "Check first" files are never part of a quick clean.
     let safe: u64 = found().iter().filter(|f| f.info().safe).map(|f| f.bytes()).sum();
     assert_eq!(a.job.as_ref().unwrap().bytes.2, safe);
+}
+
+/// Windows sends a held key again and again.
+#[test]
+fn held_keys_confirm_and_switch_nothing() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let send = |a: &mut App, c, kind| {
+        a.now += 500;
+        a.update(Msg::Input(Event::Key(KeyEvent::new_with_kind(c, KeyModifiers::NONE, kind))));
+    };
+    let (enter, space, down, up) = (KeyCode::Enter, KeyCode::Char(' '), KeyEventKind::Press, KeyEventKind::Release);
+    send(&mut a, enter, down);
+    a.act(Action::Clean);
+    (0..5).for_each(|_| send(&mut a, enter, down));
+    assert!(a.modal.is_some() && a.job.is_none());
+    send(&mut a, enter, up);
+    send(&mut a, enter, down);
+    assert!(a.modal.is_none() && a.job.is_some());
+
+    // On the Startup tab: one press, one switch, and the selection stays on that program.
+    a.job = None;
+    a.go(STARTUP);
+    let x = a.startup_items()[0].clone();
+    (0..3).for_each(|_| send(&mut a, space, down));
+    assert_eq!(a.job.take().map(|j| j.steps), Some(1));
+    let mut f = a.facts.clone().unwrap();
+    f.startup.iter_mut().find(|i| i.setting == x.setting).unwrap().on = false;
+    a.update(Msg::Facts(Box::new(f)));
+    assert_eq!(a.startup_items()[a.sel[STARTUP]].setting, x.setting);
+
+    // What cannot be undone needs its own key.
+    a.open(Modal::Confirm(super::modal::free_undo(5)));
+    send(&mut a, enter, up);
+    send(&mut a, enter, down);
+    assert!(a.modal.is_some() && a.job.is_none());
+    send(&mut a, KeyCode::Char('y'), down);
+    assert!(a.job.is_some_and(|j| j.kind == JobKind::Free));
+}
+
+#[test]
+fn services_and_security_programs_are_handled_with_care() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(STARTUP);
+    let set = |a: &mut App, place: &str, command: &str| {
+        a.facts.as_mut().unwrap().startup.iter_mut().for_each(|x| (x.place, x.command, x.on) = (place.into(), command.into(), true));
+    };
+    set(&mut a, "service", r"C:\Apps\a.exe");
+    press(&mut a, " ");
+    assert!(a.job.is_none() && matches!(a.modal, Some(Modal::Confirm(_))));
+    a.modal = None;
+    set(&mut a, "Run key (you)", r"C:\Windows\System32\SecurityHealthSystray.exe");
+    press(&mut a, " ");
+    assert!(a.job.is_none() && a.modal.is_none());
+}
+
+/// A measurement that ends later must not replace what the user looks at.
+#[test]
+fn a_late_measurement_opens_nothing_over_a_window() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.found = None;
+    a.act(Action::Clean);
+    a.open(Modal::Help(0));
+    a.update(Msg::Measured(found()));
+    assert!(matches!(a.modal, Some(Modal::Help(_))));
 }
 
 #[test]

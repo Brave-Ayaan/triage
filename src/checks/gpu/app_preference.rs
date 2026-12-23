@@ -22,42 +22,68 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
         return Finding::skipped(i, "This PC has only one graphics chip.");
     };
     let small: Vec<u64> = s.gpus.iter().filter(|g| !g.dedicated).map(|g| g.luid).collect();
-    let game = |p: &str| cfg.games.list.iter().any(|g| same_exe(p, g));
+    let game = |p: &str| game_folder(p) || cfg.games.list.iter().any(|g| same_exe(p, g));
     let pref = |p: &str| s.gpu_prefs.iter().find(|(x, _)| x.eq_ignore_ascii_case(p)).map_or(0, |x| x.1);
     let mut wrong: Vec<(String, String)> = Vec::new();
+    // Other programs that draw a lot. The small chip may be just right for them.
+    let mut maybe: Vec<(String, String)> = Vec::new();
     for a in s.watch.iter().flat_map(|w| &w.apps) {
-        // Listed games count sooner, but only when they were seen on the integrated chip.
-        let busy = a.windowed && a.gpu >= if game(&a.path) { 1.0 } else { 15.0 };
-        if !a.path.is_empty() && pref(&a.path) != 2 && busy && small.contains(&a.gpu_luid) {
+        // Whoever chose "power saving" for a program meant it.
+        if a.path.is_empty() || !a.windowed || pref(&a.path) != 0 || !small.contains(&a.gpu_luid) {
+            continue;
+        }
+        if game(&a.path) && a.gpu >= 1.0 {
             wrong.push((a.name.clone(), a.path.clone()));
+        } else if a.gpu_3d >= 25.0 {
+            maybe.push((a.name.clone(), a.path.clone()));
         }
     }
-    // Games that were set to the power-saving chip on purpose or by mistake.
-    for (p, v) in &s.gpu_prefs {
-        if *v == 1 && game(p) && !wrong.iter().any(|(_, x)| x.eq_ignore_ascii_case(p)) {
-            wrong.push((file_name(p).into(), p.clone()));
-        }
-    }
+    let saving = s.gpu_prefs.iter().find(|(p, v)| *v == 1 && game(p));
     let name = short_name(&card.name);
-    if let Some((first, _)) = wrong.first() {
-        let changes = wrong
-            .iter()
+    let change = |list: &[(String, String)]| -> Vec<Change> {
+        list.iter()
             .map(|(n, p)| Change {
                 label: format!("Graphics card for {n}"),
                 setting: Setting::user(PREFS, p),
                 new: Value::Text("GpuPreference=2;".into()),
                 new_text: "high performance".into(),
-                old_text: if pref(p) == 1 { "power saving" } else { "Windows decides" }.into(),
+                old_text: "Windows decides".into(),
             })
-            .collect();
+            .collect()
+    };
+    if let Some((first, _)) = wrong.first() {
         let mut f = Finding::new(i, Severity::Problem, format!("{first} runs on the integrated graphics"))
             .impact("often 3-10x slower in games (estimate)")
             .what(format!("Your PC has a {name}, but this program does not use it."))
-            .one_click(changes, "Takes effect the next time the program starts. Uses more battery while it runs.");
+            .one_click(change(&wrong), "Takes effect the next time the program starts. Uses more battery while it runs.");
         for (n, p) in wrong.iter().take(5) {
             f = f.ev(n.clone(), p.clone());
         }
         return vec![f];
+    }
+    if let Some((first, path)) = maybe.first() {
+        let mut f = Finding::new(i, Severity::Info, format!("{first} draws on the integrated graphics"))
+            .impact("only worth changing if it feels slow")
+            .what(format!("It used {} a lot during the watch. The {name} is faster, but uses more battery.", "the small graphics chip"))
+            .ev(first.clone(), path.clone())
+            .one_click(change(&maybe[..1]), "Takes effect the next time the program starts. Uses more battery while it runs.");
+        if let Fix::OneClick { optional, .. } = &mut f.fix {
+            *optional = true;
+        }
+        return vec![f];
+    }
+    if let Some((p, _)) = saving {
+        return vec![
+            Finding::new(i, Severity::Info, format!("{} is set to the power-saving graphics", file_name(p)))
+                .impact("slower, if that was not on purpose")
+                .what(format!("Somebody chose the small graphics chip for this game. The {name} is much faster."))
+                .ev("program", p.clone())
+                .guided(
+                    &["Open Settings, System, Display, Graphics.", "Select the game and choose High performance."],
+                    "",
+                    Some("ms-settings:display-advancedgraphics"),
+                ),
+        ];
     }
     let set: Vec<String> = s.gpu_prefs.iter().map(|x| file_name(&x.0).to_lowercase()).collect();
     let unknown: Vec<_> = cfg.games.list.iter().filter(|g| !set.iter().any(|x| same_exe(x, g))).cloned().collect();
@@ -89,7 +115,23 @@ mod tests {
         let f = &sample::run("app_preference", &s)[0];
         let Fix::OneClick { changes, .. } = &f.fix else { panic!() };
         assert_eq!(changes.len(), 1);
-        assert_eq!(changes[0].setting, Setting::user(PREFS, r"C:\Apps\Game\Game.exe"));
+        assert!(matches!(&changes[0].setting, Setting::Reg { name, .. } if name.ends_with(r"\Game\Game.exe")));
+    }
+
+    #[test]
+    fn a_video_is_not_a_game() {
+        let mut s = sample::troubled();
+        s.gpu_prefs.clear();
+        let a = s.watch.as_mut().unwrap().apps.iter_mut().find(|a| a.name == "Game").unwrap();
+        a.path = r"C:\Apps\Browser\browser.exe".into();
+        a.gpu_3d = 5.0;
+        assert_eq!(sample::run("app_preference", &s)[0].severity, Severity::Fine);
+        s.watch.as_mut().unwrap().apps.iter_mut().for_each(|a| a.gpu_3d = 50.0);
+        let f = &sample::run("app_preference", &s)[0];
+        assert!(f.severity == Severity::Info && matches!(f.fix, Fix::OneClick { optional: true, .. }));
+        // An explicit choice is respected.
+        s.gpu_prefs = vec![(r"C:\Apps\Browser\browser.exe".into(), 1)];
+        assert_eq!(sample::run("app_preference", &s)[0].severity, Severity::Fine);
     }
 
     #[test]
@@ -111,7 +153,7 @@ mod tests {
         let mut s = sample::troubled();
         s.watch = None;
         let f = &CHECK.run(&s, &cfg)[0];
-        assert_eq!((f.severity, f.title.starts_with("demo")), (Severity::Problem, true));
+        assert_eq!((f.severity, f.title.starts_with("demo")), (Severity::Info, true));
         s.gpu_prefs[0].1 = 2;
         assert_eq!(CHECK.run(&s, &cfg)[0].severity, Severity::Fine);
         s.gpus.remove(1);

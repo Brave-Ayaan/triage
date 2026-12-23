@@ -94,11 +94,7 @@ fn items(ui: &mut Ui, r: Rect, wide: bool) {
     let app = ui.app;
     let list = app.startup_items();
     let on = list.iter().filter(|x| x.on).count();
-    let cost: f32 = list.iter().filter(|x| x.on).filter_map(|x| x.cost).sum();
     let mut info = format!("{on} on · {} off", list.len() - on);
-    if cost > 0.0 {
-        info += &format!(" · adds {} s", seconds(cost));
-    }
     if app.typing_filter || !app.filter.is_empty() {
         info = format!("filter: {}{}", app.filter, if app.typing_filter { "█" } else { "" });
     }
@@ -111,7 +107,7 @@ fn items(ui: &mut Ui, r: Rect, wide: bool) {
         if wide { (name + 33 + extra, name + 55 + extra * 2, name + 85 + extra * 2) } else { (name + 27, name + 49, inner.right()) };
     ui.text(name, inner.y, "APP", bold(t.dim));
     ui.text(place, inner.y, "WHERE", bold(t.dim));
-    ui.text(cost_x, inner.y, "BOOT COST", bold(t.dim));
+    ui.text(cost_x, inner.y, "CPU TIME AT START", bold(t.dim));
     if wide {
         ui.text(maker, inner.y, "PUBLISHER", bold(t.dim));
     }

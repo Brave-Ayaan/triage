@@ -61,3 +61,9 @@ impl CleanRule for Old {
 ```
 
 Checks (`CheckEntry`) and `ConfigHook`, which adjusts the finished settings, work the same way.
+
+## Sharing an exe
+
+Only share exe files made by the release workflow or by `sh release.sh`. An ordinary `cargo build`
+contains your `personal/` folder and the names of folders on your PC. The script leaves both out and
+stops when it still finds the name of your home folder in the result.

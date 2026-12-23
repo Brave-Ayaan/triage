@@ -18,29 +18,27 @@ inventory::submit!(CheckEntry(&CHECK));
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let on: Vec<_> = s.startup.iter().filter(|x| x.on).collect();
-    let cost: f32 = on.iter().filter_map(|x| x.cost).sum();
     let secs = |c: f32| format!("{} s", dec(c as f64, 1));
-    let mut slow: Vec<_> = on.iter().filter(|x| x.cost.is_some_and(|c| c >= 2.0)).collect();
+    let heavy = |x: &&&StartupItem| x.cost.is_some_and(|c| c >= 2.0) || x.disk >= 200 * MB || x.delay.is_some_and(|d| d >= 1.0);
+    let mut slow: Vec<_> = on.iter().filter(heavy).collect();
     slow.sort_by(|a, b| b.cost.unwrap_or(0.0).total_cmp(&a.cost.unwrap_or(0.0)));
-    let title = if cost > 0.0 {
-        format!("{}, {} added", count(on.len() as u64, "startup app"), secs(cost))
-    } else {
-        count(on.len() as u64, "startup app")
-    };
-    let mut f = Finding::new(i, Severity::Fine, title);
-    for x in on.iter().filter(|x| x.cost.is_some()).take(6) {
-        f = f.ev(x.name.clone(), secs(x.cost.unwrap_or(0.0)));
-    }
-    if slow.is_empty() {
-        if on.len() > 12 {
-            f.severity = Severity::Info;
-            f = f.impact("worth a look on the Startup tab (press 4)");
+    let mut f = Finding::new(i, Severity::Fine, count(on.len() as u64, "startup app"));
+    let mut shown: Vec<_> = on.iter().filter(|x| x.cost.is_some() || x.delay.is_some()).collect();
+    shown.sort_by(|a, b| b.cost.unwrap_or(0.0).total_cmp(&a.cost.unwrap_or(0.0)));
+    for x in shown.into_iter().take(6) {
+        let mut t = format!("{} of processor time", secs(x.cost.unwrap_or(0.0)));
+        if x.disk > 0 {
+            t += &format!(", {} read or written", size(x.disk));
         }
-        return vec![f];
+        if let Some(d) = x.delay {
+            t += &format!(", {} slower than usual", secs(d));
+        }
+        f = f.ev(x.name.clone(), t);
     }
-    f.severity = Severity::Warn;
-    let changes = slow
+    // One click never touches services, updaters and security programs: they would stop doing their job.
+    let changes: Vec<_> = slow
         .iter()
+        .filter(|x| !x.service() && !x.updater() && !x.guards())
         .map(|x| Change {
             label: format!("Start {} with Windows", x.name),
             setting: x.setting.clone(),
@@ -49,7 +47,17 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
             old_text: "on".into(),
         })
         .collect();
-    f = f.impact(format!("{} at every start (measured)", secs(slow.iter().filter_map(|x| x.cost).sum())));
+    if changes.is_empty() {
+        if on.len() > 12 {
+            f.severity = Severity::Info;
+            f = f.impact("worth a look on the Startup tab (press 4)");
+        }
+        return vec![f];
+    }
+    f.severity = Severity::Warn;
+    f.title = format!("{} · {} busy at sign-in", f.title, count(changes.len() as u64, "program"));
+    let cpu = slow.iter().filter_map(|x| x.cost).fold(0.0, f32::max);
+    f = f.impact(format!("up to {} of processor time each at the last start (measured)", secs(cpu)));
     f = f.one_click(changes, "The programs still work. They only stop starting by themselves.");
     // Whether a program should start by itself is the user's call.
     if let Fix::OneClick { optional, .. } = &mut f.fix {
@@ -65,8 +73,19 @@ mod tests {
 
     #[test]
     fn slow_items_can_be_switched_off() {
-        assert_eq!(sample::run("startup_items", &sample::healthy())[0].title, "6 startup apps, 5.0 s added");
-        let f = &sample::run("startup_items", &sample::troubled())[0];
-        assert!(matches!(&f.fix, Fix::OneClick { changes, optional: true, .. } if changes.len() == 1));
+        assert_eq!(sample::run("startup_items", &sample::healthy())[0].title, "6 startup apps");
+        let mut s = sample::troubled();
+        let n = |s: &Snapshot| match &sample::run("startup_items", s)[0].fix {
+            Fix::OneClick { changes, optional: true, .. } => changes.len(),
+            _ => 0,
+        };
+        assert_eq!(n(&s), 1);
+        // Services and security programs are never part of the one click.
+        s.startup.iter_mut().for_each(|x| x.cost = Some(9.0));
+        s.startup[1].place = "service".into();
+        s.startup[2].command = r"C:\Windows\System32\SecurityHealthSystray.exe".into();
+        assert_eq!(n(&s), 3);
+        s.startup[2].command = r"C:\Apps\Presets\preset.exe".into();
+        assert!(!s.startup[2].guards());
     }
 }

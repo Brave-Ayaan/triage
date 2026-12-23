@@ -42,7 +42,14 @@ use ui::{Hit, Ui, bold, fg, width};
 const FRAME: Duration = Duration::from_millis(33);
 
 fn restore() {
-    let _ = execute!(stdout(), EndSynchronizedUpdate, DisableFocusChange, DisableMouseCapture, LeaveAlternateScreen, cursor::Show);
+    // One by one and the important ones first: crossterm stops at the first command that fails, and
+    // "stop capturing the mouse" fails when it was never captured.
+    let mut o = stdout();
+    let _ = execute!(o, EndSynchronizedUpdate);
+    let _ = execute!(o, LeaveAlternateScreen);
+    let _ = execute!(o, cursor::Show);
+    let _ = execute!(o, DisableFocusChange);
+    let _ = execute!(o, DisableMouseCapture);
     let _ = disable_raw_mode();
 }
 
