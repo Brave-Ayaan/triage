@@ -11,7 +11,7 @@ static INFO: RuleInfo = RuleInfo {
     name: "Spotify cache",
     safe: true,
     explain: "Songs and pictures Spotify stored to play them faster.",
-    effect: "They stream again. Playlists stay. Songs you downloaded for offline use are kept in another folder, which is not touched.",
+    effect: "They stream again. Playlists stay. Songs you downloaded for offline use are kept in another folder, which is not touched. Close the app first: while it is open, its cache is skipped.",
     source: "https://support.spotify.com/article/storage-information/",
     admin: false,
     method: Method::Move,

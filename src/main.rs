@@ -17,7 +17,7 @@ include!(concat!(env!("OUT_DIR"), "/personal.rs"));
 
 fn main() {
     win::shell::harden();
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<String> = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
     // Without arguments in a terminal, Triage is a full-screen app.
     let both = std::io::stdin().is_terminal() && std::io::stdout().is_terminal();
     std::process::exit(if args.is_empty() && both { tui::run() } else { cli::run(&args) });

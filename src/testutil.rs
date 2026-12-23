@@ -39,10 +39,16 @@ pub fn junction(link: &Path, target: &Path) {
     assert!(ok.status.success(), "mklink failed");
 }
 
-/// Sets a file's modified time to `days` ago.
+/// Makes a file, and the folders it is in, look `days` old.
 pub fn age(p: &Path, days: u64) {
+    use std::os::windows::fs::{FileTimesExt, OpenOptionsExt};
     let t = std::time::SystemTime::now() - std::time::Duration::from_secs(days * 86_400);
-    std::fs::File::options().write(true).open(p).unwrap().set_modified(t).unwrap();
+    let times = std::fs::FileTimes::new().set_modified(t).set_created(t);
+    for p in p.ancestors().take_while(|p| !p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("triage-test-"))) {
+        // FILE_WRITE_ATTRIBUTES, with the flag that also opens folders.
+        let f = std::fs::File::options().access_mode(0x100).custom_flags(0x0200_0000).open(p).unwrap();
+        f.set_times(times).unwrap();
+    }
 }
 
 /// Whether a check or cleaner rule is part of the public app, not of a private extension.

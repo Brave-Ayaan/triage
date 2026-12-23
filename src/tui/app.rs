@@ -88,6 +88,10 @@ pub enum JobKind {
     Bench,
     Admin,
     Online,
+    /// Emptying the undo area.
+    Free,
+    /// Removing everything Triage keeps.
+    Remove,
 }
 
 pub struct Job {
@@ -444,31 +448,48 @@ impl App {
         if ids.is_empty() {
             return self.say("There is nothing to undo");
         }
-        if self.start(JobKind::Undo, "undoing").is_none() {
-            return;
-        }
+        let Some(ctl) = self.start(JobKind::Undo, "undoing") else { return };
         if let Some(j) = &mut self.job {
             j.steps = ids.len();
         }
         let (cfg, paths, session) = (self.cfg.clone(), self.paths.clone(), self.log.session.clone());
         self.spawn(move |tx| {
             let mut log = Log::open(paths.changes(), session);
-            let outcomes = ops::undo(&mut RealSystem, &paths, &cfg, &mut log, &ids, &mut |p| {
+            let outcomes = ops::undo(&mut RealSystem, &paths, &cfg, &mut log, &ids, ctl, &mut |p| {
                 let _ = tx.send(Msg::Step(p));
             });
             let _ = tx.send(Msg::Done(Box::new(Finished { outcomes, ..Default::default() })));
         });
     }
 
+    /// Empties the undo area, or removes everything Triage keeps.
+    fn start_free(&mut self, all: bool) {
+        let Some(ctl) = self.start(if all { JobKind::Remove } else { JobKind::Free }, "emptying the undo area") else { return };
+        let (cfg, paths, session) = (self.cfg.clone(), self.paths.clone(), self.log.session.clone());
+        if let Some(j) = &mut self.job {
+            j.steps = ops::waiting(&self.log).len();
+        }
+        self.spawn(move |tx| {
+            let mut log = Log::open(paths.changes(), session);
+            let mut end = Finished::default();
+            if all {
+                end.error = ops::remove_everything(&paths, &cfg, &mut log).err();
+            } else {
+                end.outcomes = ops::free_now(&paths, &cfg, &mut log, ctl, &mut |p| {
+                    let _ = tx.send(Msg::Step(p));
+                });
+            }
+            let _ = tx.send(Msg::Done(Box::new(end)));
+        });
+    }
+
     fn start_admin(&mut self) {
         let Some(mut s) = self.scan.clone() else { return self.say("Scan first: press s") };
-        if self.start(JobKind::Admin, "waiting for Windows to ask you").is_none() {
-            return;
-        }
+        let Some(ctl) = self.start(JobKind::Admin, "waiting for Windows to ask you") else { return };
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
             let mut end = Finished::default();
-            match elevate::run(&paths, &cfg, vec![elevate::Action::Read]) {
+            match elevate::run(&cfg, vec![elevate::Action::Read], ctl, &mut |_| ()) {
                 Ok(r) => {
                     if let Some(a) = r.readings {
                         a.merge(&mut s.snapshot);
@@ -666,6 +687,10 @@ impl App {
 
     fn done(&mut self, d: Finished) {
         let Some(j) = self.job.take() else { return };
+        if j.kind == JobKind::Remove && d.error.is_none() {
+            self.quit = true;
+            return;
+        }
         self.log = Log::open(self.paths.changes(), self.log.session.clone());
         self.history = History::load(&self.paths);
         if let Some(e) = d.error {
@@ -691,6 +716,7 @@ impl App {
         let what = match j.kind {
             JobKind::Undo => format!("Undid {}", count(good as u64, "change")),
             JobKind::Clean => format!("Cleaned {} · undo with {undo}", size(bytes)),
+            JobKind::Free => format!("Freed {} for good", size(bytes)),
             _ if good == 1 => format!(
                 "{} · undo with {undo}",
                 sentence(&d.outcomes.iter().find(|o| o.ok).map_or(String::new(), |o| format!("{}: {}", o.label, o.message)))
@@ -1542,19 +1568,8 @@ impl App {
                     Some(e) => format!("Could not end all of {name}: {e}"),
                 });
             }
-            Then::FreeUndo => {
-                let o = ops::free_now(&self.paths, &self.cfg, &mut self.log);
-                let bytes: u64 = o.iter().map(|o| o.bytes).sum();
-                self.say(match o.iter().find(|o| !o.ok) {
-                    Some(o) => format!("Could not empty the undo area: {}", o.message),
-                    None => format!("Freed {}", size(bytes)),
-                });
-                self.load_facts();
-            }
-            Then::RemoveAll => match ops::remove_everything(&self.paths, &self.cfg, &mut self.log) {
-                Ok(()) => self.quit = true,
-                Err(e) => self.say(format!("Could not remove everything: {e}")),
-            },
+            Then::FreeUndo => self.start_free(false),
+            Then::RemoveAll => self.start_free(true),
         }
     }
 

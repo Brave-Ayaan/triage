@@ -157,6 +157,9 @@ pub struct Volume {
     pub free: u64,
     pub disk: Option<u32>,
     pub system: bool,
+    /// On a USB drive that may be unplugged.
+    #[serde(default)]
+    pub external: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

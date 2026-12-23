@@ -23,7 +23,9 @@ impl CleanRule for Rule {
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
         let local = [r"D3DSCache", r"NVIDIA\DXCache", r"NVIDIA\GLCache", r"AMD\DxCache", r"AMD\DxcCache", r"AMD\VkCache"];
-        ctx.folders(&ctx.local, &local)
+        let mut out = ctx.folders(&ctx.local, &local);
+        out.extend(ctx.folders(&ctx.local.with_file_name("LocalLow"), &[r"NVIDIA\PerDriverVersion\DXCache"]));
+        out
     }
 }
 

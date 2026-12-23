@@ -234,6 +234,7 @@ fn pill(app: &App) -> (String, Color, bool) {
             JobKind::Undo => (format!("UNDOING {step}"), t.pink, true),
             JobKind::Bench => (format!("MEASURING {pct}"), t.amber, true),
             JobKind::Admin | JobKind::Online => ("CHECKING".into(), t.amber, true),
+            JobKind::Free | JobKind::Remove => (format!("DELETING {step}"), t.pink, true),
         };
     }
     let Some(s) = &app.scan else { return ("IDLE".into(), t.soft, false) };

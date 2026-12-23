@@ -19,6 +19,10 @@ pub struct Config {
     pub reminder: Reminder,
     /// Action name to key.
     pub keys: BTreeMap<String, String>,
+    /// The user's file exists but could not be used. Their protected paths and undo time are
+    /// unknown then, so nothing may be cleaned, fixed or purged.
+    #[serde(skip)]
+    pub broken: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -134,12 +138,13 @@ const PERSONAL: &str = "";
 /// app: the other layers are used and the problem is returned to show the user.
 pub fn load(paths: &Paths) -> (Config, Option<String>) {
     let file = paths.config_file();
-    let user = std::fs::read_to_string(&file).unwrap_or_default();
-    let (mut cfg, problem) = match layered(&[PERSONAL, &user]) {
+    let (mut cfg, problem) = match read_text(&file).and_then(|user| layered(&[PERSONAL, &user])) {
         Ok(c) => (c, None),
         Err(e) => {
-            let msg = format!("{} has a mistake, so your settings are not applied: {e}", file.display());
-            (layered(&[PERSONAL]).unwrap_or_default(), Some(msg))
+            let msg = format!("{} has a mistake, so cleaning and fixing are off until it is repaired: {e}", file.display());
+            let mut c = layered(&[PERSONAL]).unwrap_or_default();
+            c.broken = true;
+            (c, Some(msg))
         }
     };
     for h in inventory::iter::<ConfigHook> {
@@ -147,6 +152,22 @@ pub fn load(paths: &Paths) -> (Config, Option<String>) {
     }
     cfg.scan.watch_seconds = cfg.scan.watch_seconds.clamp(5, 600);
     (cfg, problem)
+}
+
+/// The text of a settings file. Notepad can save UTF-16 or a byte order mark; both are fine.
+/// Only a missing file counts as empty.
+fn read_text(file: &std::path::Path) -> Result<String, String> {
+    let b = match std::fs::read(file) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(String::new()),
+        r => r.map_err(|e| e.to_string())?,
+    };
+    let wide = |f: fn([u8; 2]) -> u16| String::from_utf16(&b[2..].as_chunks().0.iter().map(|c| f(*c)).collect::<Vec<_>>());
+    match b.as_slice() {
+        [0xff, 0xfe, ..] => wide(u16::from_le_bytes).map_err(|e| e.to_string()),
+        [0xfe, 0xff, ..] => wide(u16::from_be_bytes).map_err(|e| e.to_string()),
+        [0xef, 0xbb, 0xbf, rest @ ..] => String::from_utf8(rest.to_vec()).map_err(|e| e.to_string()),
+        _ => String::from_utf8(b).map_err(|_| "it is not saved as UTF-8 text".into()),
+    }
 }
 
 pub fn create_file(paths: &Paths) -> Result<(), String> {
@@ -163,7 +184,7 @@ pub fn create_file(paths: &Paths) -> Result<(), String> {
 pub fn set_in(text: &str, section: &str, key: &str, value: &str) -> String {
     let mut lines: Vec<String> = text.lines().map(Into::into).collect();
     let header = format!("[{section}]");
-    let Some(start) = lines.iter().position(|l| l.trim() == header) else {
+    let Some(start) = lines.iter().position(|l| l.split('#').next().unwrap_or(l).trim() == header) else {
         return format!("{}\n\n{header}\n{key} = {value}\n", text.trim_end());
     };
     let end = lines[start + 1..].iter().position(|l| l.trim_start().starts_with('[')).map_or(lines.len(), |n| start + 1 + n);
@@ -193,10 +214,13 @@ pub fn set_in(text: &str, section: &str, key: &str, value: &str) -> String {
 pub fn save(paths: &Paths, section: &str, key: &str, value: impl Into<Value>) -> Result<(), String> {
     create_file(paths)?;
     let file = paths.config_file();
-    let text = std::fs::read_to_string(&file).map_err(|e| e.to_string())?;
-    let new = set_in(&text, section, key, &value.into().to_string());
+    let text = read_text(&file)?;
+    let mut new = set_in(&text, section, key, &value.into().to_string());
     layered(&[&new]).map_err(|e| format!("{} has a mistake: {e}", file.display()))?;
-    std::fs::write(&file, new).map_err(|e| format!("could not save {}: {e}", file.display()))
+    if text.contains("\r\n") {
+        new = new.replace('\n', "\r\n");
+    }
+    super::paths::replace_file(&file, &new).map_err(|e| format!("could not save {}: {e}", file.display()))
 }
 
 #[cfg(test)]
@@ -236,8 +260,18 @@ mod tests {
         let t = crate::testutil::TempDir::new();
         t.file("config.toml", 5);
         let p = Paths { config: t.path().into(), data: t.path().into() };
-        let (_, problem) = load(&p);
-        assert!(problem.unwrap().contains("config.toml"));
+        let (c, problem) = load(&p);
+        assert!(c.broken && problem.unwrap().contains("config.toml"));
+        // Notepad's UTF-16 is read, not taken for an empty file.
+        let text = "[cleaner]\nundo_days = 90\nprotected = ['x']";
+        let wide: Vec<u8> = [0xfeff].into_iter().chain(text.encode_utf16()).flat_map(u16::to_le_bytes).collect();
+        std::fs::write(p.config_file(), wide).unwrap();
+        let (c, problem) = load(&p);
+        assert!(!c.broken && problem.is_none() && c.cleaner.undo_days == 90);
+        std::fs::write(p.config_file(), b"[cleaner]\nundo_days = 90 # \xff").unwrap();
+        assert!(load(&p).0.broken);
+        std::fs::remove_file(p.config_file()).unwrap();
+        assert!(!load(&p).0.broken);
     }
 
     #[test]

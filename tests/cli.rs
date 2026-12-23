@@ -70,9 +70,12 @@ fn version_help_and_mistakes() {
         &["clean", "nope"],
         &["undo", "77"],
         &["apply-elevated"],
+        &["scan", "extra"],
+        &["scan", "-x"],
     ] {
         assert_eq!(code(&h.run(bad)), 2, "{bad:?}");
     }
+    assert_eq!(code(&h.run(&["clean", "--help"])), 0);
     assert!(!h.data().exists(), "looking around writes nothing");
 }
 
@@ -112,6 +115,8 @@ fn clean_and_undo() {
     let h = Home::new("clean");
     let junk = h.file(r"AppData\Local\npm-cache\_cacache\a");
     let keep = h.file(r"AppData\Local\pnpm\store\v3\a");
+    assert!(!text(&h.run(&["clean", "developer"])).contains("npm cache"), "used in the last 30 days");
+    write(&h.0.join(r".config\triage\config.toml"), "[cleaner]\nolder_than_days = 0\n");
     let o = h.run(&["clean", "developer"]);
     assert_eq!(code(&o), 0);
     assert!(text(&o).contains("npm cache") && text(&o).contains("only a look"));
@@ -149,6 +154,10 @@ fn a_broken_config_is_reported_but_not_fatal() {
     let o = h.run(&["changes"]);
     assert_eq!(code(&o), 0);
     assert!(String::from_utf8_lossy(&o.stderr).contains("mistake"));
+    // The protected folders are unknown now, so nothing may be cleaned.
+    let junk = h.file(r"AppData\Local\npm-cache\_cacache\a");
+    assert_ne!(code(&h.run(&["clean", "npm_cache", "--older-than", "0d", "--yes"])), 0);
+    assert!(junk.exists());
 }
 
 /// Takes about a minute at full size, so it only runs when asked: `cargo test -- --ignored`.

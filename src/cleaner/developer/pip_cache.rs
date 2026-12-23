@@ -22,7 +22,7 @@ impl CleanRule for Rule {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        ctx.folders(&ctx.local, &[r"pip\cache", r"pip\Cache"]).into_iter().take(1).collect()
+        ctx.folders(&ctx.local, &[r"pip\Cache"])
     }
 }
 

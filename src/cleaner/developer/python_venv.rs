@@ -10,7 +10,7 @@ static INFO: RuleInfo = RuleInfo {
     category: Category::Developer,
     name: "Python virtual environments",
     safe: false,
-    explain: "Python environments of projects you have not touched for a while.",
+    explain: "Python environments you have not touched for a while, of projects and of tools such as pipx.",
     effect: "You have to create it again and reinstall its packages. Check that the project has a requirements file.",
     source: "https://docs.python.org/3/library/venv.html",
     admin: false,

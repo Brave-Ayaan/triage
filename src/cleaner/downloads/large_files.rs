@@ -10,14 +10,13 @@ static INFO: RuleInfo = RuleInfo {
     category: Category::Downloads,
     name: "Large files",
     safe: false,
-    explain: "Files over 1 GB in your own folders, not changed for half a year.",
+    explain: "Files over 1 GB in your own folders, not changed for half a year. OneDrive is left out.",
     effect: "These are your own files. Look at each one before ticking it.",
     source: "https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32",
     admin: false,
     method: Method::Move,
 };
 
-const FOLDERS: [&str; 6] = ["Desktop", "Documents", "Downloads", "Music", "Pictures", "Videos"];
 /// Tests use a small limit, so no gigabytes are written.
 const MIN: u64 = if cfg!(test) { 1 << 20 } else { 1 << 30 };
 
@@ -28,11 +27,10 @@ impl CleanRule for Rule {
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
         let limit = ctx.now - 180 * 86_400;
         let mut out = Vec::new();
-        for f in FOLDERS {
-            let root = ctx.home.join(f);
-            crate::core::delete::walk(&root, &mut |p, m| {
-                if m.len() >= MIN && modified(m) < limit {
-                    out.extend(ctx.item(&root, p, name(p)));
+        for root in &ctx.folders {
+            crate::core::delete::walk(root, &mut |p, m| {
+                if m.len() >= MIN && touched(m) < limit && !online_only(m) && !synced(p) {
+                    out.extend(ctx.item(root, p, name(p)));
                 }
                 !ctx.cancelled()
             });

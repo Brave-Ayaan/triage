@@ -11,7 +11,7 @@ static INFO: RuleInfo = RuleInfo {
     name: "Rust target\\",
     safe: true,
     explain: "Build output of Rust projects you have not touched for a while.",
-    effect: "The next build of that project takes longer. Source code is never touched.",
+    effect: "The next build of that project takes longer, and programs you built there are gone until then. Source code is never touched.",
     source: "https://doc.rust-lang.org/cargo/commands/cargo-clean.html",
     admin: false,
     method: Method::Move,

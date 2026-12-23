@@ -1,35 +1,36 @@
 //! The elevated helper: how a few approved steps run as administrator.
 //!
-//! The running app writes a plan file, then starts `triage apply-elevated <plan> <token>` through
-//! the Windows prompt (UAC). The helper trusts nothing it is given:
+//! Windows asks once. After that one helper process waits on a private pipe until Triage closes,
+//! and carries out the steps the user approves in Triage. The helper trusts nothing it is told:
 //!
-//! - the plan must carry the token from the command line, be new, not be a link, and belong to
-//!   the user of the app that wrote it, which must still be running from the same program file;
-//! - it is read once and deleted, so it cannot be used twice;
+//! - it only talks to the process that started it, which must run from the same program file, and
+//!   it ends when that process does;
 //! - settings must be on the fixed list in [`allowed`], with values of the expected shape;
 //! - for cleaning, only a rule id and paths are accepted, the rule runs again here, and only
 //!   things it finds itself are moved;
-//! - results and the elevated undo area live in a folder only administrators can write to.
+//! - files are only restored to places those rules clean;
+//! - the elevated undo area is a folder only administrators can write to.
 
-use super::changes::{Kind, Log};
 use super::collect::{self, AdminReadings};
 use super::config::Config;
 use super::delete::{self, Guard, UndoArea};
-use super::fix::{self, Outcome};
-use super::paths::{Paths, admin_root};
+use super::fix;
+use super::paths::{admin_root, env_dir};
+use super::scan::Control;
 use super::settings::{Hive, RealSystem, Setting, System, Value};
-use crate::cleaner::{self, Ctx, Method};
-use crate::win::{self, security};
+use crate::cleaner::{self, Ctx, Item, Method};
+use crate::win::pipe::{self, Wire};
+use crate::win::{self, Owned, security};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-
-const MAX_AGE_S: i64 = 300;
-const MAX_BYTES: u64 = 16 * 1024 * 1024;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::{Mutex, PoisonError};
+use std::time::Duration;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Action {
     Set {
-        label: String,
         setting: Setting,
         value: Value,
     },
@@ -47,19 +48,33 @@ pub enum Action {
     RestorePoint,
     /// Read what only administrators can see.
     Read,
+    /// What these cleaner rules find. Reads only.
+    Measure {
+        rules: Vec<String>,
+    },
     /// Part of "remove everything": deletes the elevated folder.
     RemoveAll,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Plan {
-    pub token: String,
-    pub created: i64,
-    pub parent: u32,
+impl Action {
+    fn changes(&self) -> bool {
+        !matches!(self, Action::Read | Action::Measure { .. })
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+enum Ask {
+    Work(Request),
+    /// Stop as soon as possible.
+    Cancel,
+}
+
+#[derive(Default, Serialize, Deserialize)]
+struct Request {
+    actions: Vec<Action>,
     /// The user's protected paths, so the helper respects them too.
-    pub protected: Vec<String>,
-    pub undo_days: u32,
-    pub actions: Vec<Action>,
+    protected: Vec<String>,
+    undo_days: u32,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -70,12 +85,46 @@ pub struct Done {
     pub bytes: u64,
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
+pub enum Reply {
+    /// Step `.0` starts.
+    Now(usize),
+    /// Bytes handled so far in the running step.
+    Bytes(u64),
+    /// The result of the next step, sent at once so nothing is lost if the helper stops.
+    Done(Done),
+    Readings(Box<AdminReadings>),
+    Found(HashMap<String, Vec<Item>>),
+    /// An expired undo batch was emptied.
+    Purged(String),
+    End,
+}
+
+#[derive(Debug, Default)]
 pub struct Results {
     pub done: Vec<Done>,
     pub readings: Option<AdminReadings>,
-    /// Old undo batches the helper emptied.
+    pub found: HashMap<String, Vec<Item>>,
     pub purged: Vec<String>,
+    /// Why the steps without a result have none.
+    pub lost: Option<String>,
+}
+
+impl Results {
+    fn add(&mut self, r: Reply) {
+        match r {
+            Reply::Done(d) => self.done.push(d),
+            Reply::Readings(a) => self.readings = Some(*a),
+            Reply::Found(f) => self.found = f,
+            Reply::Purged(b) => self.purged.push(b),
+            Reply::Now(_) | Reply::Bytes(_) | Reply::End => {}
+        }
+    }
+}
+
+/// DNS servers in a setting. Windows accepts commas, spaces and empty parts.
+pub fn dns_list(t: &str) -> impl Iterator<Item = &str> {
+    t.split([',', ' ', ';']).filter(|x| !x.is_empty())
 }
 
 /// The only settings the helper will write, and only with these values.
@@ -90,23 +139,22 @@ pub fn allowed(s: &Setting, v: &Value) -> bool {
             match (p.as_str(), name.as_str()) {
                 (r"system\currentcontrolset\control\graphicsdrivers", "HwSchMode") => small(2),
                 (r"system\currentcontrolset\control\session manager\power", "HiberbootEnabled") => small(1),
-                (p, "PnPCapabilities") if p.strip_prefix(NET_CLASS).is_some_and(digits) => small(0xffff),
+                // Flags for one network adapter. Any number may have been there before.
+                (p, "PnPCapabilities") if p.strip_prefix(NET_CLASS).is_some_and(digits) => small(u32::MAX),
                 (p, n) if matches!(p.strip_prefix(APPROVED), Some("run" | "run32" | "startupfolder")) => {
                     !n.is_empty() && matches!(v, Value::Absent | Value::Bin(_)) && !matches!(v, Value::Bin(b) if b.len() != 12)
                 }
                 _ => false,
             }
         }
-        Setting::Service { name } => {
-            // Only automatic or manual, and only services that are not part of Windows.
-            v.num().is_some_and(|n| n == 2 || n == 3) && third_party_service(name)
-        }
+        // Automatic, manual or disabled, and only services that are not part of Windows.
+        Setting::Service { name } => v.num().is_some_and(|n| (2..=4).contains(&n)) && third_party_service(name),
         Setting::Task { path } => {
             v.num().is_some_and(|n| n <= 1) && path.starts_with('\\') && !path.to_lowercase().starts_with(r"\microsoft\")
         }
         Setting::Dns { adapter } => {
             win::power::parse_guid(adapter).is_some()
-                && v.text().is_some_and(|t| t.is_empty() || t.split([',', ' ']).all(|x| x.parse::<std::net::Ipv4Addr>().is_ok()))
+                && v.text().is_some_and(|t| dns_list(t).all(|x| x.parse::<std::net::Ipv4Addr>().is_ok()))
         }
         _ => false,
     }
@@ -119,80 +167,32 @@ fn third_party_service(name: &str) -> bool {
     })
 }
 
-/// Checks a plan's own fields. `parent_user`, `owner` and `parent_ok` come from Windows.
-fn validate(p: &Plan, token: &str, now: i64, owner: Option<&str>, parent_user: Option<&str>, parent_ok: bool) -> Result<(), String> {
-    let bad = |m: &str| Err(format!("plan refused: {m}"));
-    if token.len() != 64 || p.token != token {
-        return bad("wrong token");
-    }
-    if !(0..=MAX_AGE_S).contains(&(now - p.created)) {
-        return bad("it is too old. Please try again");
-    }
-    if owner.is_none() || owner != parent_user {
-        return bad("it was not written by the user running Triage");
-    }
-    if !parent_ok {
-        return bad("Triage is no longer running");
-    }
-    for a in &p.actions {
-        if let Action::Set { setting, value, .. } = a
-            && !allowed(setting, value)
-        {
-            return bad(&format!("{setting} may not be changed by Triage"));
-        }
-    }
-    Ok(())
-}
-
-/// Opens, checks and deletes the plan file.
-fn read_plan(path: &Path, token: &str) -> Result<Plan, String> {
-    use std::io::Read;
-    use std::os::windows::fs::OpenOptionsExt;
-    use std::os::windows::io::AsRawHandle;
-    const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
-    const FILE_FLAG_DELETE_ON_CLOSE: u32 = 0x0400_0000;
-    const READ_AND_DELETE: u32 = 0x8000_0000 | 0x0001_0000;
-    // No sharing: nobody can change the file while it is checked, and it disappears afterwards.
-    let mut f = std::fs::OpenOptions::new()
-        .access_mode(READ_AND_DELETE)
-        .share_mode(0)
-        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_DELETE_ON_CLOSE)
-        .open(path)
-        .map_err(|e| format!("plan refused: {e}"))?;
-    let m = f.metadata().map_err(|e| e.to_string())?;
-    if !m.is_file() || m.file_type().is_symlink() || m.len() > MAX_BYTES {
-        return Err("plan refused: not a normal plan file".into());
-    }
-    let owner = security::owner(windows::Win32::Foundation::HANDLE(f.as_raw_handle()));
-    let mut text = String::new();
-    f.read_to_string(&mut text).map_err(|e| e.to_string())?;
-    let p: Plan = serde_json::from_str(&text).map_err(|_| "plan refused: it is damaged")?;
-    let me = std::env::current_exe().map_err(|e| e.to_string())?;
-    let same_exe = win::procs::path(p.parent)
-        .and_then(|x| delete::real_path(Path::new(&x)).ok())
-        .is_some_and(|x| Some(x) == delete::real_path(&me).ok());
-    let started = security::process_started(p.parent).map(|t| win::filetime_to_unix(t as u64));
-    let parent_ok = same_exe && started.is_some_and(|t| t <= p.created);
-    let user = security::process_user(p.parent);
-    validate(&p, token, win::now(), owner.as_deref(), user.as_deref(), parent_ok)?;
-    Ok(p)
+/// Places the elevated rules clean. Files are never put back anywhere else.
+fn may_restore(p: &Path) -> bool {
+    let win = env_dir("SystemRoot");
+    let ours = ["Temp", "Minidump", "LiveKernelReports", "MEMORY.DMP"].map(|x| win.join(x));
+    let programs = [env_dir("ProgramFiles"), env_dir("ProgramFiles(x86)")];
+    ours.iter().chain(&programs).any(|d| delete::inside(p, d))
 }
 
 fn admin_area() -> Result<UndoArea, String> {
     security::admin_dir(&admin_root(), true)?;
     let root = admin_root().join("undo");
     security::admin_dir(&root, false)?;
-    Ok(UndoArea { root, other_drives: false })
+    Ok(UndoArea { root, others: vec![] })
 }
 
-fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, r: &mut Results) -> Done {
+fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mut dyn FnMut(Option<Reply>) -> bool) -> Done {
     let ok = |m: &str| Done { ok: true, message: m.into(), ..Default::default() };
     let done = |x: Result<(), String>| match x {
         Ok(()) => ok("done"),
         Err(message) => Done { message, ..Default::default() },
     };
+    // Default settings on purpose: nothing from the user's files steers the helper.
+    let rules = || (Ctx::real(&Config::default(), None), area, guard);
     match a {
-        Action::Set { setting, value, .. } => done(sys.write(setting, value)),
+        Action::Set { setting, value } if allowed(setting, value) => done(sys.write(setting, value)),
+        Action::Set { .. } => done(Err("Triage may not change this setting".into())),
         Action::Clean { rule, batch, paths } => {
             let Some(rule) = cleaner::rule(rule).filter(|r| r.info().admin) else {
                 return done(Err("unknown cleaner rule".into()));
@@ -200,172 +200,230 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, r: &mut
             if rule.info().method != Method::Move {
                 return done(fix::run_command(rule.info().method));
             }
-            // Default settings on purpose: nothing from the user's files steers the helper.
-            let ctx = Ctx::real(&Config::default(), vec![], None);
-            let items: Vec<_> = cleaner::find(rule, &ctx, guard, area)
-                .into_iter()
-                .filter(|i| paths.contains(&i.path))
-                .map(|i| (i.within, i.path, i.bytes))
-                .collect();
-            let (count, bytes, bad) = fix::move_items(area, guard, batch, &items, &mut |_| true);
-            Done { ok: count > 0 || bad.is_empty(), message: fix::move_message(count, &bad), count, bytes }
+            let (ctx, area, guard) = rules();
+            let items: Vec<_> = cleaner::find(rule, &ctx, guard, area).into_iter().filter(|i| paths.contains(&i.path)).collect();
+            if items.is_empty() {
+                return done(Err("nothing moved: these files are gone or in use since the preview".into()));
+            }
+            let (count, bytes, bad) = fix::move_items(area, guard, rule.info(), batch, &items, &mut |b| go(Some(Reply::Bytes(b))));
+            Done { ok: count > 0, message: fix::move_message(count, &bad), count, bytes }
+        }
+        Action::Restore { batch } if !area.origins(batch).iter().all(|p| may_restore(p)) => {
+            done(Err("its undo record names a place Triage never cleans".into()))
         }
         Action::Restore { batch } => match area.restore(batch) {
             (n, bad) if bad.is_empty() && n > 0 => ok("restored"),
-            (_, bad) => done(Err(bad.first().cloned().unwrap_or("the files are no longer in the undo area".into()))),
+            (_, bad) => done(Err(bad.first().cloned().unwrap_or(fix::MISSING.into()))),
         },
         Action::Purge { batch } => {
             let bytes = area.size(batch);
             Done { bytes, ..done(area.purge(batch)) }
         }
-        Action::RestorePoint => done(win::shell::restore_point("Before changes by Triage")),
+        Action::RestorePoint => match win::shell::restore_point("Before changes by Triage") {
+            Ok(()) => ok("ready (Windows reuses one made in the last 24 hours)"),
+            e => done(e),
+        },
         Action::Read => {
-            r.readings = Some(collect::admin_readings());
+            go(Some(Reply::Readings(Box::new(collect::admin_readings()))));
             ok("read")
         }
-        Action::RemoveAll => done(delete::remove_own(&[admin_root()], &area.root)),
+        Action::Measure { rules: ids } => {
+            let (ctx, area, guard) = rules();
+            let find = |id: &String| {
+                let r = cleaner::rule(id).filter(|r| r.info().admin && r.info().method == Method::Move)?;
+                Some((id.clone(), cleaner::find(r, &ctx, guard, area)))
+            };
+            go(Some(Reply::Found(ids.iter().filter_map(find).collect())));
+            ok("read")
+        }
+        Action::RemoveAll => done(delete::remove_own(&[admin_root()], &admin_root())),
     }
 }
 
 /// Runs the steps in order. Without the restore point the user asked for, nothing changes.
-fn act_all(actions: &[Action], sys: &mut dyn System, area: &UndoArea, guard: &Guard, r: &mut Results) {
-    let mut stopped = false;
-    for a in actions {
-        let d = match a {
-            _ if stopped => Done { message: "not done, because there is no restore point".into(), ..Default::default() },
-            Action::Set { setting, value, .. } if !allowed(setting, value) => {
-                Done { message: "Triage may not change this setting".into(), ..Default::default() }
-            }
-            _ => act(a, sys, area, guard, r),
+/// `go` passes replies on and returns false when the user wants to stop.
+fn work(q: &Request, sys: &mut dyn System, area: &UndoArea, now: i64, go: &mut dyn FnMut(Option<Reply>) -> bool) {
+    let guard = Guard::new(&q.protected, &[]);
+    let mut stopped = None;
+    for (i, a) in q.actions.iter().enumerate() {
+        if !go(Some(Reply::Now(i))) {
+            stopped.get_or_insert("stopped before this step");
+        }
+        let d = match stopped {
+            Some(m) => Done { message: m.into(), ..Default::default() },
+            None => act(a, sys, area, &guard, go),
         };
-        stopped |= matches!(a, Action::RestorePoint) && !d.ok;
-        r.done.push(d);
+        if matches!(a, Action::RestorePoint) && !d.ok {
+            stopped.get_or_insert("not done, because there is no restore point");
+        }
+        go(Some(Reply::Done(d)));
+    }
+    // After the steps, and never a batch that was just asked for: an undo must win over the clean-up.
+    if q.actions.iter().any(|a| a.changes() && *a != Action::RemoveAll) {
+        for b in area.expired(q.undo_days, now) {
+            let wanted = q.actions.iter().any(|a| matches!(a, Action::Restore { batch } if *batch == b));
+            if !wanted && area.purge(&b).is_ok() {
+                go(Some(Reply::Purged(b)));
+            }
+        }
+    }
+    go(Some(Reply::End));
+}
+
+/// Answers requests until the other end closes.
+fn serve(wire: &mut Wire, sys: &mut dyn System, area: &UndoArea) {
+    while let Ok(m) = wire.recv::<Ask>() {
+        let Ask::Work(q) = m else { continue };
+        let mut on = true;
+        work(&q, sys, area, win::now(), &mut |r| {
+            if let Some(r) = r {
+                on &= wire.send(&r).is_ok();
+            }
+            // Anything that arrives now, and a closed connection, both mean: stop.
+            on &= matches!(wire.poll::<Ask>(), Ok(None));
+            on
+        });
     }
 }
 
-/// `triage apply-elevated <plan> <token>`: the helper process.
-pub fn helper(plan: &Path, token: &str) -> Result<(), String> {
+/// `triage apply-elevated <token> <process id>`: the helper process.
+pub fn helper(token: &str, parent: u32) -> Result<(), String> {
     if !security::elevated() {
         return Err("this command is started by Triage itself, through the Windows prompt".into());
     }
-    let p = read_plan(plan, token)?;
-    let area = admin_area()?;
-    let guard = Guard::new(&p.protected, &[]);
-    let mut r = Results::default();
-    for b in area.expired(p.undo_days, win::now()) {
-        if area.purge(&b).is_ok() {
-            r.purged.push(b);
-        }
+    if token.len() != 64 || !token.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err("not a valid request".into());
     }
-    act_all(&p.actions, &mut RealSystem, &area, &guard, &mut r);
-    let text = serde_json::to_string(&r).map_err(|e| e.to_string())?;
-    // `create_new` cannot be redirected: only administrators can write in this folder.
-    std::fs::write(result_file(token), text).map_err(|e| e.to_string())
-}
-
-fn result_file(token: &str) -> PathBuf {
-    admin_root().join(format!("result-{}.json", &token[..16]))
-}
-
-/// Runs steps as administrator and waits for them. Called off the UI thread.
-pub fn run(paths: &Paths, cfg: &Config, actions: Vec<Action>) -> Result<Results, String> {
-    let plan = Plan {
-        token: security::random_token(),
-        created: win::now(),
-        parent: std::process::id(),
-        protected: cfg.cleaner.protected.clone(),
-        undo_days: cfg.cleaner.undo_days,
-        actions,
+    let (mut wire, pid) = Wire::connect(token)?;
+    security::enable_debug();
+    let me = std::env::current_exe().ok().and_then(|p| delete::real_path(&p).ok());
+    let other = win::procs::path(pid).and_then(|p| delete::real_path(Path::new(&p)).ok());
+    if pid != parent || other.is_none() || other != me {
+        return Err("this was not started by Triage".into());
+    }
+    let area = match admin_area() {
+        Ok(a) => a,
+        Err(e) => {
+            // The reason must reach the user, so it answers the first request.
+            let _ = wire.recv::<Ask>();
+            return wire.send(&Reply::Done(Done { message: e, ..Default::default() }));
+        }
     };
+    serve(&mut wire, &mut RealSystem, &area);
+    Ok(())
+}
+
+struct Link {
+    wire: Wire,
+    _child: Owned,
+}
+// SAFETY: a process handle may be used from any thread.
+unsafe impl Send for Link {}
+
+static LINK: Mutex<Option<Link>> = Mutex::new(None);
+static ACTIVE: AtomicBool = AtomicBool::new(false);
+
+/// Whether administrator steps can run without another Windows prompt.
+pub fn active() -> bool {
+    ACTIVE.load(Relaxed) || security::elevated()
+}
+
+/// Shows the Windows prompt and connects to the helper. Does nothing when it is there already.
+pub fn connect() -> Result<(), String> {
+    if security::elevated() {
+        return Ok(());
+    }
+    let mut link = LINK.lock().unwrap_or_else(PoisonError::into_inner);
+    open(&mut link)
+}
+
+fn open(link: &mut Option<Link>) -> Result<(), String> {
+    if link.is_some() {
+        return Ok(());
+    }
+    let token = security::random_token();
+    let wire = Wire::create(&token)?;
+    let child = win::shell::start_elevated(&format!("apply-elevated {token} {}", std::process::id()))?;
+    pipe::wake_when_gone(&child, &token);
+    // SAFETY: the process handle is open.
+    let pid = unsafe { windows::Win32::System::Threading::GetProcessId(child.0) };
+    wire.accept(pid)?;
+    *link = Some(Link { wire, _child: child });
+    ACTIVE.store(true, Relaxed);
+    Ok(())
+}
+
+/// Sends one request and collects the replies.
+fn talk(wire: &mut Wire, q: Request, ctl: &Control, each: &mut dyn FnMut(&Reply)) -> Results {
+    let mut r = Results::default();
+    let mut asked = false;
+    let mut sent = wire.send(&Ask::Work(q));
+    while r.lost.is_none() {
+        match sent.and_then(|_| wire.poll::<Reply>()) {
+            Ok(Some(Reply::End)) => break,
+            Ok(Some(m)) => {
+                each(&m);
+                r.add(m);
+            }
+            Ok(None) => {
+                if ctl.cancelled() && !asked {
+                    asked = true;
+                    let _ = wire.send(&Ask::Cancel);
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            Err(e) => r.lost = Some(e),
+        }
+        sent = Ok(());
+    }
+    r
+}
+
+/// Runs steps as administrator and waits for them. Called off the UI thread. An error means that
+/// nothing was started. Steps without a result in `done` may or may not have happened.
+pub fn run(cfg: &Config, actions: Vec<Action>, ctl: &Control, each: &mut dyn FnMut(&Reply)) -> Result<Results, String> {
+    if cfg.broken && actions.iter().any(|a| a.changes() && !matches!(a, Action::Restore { .. })) {
+        return Err("config.toml has a mistake, so your protected folders are unknown. Repair it first".into());
+    }
+    let q = Request { actions, protected: cfg.cleaner.protected.clone(), undo_days: cfg.cleaner.undo_days };
     if security::elevated() {
         // Already administrator: no helper needed.
         let area = admin_area()?;
-        let guard = Guard::new(&plan.protected, &[]);
         let mut r = Results::default();
-        act_all(&plan.actions, &mut RealSystem, &area, &guard, &mut r);
+        work(&q, &mut RealSystem, &area, win::now(), &mut |m| {
+            if let Some(m) = m {
+                each(&m);
+                r.add(m);
+            }
+            ctl.go()
+        });
         return Ok(r);
     }
-    let dir = paths.data.join("plans");
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let file = dir.join(format!("{}.json", &plan.token[..16]));
-    let text = serde_json::to_string(&plan).map_err(|e| e.to_string())?;
-    std::fs::write(&file, text).map_err(|e| e.to_string())?;
-    let started = win::shell::run_elevated(&format!("apply-elevated \"{}\" {}", file.display(), plan.token));
-    let _ = delete::remove_own(&[dir], &file);
-    if started? != 0 {
-        return Err("the elevated step was refused or failed, so nothing changed".into());
+    let mut link = LINK.lock().unwrap_or_else(PoisonError::into_inner);
+    open(&mut link)?;
+    let l = link.as_mut().ok_or("the helper is not there")?;
+    let r = talk(&mut l.wire, q, ctl, each);
+    if r.lost.is_some() {
+        *link = None;
+        ACTIVE.store(false, Relaxed);
     }
-    let result = result_file(&plan.token);
-    if !security::admin_owned(&result) {
-        return Err("the elevated step left no trustworthy result".into());
-    }
-    let text = std::fs::read_to_string(&result).map_err(|e| e.to_string())?;
-    serde_json::from_str(&text).map_err(|e| e.to_string())
+    Ok(r)
 }
 
-/// Applies settings that need admin rights and logs them, old values first.
-pub fn apply_settings(
-    paths: &Paths,
-    cfg: &Config,
-    log: &mut Log,
-    list: &[(String, super::model::Change)],
-    extra: Vec<Action>,
-) -> (Vec<Outcome>, Results) {
-    let now = win::now();
-    let (mut ids, mut actions, mut out) = (Vec::new(), extra.clone(), Vec::new());
-    for (title, c) in list {
-        match fix::log_setting(&RealSystem, log, title, c, now) {
-            Ok(id) => {
-                ids.push((id, title, c));
-                actions.push(Action::Set { label: c.label.clone(), setting: c.setting.clone(), value: c.new.clone() });
-            }
-            Err(e) => out.push(Outcome::err(&c.label, e)),
-        }
+/// What the elevated cleaner rules find, when there is a helper. Never asks for one.
+pub fn measure(cfg: &Config, rules: &[&str]) -> HashMap<String, Vec<Item>> {
+    if rules.is_empty() || !ACTIVE.load(Relaxed) {
+        return HashMap::new();
     }
-    let r = run(paths, cfg, actions);
-    for (i, (id, title, c)) in ids.iter().enumerate() {
-        let d = match &r {
-            Ok(r) => r.done.get(extra.len() + i).cloned().unwrap_or_default(),
-            Err(e) => Done { message: e.clone(), ..Default::default() },
-        };
-        out.push(if d.ok {
-            Outcome::ok(&c.label, format!("{} → {}", c.old_text, c.new_text), 0)
-        } else {
-            let _ = log.add(now, title, Kind::Failed { of: *id, error: d.message.clone() });
-            Outcome::err(&c.label, d.message)
-        });
-    }
-    let r = r.unwrap_or_default();
-    for b in &r.purged {
-        fix::note_purged(log, b, now);
-    }
-    (out, r)
+    let a = Action::Measure { rules: rules.iter().map(|r| r.to_string()).collect() };
+    run(cfg, vec![a], Control::new(), &mut |_| ()).map(|r| r.found).unwrap_or_default()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn plan(actions: Vec<Action>) -> Plan {
-        Plan { token: "a".repeat(64), created: 1000, parent: 1, protected: vec![], undo_days: 7, actions }
-    }
-
-    #[test]
-    fn plans_are_checked() {
-        let (t, me) = ("a".repeat(64), Some("S-1"));
-        let p = plan(vec![]);
-        assert!(validate(&p, &t, 1010, me, me, true).is_ok());
-        assert!(validate(&p, &"b".repeat(64), 1010, me, me, true).unwrap_err().contains("token"));
-        assert!(validate(&p, "", 1010, me, me, true).is_err());
-        assert!(validate(&p, &t, 1000 + MAX_AGE_S + 1, me, me, true).unwrap_err().contains("old"));
-        assert!(validate(&p, &t, 999, me, me, true).is_err(), "from the future");
-        assert!(validate(&p, &t, 1010, Some("S-2"), me, true).unwrap_err().contains("user"));
-        assert!(validate(&p, &t, 1010, None, None, true).is_err());
-        assert!(validate(&p, &t, 1010, me, me, false).unwrap_err().contains("running"));
-        let set = |setting, value| Action::Set { label: String::new(), setting, value };
-        let evil = set(Setting::machine(r"SOFTWARE\Policies\Microsoft\Windows Defender", "DisableAntiSpyware"), Value::Dword(1));
-        assert!(validate(&plan(vec![evil]), &t, 1010, me, me, true).unwrap_err().contains("may not"));
-    }
+    use crate::core::settings::MockSystem;
+    use crate::testutil::TempDir;
 
     #[test]
     fn only_listed_settings_are_allowed() {
@@ -382,12 +440,14 @@ mod tests {
         assert!(allowed(&Setting::machine(run, "App"), &Value::Bin(vec![3; 12])));
         assert!(!allowed(&Setting::machine(run, "App"), &Value::Text("evil.exe".into())));
         assert!(!allowed(&Setting::machine(r"Software\Microsoft\Windows\CurrentVersion\Run", "App"), &Value::Text("evil.exe".into())));
+        assert!(!allowed(&Setting::machine(r"SOFTWARE\Policies\Microsoft\Windows Defender", "DisableAntiSpyware"), &Value::Dword(1)));
         let task = |p: &str| Setting::Task { path: p.into() };
         assert!(allowed(&task(r"\Acme Updater"), &Value::Dword(0)));
         assert!(!allowed(&task(r"\Microsoft\Windows\WindowsUpdate\Scheduled Start"), &Value::Dword(0)));
         let dns = Setting::Dns { adapter: "{4d36e972-e325-11ce-bfc1-08002be10318}".into() };
-        assert!(allowed(&dns, &Value::Text("1.1.1.1,1.0.0.1".into())));
-        assert!(allowed(&dns, &Value::Text(String::new())));
+        for t in ["1.1.1.1,1.0.0.1", "", "1.1.1.1, 8.8.8.8", "1.1.1.1,"] {
+            assert!(allowed(&dns, &Value::Text(t.into())), "{t}");
+        }
         assert!(!allowed(&dns, &Value::Text("1.1.1.1 & calc".into())));
         for s in ["WinDefend", "mpssvc", "wuauserv", "NoSuchService"] {
             assert!(!allowed(&Setting::Service { name: s.into() }, &Value::Dword(3)), "{s}");
@@ -397,25 +457,106 @@ mod tests {
     #[test]
     fn helper_refuses_without_admin_rights() {
         if !security::elevated() {
-            assert!(helper(Path::new("x"), "y").is_err());
+            assert!(helper(&"a".repeat(64), 4).unwrap_err().contains("started by Triage"));
         }
     }
 
-    /// The real file checks, with this test process as the "app".
     #[test]
-    fn plan_files_are_single_use() {
-        let t = crate::testutil::TempDir::new();
-        let f = t.path().join("p.json");
-        let mut p = plan(vec![Action::Read]);
-        (p.parent, p.created) = (std::process::id(), win::now());
-        std::fs::write(&f, serde_json::to_string(&p).unwrap()).unwrap();
-        assert_eq!(read_plan(&f, &p.token).unwrap().actions, [Action::Read]);
-        assert!(!f.exists(), "the plan is gone after one read");
-        assert!(read_plan(&f, &p.token).is_err());
-        // A plan written by a process that is not this program.
-        p.parent = 4;
-        std::fs::write(&f, serde_json::to_string(&p).unwrap()).unwrap();
-        assert!(read_plan(&f, &p.token).is_err());
-        assert!(!f.exists());
+    fn restores_only_where_rules_clean() {
+        let win = env_dir("SystemRoot");
+        assert!(may_restore(&win.join(r"Temp\a.tmp")) && may_restore(&env_dir("ProgramFiles").join(r"Old\a.dll")));
+        assert!(!may_restore(&win.join(r"System32\evil.dll")) && !may_restore(Path::new(r"C:\Users\x\a")));
+    }
+
+    fn area(t: &TempDir) -> UndoArea {
+        UndoArea { root: t.path().join("undo"), others: vec![] }
+    }
+
+    fn all(q: &Request, sys: &mut dyn System, area: &UndoArea, now: i64) -> Results {
+        let mut r = Results::default();
+        work(q, sys, area, now, &mut |m| {
+            m.into_iter().for_each(|m| r.add(m));
+            true
+        });
+        r
+    }
+
+    fn hw(value: u32) -> Action {
+        Action::Set {
+            setting: Setting::machine(r"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode"),
+            value: Value::Dword(value),
+        }
+    }
+
+    #[test]
+    fn one_bad_step_does_not_stop_the_others() {
+        let t = TempDir::new();
+        let mut sys = MockSystem::default();
+        let evil = Action::Set { setting: Setting::machine(r"SOFTWARE\X", "y"), value: Value::Dword(1) };
+        let q = Request {
+            actions: vec![evil, hw(2), Action::Clean { rule: "temp_files".into(), batch: "1-1-1".into(), paths: vec![] }],
+            ..Default::default()
+        };
+        let r = all(&q, &mut sys, &area(&t), 0);
+        assert_eq!(r.done.iter().map(|d| d.ok).collect::<Vec<_>>(), [false, true, false], "{:?}", r.done);
+        assert_eq!(sys.values.len(), 1);
+    }
+
+    /// An undo that arrives after the last day still wins over the clean-up.
+    #[test]
+    fn expired_batches_go_after_the_work() {
+        let t = TempDir::new();
+        let a = area(&t);
+        for (batch, name) in [("1000-1-0", "old"), ("1000-1-1", "wanted")] {
+            let f = t.file(&format!(r"cache\{name}"), 3);
+            a.take(&Guard::default(), batch, &t.path().join("cache"), &f, 3).unwrap();
+        }
+        let q = |actions| Request { actions, undo_days: 7, ..Default::default() };
+        let late = 1000 + 30 * 86_400;
+        assert!(all(&q(vec![Action::Measure { rules: vec![] }]), &mut MockSystem::default(), &a, late).purged.is_empty());
+        let r = all(&q(vec![Action::Restore { batch: "1000-1-1".into() }]), &mut MockSystem::default(), &a, late);
+        assert_eq!(r.purged, ["1000-1-0"]);
+        // The test folder is not one of the places files may go back to, so it stays in the undo area.
+        assert!(!r.done[0].ok && a.size("1000-1-1") == 3);
+    }
+
+    /// The real pipe, with this process on both ends and a mock system behind it.
+    #[test]
+    fn talks_to_the_helper() {
+        let t = TempDir::new();
+        let token = security::random_token();
+        let mut wire = Wire::create(&token).unwrap();
+        let a = area(&t);
+        let h = std::thread::spawn(move || {
+            let mut sys = MockSystem::default();
+            serve(&mut Wire::connect(&token).unwrap().0, &mut sys, &a);
+            sys
+        });
+        wire.accept(std::process::id()).unwrap();
+        let q = |actions| Request { actions, ..Default::default() };
+        let ctl = Control::new();
+        for n in [1, 2] {
+            let r = talk(&mut wire, q(vec![hw(n)]), ctl, &mut |_| ());
+            assert!(r.done[0].ok && r.lost.is_none(), "{r:?}");
+        }
+        drop(wire);
+        assert_eq!(h.join().unwrap().values.values().collect::<Vec<_>>(), [&Value::Dword(2)]);
+    }
+
+    #[test]
+    fn a_helper_that_dies_leaves_what_it_finished() {
+        let token = security::random_token();
+        let mut wire = Wire::create(&token).unwrap();
+        let h = std::thread::spawn(move || {
+            let mut w = Wire::connect(&token).unwrap().0;
+            let _: Ask = w.recv().unwrap();
+            w.send(&Reply::Done(Done { ok: true, ..Default::default() })).unwrap();
+            // Closing at once would drop what the other end has not read yet.
+            std::thread::sleep(Duration::from_millis(200));
+        });
+        wire.accept(std::process::id()).unwrap();
+        let r = talk(&mut wire, Request { actions: vec![hw(1), hw(2)], ..Default::default() }, Control::new(), &mut |_| ());
+        assert!(r.done.len() == 1 && r.lost.is_some());
+        h.join().unwrap();
     }
 }

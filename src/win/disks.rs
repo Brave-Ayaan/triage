@@ -120,6 +120,15 @@ pub fn list() -> Vec<Disk> {
     out
 }
 
+/// How many names (hard links) a file has.
+pub fn links(path: &std::path::Path) -> Option<u32> {
+    let o = crate::core::delete::open_no_follow(path).ok()?;
+    let mut i = BY_HANDLE_FILE_INFORMATION::default();
+    // SAFETY: open handle and a valid out pointer.
+    unsafe { GetFileInformationByHandle(o.handle(), &mut i).ok()? };
+    Some(i.nNumberOfLinks)
+}
+
 /// Free and total bytes of the volume holding `path`.
 pub fn space(path: &str) -> Option<(u64, u64)> {
     let (w, mut free, mut total) = (wide(path), 0, 0);
@@ -128,7 +137,7 @@ pub fn space(path: &str) -> Option<(u64, u64)> {
     Some((free, total))
 }
 
-/// Fixed local drives only: no network, USB sticks or DVDs.
+/// Local drives: no network, USB sticks or DVDs. USB hard drives are marked `external`.
 pub fn volumes() -> Vec<Volume> {
     const DRIVE_FIXED: u32 = 3;
     let system = std::env::var("SystemDrive").unwrap_or("C:".into());
@@ -145,10 +154,12 @@ pub fn volumes() -> Vec<Volume> {
                 return None;
             }
             let (free, total) = space(&root)?;
-            let disk = open(&format!(r"\\.\{letter}:"))
-                .and_then(|h| ioctl(&h, IOCTL_STORAGE_GET_DEVICE_NUMBER, &[], 12))
-                .and_then(|b| u32_at(&b, 4));
-            Some(Volume { letter, total, free, disk, system: system.starts_with(letter) })
+            let h = open(&format!(r"\\.\{letter}:"));
+            let disk = h.as_ref().and_then(|h| ioctl(h, IOCTL_STORAGE_GET_DEVICE_NUMBER, &[], 12)).and_then(|b| u32_at(&b, 4));
+            // Windows calls USB hard drives "fixed", but they get unplugged like a stick.
+            let bus = h.as_ref().and_then(|h| query(h, StorageDeviceProperty.0, &[], 1024)).and_then(|d| u32_at(&d, 28));
+            let external = bus.is_some_and(|b| [BusTypeUsb, BusTypeSd, BusTypeMmc].contains(&STORAGE_BUS_TYPE(b as i32)));
+            Some(Volume { letter, total, free, disk, system: system.starts_with(letter), external })
         })
         .collect()
 }

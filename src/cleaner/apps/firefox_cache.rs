@@ -11,7 +11,7 @@ static INFO: RuleInfo = RuleInfo {
     name: "Firefox cache",
     safe: true,
     explain: "Copies of web pages and pictures kept by Firefox and its relatives.",
-    effect: "Sites load a little slower the first time. History, cookies and passwords are never touched.",
+    effect: "Sites load a little slower the first time. History, cookies and passwords are never touched. Close the browser first: while it is open, its cache is skipped.",
     source: "https://support.mozilla.org/kb/how-clear-firefox-cache",
     admin: false,
     method: Method::Move,

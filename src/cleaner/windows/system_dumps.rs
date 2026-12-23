@@ -22,7 +22,10 @@ impl CleanRule for Rule {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        ctx.folders(&ctx.windows, &["MEMORY.DMP", "Minidump", "LiveKernelReports"])
+        // The folders belong to Windows and stay. Only the dumps inside go.
+        let mut out = ctx.folders(&ctx.windows, &["MEMORY.DMP"]);
+        out.extend(["Minidump", "LiveKernelReports"].iter().flat_map(|d| ctx.contents(&ctx.windows.join(d))));
+        out
     }
 }
 

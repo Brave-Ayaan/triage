@@ -1,6 +1,6 @@
 //! Who is running, who owns a file, and folders only administrators can write to.
 
-use super::{Owned, aligned, from_pwstr, wide};
+use super::{Owned, from_pwstr, wide};
 use std::path::Path;
 use windows::Win32::Foundation::{HANDLE, HLOCAL, LocalFree};
 use windows::Win32::Security::Authorization::*;
@@ -44,20 +44,31 @@ pub fn elevated() -> bool {
     }
 }
 
-/// The user a process runs as, as a SID string.
-pub fn process_user(pid: u32) -> Option<String> {
-    let t = token(pid)?;
-    let (mut buf, mut n) = (aligned(256), 0);
-    // SAFETY: aligned buffer larger than TOKEN_USER plus the longest SID.
-    unsafe {
-        GetTokenInformation(t.0, TokenUser, Some(buf.as_mut_ptr().cast()), 256, &mut n).ok()?;
-        sid_text((*buf.as_ptr().cast::<TOKEN_USER>()).User.Sid)
-    }
+/// The account's full name, such as "Sam Example". Often empty.
+pub fn display_name() -> String {
+    use windows::Win32::Security::Authentication::Identity::*;
+    let (mut buf, mut n) = ([0u16; 256], 256);
+    // SAFETY: the buffer length is passed in `n`.
+    let ok = unsafe { GetUserNameExW(NameDisplay, Some(PWSTR(buf.as_mut_ptr())), &mut n) };
+    if ok != 0 { super::unwide(&buf) } else { String::new() }
 }
 
-/// When a process started, as a Windows file time.
-pub fn process_started(pid: u32) -> Option<i64> {
-    super::procs::list().into_iter().find(|p| p.pid == pid).map(|p| p.created)
+/// Lets an administrator look at other people's processes. Needed when somebody without admin
+/// rights starts Triage and an administrator types their password.
+pub fn enable_debug() {
+    // SAFETY: the token handle is closed by `Owned`; the structure holds exactly one privilege.
+    unsafe {
+        let mut t = HANDLE::default();
+        if OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES, &mut t).is_err() {
+            return;
+        }
+        let t = Owned(t);
+        let mut p = TOKEN_PRIVILEGES { PrivilegeCount: 1, ..Default::default() };
+        if LookupPrivilegeValueW(None, SE_DEBUG_NAME, &mut p.Privileges[0].Luid).is_ok() {
+            p.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+            let _ = AdjustTokenPrivileges(t.0, false, Some(&p), 0, None, None);
+        }
+    }
 }
 
 /// Owner of an open file, as a SID string.
@@ -95,10 +106,49 @@ pub fn admin_dir(path: &Path, readable: bool) -> Result<(), String> {
         LocalFree(Some(HLOCAL(sd.0)));
         r
     };
-    if made.is_ok() || admin_owned(path) {
+    if made.is_ok() || admin_owned(path) && access_list(path).is_some_and(|a| a == normal_form(&sddl).unwrap_or_default()) {
         Ok(())
     } else {
-        Err(format!("{} is not owned by administrators, so it is not safe to use", path.display()))
+        Err(format!("other users can change {}, so it is not safe to use. Remove that folder and try again", path.display()))
+    }
+}
+
+/// The access list part of a security descriptor as text.
+fn list_text(sd: PSECURITY_DESCRIPTOR) -> Option<String> {
+    let mut p = PWSTR::null();
+    // SAFETY: `sd` is valid for the call; the string is copied, then freed.
+    unsafe {
+        ConvertSecurityDescriptorToStringSecurityDescriptorW(sd, 1, DACL_SECURITY_INFORMATION, &mut p, None).ok()?;
+        let s = from_pwstr(p);
+        LocalFree(Some(HLOCAL(p.0.cast())));
+        Some(s[s.find('(')?..].to_string())
+    }
+}
+
+/// The access list Windows writes for a descriptor in text form.
+fn normal_form(sddl: &[u16]) -> Option<String> {
+    let mut sd = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: NUL-terminated text; the descriptor is freed after use.
+    unsafe {
+        ConvertStringSecurityDescriptorToSecurityDescriptorW(PCWSTR(sddl.as_ptr()), 1, &mut sd, None).ok()?;
+        let s = list_text(sd);
+        LocalFree(Some(HLOCAL(sd.0)));
+        s
+    }
+}
+
+fn access_list(path: &Path) -> Option<String> {
+    let h = crate::core::delete::open_no_follow(path).ok()?;
+    let mut sd = PSECURITY_DESCRIPTOR::default();
+    // SAFETY: the descriptor is allocated by Windows and freed after use.
+    unsafe {
+        let r = GetSecurityInfo(h.handle(), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, None, None, None, None, Some(&mut sd));
+        if r.is_err() {
+            return None;
+        }
+        let s = list_text(sd);
+        LocalFree(Some(HLOCAL(sd.0)));
+        s
     }
 }
 
@@ -120,9 +170,17 @@ pub fn random_token() -> String {
 mod tests {
     #[test]
     fn identifies_this_process() {
-        let me = std::process::id();
-        assert!(super::process_user(me).unwrap().starts_with("S-1-5-"));
         assert_ne!(super::random_token(), super::random_token());
         assert_eq!(super::random_token().len(), 64);
+    }
+
+    #[test]
+    fn a_folder_others_can_write_to_is_refused() {
+        let t = crate::testutil::TempDir::new();
+        // This folder belongs to the user who runs the test, with inherited rights.
+        let d = t.file("x\\a", 1).parent().unwrap().to_path_buf();
+        assert!(super::admin_dir(&d, true).is_err());
+        let want = super::normal_form(&super::wide("O:BAD:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)")).unwrap();
+        assert!(want.contains("BA") && super::access_list(&d).is_some_and(|a| a != want));
     }
 }

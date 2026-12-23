@@ -636,9 +636,9 @@ Files Windows and installers left in the system's temp folder.
 
 `component_store` · check first · needs administrator rights
 
-Older versions of Windows files, kept so updates can be uninstalled.
+Older versions of Windows files that a newer update already replaced.
 
-- **What happens:** Installed updates can no longer be uninstalled. Windows' own tool (DISM) does the work. It takes a few minutes and has no undo.
+- **What happens:** Windows removes them now instead of after 30 days. Its own tool (DISM) does the work. It takes a few minutes and has no undo.
 - **Undo:** none: Windows' own component cleanup is permanent
 - **Source:** <https://learn.microsoft.com/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder>
 
@@ -658,9 +658,9 @@ Files you deleted that can still be brought back.
 
 `chat_apps` · safe
 
-Pictures and code cached by Discord, Slack, Signal, WhatsApp and similar apps.
+Pictures and code cached by Discord, Slack, Signal, Element and similar apps.
 
-- **What happens:** The app downloads them again. Messages and sign-ins are never touched. Close the app first, or files in use are skipped.
+- **What happens:** The app downloads them again. Messages and sign-ins are never touched. Close the app first: while it is open, its cache is skipped.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://www.electronjs.org/docs/latest/api/session>
 
@@ -670,7 +670,7 @@ Pictures and code cached by Discord, Slack, Signal, WhatsApp and similar apps.
 
 Copies of web pages and pictures kept by Chrome, Edge and other Chromium browsers.
 
-- **What happens:** Sites load a little slower the first time. History, cookies, passwords and tabs are never touched.
+- **What happens:** Sites load a little slower the first time. History, cookies, passwords and tabs are never touched. Close the browser first: while it is open, its cache is skipped.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://support.google.com/chrome/answer/2392709>
 
@@ -680,7 +680,7 @@ Copies of web pages and pictures kept by Chrome, Edge and other Chromium browser
 
 Copies of web pages and pictures kept by Firefox and its relatives.
 
-- **What happens:** Sites load a little slower the first time. History, cookies and passwords are never touched.
+- **What happens:** Sites load a little slower the first time. History, cookies and passwords are never touched. Close the browser first: while it is open, its cache is skipped.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://support.mozilla.org/kb/how-clear-firefox-cache>
 
@@ -690,7 +690,7 @@ Copies of web pages and pictures kept by Firefox and its relatives.
 
 Songs and pictures Spotify stored to play them faster.
 
-- **What happens:** They stream again. Playlists stay. Songs you downloaded for offline use are kept in another folder, which is not touched.
+- **What happens:** They stream again. Playlists stay. Songs you downloaded for offline use are kept in another folder, which is not touched. Close the app first: while it is open, its cache is skipped.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://support.spotify.com/article/storage-information/>
 
@@ -700,7 +700,7 @@ Songs and pictures Spotify stored to play them faster.
 
 Files cached by Microsoft Teams.
 
-- **What happens:** Teams starts slower once. Chats and files are kept on the server.
+- **What happens:** Teams starts slower once. Chats and files are kept on the server. Close the app first: while it is open, its cache is skipped.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://learn.microsoft.com/troubleshoot/microsoftteams/teams-administration/clear-teams-cache>
 
@@ -812,7 +812,7 @@ Compiled copies of Python files.
 
 Build output of Rust projects you have not touched for a while.
 
-- **What happens:** The next build of that project takes longer. Source code is never touched.
+- **What happens:** The next build of that project takes longer, and programs you built there are gone until then. Source code is never touched.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://doc.rust-lang.org/cargo/commands/cargo-clean.html>
 
@@ -832,7 +832,7 @@ Build output of C and C++ projects you have not touched for a while.
 
 Java packages downloaded before.
 
-- **What happens:** Packages are downloaded again when a project needs them.
+- **What happens:** Packages are downloaded again when a project needs them. Anything you installed yourself with mvn install is not on any server, so check that first.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://docs.gradle.org/current/userguide/directory_layout.html>
 
@@ -842,7 +842,7 @@ Java packages downloaded before.
 
 Packages pnpm keeps in one place for all projects.
 
-- **What happens:** pnpm downloads packages again. Projects that are already installed keep working.
+- **What happens:** pnpm downloads packages again. Tools installed with pnpm add -g, and projects that use the global store directly, stop working until you reinstall them.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://pnpm.io/cli/store>
 
@@ -850,7 +850,7 @@ Packages pnpm keeps in one place for all projects.
 
 `python_venv` · check first
 
-Python environments of projects you have not touched for a while.
+Python environments you have not touched for a while, of projects and of tools such as pipx.
 
 - **What happens:** You have to create it again and reinstall its packages. Check that the project has a requirements file.
 - **Undo:** moved to the undo area, so it can be put back
@@ -872,9 +872,9 @@ Zip and other archives in Downloads, older than a month.
 
 `installers` · check first
 
-Setup files in Downloads, older than a month.
+Setup files and other programs in Downloads, older than a month.
 
-- **What happens:** You would have to download a setup file again to reinstall that program.
+- **What happens:** You would have to download them again. A program you run straight from Downloads would be gone.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
 
@@ -882,7 +882,7 @@ Setup files in Downloads, older than a month.
 
 `large_files` · check first
 
-Files over 1 GB in your own folders, not changed for half a year.
+Files over 1 GB in your own folders, not changed for half a year. OneDrive is left out.
 
 - **What happens:** These are your own files. Look at each one before ticking it.
 - **Undo:** moved to the undo area, so it can be put back
@@ -894,7 +894,7 @@ Files over 1 GB in your own folders, not changed for half a year.
 
 `same_content` · check first
 
-Copies of the same file (over 1 MB) in your own folders. The oldest copy is kept and not listed.
+Copies of the same file (over 1 MB) in your own folders. One copy is kept and not listed: the one that looks oldest. Programs, projects and OneDrive are left out.
 
 - **What happens:** One copy always stays. Make sure you do not need the file in both places.
 - **Undo:** moved to the undo area, so it can be put back
@@ -908,7 +908,7 @@ Copies of the same file (over 1 MB) in your own folders. The oldest copy is kept
 
 Folders in AppData whose app is no longer installed, untouched for half a year.
 
-- **What happens:** The old app's settings are lost. Triage guesses from names, so check each folder.
+- **What happens:** The folder may hold saved games, messages, wallets or keys, not only settings. Triage guesses from names, so check each folder.
 - **Undo:** moved to the undo area, so it can be put back
 - **Source:** <https://learn.microsoft.com/windows/apps/design/app-settings/store-and-retrieve-app-data>
 

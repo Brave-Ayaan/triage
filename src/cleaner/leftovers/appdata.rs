@@ -12,7 +12,7 @@ static INFO: RuleInfo = RuleInfo {
     name: "App data without an app",
     safe: false,
     explain: "Folders in AppData whose app is no longer installed, untouched for half a year.",
-    effect: "The old app's settings are lost. Triage guesses from names, so check each folder.",
+    effect: "The folder may hold saved games, messages, wallets or keys, not only settings. Triage guesses from names, so check each folder.",
     source: "https://learn.microsoft.com/windows/apps/design/app-settings/store-and-retrieve-app-data",
     admin: false,
     method: Method::Move,
@@ -31,7 +31,7 @@ impl CleanRule for Rule {
         [&ctx.local, &ctx.roaming]
             .into_iter()
             .flat_map(|root| entries(root).into_iter().map(move |p| (root, p)))
-            .filter(|(_, p)| p.is_dir() && !known(ctx, &name(p)))
+            .filter(|(_, p)| p.is_dir() && !known(ctx, &name(p)) && !ctx.used(p))
             .filter_map(|(root, p)| ctx.item(root, &p, name(&p)))
             .filter(|i| i.touched < limit && i.bytes > 1 << 20)
             .collect()

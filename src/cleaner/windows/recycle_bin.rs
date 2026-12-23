@@ -27,7 +27,7 @@ impl CleanRule for Rule {
             return vec![];
         }
         let path = PathBuf::from("Recycle Bin");
-        vec![Item { within: path.clone(), path, label: "Recycle Bin".into(), bytes, files, touched: ctx.now }]
+        vec![Item { within: path.clone(), path, label: "Recycle Bin".into(), bytes, files, touched: ctx.now, twin: None }]
     }
 }
 

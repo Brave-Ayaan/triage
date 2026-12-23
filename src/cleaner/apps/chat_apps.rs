@@ -10,8 +10,8 @@ static INFO: RuleInfo = RuleInfo {
     category: Category::Apps,
     name: "Chat app caches",
     safe: true,
-    explain: "Pictures and code cached by Discord, Slack, Signal, WhatsApp and similar apps.",
-    effect: "The app downloads them again. Messages and sign-ins are never touched. Close the app first, or files in use are skipped.",
+    explain: "Pictures and code cached by Discord, Slack, Signal, Element and similar apps.",
+    effect: "The app downloads them again. Messages and sign-ins are never touched. Close the app first: while it is open, its cache is skipped.",
     source: "https://www.electronjs.org/docs/latest/api/session",
     admin: false,
     method: Method::Move,
@@ -23,7 +23,7 @@ impl CleanRule for Rule {
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
         let mut out = Vec::new();
-        for app in ["discord", "discordptb", "discordcanary", "Slack", "Signal", "Element", "WhatsApp"] {
+        for app in ["discord", "discordptb", "discordcanary", "Slack", "Signal", "Element"] {
             let dir = ctx.roaming.join(app);
             for c in CHROMIUM_CACHES {
                 out.extend(ctx.item(&dir, &dir.join(c), format!("{app} · {c}")));

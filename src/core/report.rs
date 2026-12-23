@@ -62,25 +62,51 @@ fn fix_lines(f: &Finding) -> Vec<String> {
     .collect()
 }
 
-pub fn markdown(s: &Scan) -> String {
+/// The scan with every text that will be shown cleaned of names and addresses. It happens before
+/// the page is built, so escaping cannot hide a name and a short name cannot damage the page.
+fn shown(s: &Scan, keep: bool) -> (Vec<(&'static str, String)>, Vec<Finding>) {
+    let (mut h, mut f) = (hardware(s), s.findings.clone());
+    if !keep {
+        let x = Secrets::real(s);
+        h.iter_mut().for_each(|v| v.1 = x.remove(&v.1));
+        f.iter_mut().for_each(|f| x.finding(f));
+    }
+    (h, f)
+}
+
+/// Program names can contain anything, even a link to a picture that loads when the text is
+/// pasted into a forum.
+fn md(s: &str) -> String {
+    let mut o = String::new();
+    for c in s.chars() {
+        if matches!(c, '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '|' | '#' | '!') {
+            o.push('\\');
+        }
+        o.push(if c == '\n' { ' ' } else { c });
+    }
+    o
+}
+
+pub fn markdown(s: &Scan, keep: bool) -> String {
+    let (hardware, findings) = shown(s, keep);
     let mut o = format!("# Triage report\n\n{} · health {} of 100\n\n", locale::date(s.snapshot.taken), s.health());
     o += "| | |\n|---|---|\n";
-    for (k, v) in hardware(s) {
-        writeln!(o, "| {k} | {} |", v.replace('|', "/")).unwrap();
+    for (k, v) in hardware {
+        writeln!(o, "| {k} | {} |", md(&v)).unwrap();
     }
     for a in Area::ALL {
         writeln!(o, "\n## {}\n", a.title()).unwrap();
-        for f in s.findings.iter().filter(|f| f.area == a) {
-            writeln!(o, "- **{}** ({})", f.title, word(f.severity)).unwrap();
+        for f in findings.iter().filter(|f| f.area == a) {
+            writeln!(o, "- **{}** ({})", md(&f.title), word(f.severity)).unwrap();
             if f.severity == Severity::Fine {
                 continue;
             }
-            writeln!(o, "  - {}", f.what).unwrap();
+            writeln!(o, "  - {}", md(&f.what)).unwrap();
             for (k, v) in &f.evidence {
-                writeln!(o, "  - {k}: {v}").unwrap();
+                writeln!(o, "  - {}: {}", md(k), md(v)).unwrap();
             }
             for l in fix_lines(f).iter().filter(|_| f.to_fix()) {
-                writeln!(o, "  - fix: {l}").unwrap();
+                writeln!(o, "  - fix: {}", md(l)).unwrap();
             }
         }
     }
@@ -92,7 +118,8 @@ fn esc(s: &str) -> String {
 }
 
 /// One self-contained page: no scripts, nothing loaded from anywhere.
-pub fn html(s: &Scan) -> String {
+pub fn html(s: &Scan, keep: bool) -> String {
+    let (hardware, findings) = shown(s, keep);
     let mut o = String::from(HEAD);
     write!(
         o,
@@ -101,13 +128,13 @@ pub fn html(s: &Scan) -> String {
         s.health()
     )
     .unwrap();
-    for (k, v) in hardware(s) {
+    for (k, v) in hardware {
         write!(o, "<tr><th>{k}<td>{}", esc(&v)).unwrap();
     }
     o += "</table>";
     for a in Area::ALL {
         write!(o, "<h2>{}</h2>", esc(a.title())).unwrap();
-        for f in s.findings.iter().filter(|f| f.area == a) {
+        for f in findings.iter().filter(|f| f.area == a) {
             let open = if f.to_fix() { " open" } else { "" };
             write!(o, "<details{open} class=s{}><summary>{} <span>{}</span></summary>", f.severity as u8, esc(&f.title), word(f.severity))
                 .unwrap();
@@ -141,40 +168,79 @@ summary{cursor:pointer}summary span{float:right;color:#8dbf9a}\
 /// Names that identify the user, found nowhere else.
 pub struct Secrets(Vec<(String, &'static str)>);
 
+/// What makers write when they have no serial number.
+const NO_SERIAL: [&str; 8] =
+    ["to be filled by o.e.m.", "default string", "system serial number", "none", "not specified", "not applicable", "unknown", "invalid"];
+
 impl Secrets {
-    pub fn new(s: &Scan, user: &str, home: &str) -> Self {
+    pub fn new(s: &Scan, users: &[&str], home: &str) -> Self {
         let p = &s.snapshot;
-        let mut v = vec![
-            (home.to_string(), "[home folder]"),
-            (p.pc.name.clone(), "[computer name]"),
-            (p.pc.serial.clone(), "[serial number]"),
-            (user.to_string(), "[user name]"),
-        ];
+        let serial = p.pc.serial.trim();
+        let real = serial.len() > 4 && serial.chars().any(|c| c != '0') && !NO_SERIAL.contains(&serial.to_lowercase().as_str());
+        let mut v = vec![(home.trim_end_matches('\\').to_string(), "[home folder]"), (p.pc.name.clone(), "[computer name]")];
+        v.extend(real.then(|| (serial.to_string(), "[serial number]")));
+        v.extend(users.iter().map(|u| (u.trim().to_string(), "[user name]")));
+        // The folder can have another name than the account.
+        let folder = home.trim_end_matches('\\').rsplit('\\').next().unwrap_or("");
+        v.push((folder.to_string(), "[user name]"));
         v.retain(|x| !x.0.trim().is_empty());
         // Longest first, so a name inside a longer one does not break it up.
         v.sort_by_key(|x| std::cmp::Reverse(x.0.len()));
+        v.dedup_by(|a, b| a.0.eq_ignore_ascii_case(&b.0));
         Secrets(v)
     }
     pub fn real(s: &Scan) -> Self {
         let var = |n| std::env::var(n).unwrap_or_default();
-        Self::new(s, &var("USERNAME"), &var("USERPROFILE"))
+        Self::new(s, &[&var("USERNAME"), &crate::win::security::display_name()], &var("USERPROFILE"))
     }
 
     /// Removes the names, and anything that looks like an IP or MAC address.
     pub fn remove(&self, text: &str) -> String {
         let mut t = text.to_string();
         for (secret, mark) in &self.0 {
-            t = replace_word(&t, secret, mark);
-            t = replace_word(&t, &esc(secret), mark);
+            // "Al" or "Max" is also an ordinary word, so a short name only counts inside a path.
+            if secret.chars().count() < 4 {
+                t = replace_word(&t, &format!("\\{secret}\\"), &format!("\\{mark}\\"));
+            } else {
+                t = replace_word(&t, secret, mark);
+            }
         }
         addresses(&t)
+    }
+
+    fn finding(&self, f: &mut Finding) {
+        let mut all = vec![&mut f.title, &mut f.what, &mut f.why, &mut f.impact];
+        f.evidence.iter_mut().for_each(|(k, v)| all.extend([k, v]));
+        match &mut f.fix {
+            Fix::None => {}
+            Fix::OneClick { changes, note, .. } => {
+                all.push(note);
+                changes.iter_mut().for_each(|c| all.extend([&mut c.label, &mut c.old_text, &mut c.new_text]));
+            }
+            Fix::Guided { steps, note, .. } => {
+                all.push(note);
+                all.extend(steps);
+            }
+        }
+        all.into_iter().for_each(|t| *t = self.remove(t));
+    }
+
+    /// The same for every text in a JSON value.
+    pub fn remove_json(&self, v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::String(s) => *s = self.remove(s),
+            serde_json::Value::Array(a) => a.iter_mut().for_each(|x| self.remove_json(x)),
+            serde_json::Value::Object(o) => o.values_mut().for_each(|x| self.remove_json(x)),
+            _ => {}
+        }
     }
 }
 
 /// Replaces whole words, ignoring case.
 fn replace_word(text: &str, word: &str, with: &str) -> String {
     let same = |a: char, b: char| a == b || a.to_lowercase().eq(b.to_lowercase());
-    let edge = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+    // A word that starts or ends with a backslash brings its own edge.
+    let edge = |c: Option<char>| word.starts_with('\\') || !c.is_some_and(char::is_alphanumeric);
     let (t, w): (Vec<char>, Vec<char>) = (text.chars().collect(), word.chars().collect());
     let (mut out, mut i) = (String::with_capacity(text.len()), 0);
     while i < t.len() {
@@ -193,6 +259,21 @@ fn replace_word(text: &str, word: &str, with: &str) -> String {
     out
 }
 
+fn hex(s: &str, n: usize) -> bool {
+    s.len() == n && s.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+/// The mark for a piece of text that is an address as a whole.
+fn address(t: &str) -> Option<&'static str> {
+    let groups = |sep: char, count: usize, len: usize| t.split(sep).count() == count && t.split(sep).all(|p| hex(p, len));
+    let plain = hex(t, 12) && t.contains(|c: char| c.is_ascii_digit()) && t.contains(|c: char| c.is_ascii_alphabetic());
+    if groups(':', 6, 2) || groups('-', 6, 2) || groups('.', 3, 4) && t.contains(|c: char| c.is_ascii_alphabetic()) || plain {
+        return Some("[MAC address]");
+    }
+    let ip = t.contains(['.', ':']) && t.len() > 3 && (t.parse::<IpAddr>().is_ok() || t.parse::<std::net::SocketAddrV4>().is_ok());
+    ip.then_some("[IP address]")
+}
+
 fn addresses(text: &str) -> String {
     let part = |c: char| c.is_ascii_hexdigit() || matches!(c, '.' | ':' | '-');
     let (mut out, mut token) = (String::with_capacity(text.len()), String::new());
@@ -201,24 +282,33 @@ fn addresses(text: &str) -> String {
             token.push(c);
             continue;
         }
-        let core = token.trim_matches(['.', '-']).trim_end_matches(':');
-        let mac = core.len() == 17
-            && core.split([':', '-']).count() == 6
-            && core.split([':', '-']).all(|p| p.len() == 2 && p.chars().all(|c| c.is_ascii_hexdigit()));
-        let ip = core.contains(['.', ':'])
-            && core.len() > 3
-            && (core.parse::<IpAddr>().is_ok() || core.parse::<std::net::SocketAddrV4>().is_ok());
-        if mac || ip {
-            out += &token.replacen(core, if mac { "[MAC address]" } else { "[IP address]" }, 1);
-        } else {
-            out += &token;
-        }
+        // "version 1.2.3.4" is not an address.
+        let before = out.trim_end().to_lowercase();
+        let version = ["version", "driver", "build", "firmware", "bios"].iter().any(|w| before.ends_with(w));
+        out += &if version { token.clone() } else { mark(&token) };
         token.clear();
         if c != '\0' {
             out.push(c);
         }
     }
     out
+}
+
+/// Replaces a token that is an address, with or without punctuation, or the addresses in it.
+fn mark(token: &str) -> String {
+    let short = token.trim_matches(['.', '-']);
+    for core in [short, short.trim_end_matches(':'), short.trim_matches(':')] {
+        if let Some(m) = address(core) {
+            return token.replacen(core, m, 1);
+        }
+    }
+    // A range, or a word that happens to end in hex digits: "10.0.0.1-10.0.0.9", "node:10.0.0.1".
+    for sep in ['-', ':'] {
+        if token.split(sep).any(|p| address(p).is_some()) {
+            return token.split(sep).map(|p| address(p).unwrap_or(p)).collect::<Vec<_>>().join(&sep.to_string());
+        }
+    }
+    token.into()
 }
 
 #[cfg(test)]
@@ -236,29 +326,37 @@ mod tests {
     fn reports_contain_every_finding_and_are_escaped() {
         let mut s = scan();
         s.findings[0].title = "<script>x".into();
-        let (m, h) = (markdown(&s), html(&s));
+        let (m, h) = (markdown(&s, true), html(&s, true));
         for f in &s.findings[1..] {
-            assert!(m.contains(&f.title) && h.contains(&esc(&f.title)), "{}", f.title);
+            assert!(m.contains(&md(&f.title)) && h.contains(&esc(&f.title)), "{}", f.title);
         }
         assert!(!h.contains("<script") && !h.contains("http"));
-        assert!(m.contains("DEMO-PC") && m.contains("SN-12345"));
+        assert!(m.contains("DEMO-PC") && m.contains("SN-12345") && !m.contains("**<script"));
     }
 
     #[test]
     fn identifying_info_is_removed() {
         let s = scan();
-        let x = Secrets::new(&s, "Sam", r"C:\Users\Sam");
-        for t in [markdown(&s), html(&s)] {
-            let t = x.remove(&t);
+        for t in [markdown(&s, false), html(&s, false)] {
             for secret in ["DEMO-PC", "SN-12345", "192.168.1.1"] {
                 assert!(!t.contains(secret), "{secret} leaked");
             }
         }
-        assert_eq!(x.remove(r"c:\users\sam\Desktop and SAM, sample"), r"[home folder]\Desktop and [user name], sample");
+        let x = Secrets::new(&s, &["Samuel", "Samuel Example"], r"C:\Users\samex");
+        assert_eq!(x.remove(r"c:\users\samex\Desktop and SAMUEL, samuels"), r"[home folder]\Desktop and [user name], samuels");
+        assert_eq!(x.remove(r"D:\samex\Games by Samuel Example"), r"D:\[user name]\Games by [user name]");
         assert_eq!(x.remove("mac 0A:1b:2C:3d:4E:5f, ip fe80::1:2 end."), "mac [MAC address], ip [IP address] end.");
-        assert_eq!(
-            x.remove("10.0.0.7:53 driver 32.0.15.9144 at 2:14, v0.1.0"),
-            "10.0.0.7:53 driver 32.0.15.9144 at 2:14, v0.1.0".replace("10.0.0.7:53", "[IP address]")
-        );
+        assert_eq!(x.remove("2001:db8:: 10.0.0.1-10.0.0.9 node:10.0.0.1"), "[IP address] [IP address]-[IP address] node:[IP address]");
+        let same = "driver 32.0.15.9144 at 2:14, v0.1.0, version 1.2.3.4";
+        assert_eq!(x.remove(&format!("10.0.0.7:53 {same}")), format!("[IP address] {same}"));
+    }
+
+    /// A short name or a filler serial number must not chew up the report.
+    #[test]
+    fn ordinary_words_stay() {
+        let mut s = scan();
+        s.snapshot.pc.serial = "Default string".into();
+        let x = Secrets::new(&s, &["Al"], r"C:\Users\Al");
+        assert_eq!(x.remove(r"Al is fine, D:\Al\x, Default string"), r"Al is fine, D:\[user name]\x, Default string");
     }
 }

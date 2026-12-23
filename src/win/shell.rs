@@ -4,7 +4,6 @@ use super::{Owned, from_pwstr, system_dll, wide};
 use std::path::PathBuf;
 use windows::Win32::System::LibraryLoader::*;
 use windows::Win32::System::Restore::*;
-use windows::Win32::System::Threading::*;
 use windows::Win32::UI::Shell::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{GUID, PCSTR, PCWSTR, w};
@@ -33,13 +32,15 @@ pub fn recycle_bin() -> (u64, u64) {
     (i.i64Size.max(0) as u64, i.i64NumItems.max(0) as u64)
 }
 
-/// Starts this program again as administrator and waits for it. Windows shows its own prompt.
-pub fn run_elevated(args: &str) -> Result<u32, String> {
+/// Starts this program again as administrator. Windows shows its own prompt. Returns the process.
+pub fn start_elevated(args: &str) -> Result<Owned, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let (exe, args) = (wide(exe), wide(args));
     let mut i = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
         fMask: SEE_MASK_NOCLOSEPROCESS,
+        // SAFETY: no arguments. With an owner the prompt opens in front instead of blinking in the taskbar.
+        hwnd: unsafe { GetForegroundWindow() },
         lpVerb: w!("runas"),
         lpFile: PCWSTR(exe.as_ptr()),
         lpParameters: PCWSTR(args.as_ptr()),
@@ -48,16 +49,24 @@ pub fn run_elevated(args: &str) -> Result<u32, String> {
     };
     // SAFETY: strings outlive the call; the process handle is closed by `Owned`.
     unsafe {
-        ShellExecuteExW(&mut i).map_err(|_| "the Windows prompt was declined, so nothing changed".to_string())?;
-        let h = Owned(i.hProcess);
-        WaitForSingleObject(h.0, INFINITE);
-        let mut code = 1;
-        GetExitCodeProcess(h.0, &mut code).map_err(|e| e.message())?;
-        Ok(code)
+        ShellExecuteExW(&mut i).map_err(|e| {
+            if e.code() == windows::Win32::Foundation::ERROR_CANCELLED.to_hresult() {
+                DECLINED.to_string()
+            } else {
+                format!("Windows could not start the helper: {}", e.message())
+            }
+        })?;
+        if i.hProcess.is_invalid() {
+            return Err("Windows did not start the helper".into());
+        }
+        Ok(Owned(i.hProcess))
     }
 }
 
-/// Creates a System Restore point (admin only). Windows skips it if one was made in the last day.
+pub const DECLINED: &str = "the Windows prompt was declined, so nothing changed";
+
+/// Creates a System Restore point (admin only). Windows skips it if one was made in the last day,
+/// and does not say so.
 pub fn restore_point(name: &str) -> Result<(), String> {
     let mut info = RESTOREPOINTINFOW { dwEventType: BEGIN_SYSTEM_CHANGE, dwRestorePtType: MODIFY_SETTINGS, ..Default::default() };
     let text = wide(name);
@@ -74,6 +83,10 @@ pub fn restore_point(name: &str) -> Result<(), String> {
         type Set = unsafe extern "system" fn(*const RESTOREPOINTINFOW, *mut STATEMGRSTATUS) -> i32;
         let f: Set = std::mem::transmute(f);
         if f(&info, &mut status) != 0 {
+            // Closes the change it was opened for, or the next program's point would nest in it.
+            info.dwEventType = END_SYSTEM_CHANGE;
+            info.llSequenceNumber = status.llSequenceNumber;
+            f(&info, &mut status);
             return Ok(());
         }
     }

@@ -81,7 +81,7 @@ impl Scan {
     pub fn save(&self, paths: &Paths) -> Result<(), String> {
         let text = serde_json::to_string(self).map_err(|e| e.to_string())?;
         std::fs::create_dir_all(&paths.data)
-            .and_then(|_| std::fs::write(paths.last_scan(), text))
+            .and_then(|_| super::paths::replace_file(&paths.last_scan(), &text))
             .map_err(|e| format!("could not save the scan: {e}"))
     }
     pub fn load(paths: &Paths) -> Option<Self> {

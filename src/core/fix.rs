@@ -6,7 +6,6 @@ use super::model::Change;
 use super::settings::{Setting, System, Value};
 use crate::cleaner::{Item, Method, RuleInfo};
 use crate::win;
-use std::path::PathBuf;
 
 /// The result of one step, ready to show.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -44,8 +43,19 @@ pub fn log_setting(sys: &dyn System, log: &mut Log, fix: &str, c: &Change, now: 
     )
 }
 
+/// Adds a line to the log after something happened. If that fails the user is told, because the
+/// list of changes is then out of date.
+pub fn note(log: &mut Log, fix: &str, kind: Kind, o: &mut Outcome) {
+    if let Err(e) = log.add(win::now(), fix, kind) {
+        o.message = format!("{}. The list of changes could not be updated: {e}", o.message);
+    }
+}
+
 /// Changes one setting that needs no admin rights.
 pub fn apply(sys: &mut dyn System, log: &mut Log, fix: &str, c: &Change, now: i64) -> Outcome {
+    if sys.read(&c.setting).is_ok_and(|v| v == c.new) {
+        return Outcome::ok(&c.label, format!("already {}", c.new_text), 0);
+    }
     let id = match log_setting(sys, log, fix, c, now) {
         Ok(id) => id,
         Err(e) => return Outcome::err(&c.label, format!("could not start: {e}")),
@@ -73,6 +83,20 @@ pub fn undo_step(r: &Record) -> Option<Undo> {
     }
 }
 
+/// Whether undoing a record would do harm: a newer change of the same setting is still active, or
+/// something else changed it since. `Ok(true)` means the old value is already back.
+pub fn undo_check(sys: &dyn System, log: &Log, r: &Record) -> Result<bool, String> {
+    let Kind::Setting { setting, old, new, .. } = &r.kind else { return Ok(false) };
+    if let Some(n) = log.newer_same(r.id).first() {
+        return Err(format!("change {n} set the same thing later. Undo that one first"));
+    }
+    let now = sys.read(setting)?;
+    if now != *new && now != *old {
+        return Err(format!("it was changed again since, to {now}, so Triage left it alone"));
+    }
+    Ok(now == *old && now != *new)
+}
+
 /// Reverses one record that needs no admin rights.
 pub fn undo(sys: &mut dyn System, area: &UndoArea, log: &mut Log, id: u32, now: i64) -> Outcome {
     let Some(r) = log.get(id).cloned() else { return Outcome::err("undo", format!("there is no change {id}")) };
@@ -81,9 +105,13 @@ pub fn undo(sys: &mut dyn System, area: &UndoArea, log: &mut Log, id: u32, now: 
         return Outcome::err(&label, "it was already undone, or cannot be undone");
     }
     let result = match undo_step(&r) {
-        Some(Undo::Set(s, old)) => sys.write(&s, &old).map(|_| "put back".to_string()),
+        Some(Undo::Set(s, old)) => match undo_check(sys, log, &r) {
+            Ok(true) => Ok("was already back".to_string()),
+            Ok(false) => sys.write(&s, &old).map(|_| "put back".to_string()),
+            Err(e) => Err(e),
+        },
         Some(Undo::Restore { batch, .. }) => match area.restore(&batch) {
-            (0, bad) if bad.is_empty() => Err("the files are no longer in the undo area".into()),
+            (0, bad) if bad.is_empty() => Err(MISSING.into()),
             (n, bad) if bad.is_empty() => Ok(format!("{} restored", super::fmt::count(n as u64, "item"))),
             (n, bad) => Err(format!("{n} restored, {} left in the undo area. First problem: {}", bad.len(), bad[0])),
         },
@@ -98,34 +126,39 @@ pub fn undo(sys: &mut dyn System, area: &UndoArea, log: &mut Log, id: u32, now: 
     }
 }
 
+/// Shown when a batch cannot be found.
+pub const MISSING: &str = "the files are not in the undo area. If they were on an external drive, connect it and try again";
+
 /// Moves one rule's items to the undo area. Returns (count, bytes, problems).
 pub fn move_items(
     area: &UndoArea,
     guard: &Guard,
+    info: &RuleInfo,
     batch: &str,
-    items: &[(PathBuf, PathBuf, u64)],
+    items: &[Item],
     step: &mut dyn FnMut(u64) -> bool,
 ) -> (u32, u64, Vec<String>) {
     let (mut n, mut bytes, mut bad) = (0, 0, Vec::new());
-    for (within, path, size) in items {
-        match area.take(guard, batch, within, path, *size) {
-            Ok(_) => {
-                n += 1;
-                bytes += size;
-            }
-            Err(e) => bad.push(format!("{}: {e}", path.display())),
-        }
+    for i in items {
         if !step(bytes) {
             break;
         }
+        match i.recheck(info).and_then(|now| area.take(guard, batch, &i.within, &i.path, now).map(|_| now)) {
+            Ok(now) => {
+                n += 1;
+                bytes += now;
+            }
+            Err(e) => bad.push(format!("{}: {e}", i.path.display())),
+        }
     }
+    step(bytes);
     (n, bytes, bad)
 }
 
 pub fn move_message(n: u32, bad: &[String]) -> String {
     match bad.len() {
         0 => format!("{} moved to the undo area", super::fmt::count(n as u64, "item")),
-        b => format!("{} moved, {b} skipped (usually because they are in use)", super::fmt::count(n as u64, "item")),
+        b => format!("{} moved, {b} skipped. First: {}", super::fmt::count(n as u64, "item"), bad[0]),
     }
 }
 
@@ -138,16 +171,30 @@ pub fn run_command(m: Method) -> Result<(), String> {
         Method::Dism => {
             let mut c = Command::new(win::shell::system_exe("dism.exe"));
             c.args(["/Online", "/Cleanup-Image", "/StartComponentCleanup", "/Quiet", "/NoRestart"]);
+            private_temp(&mut c)?;
             c
         }
         Method::DeliveryOptimization => {
             let mut c = Command::new(win::shell::system_exe(r"WindowsPowerShell\v1.0\powershell.exe"));
-            c.args(["-NoProfile", "-NonInteractive", "-Command", "Delete-DeliveryOptimizationCache -Force"]);
+            // PowerShell looks for modules in the user's own folder first. Here it may only look in
+            // System32, or any program could plant a module that then runs as administrator.
+            c.env("PSModulePath", win::shell::system_exe(r"WindowsPowerShell\v1.0\Modules"));
+            c.args(["-NoProfile", "-NonInteractive", "-Command", r"DeliveryOptimization\Delete-DeliveryOptimizationCache -Force"]);
+            private_temp(&mut c)?;
             c
         }
     };
     let s = c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map_err(|e| e.to_string())?;
     if s.success() { Ok(()) } else { Err(format!("Windows' cleanup tool stopped with {s}")) }
+}
+
+/// Gives a tool that runs as administrator a temp folder nobody else can write to.
+fn private_temp(c: &mut std::process::Command) -> Result<(), String> {
+    let dir = super::paths::admin_root().join("tmp");
+    win::security::admin_dir(&super::paths::admin_root(), true)?;
+    win::security::admin_dir(&dir, false)?;
+    c.env("TEMP", &dir).env("TMP", &dir);
+    Ok(())
 }
 
 /// Cleans one rule that needs no admin rights, and logs it.
@@ -172,28 +219,44 @@ pub fn clean(
         };
     }
     let batch = delete::new_batch(now);
-    let list: Vec<_> = items.iter().map(|i| (i.within.clone(), i.path.clone(), i.bytes)).collect();
-    // The files wait in the undo area, whose manifest is written before each move. The log line
-    // follows with the final numbers.
-    let (n, bytes, bad) = move_items(area, guard, &batch, &list, step);
-    if n > 0 {
-        let kind = Kind::Files { label: info.name.into(), batch, count: n, bytes, elevated: false };
-        if let Err(e) = log.add(now, fix, kind) {
-            return Outcome { label: info.name.into(), ok: false, message: e, bytes };
-        }
-    }
+    // Logged before the first move, so undo works even if Triage stops in the middle.
+    let id = match announce(log, info, &batch, items, false, now) {
+        Ok(id) => id,
+        Err(e) => return Outcome::err(info.name, e),
+    };
+    let (n, bytes, bad) = move_items(area, guard, info, &batch, items, step);
+    settle(log, id, n, bytes, now);
     let ok = n > 0 || bad.is_empty();
     let message = if ok { move_message(n, &bad) } else { format!("nothing moved. {}", bad[0]) };
     Outcome { label: info.name.into(), ok, message, bytes }
 }
 
+/// Writes down which files are about to move.
+pub fn announce(log: &mut Log, info: &RuleInfo, batch: &str, items: &[Item], elevated: bool, now: i64) -> Result<u32, String> {
+    let bytes = items.iter().map(|i| i.bytes).sum();
+    let kind = Kind::Files { label: info.name.into(), batch: batch.into(), count: items.len() as u32, bytes, elevated };
+    log.add(now, "clean", kind)
+}
+
+/// Corrects the numbers once the move is over.
+pub fn settle(log: &mut Log, of: u32, count: u32, bytes: u64, now: i64) {
+    let kind = if count == 0 { Kind::Failed { of, error: "nothing moved".into() } } else { Kind::Moved { of, count, bytes } };
+    let _ = log.add(now, "clean", kind);
+}
+
 /// Empties undo batches older than the limit. Runs when Triage opens or cleans, since nothing of it
 /// runs in the background.
 pub fn purge_expired(area: &UndoArea, log: &mut Log, days: u32, now: i64) {
-    let known = |b: &str| log.records.iter().any(|r| matches!(&r.kind, Kind::Files { batch, .. } if batch == b));
-    // A batch this log does not know is from a crash or from another copy of Triage: wait longer.
-    let old = area.expired(days.max(30), now);
-    let gone: Vec<_> = area.expired(days, now).into_iter().filter(|b| known(b) || old.contains(b)).collect();
+    let known = |log: &Log, b: &str| log.records.iter().any(|r| matches!(&r.kind, Kind::Files { batch, .. } if batch == b));
+    // Files a crash left without a log line get one, so they can be undone like any other.
+    for (batch, count, bytes) in area.batches() {
+        if !known(log, &batch) {
+            let label = "Files from an interrupted clean".into();
+            let _ = log.add(now, "clean", Kind::Files { label, batch, count, bytes, elevated: false });
+        }
+    }
+    // Unknown batches on other drives belong to another copy of Triage, so they are left alone.
+    let gone: Vec<_> = area.expired(days, now).into_iter().filter(|b| known(log, b)).collect();
     for b in gone {
         purge(area, log, &b, now);
     }
@@ -241,12 +304,60 @@ mod tests {
         assert!(apply(&mut sys, &mut l, "f", &change(1), 1).ok);
         assert!(apply(&mut sys, &mut l, "f", &change(2), 2).ok);
         assert_eq!(sys.values[&Setting::PowerPlan], Value::Dword(2));
-        let area = UndoArea { root: t.path().join("undo"), other_drives: false };
+        let area = UndoArea { root: t.path().join("undo"), others: vec![] };
         for id in l.active() {
             assert!(undo(&mut sys, &area, &mut l, id, 3).ok);
         }
         assert_eq!(sys, before);
         assert!(!undo(&mut sys, &area, &mut l, 1, 4).ok, "only once");
+    }
+
+    #[test]
+    fn undo_never_writes_a_wrong_value() {
+        let t = TempDir::new();
+        let (mut sys, mut l) = (MockSystem::default(), log(&t));
+        let area = UndoArea { root: t.path().join("undo"), others: vec![] };
+        sys.write(&Setting::PowerPlan, &Value::Dword(1)).unwrap();
+        apply(&mut sys, &mut l, "f", &change(0), 1);
+        apply(&mut sys, &mut l, "f", &change(1), 2);
+        assert!(undo(&mut sys, &area, &mut l, 1, 3).message.contains("change 2"));
+        assert!(undo(&mut sys, &area, &mut l, 2, 3).ok && undo(&mut sys, &area, &mut l, 1, 3).ok);
+        assert_eq!(sys.values[&Setting::PowerPlan], Value::Dword(1));
+        // The user picked something else after the fix.
+        apply(&mut sys, &mut l, "f", &change(5), 4);
+        let id = l.active()[0];
+        sys.write(&Setting::PowerPlan, &Value::Dword(77)).unwrap();
+        assert!(!undo(&mut sys, &area, &mut l, id, 5).ok);
+        assert_eq!(sys.values[&Setting::PowerPlan], Value::Dword(77));
+        // Already back to the old value: nothing to write, and it counts as undone.
+        sys.write(&Setting::PowerPlan, &Value::Dword(1)).unwrap();
+        assert!(undo(&mut sys, &area, &mut l, id, 6).ok && l.active().is_empty());
+    }
+
+    /// Triage dies in the middle of a clean: everything that moved can still be undone.
+    #[test]
+    fn an_interrupted_clean_can_be_undone() {
+        let t = TempDir::new();
+        let files: Vec<_> = ["a", "b"].iter().map(|n| t.file(&format!(r"home\AppData\Local\Temp\{n}.tmp"), 9)).collect();
+        files.iter().for_each(|f| crate::testutil::age(f, 3));
+        let r = cleaner::rule("temp_files").unwrap();
+        let items = r.find(&Ctx::test(t.path()));
+        let area = UndoArea { root: t.path().join("undo"), others: vec![] };
+        let dead = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            clean(&area, &Guard::default(), &mut log(&t), r.info(), &items, 5, &mut |b| if b > 0 { panic!("killed") } else { true })
+        }));
+        assert!(dead.is_err() && files.iter().filter(|f| f.exists()).count() == 1);
+        let mut l = log(&t);
+        let id = l.active()[0];
+        assert!(undo(&mut MockSystem::default(), &area, &mut l, id, 6).ok);
+        assert!(files.iter().all(|f| f.exists()));
+        // Without its log line the batch is found again.
+        clean(&area, &Guard::default(), &mut log(&t), r.info(), &items, 5, &mut |_| true);
+        std::fs::remove_file(t.path().join("changes.jsonl")).unwrap();
+        let mut l = log(&t);
+        purge_expired(&area, &mut l, 7, 6);
+        let id = l.active()[0];
+        assert!(undo(&mut MockSystem::default(), &area, &mut l, id, 6).ok && files.iter().all(|f| f.exists()));
     }
 
     #[test]
@@ -290,7 +401,7 @@ mod tests {
                     assert_eq!(sys.read(&ch.setting).unwrap(), ch.new);
                 }
                 assert_ne!(sys, before, "{} changed nothing", f.check);
-                let area = UndoArea { root: t.path().join("undo"), other_drives: false };
+                let area = UndoArea { root: t.path().join("undo"), others: vec![] };
                 for id in l.active() {
                     assert!(undo(&mut sys, &area, &mut l, id, 2).ok);
                 }
@@ -309,7 +420,7 @@ mod tests {
         let t = TempDir::new();
         let f = t.file(r"home\AppData\Local\Temp\a.tmp", 2048);
         let ctx = Ctx::test(t.path());
-        let area = UndoArea { root: t.path().join("undo"), other_drives: false };
+        let area = UndoArea { root: t.path().join("undo"), others: vec![] };
         let r = cleaner::rule("temp_files").unwrap();
         // The rule leaves files from the last day alone.
         crate::testutil::age(&f, 3);

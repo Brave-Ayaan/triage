@@ -302,7 +302,39 @@ pub fn third_party(exe: &str, publisher: &str) -> bool {
         && Path::new(exe).is_absolute()
 }
 
+/// Programs in the list Windows shows under "Installed apps".
 pub fn installed_apps() -> Vec<InstalledApp> {
+    uninstall_entries(false)
+}
+
+/// Everything that may own a folder: installed programs, parts of programs that Windows hides
+/// from its list, and whatever has a Start menu entry (portable programs often do).
+pub fn all_apps() -> Vec<InstalledApp> {
+    let mut out = uninstall_entries(true);
+    for root in ["APPDATA", "ProgramData"].map(env_dir) {
+        super::delete::walk(&root.join(r"Microsoft\Windows\Start Menu\Programs"), &mut |p, _| {
+            if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk")) {
+                let name = p.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                out.push(InstalledApp { name, ..Default::default() });
+            }
+            true
+        });
+    }
+    out
+}
+
+/// Program files of everything that runs now, starts with Windows, or is a service or task.
+pub fn programs_in_use() -> Vec<std::path::PathBuf> {
+    let running = win::procs::list().into_iter().filter_map(|p| win::procs::path(p.pid));
+    let starting = startup().into_iter().map(|i| exe_of(&i.command));
+    let services = win::services::list().into_iter().map(|s| exe_of(&s.exe));
+    let mut v: Vec<_> = running.chain(starting).chain(services).filter(|p| Path::new(p).is_absolute()).map(Into::into).collect();
+    v.sort();
+    v.dedup();
+    v
+}
+
+fn uninstall_entries(hidden: bool) -> Vec<InstalledApp> {
     let used = last_used();
     let base = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
     let mut out: Vec<InstalledApp> = Vec::new();
@@ -312,7 +344,7 @@ pub fn installed_apps() -> Vec<InstalledApp> {
         for k in reg::subkeys(h, p) {
             let key = format!(r"{p}\{k}");
             let name = reg::text(h, &key, "DisplayName");
-            if name.is_empty() || reg::dword(h, &key, "SystemComponent") == Some(1) || out.iter().any(|a| a.name == name) {
+            if name.is_empty() || !hidden && reg::dword(h, &key, "SystemComponent") == Some(1) || out.iter().any(|a| a.name == name) {
                 continue;
             }
             let mut location = reg::text(h, &key, "InstallLocation").trim_matches('"').trim_end_matches('\\').to_string();

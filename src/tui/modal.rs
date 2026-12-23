@@ -8,7 +8,7 @@ use crate::core::changes::State;
 use crate::core::fmt::{count, size};
 use crate::core::model::{Area, Change, Finding, Fix};
 use crate::core::ops;
-use crate::core::report::{self, Secrets};
+use crate::core::report;
 use crate::win::{locale, shell};
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::Rect;
@@ -229,8 +229,7 @@ pub fn free_undo(bytes: u64) -> Confirm {
 
 fn export(app: &App, html: bool, redact: bool) -> Result<String, String> {
     let s = app.scan.as_ref().ok_or("there is no scan to export")?;
-    let text = if html { report::html(s) } else { report::markdown(s) };
-    let text = if redact { Secrets::real(s).remove(&text) } else { text };
+    let text = if html { report::html(s, !redact) } else { report::markdown(s, !redact) };
     let dir = shell::downloads().ok_or("your Downloads folder was not found")?;
     let t = locale::local(app.clock);
     let name = format!("triage-report-{}-{:02}-{:02}-{:02}{:02}{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);

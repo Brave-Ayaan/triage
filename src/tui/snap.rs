@@ -122,8 +122,9 @@ fn found() -> Vec<Found> {
                 bytes: mb * MB / n,
                 files: 300 + i * 11,
                 touched: NOW - (40 + i as i64 * 9) * DAY,
+                twin: None,
             };
-            Found { rule: cleaner::rule(id).expect(id).info().id, items: (0..n).map(item).collect() }
+            Found { rule: cleaner::rule(id).expect(id).info().id, items: (0..n).map(item).collect(), locked: false }
         })
         .collect()
 }

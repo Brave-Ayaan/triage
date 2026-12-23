@@ -11,7 +11,7 @@ static INFO: RuleInfo = RuleInfo {
     name: "pnpm store",
     safe: false,
     explain: "Packages pnpm keeps in one place for all projects.",
-    effect: "pnpm downloads packages again. Projects that are already installed keep working.",
+    effect: "pnpm downloads packages again. Tools installed with pnpm add -g, and projects that use the global store directly, stop working until you reinstall them.",
     source: "https://pnpm.io/cli/store",
     admin: false,
     method: Method::Move,

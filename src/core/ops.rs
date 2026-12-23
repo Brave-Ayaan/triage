@@ -3,8 +3,8 @@
 
 use super::changes::{Kind, Log};
 use super::config::Config;
-use super::delete::{self, new_batch, remove_own};
-use super::elevate::{self, Action};
+use super::delete::{new_batch, remove_own};
+use super::elevate::{self, Action, Reply, Results};
 use super::fix::{self, Outcome, Undo};
 use super::model::Change;
 use super::paths::{Paths, admin_root};
@@ -46,6 +46,9 @@ pub enum Progress {
     Done(Outcome),
 }
 
+/// A problem with the settings that makes changing anything unsafe.
+const BROKEN: &str = "config.toml has a mistake, so your protected folders are unknown. Repair it first";
+
 pub fn apply(
     sys: &mut dyn System,
     paths: &Paths,
@@ -60,57 +63,24 @@ pub fn apply(
         each(Progress::Done(o.clone()));
         out.push(o);
     };
-    let (admin_sets, sets): (Vec<_>, Vec<_>) = job.sets.iter().cloned().partition(|s| s.1.setting.needs_admin());
+    if cfg.broken {
+        finish(Outcome::err("nothing changed", BROKEN), each);
+        return out;
+    }
     let rule = |id: &str| cleaner::rule(id).expect("rule ids come from the registry").info();
-    let (admin_cleans, cleans): (Vec<_>, Vec<_>) = job.cleans.iter().partition(|c| rule(c.0).admin);
-
-    if job.restore_point || !admin_sets.is_empty() || !admin_cleans.is_empty() {
-        each(Progress::Now("waiting for administrator approval".into()));
-        let mut extra = Vec::new();
-        if job.restore_point {
-            extra.push(Action::RestorePoint);
+    if job.needs_admin() {
+        if !ctl.go() {
+            return out;
         }
-        for (id, items) in &admin_cleans {
-            let paths = items.iter().map(|i| i.path.clone()).collect();
-            extra.push(Action::Clean { rule: id.to_string(), batch: new_batch(win::now()), paths });
-        }
-        let (outs, r) = elevate::apply_settings(paths, cfg, log, &admin_sets, extra.clone());
-        let mut stop = false;
-        for (i, a) in extra.iter().enumerate() {
-            let label = match a {
-                Action::Clean { rule: id, .. } => rule(id).name,
-                _ => "System Restore point",
-            };
-            let Some(d) = r.done.get(i) else {
-                finish(Outcome::err(label, "not done: Windows did not get your approval"), each);
-                stop |= matches!(a, Action::RestorePoint);
-                continue;
-            };
-            if let (Action::Clean { rule: id, batch, .. }, true) = (a, d.ok) {
-                let kind = if rule(id).method != Method::Move {
-                    Some(Kind::Permanent { label: label.into(), bytes: d.bytes })
-                } else {
-                    (d.count > 0).then(|| Kind::Files {
-                        label: label.into(),
-                        batch: batch.clone(),
-                        count: d.count,
-                        bytes: d.bytes,
-                        elevated: true,
-                    })
-                };
-                if let Some(k) = kind {
-                    let _ = log.add(win::now(), "clean", k);
-                }
-            }
-            stop |= matches!(a, Action::RestorePoint) && !d.ok;
-            finish(Outcome { label: label.into(), ok: d.ok, message: d.message.clone(), bytes: d.bytes }, each);
-        }
-        outs.into_iter().for_each(|o| finish(o, each));
-        if stop {
+        let ok = apply_admin(sys, cfg, log, job, ctl, &mut |p| match p {
+            Progress::Done(o) => finish(o, each),
+            p => each(p),
+        });
+        if !ok {
             return out;
         }
     }
-    for (title, c) in &sets {
+    for (title, c) in job.sets.iter().filter(|s| !s.1.setting.needs_admin()) {
         if !ctl.go() {
             return out;
         }
@@ -119,7 +89,7 @@ pub fn apply(
         finish(o, each);
     }
     let (guard, area) = (cleaner::guard(cfg, paths), cleaner::area(paths));
-    for (id, items) in cleans {
+    for (id, items) in job.cleans.iter().filter(|c| !rule(c.0).admin) {
         if !ctl.go() {
             return out;
         }
@@ -134,16 +104,150 @@ pub fn apply(
     out
 }
 
+/// The part of a job that needs administrator rights. False when the rest must not start.
+///
+/// Everything is logged before the helper starts, so it can be undone even if Triage or the helper
+/// stops halfway.
+fn apply_admin(sys: &mut dyn System, cfg: &Config, log: &mut Log, job: &Job, ctl: &Control, each: &mut dyn FnMut(Progress)) -> bool {
+    let now = win::now();
+    let mut steps: Vec<(String, Action, Option<u32>)> = Vec::new();
+    if job.restore_point {
+        steps.push(("System Restore point".into(), Action::RestorePoint, None));
+    }
+    for (id, items) in &job.cleans {
+        let info = cleaner::rule(id).expect("rule ids come from the registry").info();
+        if !info.admin {
+            continue;
+        }
+        let batch = new_batch(now);
+        let of = match info.method {
+            Method::Move => match fix::announce(log, info, &batch, items, true, now) {
+                Ok(id) => Some(id),
+                Err(e) => {
+                    each(Progress::Done(Outcome::err(info.name, e)));
+                    continue;
+                }
+            },
+            _ => None,
+        };
+        let paths = items.iter().map(|i| i.path.clone()).collect();
+        steps.push((info.name.into(), Action::Clean { rule: id.to_string(), batch, paths }, of));
+    }
+    let mut texts = vec![String::new(); steps.len()];
+    for (title, c) in job.sets.iter().filter(|s| s.1.setting.needs_admin()) {
+        let old = sys.read(&c.setting);
+        let logged = match &old {
+            // What cannot be put back is not changed.
+            Ok(old) if !elevate::allowed(&c.setting, old) => Err(format!("its current value ({old}) could not be restored, so it stays")),
+            Ok(_) => fix::log_setting(sys, log, title, c, now),
+            Err(e) => Err(e.clone()),
+        };
+        match logged {
+            Ok(of) => {
+                steps.push((c.label.clone(), Action::Set { setting: c.setting.clone(), value: c.new.clone() }, Some(of)));
+                texts.push(format!("{} → {}", c.old_text, c.new_text));
+            }
+            Err(e) => each(Progress::Done(Outcome::err(&c.label, e))),
+        }
+    }
+    if steps.is_empty() {
+        return true;
+    }
+    each(Progress::Now(if elevate::active() { "administrator steps" } else { "waiting for the Windows prompt" }.into()));
+    let names: Vec<String> = steps.iter().map(|s| s.0.clone()).collect();
+    let r = elevate::run(cfg, steps.iter().map(|s| s.1.clone()).collect(), ctl, &mut |m| match m {
+        Reply::Now(i) => each(Progress::Now(names.get(*i).cloned().unwrap_or_default())),
+        Reply::Bytes(b) => each(Progress::Bytes(*b)),
+        _ => {}
+    });
+    let started = r.is_ok();
+    let (r, lost) = match r {
+        Ok(r) => {
+            let l = r.lost.clone().unwrap_or("it did not run".into());
+            (r, l)
+        }
+        Err(e) => (Default::default(), e),
+    };
+    let mut go_on = true;
+    for (i, (label, action, of)) in steps.into_iter().enumerate() {
+        let d = r.done.get(i);
+        let mut o = match d {
+            Some(d) => Outcome { label, ok: d.ok, message: d.message.clone(), bytes: d.bytes },
+            None => Outcome::err(&label, &lost),
+        };
+        match (&action, of) {
+            (Action::Set { setting, value }, Some(of)) => {
+                // Only what really did not change is struck off the undo list.
+                let changed = !o.ok && sys.read(setting).is_ok_and(|v| v == *value);
+                let unknown = !o.ok && started && d.is_none() && !changed && sys.read(setting).is_err();
+                if o.ok || changed {
+                    o = Outcome::ok(&o.label, texts[i].clone(), 0);
+                } else if !unknown {
+                    fix::note(log, "fix", Kind::Failed { of, error: o.message.clone() }, &mut o);
+                }
+            }
+            // Without an answer the files may have moved: the record stays, and undo looks for them.
+            (Action::Clean { .. }, Some(of)) => {
+                if let Some(d) = d.cloned().or((!started).then(Default::default)) {
+                    fix::settle(log, of, d.count, d.bytes, now);
+                }
+            }
+            (Action::Clean { .. }, None) if o.ok => {
+                let kind = Kind::Permanent { label: o.label.clone(), bytes: o.bytes };
+                fix::note(log, "clean", kind, &mut o);
+            }
+            (Action::RestorePoint, _) if !o.ok => go_on = false,
+            _ => {}
+        }
+        each(Progress::Done(o));
+    }
+    r.purged.iter().for_each(|b| fix::note_purged(log, b, now));
+    go_on
+}
+
 /// Undoes changes. Give the ids newest first, as `Log` returns them.
-pub fn undo(sys: &mut dyn System, paths: &Paths, cfg: &Config, log: &mut Log, ids: &[u32], each: &mut dyn FnMut(Progress)) -> Vec<Outcome> {
+#[allow(clippy::too_many_arguments)] // One more than `apply`, for the same parts.
+pub fn undo(
+    sys: &mut dyn System,
+    paths: &Paths,
+    cfg: &Config,
+    log: &mut Log,
+    ids: &[u32],
+    ctl: &Control,
+    each: &mut dyn FnMut(Progress),
+) -> Vec<Outcome> {
     let mut out: Vec<Outcome> = Vec::new();
-    let mut admin = Vec::new();
+    let mut admin: Vec<(u32, Action)> = Vec::new();
     let area = cleaner::area(paths);
     let active = log.active();
     for id in ids {
-        let step = log.get(*id).filter(|_| active.contains(id)).and_then(fix::undo_step);
-        let action = match step {
-            Some(Undo::Set(setting, value)) if setting.needs_admin() => Action::Set { label: String::new(), setting, value },
+        if !ctl.go() {
+            break;
+        }
+        let step = log.get(*id).filter(|_| active.contains(id)).cloned();
+        let label = step.as_ref().map(|r| r.label().to_string()).unwrap_or_default();
+        each(Progress::Now(label.clone()));
+        let action = match step.as_ref().and_then(fix::undo_step) {
+            Some(Undo::Set(setting, value)) if setting.needs_admin() => {
+                // Newer changes of the same setting that go in this same request are fine.
+                let newer = log.newer_same(*id);
+                let chained = !newer.is_empty() && newer.iter().all(|n| admin.iter().any(|a| a.0 == *n));
+                let o = match step.as_ref().map(|r| fix::undo_check(sys, log, r)) {
+                    Some(Ok(true)) if !chained => {
+                        let mut o = Outcome::ok(&label, "was already back", 0);
+                        fix::note(log, "undo", Kind::Undone { of: *id }, &mut o);
+                        Some(o)
+                    }
+                    Some(Err(e)) if !chained => Some(Outcome::err(&label, e)),
+                    _ => None,
+                };
+                if let Some(o) = o {
+                    each(Progress::Done(o.clone()));
+                    out.push(o);
+                    continue;
+                }
+                Action::Set { setting, value }
+            }
             Some(Undo::Restore { batch, elevated: true }) => Action::Restore { batch },
             _ => {
                 let o = fix::undo(sys, &area, log, *id, win::now());
@@ -154,25 +258,34 @@ pub fn undo(sys: &mut dyn System, paths: &Paths, cfg: &Config, log: &mut Log, id
         };
         admin.push((*id, action));
     }
-    if admin.is_empty() {
+    if admin.is_empty() || !ctl.go() {
         return out;
     }
-    each(Progress::Now("waiting for administrator approval".into()));
-    let r = elevate::run(paths, cfg, admin.iter().map(|a| a.1.clone()).collect());
-    for (i, (id, _)) in admin.iter().enumerate() {
+    each(Progress::Now(if elevate::active() { "administrator steps" } else { "waiting for the Windows prompt" }.into()));
+    let r = elevate::run(cfg, admin.iter().map(|a| a.1.clone()).collect(), ctl, &mut |_| ());
+    let (r, lost) = match r {
+        Ok(r) => {
+            let l = r.lost.clone().unwrap_or("it did not run".into());
+            (r, l)
+        }
+        Err(e) => (Default::default(), e),
+    };
+    for (i, (id, action)) in admin.iter().enumerate() {
         let label = log.get(*id).map(|r| r.label().to_string()).unwrap_or_default();
-        let d = r.as_ref().map(|r| r.done.get(i).cloned().unwrap_or_default());
-        let o = match d {
-            Ok(d) if d.ok => {
-                let _ = log.add(win::now(), "undo", Kind::Undone { of: *id });
-                Outcome::ok(&label, "put back", 0)
-            }
-            Ok(d) => Outcome::err(&label, d.message),
-            Err(e) => Outcome::err(&label, e.clone()),
+        let back = || matches!(action, Action::Set { setting, value } if sys.read(setting).is_ok_and(|v| v == *value));
+        let mut o = match r.done.get(i) {
+            Some(d) if d.ok => Outcome::ok(&label, "put back", 0),
+            _ if back() => Outcome::ok(&label, "put back", 0),
+            Some(d) => Outcome::err(&label, &d.message),
+            None => Outcome::err(&label, &lost),
         };
+        if o.ok {
+            fix::note(log, "undo", Kind::Undone { of: *id }, &mut o);
+        }
         each(Progress::Done(o.clone()));
         out.push(o);
     }
+    r.purged.iter().for_each(|b| fix::note_purged(log, b, win::now()));
     out
 }
 
@@ -190,21 +303,34 @@ pub fn waiting(log: &Log) -> Vec<(String, bool, u64)> {
 }
 
 /// Empties the undo area now, so its space is really free.
-pub fn free_now(paths: &Paths, cfg: &Config, log: &mut Log) -> Vec<Outcome> {
+pub fn free_now(paths: &Paths, cfg: &Config, log: &mut Log, ctl: &Control, each: &mut dyn FnMut(Progress)) -> Vec<Outcome> {
     let area = cleaner::area(paths);
     let (admin, mine): (Vec<_>, Vec<_>) = waiting(log).into_iter().partition(|w| w.1);
-    let mut out: Vec<_> = mine.iter().map(|w| fix::purge(&area, log, &w.0, win::now())).collect();
-    if !admin.is_empty() {
-        match elevate::run(paths, cfg, admin.iter().map(|w| Action::Purge { batch: w.0.clone() }).collect()) {
-            Ok(r) => {
-                for (w, d) in admin.iter().zip(&r.done) {
+    let mut out = Vec::new();
+    for w in &mine {
+        if !ctl.go() {
+            return out;
+        }
+        each(Progress::Now("emptying the undo area".into()));
+        let o = fix::purge(&area, log, &w.0, win::now());
+        each(Progress::Done(o.clone()));
+        out.push(o);
+    }
+    if !admin.is_empty() && ctl.go() {
+        let actions = admin.iter().map(|w| Action::Purge { batch: w.0.clone() }).collect();
+        let r = elevate::run(cfg, actions, ctl, &mut |_| ()).unwrap_or_else(|e| Results { lost: Some(e), ..Default::default() });
+        for (i, w) in admin.iter().enumerate() {
+            let o = match r.done.get(i) {
+                Some(d) => {
                     if d.ok {
                         fix::note_purged(log, &w.0, win::now());
                     }
-                    out.push(Outcome { label: "undo area".into(), ok: d.ok, message: d.message.clone(), bytes: d.bytes });
+                    Outcome { label: "undo area".into(), ok: d.ok, message: d.message.clone(), bytes: d.bytes }
                 }
-            }
-            Err(e) => out.push(Outcome::err("undo area", e)),
+                None => Outcome::err("undo area", r.lost.as_deref().unwrap_or("it did not run")),
+            };
+            each(Progress::Done(o.clone()));
+            out.push(o);
         }
     }
     out
@@ -236,11 +362,17 @@ pub fn set_reminder(on: bool) -> Result<(), String> {
 
 /// Removes every trace of Triage except the exe itself. Undo what you want back first.
 pub fn remove_everything(paths: &Paths, cfg: &Config, log: &mut Log) -> Result<(), String> {
-    if cfg.reminder.monthly {
-        set_reminder(false)?;
-    }
+    // Always: the settings may be damaged, or edited after the task was made.
+    set_reminder(false)?;
     if admin_root().is_dir() {
-        elevate::run(paths, cfg, vec![Action::RemoveAll])?;
+        // Nothing here depends on the settings, so a damaged file must not block it.
+        let cfg = Config { broken: false, ..cfg.clone() };
+        let r = elevate::run(&cfg, vec![Action::RemoveAll], Control::new(), &mut |_| ())?;
+        match r.done.first() {
+            Some(d) if d.ok => {}
+            Some(d) => return Err(d.message.clone()),
+            None => return Err(r.lost.unwrap_or("the elevated step did not run".into())),
+        }
     }
     let area = cleaner::area(paths);
     for (batch, elevated, _) in waiting(log) {
@@ -255,13 +387,28 @@ pub fn remove_everything(paths: &Paths, cfg: &Config, log: &mut Log) -> Result<(
     Ok(())
 }
 
-/// Housekeeping: empties expired undo batches and deletes plan files a crash may have left.
+/// Undo folders on other drives that `remove_everything` leaves, because another copy's files are in them.
+pub fn leftovers(paths: &Paths) -> Vec<std::path::PathBuf> {
+    cleaner::area(paths).roots().into_iter().filter(|r| *r != paths.undo()).collect()
+}
+
+/// Housekeeping: empties expired undo batches and deletes files a crash may have left. With a
+/// damaged settings file nobody knows how long the user wanted to keep them, so nothing goes.
 pub fn tidy(paths: &Paths, cfg: &Config) {
+    if cfg.broken {
+        return;
+    }
     let mut log = Log::open(paths.changes(), String::new());
-    fix::purge_expired(&cleaner::area(paths), &mut log, cfg.cleaner.undo_days, win::now());
-    let plans = paths.data.join("plans");
-    if plans.is_dir() {
-        let _ = delete::remove_own(std::slice::from_ref(&paths.data), &plans);
+    if log.problem.is_none() {
+        fix::purge_expired(&cleaner::area(paths), &mut log, cfg.cleaner.undo_days, win::now());
+    }
+    let day_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(86_400);
+    for e in std::fs::read_dir(&paths.data).into_iter().flatten().flatten() {
+        let n = e.file_name().to_string_lossy().into_owned();
+        let old = e.metadata().and_then(|m| m.modified()).is_ok_and(|t| t < day_ago);
+        if n == "plans" || n.starts_with("bench-") && n.ends_with(".tmp") && old {
+            let _ = remove_own(std::slice::from_ref(&paths.data), &e.path());
+        }
     }
 }
 
@@ -305,7 +452,7 @@ mod tests {
         assert!(done == 2 && !old.exists() && sys != before);
         assert_eq!(waiting(&log).len(), 1);
         let ids = log.same_session("s");
-        assert!(undo(&mut sys, &p, &cfg, &mut log, &ids, &mut |_| ()).iter().all(|o| o.ok));
+        assert!(undo(&mut sys, &p, &cfg, &mut log, &ids, Control::new(), &mut |_| ()).iter().all(|o| o.ok));
         assert!(old.exists());
         assert_eq!(sys, before);
         assert!(waiting(&log).is_empty());
@@ -337,5 +484,26 @@ mod tests {
         let keep = t.file(r"data\changes.jsonl", 5);
         tidy(&p, &cfg);
         assert!(keep.exists() && !p.data.join("plans").exists());
+    }
+
+    /// A settings file nobody can read must not cost the user their undo files, or let a clean run.
+    #[test]
+    fn a_damaged_settings_file_stops_everything() {
+        let (t, p, _) = setup();
+        t.file(r"config\config.toml", 0);
+        std::fs::write(p.config_file(), "[cleaner\nundo_days = 90").unwrap();
+        let (cfg, problem) = crate::core::config::load(&p);
+        assert!(cfg.broken && problem.is_some());
+        let f = t.file(r"cache\a", 3);
+        cleaner::area(&p).take(&Default::default(), "1000-1-0", &t.path().join("cache"), &f, 3).unwrap();
+        tidy(&p, &cfg);
+        assert_eq!(cleaner::area(&p).size("1000-1-0"), 3);
+        let old = t.file(r"home\AppData\Local\Temp\old.tmp", 100);
+        age(&old, 3);
+        let items = cleaner::rule("temp_files").unwrap().find(&crate::cleaner::Ctx::test(t.path()));
+        let mut log = Log::open(p.changes(), "s".into());
+        let job = Job { cleans: vec![("temp_files", items)], ..Default::default() };
+        let o = apply(&mut MockSystem::default(), &p, &cfg, &mut log, &job, Control::new(), &mut |_| ());
+        assert!(!o[0].ok && old.exists());
     }
 }

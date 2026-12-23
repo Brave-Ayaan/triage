@@ -17,19 +17,12 @@ static INFO: RuleInfo = RuleInfo {
     method: Method::Move,
 };
 
-/// Files in Downloads that match and have not changed for a month.
-fn old(ctx: &Ctx, endings: &[&str]) -> Vec<Item> {
-    let limit = ctx.now - 30 * 86_400;
-    let has = |n: &str| endings.iter().any(|e| n.to_lowercase().ends_with(e));
-    ctx.contents(&ctx.downloads).into_iter().filter(|i| i.touched < limit && i.path.is_file() && has(&i.label)).collect()
-}
-
 impl CleanRule for Rule {
     fn info(&self) -> &RuleInfo {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        old(ctx, &[".zip", ".7z", ".rar", ".tar", ".gz", ".xz", ".iso"])
+        ctx.old_downloads(&[".zip", ".7z", ".rar", ".tar", ".gz", ".xz", ".iso"])
     }
 }
 

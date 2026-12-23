@@ -11,7 +11,7 @@ static INFO: RuleInfo = RuleInfo {
     name: "Gradle and Maven caches",
     safe: false,
     explain: "Java packages downloaded before.",
-    effect: "Packages are downloaded again when a project needs them.",
+    effect: "Packages are downloaded again when a project needs them. Anything you installed yourself with mvn install is not on any server, so check that first.",
     source: "https://docs.gradle.org/current/userguide/directory_layout.html",
     admin: false,
     method: Method::Move,

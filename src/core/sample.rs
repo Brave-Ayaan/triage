@@ -108,7 +108,7 @@ pub fn healthy() -> Snapshot {
             slots: 2,
             page_files: vec![r"C:\pagefile.sys".into()],
         },
-        volumes: vec![Volume { letter: 'C', total: 1000 * GB, free: 312 * GB, disk: Some(0), system: true }],
+        volumes: vec![Volume { letter: 'C', total: 1000 * GB, free: 312 * GB, disk: Some(0), system: true, external: false }],
         disks: vec![Disk {
             index: 0,
             model: "Example NVMe 1TB".into(),

@@ -2,7 +2,6 @@
 
 use crate::cleaner::*;
 use std::collections::HashMap;
-use std::io::Read;
 
 struct Rule;
 inventory::submit!(RuleEntry(&Rule));
@@ -12,35 +11,28 @@ static INFO: RuleInfo = RuleInfo {
     category: Category::Duplicates,
     name: "Files with the same content",
     safe: false,
-    explain: "Copies of the same file (over 1 MB) in your own folders. The oldest copy is kept and not listed.",
+    explain: "Copies of the same file (over 1 MB) in your own folders. One copy is kept and not listed: the one that looks oldest. Programs, projects and OneDrive are left out.",
     effect: "One copy always stays. Make sure you do not need the file in both places.",
     source: "https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32",
     admin: false,
     method: Method::Move,
 };
 
-const FOLDERS: [&str; 6] = ["Desktop", "Documents", "Downloads", "Music", "Pictures", "Videos"];
 const MIN: u64 = 1 << 20;
+/// Parts of programs. Two programs may ship the same file and both need it.
+const PROGRAM: [&str; 16] =
+    ["exe", "dll", "sys", "ocx", "drv", "com", "scr", "msi", "lib", "obj", "pdb", "rlib", "rmeta", "node", "pyd", "jar"];
 
-fn online_only(m: &std::fs::Metadata) -> bool {
-    use std::os::windows::fs::MetadataExt;
-    // FILE_ATTRIBUTE_OFFLINE, RECALL_ON_OPEN and RECALL_ON_DATA_ACCESS.
-    m.file_attributes() & (0x1000 | 0x4_0000 | 0x40_0000) != 0
-}
-
-/// Compares two files byte by byte. A read error counts as different.
-fn same(a: &Path, b: &Path) -> bool {
-    let (Ok(mut a), Ok(mut b)) = (std::fs::File::open(a), std::fs::File::open(b)) else { return false };
-    let (mut x, mut y) = (vec![0u8; 1 << 16], vec![0u8; 1 << 16]);
-    loop {
-        let Ok(n) = a.read(&mut x) else { return false };
-        if n == 0 {
-            return b.read(&mut y).is_ok_and(|m| m == 0);
-        }
-        if b.read_exact(&mut y[..n]).is_err() || x[..n] != y[..n] {
-            return false;
-        }
+/// Folders where the same file in two places is on purpose: projects, tools and programs.
+fn on_purpose(dir: &Path) -> bool {
+    if name(dir).starts_with('.') {
+        return true;
     }
+    let ending = |n: &str, list: &[&str]| n.rsplit_once('.').is_some_and(|(_, e)| list.contains(&e.to_lowercase().as_str()));
+    entries(dir)
+        .iter()
+        .map(|p| name(p))
+        .any(|n| dev::PROJECT_FILES.contains(&n.as_str()) || ending(&n, &["sln", "csproj", "vcxproj", "exe"]))
 }
 
 impl CleanRule for Rule {
@@ -48,27 +40,43 @@ impl CleanRule for Rule {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        // Same size first, then the same start, then every byte. Most files never get read at all.
-        let mut by_size: HashMap<u64, Vec<PathBuf>> = HashMap::new();
-        for f in FOLDERS {
-            crate::core::delete::walk(&ctx.home.join(f), &mut |p, m| {
-                // Files that only exist in the cloud would be downloaded just by looking at them.
-                if m.len() >= MIN && !online_only(m) {
-                    by_size.entry(m.len()).or_default().push(p.into());
+        // Same size first, then every byte. Most files never get read at all.
+        let mut by_size: HashMap<u64, Vec<(PathBuf, PathBuf)>> = HashMap::new();
+        let mut keep_out: HashMap<PathBuf, bool> = HashMap::new();
+        for root in &ctx.folders {
+            crate::core::delete::walk(root, &mut |p, m| {
+                let program = p.extension().is_some_and(|e| PROGRAM.contains(&e.to_string_lossy().to_lowercase().as_str()));
+                if m.len() >= MIN && !program && !online_only(m) {
+                    by_size.entry(m.len()).or_default().push((root.clone(), p.into()));
                 }
                 !ctx.cancelled()
             });
         }
         let mut out = Vec::new();
         for mut group in by_size.into_values().filter(|g| g.len() > 1) {
-            group.sort_by_key(|p| (std::fs::metadata(p).map_or(i64::MAX, |m| modified(&m)), p.clone()));
+            group.retain(|(root, p)| {
+                let root = root.to_string_lossy().to_lowercase();
+                let mut up = p.ancestors().skip(1).take_while(|a| {
+                    let a = a.to_string_lossy().to_lowercase();
+                    a.trim_start_matches(r"\\?\").starts_with(&root)
+                });
+                let skip = up.any(|a| *keep_out.entry(a.into()).or_insert_with(|| on_purpose(a)));
+                // A hard link is a second name for one file, so removing it frees nothing.
+                !skip && !synced(p) && crate::win::disks::links(p) == Some(1)
+            });
+            let age = |p: &Path| std::fs::metadata(p).map_or((i64::MAX, 0), |m| (modified(&m), touched(&m)));
+            group.sort_by_cached_key(|(_, p)| (age(p), p.clone()));
             let mut kept: Vec<PathBuf> = Vec::new();
-            for p in group {
+            for (root, p) in group {
                 if ctx.cancelled() {
                     return out;
                 }
-                match kept.iter().find(|k| same(k, &p)) {
-                    Some(k) => out.extend(ctx.item(&ctx.home, &p, format!("{} (same as {})", name(&p), k.display()))),
+                match kept.iter().find(|k| same_content(k, &p, &|| !ctx.cancelled())) {
+                    Some(k) => {
+                        let k = PathBuf::from(k.to_string_lossy().trim_start_matches(r"\\?\"));
+                        let item = ctx.item(&root, &p, format!("{} (same as {})", name(&p), k.display()));
+                        out.extend(item.map(|i| Item { twin: Some(k), ..i }));
+                    }
                     None => kept.push(p),
                 }
             }
@@ -97,5 +105,34 @@ mod tests {
         let v = Rule.find(&Ctx::test(t.path()));
         assert_eq!(v.len(), 1);
         assert!(v[0].path.ends_with("copy.bin") && v[0].label.contains("a.bin"));
+        // The kept copy is looked at again before the other one goes.
+        assert!(v[0].recheck(&INFO).is_ok());
+        std::fs::write(&first, "changed").unwrap();
+        assert!(v[0].recheck(&INFO).unwrap_err().contains("copy to keep"));
+        std::fs::remove_file(&first).unwrap();
+        assert!(v[0].recheck(&INFO).is_err());
+    }
+
+    #[test]
+    fn programs_projects_and_hard_links_stay() {
+        let t = TempDir::new();
+        let n = MIN as usize;
+        for f in [
+            r"Documents\code\p\.tools\bin\cargo",
+            r"Documents\code\p\.tools\bin\rustc",
+            r"Documents\code\p\Cargo.toml",
+            r"Documents\repo\.git\x",
+            r"Documents\repo\assets\a.bin",
+            r"Documents\repo\copy\a.bin",
+            r"Desktop\a.exe",
+            r"Desktop\Tool\b.exe",
+            r"Desktop\Tool\data\x.pak",
+        ] {
+            t.file(&format!(r"home\{f}"), n);
+        }
+        let one = t.file(r"home\Pictures\one.jpg", n);
+        std::fs::hard_link(&one, t.path().join(r"home\Pictures\two.jpg")).unwrap();
+        let v = Rule.find(&Ctx::test(t.path()));
+        assert!(v.is_empty(), "{v:?}");
     }
 }

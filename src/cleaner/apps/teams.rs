@@ -11,7 +11,7 @@ static INFO: RuleInfo = RuleInfo {
     name: "Teams cache",
     safe: true,
     explain: "Files cached by Microsoft Teams.",
-    effect: "Teams starts slower once. Chats and files are kept on the server.",
+    effect: "Teams starts slower once. Chats and files are kept on the server. Close the app first: while it is open, its cache is skipped.",
     source: "https://learn.microsoft.com/troubleshoot/microsoftteams/teams-administration/clear-teams-cache",
     admin: false,
     method: Method::Move,

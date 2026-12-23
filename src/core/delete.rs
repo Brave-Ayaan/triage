@@ -5,17 +5,19 @@
 //!
 //! 1. Open the item itself, never what a link points to. Links are refused.
 //! 2. Ask Windows where that open file really is. It must be inside the folder the rule named,
-//!    so a junction higher up in the path cannot lead somewhere else.
+//!    so a junction below it cannot lead somewhere else. The rule's own folder may be a link
+//!    itself: people do move Downloads to another drive, and the rules below still apply there.
 //! 3. Refuse system folders, protected paths, and folders that contain protected files.
 //! 4. Rename through the same open handle, so nothing can be swapped between check and move.
 //!
 //! Each move is written to the batch's manifest first, so a crash never loses an original path.
 
-use super::paths::{append_line, env_dir, read_lines};
+use super::paths::{append_line, env_dir, load_lines, read_lines};
 use crate::win::{Owned, aligned, wide};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Component, Path, PathBuf, Prefix};
+use std::sync::atomic::{AtomicU32, Ordering};
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::Storage::FileSystem::*;
 use windows::core::PCWSTR;
@@ -139,8 +141,12 @@ impl Guard {
     pub fn new(protected: &[String], own: &[PathBuf]) -> Self {
         let win = env_dir("SystemRoot");
         let home = env_dir("USERPROFILE");
-        let mut g =
-            Guard { except: ["Temp", "Minidump", "MEMORY.DMP", "LiveKernelReports"].map(|x| win.join(x)).to_vec(), ..Default::default() };
+        let mut g = Guard {
+            except: ["Temp", "Minidump", "MEMORY.DMP", "LiveKernelReports"].map(|x| win.join(x)).to_vec(),
+            // Password databases and private keys. Nobody wants a cleaner near those.
+            endings: [".kdbx", ".kdb", ".ppk", ".pfx"].map(String::from).to_vec(),
+            ..Default::default()
+        };
         for pf in ["ProgramFiles", "ProgramFiles(x86)", "ProgramData"].map(env_dir) {
             for x in ["Common Files", "WindowsApps", "ModifiableWindowsApps", "Package Cache"] {
                 g.all.push(pf.join(x));
@@ -149,7 +155,10 @@ impl Guard {
             g.itself.push(pf);
         }
         g.all.push(win);
+        // The running program itself, wherever it is.
+        g.all.extend(std::env::current_exe().ok().and_then(|e| real_path(&e).ok()));
         g.all.extend([".ssh", ".gnupg", ".aws", ".azure", ".kube"].map(|x| home.join(x)));
+        g.all.push(env_dir("APPDATA").join("gnupg"));
         g.all.extend(own.iter().cloned());
         let folders = [
             "Desktop",
@@ -168,18 +177,17 @@ impl Guard {
         ];
         g.itself.extend(folders.map(|x| home.join(x)));
         g.itself.push(home);
-        for p in protected {
-            let p = super::paths::expand(p.trim());
+        g.itself.extend(super::paths::user_folders());
+        for p in protected.iter().map(|p| p.trim()).filter(|p| !p.is_empty()) {
             match p.strip_prefix('*') {
                 Some(end) if end.starts_with('.') => g.endings.push(end.to_lowercase()),
-                _ if !p.is_empty() => {
-                    let p = PathBuf::from(p);
-                    // Protect both the path as written and the place it links to.
-                    g.all.extend(real_path(&p).ok());
-                    g.all.push(p);
-                }
-                _ => {}
+                _ => g.all.push(super::paths::full(p)),
             }
+        }
+        // Protect every path as written and the place it links to.
+        for list in [&mut g.all, &mut g.itself, &mut g.except] {
+            let real: Vec<_> = list.iter().filter_map(|p| real_path(p).ok()).filter(|r| !list.contains(r)).collect();
+            list.extend(real);
         }
         g
     }
@@ -217,31 +225,39 @@ impl Guard {
             return Ok(());
         }
         let mut found = None;
-        walk(dir, &mut |p, _| {
+        let all = walk(dir, &mut |p, _| {
             if self.ending(p) {
                 found = Some(p.to_path_buf());
             }
             found.is_none()
         });
-        found.map_or(Ok(()), |p| Err(format!("it contains the protected file {}", p.display())))
+        match found {
+            Some(p) => Err(format!("it contains the protected file {}", p.display())),
+            None if !all => Err("a folder in it cannot be read, so Triage cannot tell what it holds".into()),
+            None => Ok(()),
+        }
     }
 }
 
 /// Visits every file below `dir` without following links. Stops early when `f` returns false.
+/// True when it saw everything.
 pub fn walk(dir: &Path, f: &mut dyn FnMut(&Path, &fs::Metadata) -> bool) -> bool {
-    let Ok(rd) = fs::read_dir(verbatim(dir)) else { return true };
-    for e in rd.flatten() {
-        let Ok(t) = e.file_type() else { continue };
-        if t.is_symlink() {
+    let (mut todo, mut all) = (vec![verbatim(dir)], true);
+    while let Some(d) = todo.pop() {
+        let Ok(rd) = fs::read_dir(&d) else {
+            all = false;
             continue;
-        }
-        let p = e.path();
-        let more = if t.is_dir() { walk(&p, f) } else { e.metadata().map_or(true, |m| f(&p, &m)) };
-        if !more {
-            return false;
+        };
+        for e in rd.flatten() {
+            let Ok(t) = e.file_type() else { continue };
+            if t.is_dir() {
+                todo.push(e.path());
+            } else if !t.is_symlink() && !e.metadata().map_or(true, |m| f(&e.path(), &m)) {
+                return false;
+            }
         }
     }
-    true
+    all
 }
 
 /// One moved item, as written to the batch manifest before it moves.
@@ -256,8 +272,9 @@ pub struct Moved {
 #[derive(Clone)]
 pub struct UndoArea {
     pub root: PathBuf,
-    /// Other drives get their own hidden folder, so moves stay instant renames.
-    pub other_drives: bool,
+    /// Other drives that get their own hidden folder, so moves stay instant renames. Only fixed
+    /// drives: a stick that is pulled out would take the undo with it.
+    pub others: Vec<char>,
 }
 
 const MANIFEST: &str = "manifest.jsonl";
@@ -266,8 +283,8 @@ impl UndoArea {
     fn root_for(&self, p: &Path) -> Res<PathBuf> {
         match (drive(p), drive(&self.root)) {
             (Some(a), Some(b)) if a == b => Ok(self.root.clone()),
-            (Some(a), _) if self.other_drives => Ok(PathBuf::from(format!(r"{a}:\.triage-undo"))),
-            _ => Err("it is on a drive without an undo area".into()),
+            (Some(a), _) if self.others.contains(&a) => Ok(PathBuf::from(format!(r"{a}:\.triage-undo"))),
+            _ => Err("it is on a drive Triage cannot undo on, such as a USB stick".into()),
         }
     }
 
@@ -281,10 +298,7 @@ impl UndoArea {
     /// Every folder that may hold batches.
     pub fn roots(&self) -> Vec<PathBuf> {
         let mut v = vec![self.root.clone()];
-        if self.other_drives {
-            let others = crate::win::disks::volumes();
-            v.extend(others.iter().map(|d| PathBuf::from(format!(r"{}:\.triage-undo", d.letter))));
-        }
+        v.extend(self.others.iter().map(|d| PathBuf::from(format!(r"{d}:\.triage-undo"))));
         v.retain(|p| p.is_dir());
         v
     }
@@ -311,6 +325,7 @@ impl UndoArea {
             return Err(format!("it really lives in {}, outside the folder being cleaned", real.display()));
         }
         guard.allows(&real)?;
+        self.root_for(&real)?;
         if o.is_dir() {
             guard.contents(&real)?;
         }
@@ -322,8 +337,12 @@ impl UndoArea {
         let (o, real) = self.prepare(guard, within, item, DELETE.0 | FILE_READ_ATTRIBUTES.0 | SYNCHRONIZE.0)?;
         let dir = self.batch_dir(batch, &real)?;
         fs::create_dir_all(&dir).map_err(|e| format!("could not create the undo area: {e}"))?;
-        let n = read_lines::<Moved>(&dir.join(MANIFEST)).len();
-        let m = Moved { from: real, stored: format!("{n:05}"), bytes };
+        if !inside(&dir, &self.root) {
+            hide(dir.parent().unwrap_or(&dir));
+        }
+        // A batch belongs to one process, so counting here is enough for unique names.
+        static N: AtomicU32 = AtomicU32::new(0);
+        let m = Moved { from: real, stored: format!("{:05}", N.fetch_add(1, Ordering::Relaxed)), bytes };
         append_line(&dir.join(MANIFEST), &m)?;
         rename(&o, &dir.join(&m.stored))?;
         Ok(m)
@@ -333,9 +352,16 @@ impl UndoArea {
     pub fn restore(&self, batch: &str) -> (usize, Vec<String>) {
         let (mut done, mut bad) = (0, Vec::new());
         for dir in self.dirs(batch) {
+            let record = match load_lines::<Moved>(&dir.join(MANIFEST)) {
+                Ok(l) => l,
+                Err(e) => {
+                    bad.push(e);
+                    continue;
+                }
+            };
             let mut left = 0;
             // Newest first, so nested items go back in the right order.
-            for m in read_lines::<Moved>(&dir.join(MANIFEST)).iter().rev() {
+            for m in record.good.iter().rev() {
                 let stored = dir.join(&m.stored);
                 if fs::symlink_metadata(&stored).is_err() {
                     continue; // Never moved, or already restored.
@@ -348,8 +374,12 @@ impl UndoArea {
                     }
                 }
             }
-            if left == 0 {
-                let _ = self.remove_batch(&dir);
+            // Files the record does not explain are never deleted, only reported.
+            let kept = fs::read_dir(&dir).map_or(0, |d| d.flatten().filter(|e| e.file_name() != MANIFEST).count());
+            if kept == 0 {
+                let _ = fs::remove_file(dir.join(MANIFEST)).and_then(|_| fs::remove_dir(&dir));
+            } else if kept > left {
+                bad.push(format!("part of the undo record is damaged. {} still in {}", kept - left, dir.display()));
             }
         }
         (done, bad)
@@ -360,17 +390,42 @@ impl UndoArea {
             return Err("the undo record is damaged".into());
         }
         let parent = m.from.parent().ok_or("the undo record is damaged")?;
+        // The nearest folder that still exists must be where it was, before anything is created.
+        let near = parent.ancestors().find(|p| p.is_dir()).ok_or("its old drive is gone")?;
+        let straight = |p: &Path| -> Res<_> {
+            let o = open_no_follow(p)?;
+            let same = !o.is_link() && lower(&o.real()?) == lower(p);
+            if same { Ok(o) } else { Err("its old folder now links somewhere else".into()) }
+        };
+        straight(near)?;
         fs::create_dir_all(verbatim(parent)).map_err(|e| format!("could not recreate its folder: {e}"))?;
         // Holding the folder open stops it being swapped for a link before the rename.
-        let p = open_no_follow(parent)?;
-        if p.is_link() || lower(&p.real()?) != lower(parent) {
-            return Err("its old folder now links somewhere else".into());
-        }
+        let _held = straight(parent)?;
         if fs::symlink_metadata(verbatim(&m.from)).is_ok() {
             return Err("something with the same name is there now, so the old copy was kept in the undo area".into());
         }
         let o = open_with(&dir.join(&m.stored), DELETE.0 | FILE_READ_ATTRIBUTES.0 | SYNCHRONIZE.0)?;
         rename(&o, &m.from)
+    }
+
+    /// Where the files of a batch came from.
+    pub fn origins(&self, batch: &str) -> Vec<PathBuf> {
+        self.dirs(batch).iter().flat_map(|d| read_lines::<Moved>(&d.join(MANIFEST))).map(|m| m.from).collect()
+    }
+
+    /// Batches in Triage's own folder with files in them: (name, items, bytes).
+    pub fn batches(&self) -> Vec<(String, u32, u64)> {
+        let names = fs::read_dir(&self.root).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned());
+        names
+            .filter(|n| batch_time(n).is_some())
+            .map(|n| {
+                let list = read_lines::<Moved>(&self.root.join(&n).join(MANIFEST));
+                let here = list.iter().filter(|m| fs::symlink_metadata(self.root.join(&n).join(&m.stored)).is_ok());
+                let (items, bytes) = here.fold((0, 0), |a, m| (a.0 + 1, a.1 + m.bytes));
+                (n, items, bytes)
+            })
+            .filter(|b| b.1 > 0)
+            .collect()
     }
 
     /// Bytes waiting in a batch.
@@ -424,13 +479,23 @@ impl UndoArea {
 
 /// A new batch id that sorts by time.
 pub fn new_batch(now: i64) -> String {
-    use std::sync::atomic::{AtomicU32, Ordering};
     static N: AtomicU32 = AtomicU32::new(0);
     format!("{now}-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed))
 }
 
+/// The time in a batch name, which is always `time-process-number`.
 fn batch_time(name: &str) -> Option<i64> {
-    name.split('-').next()?.parse().ok()
+    let mut parts = name.split('-').map(|p| p.parse::<u32>().ok());
+    let time = parts.next()??;
+    (parts.next()?.is_some() && parts.next()?.is_some() && parts.next().is_none()).then_some(time as i64)
+}
+
+fn hide(dir: &Path) {
+    let w = wide(dir);
+    // SAFETY: NUL-terminated path. Only the look in Explorer depends on it.
+    unsafe {
+        let _ = SetFileAttributesW(PCWSTR(w.as_ptr()), FILE_ATTRIBUTE_HIDDEN);
+    }
 }
 
 fn clear_read_only(dir: &Path) {
@@ -458,7 +523,9 @@ fn rename(o: &Opened, to: &Path) -> Res<()> {
         let dst = (&raw mut (*info).FileName).cast::<u16>();
         std::ptr::copy_nonoverlapping(name.as_ptr(), dst, name.len());
         SetFileInformationByHandle(o.handle(), FileRenameInfo, info.cast(), size as u32).map_err(|e| match e.code().0 as u32 & 0xffff {
-            5 | 32 => "it is in use by another program".into(),
+            32 => "it is in use by another program".into(),
+            // Windows gives the same answer for a folder with an open file in it.
+            5 => "a program is using something in it, or Windows does not allow it".into(),
             _ => e.message(),
         })
     }
@@ -498,7 +565,7 @@ mod tests {
 
     fn setup() -> (TempDir, UndoArea, Guard) {
         let t = TempDir::new();
-        let area = UndoArea { root: t.path().join("undo"), other_drives: false };
+        let area = UndoArea { root: t.path().join("undo"), others: vec![] };
         (t, area, Guard::default())
     }
 
@@ -643,7 +710,37 @@ mod tests {
         let busy = t.file(r"cache\busy.bin", 3);
         let _hold = fs::OpenOptions::new().read(true).share_mode(0).open(&busy).unwrap();
         assert!(area.take(&g, "1-busy", &cache, &busy, 3).unwrap_err().contains("in use"));
+        // One open file holds its whole folder.
+        assert!(area.take(&g, "1-busy", t.path(), &cache, 3).unwrap_err().contains("using something"));
         assert!(busy.exists());
+    }
+
+    #[test]
+    fn a_damaged_record_never_costs_files() {
+        let (t, area, g) = setup();
+        let cache = t.path().join("cache");
+        let (a, b) = (t.file(r"cache\a.txt", 3), t.file(r"cache\b.txt", 3));
+        for f in [&a, &b] {
+            area.take(&g, "1-x", &cache, f, 3).unwrap();
+        }
+        let dir = area.root.join("1-x");
+        let text = fs::read(dir.join(MANIFEST)).unwrap();
+        let cut = text.iter().position(|c| *c == b'\n').unwrap() + 9;
+        // The second line is torn in the middle, with a byte that is not text.
+        fs::write(dir.join(MANIFEST), [&text[..cut], b"\xff"].concat()).unwrap();
+        let (n, bad) = area.restore("1-x");
+        assert_eq!((n, bad.len()), (1, 1), "{bad:?}");
+        assert!(a.exists() && fs::read_dir(&dir).unwrap().count() == 2, "the unexplained file stays");
+        // Without any record nothing is deleted either.
+        fs::remove_file(dir.join(MANIFEST)).unwrap();
+        assert_eq!(area.restore("1-x").1.len(), 1);
+        assert!(dir.exists());
+    }
+
+    #[test]
+    fn the_running_program_is_protected() {
+        let me = std::env::current_exe().unwrap();
+        assert!(Guard::new(&[], &[]).allows(&real_path(&me).unwrap()).is_err());
     }
 
     #[test]

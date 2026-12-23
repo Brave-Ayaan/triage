@@ -302,9 +302,13 @@ impl DiskTest {
 
     fn sequential(&mut self, write: bool, ctl: &Control) -> Option<f64> {
         use std::os::windows::fs::FileExt;
+        let blocks = self.size / BLOCK as u64;
+        if blocks == 0 {
+            return None;
+        }
         let start = Instant::now();
         let block = &mut self.raw[self.skip..self.skip + BLOCK];
-        for i in 0..self.size / BLOCK as u64 {
+        for i in 0..blocks {
             let at = i * BLOCK as u64;
             if ctl.cancelled() {
                 return None;
@@ -444,7 +448,7 @@ mod tests {
     fn runs_every_part_and_leaves_no_file() {
         let t = crate::testutil::TempDir::new();
         let p = Paths { config: t.path().into(), data: t.path().join("d") };
-        let size = Size { rounds: 1, round: Duration::from_millis(20), file: 4 << 20 };
+        let size = Size { rounds: 1, round: Duration::from_millis(20), file: 16 << 20 };
         let b = run(&p, &size, Control::new(), &mut |_, _| ()).unwrap();
         // The GPU part may be missing on a build server without one.
         assert!(b.parts.len() >= 8, "{b:?}");

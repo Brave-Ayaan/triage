@@ -30,7 +30,7 @@ impl CleanRule for Rule {
         ctx.program_files
             .iter()
             .flat_map(|root| entries(root).into_iter().map(move |p| (root, p)))
-            .filter(|(_, p)| p.is_dir() && !known(ctx, &name(p)))
+            .filter(|(_, p)| p.is_dir() && !known(ctx, &name(p)) && !ctx.used(p))
             .filter(|(_, p)| !ctx.apps.iter().any(|a| crate::core::delete::inside(Path::new(&a.location), p)))
             .filter_map(|(root, p)| ctx.item(root, &p, name(&p)))
             .filter(|i| i.touched < limit)

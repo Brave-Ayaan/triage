@@ -10,8 +10,8 @@ static INFO: RuleInfo = RuleInfo {
     category: Category::Windows,
     name: "Old Windows Update files",
     safe: false,
-    explain: "Older versions of Windows files, kept so updates can be uninstalled.",
-    effect: "Installed updates can no longer be uninstalled. Windows' own tool (DISM) does the work. It takes a few minutes and has no undo.",
+    explain: "Older versions of Windows files that a newer update already replaced.",
+    effect: "Windows removes them now instead of after 30 days. Its own tool (DISM) does the work. It takes a few minutes and has no undo.",
     source: "https://learn.microsoft.com/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder",
     admin: true,
     method: Method::Dism,
@@ -28,7 +28,7 @@ impl CleanRule for Rule {
             return vec![];
         }
         let label = "size known after cleaning";
-        vec![Item { path: store, within: ctx.windows.clone(), label: label.into(), bytes: 0, files: 1, touched: ctx.now }]
+        vec![Item { path: store, within: ctx.windows.clone(), label: label.into(), bytes: 0, files: 1, touched: ctx.now, twin: None }]
     }
 }
 
