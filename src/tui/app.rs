@@ -289,7 +289,7 @@ pub struct App {
     /// The Windows prompt is open.
     pub asking: bool,
     /// When Triage last offered a check.
-    offered: i64,
+    pub offered: i64,
     pub splash: Option<u64>,
 
     pub live: VecDeque<SysSample>,
@@ -527,7 +527,7 @@ impl App {
         if let Some(at) = self.away {
             return (m, at, None);
         }
-        if matches!(m, Mood::Idle | Mood::Worried) && self.now.saturating_sub(self.poke) > NAP_MS {
+        if matches!(m, Mood::Idle | Mood::Worried | Mood::Happy) && self.now.saturating_sub(self.poke) > NAP_MS {
             return (Mood::Asleep, 0, None);
         }
         (m, self.now, Some(self.now + EACH))

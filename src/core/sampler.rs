@@ -301,7 +301,7 @@ fn app_name(path: &str, exe: &str) -> String {
 
 /// Windows does not let normal users read these programs' own descriptions, and gives
 /// administrators one in the language of the PC. Triage always uses the same names.
-const PROTECTED: [(&str, &str); 14] = [
+const PROTECTED: [(&str, &str); 15] = [
     ("dwm.exe", "Desktop Window Manager"),
     ("msmpeng.exe", "Microsoft Defender"),
     ("nissrv.exe", "Microsoft Defender"),
@@ -316,6 +316,7 @@ const PROTECTED: [(&str, &str); 14] = [
     ("wininit.exe", "Windows"),
     ("services.exe", "Windows"),
     ("lsaiso.exe", "Windows"),
+    ("svchost.exe", "Windows services"),
 ];
 
 /// The fixed name of a protected program. Another program with the same file name does not get it.

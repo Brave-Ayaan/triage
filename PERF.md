@@ -5,12 +5,12 @@ release build (`lto`, one codegen unit, `opt-level = 3`, `panic = "abort"`, stri
 
 | What | Goal | Measured |
 |---|---|---|
-| Size of the exe | under 10 MB | 2.7 MB |
-| Start to the first frame, including the terminal | under 150 ms | 47-53 ms |
-| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 7.4-8.2 MB |
-| CPU on the Dashboard, one reading a second | under 1% | 0.02-0.03% of all cores |
+| Size of the exe | under 10 MB | 3.4 MB |
+| Start to the first frame, including the terminal | under 150 ms | 45-52 ms (up to 0.8 s the first time) |
+| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 8.8-9.3 MB |
+| CPU on the Dashboard, one reading a second | under 1% | 0.15% of all cores while Medi moves, 0.1% once he sleeps after a minute |
 | CPU on a still screen | 0% | not measurable in 15 s |
-| Output to the terminal on the Dashboard | | about 700 bytes a second |
+| Output to the terminal on the Dashboard | | about 50 KB a second while Medi moves, 7 KB once he sleeps |
 | Quick scan | | 0.2 s (up to a few seconds the first time) |
 | Full scan | about 2 min | 65-90 s, 60 of them watching |
 | Benchmark | 1-2 min | 40 s |
@@ -27,11 +27,11 @@ ratatui draws into a buffer and sends only the cells that changed. Time for one 
 
 | Window | Dashboard | Doctor | Cleaner |
 |---|---|---|---|
-| 80 x 24 | 0.08 ms | 0.09 ms | 0.51 ms |
-| 120 x 36 | 0.19 ms | 0.11 ms | 0.56 ms |
-| 200 x 50 | 0.18 ms | 0.16 ms | 0.59 ms |
+| 80 x 24 | 0.10 ms | 0.10 ms | 0.59 ms |
+| 120 x 36 | 0.20 ms | 0.13 ms | 0.64 ms |
+| 200 x 50 | 0.28 ms | 0.21 ms | 0.73 ms |
 
-At 60 pictures a second there are 16 ms for each, so drawing takes under 4% of it. Measure it again with
+At 60 pictures a second there are 16 ms for each, so drawing takes under 5% of it. Measure it again with
 `cargo test --release frame_time -- --ignored --nocapture`.
 
 ## Noise of the benchmark

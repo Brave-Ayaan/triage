@@ -321,7 +321,11 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     }
     // Never over the score, which ends 29 columns after its start.
     if hx + 29 <= inner.right() - 18 {
+        // A hop must not cover the title.
+        let edge = Rect { height: 1, ..r };
+        let title: Vec<_> = edge.positions().map(|p| ui.buf[p].clone()).collect();
         ui.medi(inner.right() - 18, inner.y, if n == 0 { Mood::Happy } else { Mood::Worried }, &[]);
+        edge.positions().zip(title).for_each(|(p, c)| ui.buf[p] = c);
     }
 }
 

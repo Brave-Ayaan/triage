@@ -151,6 +151,8 @@ fn open() -> io::Result<()> {
         app.splash = Some(app.now);
     }
     if first {
+        // The welcome window says how to scan. The offer to check waits for another day.
+        app.offered = win::now();
         app.open(Modal::Welcome);
     }
     // In a window, because the next message would replace a line within a moment.
