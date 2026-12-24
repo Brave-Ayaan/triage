@@ -484,7 +484,7 @@ pub fn new_batch(now: i64) -> String {
 }
 
 /// The time in a batch name, which is always `time-process-number`.
-fn batch_time(name: &str) -> Option<i64> {
+pub fn batch_time(name: &str) -> Option<i64> {
     let mut parts = name.split('-').map(|p| p.parse::<u32>().ok());
     let time = parts.next()??;
     (parts.next()?.is_some() && parts.next()?.is_some() && parts.next().is_none()).then_some(time as i64)

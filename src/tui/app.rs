@@ -538,6 +538,9 @@ impl App {
             Ok(()) => {
                 self.admin = true;
                 self.say("Administrator rights are on until you close Triage");
+                // Old cleaned files that only administrators can delete are due now.
+                let (paths, cfg) = (self.paths.clone(), self.cfg.clone());
+                self.spawn(move |_| ops::tidy(&paths, &cfg));
                 // Sizes that were locked can be read now. Never under the user's ticks.
                 if self.found.as_ref().is_some_and(|f| f.iter().any(|f| f.locked)) && !self.touched && self.modal.is_none() {
                     self.measure();
@@ -1111,7 +1114,7 @@ impl App {
         let Some(old) = self.history.benches.iter().rev().find(|x| x.time < b.time) else {
             return "Benchmark done · this is the first result, so there is nothing to compare yet".into();
         };
-        let c = bench::compare(old, b);
+        let c = crate::core::history::versus(&self.log, old, b);
         let mut s = format!("Benchmark done · overall {} vs {}", percent(c.overall), locale::day(old.time));
         if let Some(l) = c.largest() {
             s += &format!(" · {} {}", l.0.title().to_lowercase(), percent(l.3));

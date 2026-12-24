@@ -106,6 +106,12 @@ pub struct Bench {
     /// Which way the graphics part was measured. Results of different ways cannot be compared.
     #[serde(default)]
     pub gpu_way: u32,
+    /// When Windows started, to know which changes had taken effect.
+    #[serde(default)]
+    pub boot: i64,
+    /// Parts without a result, and why.
+    #[serde(default)]
+    pub skipped: Vec<(Part, String)>,
 }
 
 /// 1: long batches. 0: short ones, which mostly measured the waiting on fast cards.
@@ -118,6 +124,16 @@ impl Bench {
     /// 1000 is the reference PC. A geometric mean, so no part can dominate.
     pub fn score(&self) -> f64 {
         1000.0 * mean(self.parts.iter().map(|(p, v)| ratio(*p, p.reference(), *v)))
+    }
+    /// Whether the scores of two runs stand for the same work.
+    pub fn same_parts(&self, o: &Bench) -> bool {
+        self.gpu_way == o.gpu_way && self.parts.len() == o.parts.len() && self.parts.iter().all(|p| o.get(p.0).is_some())
+    }
+    /// "Not measured: disk read, disk write (the disk test needs more free space)"
+    pub fn missing(&self) -> Option<String> {
+        let why = &self.skipped.first()?.1;
+        let names: Vec<_> = self.skipped.iter().map(|s| s.0.title().to_string()).collect();
+        Some(format!("Not measured: {} ({why})", names.join(", ")))
     }
     /// "plugged in · Balanced · 46°C start"
     pub fn state(&self) -> String {
@@ -148,7 +164,9 @@ pub struct Comparison {
     pub differs: Vec<String>,
 }
 
-pub fn compare(before: &Bench, after: &Bench) -> Comparison {
+/// `power_meant`: the user changed the power plan or mode between the runs, so that difference is
+/// what is being measured.
+pub fn compare(before: &Bench, after: &Bench, power_meant: bool) -> Comparison {
     let rows: Vec<_> = Part::ALL
         .into_iter()
         .filter(|p| *p != Part::Gpu || before.gpu_way == after.gpu_way)
@@ -160,7 +178,7 @@ pub fn compare(before: &Bench, after: &Bench) -> Comparison {
     if before.on_ac != after.on_ac {
         differs.push("one run was on battery".to_string());
     }
-    if before.mode != after.mode || before.plan != after.plan {
+    if !power_meant && (before.mode != after.mode || before.plan != after.plan) {
         differs.push(format!("power mode {} vs {}", before.mode, after.mode));
     }
     if before.gpu_way != after.gpu_way {
@@ -291,7 +309,7 @@ impl DiskTest {
         std::fs::create_dir_all(&paths.data).map_err(err)?;
         let free = win::disks::space(&paths.data.display().to_string()).map_or(u64::MAX, |s| s.1);
         if free < size * 4 {
-            return Err("the disk test needs more free space".into());
+            return Err(format!("the disk test needs {} of free space", super::fmt::size(size * 4)));
         }
         // Windows deletes the file when it closes, even after a crash.
         let file = std::fs::OpenOptions::new()
@@ -367,9 +385,12 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
         plan: power.plan.clone(),
         temp_c: start_temperature(),
         gpu_way: GPU_WAY,
+        // SAFETY: no arguments.
+        boot: win::now() - (unsafe { windows::Win32::System::SystemInformation::GetTickCount64() } / 1000) as i64,
+        skipped: vec![],
     };
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
-    let mut disk = None;
+    let mut disk = Err(String::new());
     let mut chase = Vec::new();
     for (i, p) in Part::ALL.into_iter().enumerate() {
         each(p, i as f32 / Part::ALL.len() as f32);
@@ -378,9 +399,9 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
         }
         if p == Part::DiskSeqRead {
             chase = Vec::new();
-            disk = DiskTest::new(paths, size.file).ok();
+            disk = DiskTest::new(paths, size.file);
             // The file must exist before it can be read.
-            if let Some(d) = &mut disk {
+            if let Ok(d) = &mut disk {
                 d.sequential(true, ctl);
             }
         }
@@ -391,10 +412,10 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
                 Part::CpuMulti => Some(cpu(threads, size.round, ctl)),
                 Part::MemBandwidth => Some(bandwidth(threads.min(16), size.round, ctl)),
                 Part::MemLatency => Some(latency(&chase, size.round / 2, ctl)),
-                Part::DiskSeqRead => disk.as_mut().and_then(|d| d.sequential(false, ctl)),
-                Part::DiskSeqWrite => disk.as_mut().and_then(|d| d.sequential(true, ctl)),
-                Part::DiskRandRead => disk.as_mut().and_then(|d| d.random(false, size.round / 2, ctl)),
-                Part::DiskRandWrite => disk.as_mut().and_then(|d| d.random(true, size.round / 2, ctl)),
+                Part::DiskSeqRead => disk.as_mut().ok().and_then(|d| d.sequential(false, ctl)),
+                Part::DiskSeqWrite => disk.as_mut().ok().and_then(|d| d.sequential(true, ctl)),
+                Part::DiskRandRead => disk.as_mut().ok().and_then(|d| d.random(false, size.round / 2, ctl)),
+                Part::DiskRandWrite => disk.as_mut().ok().and_then(|d| d.random(true, size.round / 2, ctl)),
                 // Starting the GPU takes longer than a round, so it measures in one go.
                 Part::Gpu if n == 0 => win::gpubench::run(size.round * size.rounds, &|| ctl.cancelled()),
                 Part::Gpu => None,
@@ -408,7 +429,11 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
             }
             each(p, (i as f32 + (n + 1) as f32 / size.rounds as f32) / Part::ALL.len() as f32);
         }
-        b.parts.extend(best.map(|v| (p, v)));
+        match (best, &disk) {
+            (Some(v), _) => b.parts.push((p, v)),
+            (None, Err(e)) if p.group() == "disk" => b.skipped.push((p, e.clone())),
+            (None, _) => b.skipped.push((p, "it gave no result".into())),
+        }
     }
     Some(b)
 }
@@ -431,21 +456,26 @@ mod tests {
             mode: "Balanced".into(),
             temp_c: Some(46.0),
             gpu_way: GPU_WAY,
+            boot: 0,
+            skipped: vec![],
         }
     }
 
     #[test]
     fn compares_runs() {
-        let c = compare(&bench(71.0, 112.0, true), &bench(83.4, 98.0, true));
+        let c = compare(&bench(71.0, 112.0, true), &bench(83.4, 98.0, true), false);
         assert!((c.rows[1].3 - 0.1746).abs() < 0.001, "{:?}", c.rows);
         assert!(c.rows[2].3 > 0.14, "lower latency is better");
         assert_eq!(c.largest().unwrap().0, Part::MemBandwidth);
         assert!(c.overall > 0.1 && c.overall < 0.12);
         assert!(c.differs.is_empty());
-        assert_eq!(compare(&bench(1.0, 1.0, true), &bench(1.0, 1.0, false)).differs.len(), 1);
-        assert!(compare(&bench(71.0, 1.0, true), &bench(71.5, 1.0, true)).largest().is_none(), "noise");
+        assert_eq!(compare(&bench(1.0, 1.0, true), &bench(1.0, 1.0, false), false).differs.len(), 1);
+        let fast = Bench { mode: "Best performance".into(), ..bench(1.0, 1.0, true) };
+        assert_eq!(compare(&fast, &bench(1.0, 1.0, true), false).differs.len(), 1);
+        assert!(compare(&fast, &bench(1.0, 1.0, true), true).differs.is_empty(), "the mode is what was changed");
+        assert!(compare(&bench(71.0, 1.0, true), &bench(71.5, 1.0, true), false).largest().is_none(), "noise");
         let disk = |v| Bench { parts: vec![(Part::DiskSeqRead, v)], ..bench(1.0, 1.0, true) };
-        let c = compare(&disk(3000.0), &disk(2700.0));
+        let c = compare(&disk(3000.0), &disk(2700.0), false);
         assert!(c.largest().is_none() && c.overall == 0.0, "10% is normal for a drive");
     }
 
@@ -454,6 +484,12 @@ mod tests {
         let mut b = bench(1.0, 1.0, true);
         b.parts = Part::ALL.iter().map(|p| (*p, p.reference())).collect();
         assert!((b.score() - 1000.0).abs() < 1e-6);
+        // Without its slow drive a PC would look faster, so such a score is not compared.
+        let mut part = b.clone();
+        part.parts.retain(|p| p.0.group() != "disk");
+        part.skipped = vec![(Part::DiskSeqRead, "no space".into())];
+        assert!(b.same_parts(&b) && !b.same_parts(&part) && !part.same_parts(&b));
+        assert_eq!(part.missing().unwrap(), "Not measured: Disk read (no space)");
     }
 
     #[test]
@@ -463,7 +499,7 @@ mod tests {
         let size = Size { rounds: 1, round: Duration::from_millis(20), file: 16 << 20 };
         let b = run(&p, &size, Control::new(), &mut |_, _| ()).unwrap();
         // The GPU part may be missing on a build server without one.
-        assert!(b.parts.len() >= 8, "{b:?}");
+        assert!(b.parts.len() >= 8 && b.parts.len() + b.skipped.len() == 9, "{b:?}");
         assert_eq!(std::fs::read_dir(p.data).unwrap().count(), 0);
         let ctl = Control::new();
         ctl.cancel.store(true, std::sync::atomic::Ordering::Relaxed);

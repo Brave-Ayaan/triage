@@ -521,9 +521,12 @@
 <text x="150" y="435" fill="#E5E7EB" textLength="70">Cleaned</text>
 <text x="230" y="435" fill="#E5E7EB" textLength="90">Temporary</text>
 <text x="330" y="435" fill="#E5E7EB" textLength="50">files</text>
-<text x="730" y="435" fill="#8DBF9A" textLength="30">1.8</text>
-<text x="770" y="435" fill="#8DBF9A" textLength="20">GB</text>
-<text x="800" y="435" fill="#8DBF9A" textLength="50">freed</text>
+<text x="730" y="435" fill="#71717A" textLength="30">1.8</text>
+<text x="770" y="435" fill="#71717A" textLength="20">GB</text>
+<text x="800" y="435" fill="#71717A" textLength="20">in</text>
+<text x="830" y="435" fill="#71717A" textLength="30">the</text>
+<text x="870" y="435" fill="#71717A" textLength="40">undo</text>
+<text x="920" y="435" fill="#71717A" textLength="40">area</text>
 <text x="1180" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="455" fill="#71717A" textLength="30">Dec</text>

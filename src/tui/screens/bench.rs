@@ -1,9 +1,9 @@
 //! Before and after, the overall result, and the score over time.
 
 use super::{rows, split};
-use crate::core::bench::{Bench, Comparison, compare};
+use crate::core::bench::{Bench, Comparison};
 use crate::core::fmt::dec;
-use crate::core::history::{cause, percent};
+use crate::core::history::{cause, percent, versus};
 use crate::tui::app::{App, JobKind};
 use crate::tui::keys::Action;
 use crate::tui::pixel;
@@ -38,7 +38,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
             ],
         );
     };
-    let c = old.map(|o| compare(o, new));
+    let c = old.map(|o| versus(&app.log, o, new));
     if !wide {
         let (a, b) = rows(r, 4, 0);
         if busy {
@@ -115,7 +115,9 @@ fn parts(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Comp
     }
     let y = inner.bottom() - 1;
     let day = |t| locale::day(t);
-    if let Some(o) = old {
+    if let Some(m) = new.missing() {
+        ui.text_in(inner.x + 2, y, inner.width - 4, &m, fg(t.amber));
+    } else if let Some(o) = old {
         ui.text(inner.x + 2, y, "■", fg(t.faint));
         let e = ui.text(inner.x + 4, y, format!("before ({})", day(o.time)), fg(t.dim));
         ui.text(e + 3, y, "■", fg(t.soft));
@@ -145,7 +147,7 @@ fn headline(ui: &Ui, new: &Bench, c: Option<&Comparison>) -> (String, &'static s
 
 fn best(app: &App, new: &Bench) -> &'static str {
     let s = new.score();
-    match app.history.benches.iter().filter(|b| b.time != new.time).map(|b| b.score()).max_by(f64::total_cmp) {
+    match app.history.benches.iter().filter(|b| b.time != new.time && b.same_parts(new)).map(|b| b.score()).max_by(f64::total_cmp) {
         None => "first result on record",
         Some(m) if s > m => "overall · best result on record",
         _ => "overall",
@@ -171,7 +173,7 @@ fn result(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Com
     let largest = c.largest().map_or(("nothing beyond noise".to_string(), t.soft), |l| {
         (format!("{} {}", l.0.title().to_lowercase(), percent(l.3)), if l.3 > 0.0 { t.green } else { t.pink })
     });
-    let why = match (c.largest(), cause(&app.log, o.time, new.time)) {
+    let why = match (c.largest(), cause(&app.log, o, new)) {
         (None, _) => ("–".to_string(), t.dim),
         (_, Some((what, at))) => (format!("{what} · {}", locale::day(at)), t.bright),
         _ => ("nothing Triage changed".into(), t.soft),
@@ -216,7 +218,9 @@ fn short(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Comp
 
 fn scores(ui: &mut Ui, r: Rect) {
     let app = ui.app;
-    let v: Vec<(i64, f64)> = app.history.benches.iter().map(|b| (b.time, b.score())).collect();
+    let all = &app.history.benches;
+    // A run without the disk parts has a score that means something else.
+    let v: Vec<(i64, f64)> = all.iter().filter(|b| all.last().is_some_and(|l| l.same_parts(b))).map(|b| (b.time, b.score())).collect();
     let inner = ui.panel(r, "SCORE HISTORY", &v.last().map_or(String::new(), |l| format!("{:.0} points", l.1)));
     super::history::columns_chart(ui, Rect { x: inner.x + 2, width: inner.width - 4, ..inner }, &v, 0.6);
 }

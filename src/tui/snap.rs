@@ -143,6 +143,8 @@ fn bench(days: i64, k: f64) -> Bench {
         mode: "Balanced".into(),
         temp_c: Some(46.0),
         gpu_way: crate::core::bench::GPU_WAY,
+        boot: 0,
+        skipped: vec![],
     }
 }
 

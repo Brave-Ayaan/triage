@@ -128,14 +128,15 @@ fn open() -> io::Result<()> {
     app.depth = Depth::detect(var, ansi);
     // The classic console draws an empty box for characters its font does not have.
     app.basic = ["WT_SESSION", "TERM_PROGRAM", "TERM", "ALACRITTY_WINDOW_ID"].iter().all(|n| var(n).is_none());
-    if let Some(p) = problem {
-        app.say(p);
-    }
     if (first || app.cfg.look.splash) && !app.still() {
         app.splash = Some(app.now);
     }
     if first {
         app.open(Modal::Welcome);
+    }
+    // In a window, because the next message would replace a line within a moment.
+    if let Some(p) = problem {
+        app.open(Modal::Info("YOUR SETTINGS FILE".into(), vec![p]));
     }
     // The last scan already knows this PC. What changed since is read when a screen needs it.
     if app.facts.is_none() {
@@ -149,7 +150,10 @@ fn open() -> io::Result<()> {
     let input = tx;
     std::thread::spawn(move || while event::read().is_ok_and(|e| input.send(Msg::Input(e)).is_ok()) {});
     let (paths, cfg) = (app.paths.clone(), app.cfg.clone());
-    std::thread::spawn(move || ops::tidy(&paths, &cfg));
+    std::thread::spawn(move || {
+        ops::tidy(&paths, &cfg);
+        ops::sync_reminder(&cfg);
+    });
 
     let ms = || start.elapsed().as_millis() as u64 + 1;
     let mut clock = Clock::default();

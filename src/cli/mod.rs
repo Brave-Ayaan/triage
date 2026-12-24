@@ -461,13 +461,16 @@ impl Cli {
     fn print_bench(&self, b: &Bench) {
         let all: Vec<Bench> = crate::core::paths::read_lines(&self.paths.benches());
         let before = all.iter().rev().find(|x| x.time < b.time);
-        let c = before.map(|x| bench::compare(x, b));
+        let c = before.map(|x| crate::core::history::versus(&self.log(), x, b));
         out(&format!("Score {:.0} ({})", b.score(), b.state()));
         for (p, v) in &b.parts {
             let change = c.as_ref().and_then(|c| c.rows.iter().find(|r| r.0 == *p));
             let noise = if change.is_some_and(|r| r.3.abs() < p.noise()) { " (noise)" } else { "" };
             let change = change.map(|r| crate::core::history::percent(r.3)).unwrap_or_default();
             out(&format!("  {:<20} {:>9} {:<7} {change}{noise}", p.title(), p.text(*v), p.unit()));
+        }
+        if let Some(m) = b.missing() {
+            out(&m);
         }
         if let Some(c) = c {
             out(&format!("Overall {} compared with the last run.", crate::core::history::percent(c.overall)));

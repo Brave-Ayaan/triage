@@ -5,7 +5,6 @@ use super::settings::{Setting, Value};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::path::PathBuf;
-use std::sync::Mutex;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Record {
@@ -124,9 +123,8 @@ impl Log {
 
     /// Writes the record to disk before returning, so call this before making the change.
     pub fn add(&mut self, time: i64, fix: &str, kind: Kind) -> Result<u32, String> {
-        // Another thread may have written since this log was opened, and ids must stay unique.
-        static WRITING: Mutex<()> = Mutex::new(());
-        let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
+        // The app and a command can run side by side, and ids must stay unique.
+        let _one = self.lock()?;
         // Without the old records there is no safe new id, so nothing may change.
         self.read()?;
         let id = self.next;
@@ -137,6 +135,18 @@ impl Log {
         self.next = id + 1;
         self.settle(self.records.len() - 1);
         Ok(id)
+    }
+
+    /// Nobody else can add a record until the returned file is closed.
+    fn lock(&self) -> Result<std::fs::File, String> {
+        let file = self.file.with_extension("lock");
+        let open = || {
+            std::fs::create_dir_all(file.parent().unwrap_or(&file))?;
+            let f = std::fs::File::options().create(true).write(true).truncate(false).open(&file)?;
+            f.lock()?;
+            Ok(f)
+        };
+        open().map_err(|e: std::io::Error| format!("could not write {}: {e}", file.display()))
     }
 
     pub fn get(&self, id: u32) -> Option<&Record> {

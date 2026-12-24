@@ -35,11 +35,17 @@ fn main() {
 
     println!("cargo:rustc-check-cfg=cfg(personal)");
     println!("cargo:rerun-if-changed=personal");
-    let personal = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("personal/src/mod.rs");
+    let folder = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("personal");
+    let personal = folder.join("src/mod.rs");
     let mut module = String::new();
     // `release.sh` builds without it, so nothing personal ends up in a shared exe.
     println!("cargo:rerun-if-env-changed=TRIAGE_PUBLIC");
-    if personal.exists() && env::var_os("TRIAGE_PUBLIC").is_none() {
+    let public = env::var_os("TRIAGE_PUBLIC").is_some();
+    if folder.is_dir() && !personal.exists() && !public {
+        println!("cargo:warning=personal/ has no src/mod.rs, so nothing in it is built in, not even its protected folders");
+    }
+    if personal.exists() && !public {
+        assert!(folder.join("defaults.toml").is_file(), "personal/defaults.toml is missing. Create it; an empty file is fine");
         println!("cargo:rustc-cfg=personal");
         module = format!("#[path = {:?}] mod personal;", personal.display().to_string());
     }
@@ -48,5 +54,7 @@ fn main() {
     // Load DLLs named in the import table from System32 only (MSVC linker feature).
     if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
         println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
+    } else {
+        println!("cargo:warning=Only the MSVC toolchain can protect the exe from DLLs planted next to it. Keep this one out of Downloads");
     }
 }

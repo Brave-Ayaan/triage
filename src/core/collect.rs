@@ -181,6 +181,17 @@ fn approved_value(on: bool) -> Value {
     Value::Bin(b)
 }
 
+/// The services whose start Triage changed.
+fn switched() -> Vec<String> {
+    use super::changes::{Kind, Log};
+    let log = Log::open(super::paths::Paths::find().changes(), String::new());
+    let mine = log.active().into_iter().filter_map(|id| match &log.get(id)?.kind {
+        Kind::Setting { setting: Setting::Service { name }, .. } => Some(name.clone()),
+        _ => None,
+    });
+    mine.collect()
+}
+
 fn startup() -> Vec<StartupItem> {
     let mut out = Vec::new();
     let mut add = |name: &str, command: String, place: &str, hive: Hive, list: &str| {
@@ -242,7 +253,9 @@ fn startup() -> Vec<StartupItem> {
     }
     const AUTO: u32 = 2;
     const MANUAL: u32 = 3;
-    for s in win::services::list().into_iter().filter(|s| s.start == AUTO) {
+    // A service Triage switched off must stay in the list, or nobody finds the switch again.
+    let ours = switched();
+    for s in win::services::list().into_iter().filter(|s| s.start == AUTO || ours.contains(&s.name)) {
         let exe = exe_of(&s.exe);
         let publisher = win::procs::describe(&exe).1;
         if !third_party(&exe, &publisher) {
@@ -251,9 +264,9 @@ fn startup() -> Vec<StartupItem> {
         out.push(StartupItem {
             name: s.title,
             publisher,
-            place: "service".into(),
+            place: if s.start == AUTO { "service" } else { "service, starts only when needed" }.into(),
             command: exe,
-            on: true,
+            on: s.start == AUTO,
             cost: None,
             disk: 0,
             delay: None,

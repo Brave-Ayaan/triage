@@ -253,6 +253,9 @@ impl Check for Simple {
     }
 }
 
+/// A setting, and what to say when it is off.
+pub type Needs = (fn() -> Setting, &'static str);
+
 /// A Windows on/off setting that is a matter of taste: explained, and switchable both ways.
 pub struct Toggle {
     pub info: Info,
@@ -262,7 +265,7 @@ pub struct Toggle {
     /// What Windows does when the value is not set.
     pub default_on: bool,
     /// Another setting without which this one does nothing: skipped with this text when it is 0.
-    pub needs: Option<(fn() -> Setting, &'static str)>,
+    pub needs: Option<Needs>,
     /// Which state Triage has nothing to say about.
     pub quiet_when: bool,
     /// What switching it changes for the user.

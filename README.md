@@ -31,7 +31,8 @@ The exe is **not signed**, so SmartScreen may warn about it. Compare its checksu
 Get-FileHash .\triage-x86_64.exe -Algorithm SHA256
 ```
 
-Or build it from source with [Rust](https://rustup.rs): `cargo build --release`.
+Or build it from source with [Rust](https://rustup.rs): `cargo build --release`. Use the MSVC toolchain, the default on
+Windows: only it can stop the exe from loading a DLL that somebody planted next to it.
 
 An empty file named `portable` next to the exe keeps settings and data in that folder.
 

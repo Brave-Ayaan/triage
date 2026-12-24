@@ -360,6 +360,25 @@ pub fn set_reminder(on: bool) -> Result<(), String> {
     schtasks(&["/Create", "/TN", TASK, "/TR", &run, "/SC", "MONTHLY", "/D", "1", "/ST", "12:00", "/F"])
 }
 
+/// Makes the task match the settings file, which people also edit by hand. The task of another
+/// copy of Triage stays.
+pub fn sync_reminder(cfg: &Config) {
+    if cfg.broken {
+        return;
+    }
+    let o = std::process::Command::new(win::shell::system_exe("schtasks.exe"))
+        .args(["/Query", "/TN", TASK, "/XML"])
+        .creation_flags(NO_WINDOW)
+        .output();
+    let (Ok(o), Ok(exe)) = (o, std::env::current_exe()) else { return };
+    let task = String::from_utf8_lossy(&o.stdout).replace("&amp;", "&").to_lowercase();
+    let ours = o.status.success() && task.contains(&exe.display().to_string().to_lowercase());
+    // A copy that was moved has a task that starts nothing, so it is written again.
+    if ours != cfg.reminder.monthly {
+        let _ = set_reminder(cfg.reminder.monthly);
+    }
+}
+
 /// Removes every trace of Triage except the exe itself. Undo what you want back first.
 pub fn remove_everything(paths: &Paths, cfg: &Config, log: &mut Log) -> Result<(), String> {
     // Always: the settings may be damaged, or edited after the task was made.
@@ -392,6 +411,23 @@ pub fn leftovers(paths: &Paths) -> Vec<std::path::PathBuf> {
     cleaner::area(paths).roots().into_iter().filter(|r| *r != paths.undo()).collect()
 }
 
+/// Empties the expired batches only administrators can touch, if that needs no prompt.
+fn tidy_admin(cfg: &Config, log: &mut Log) {
+    let now = win::now();
+    let old = |b: &str| super::delete::batch_time(b).is_some_and(|t| now - t > cfg.cleaner.undo_days as i64 * 86_400);
+    let batches: Vec<_> = waiting(log).into_iter().filter(|w| w.1 && old(&w.0)).map(|w| w.0).collect();
+    if batches.is_empty() || !elevate::active() {
+        return;
+    }
+    let actions = batches.iter().map(|b| Action::Purge { batch: b.clone() }).collect();
+    let Ok(r) = elevate::run(cfg, actions, Control::new(), &mut |_| ()) else { return };
+    for (b, d) in batches.iter().zip(&r.done) {
+        if d.ok {
+            fix::note_purged(log, b, now);
+        }
+    }
+}
+
 /// Housekeeping: empties expired undo batches and deletes files a crash may have left. With a
 /// damaged settings file nobody knows how long the user wanted to keep them, so nothing goes.
 pub fn tidy(paths: &Paths, cfg: &Config) {
@@ -401,6 +437,7 @@ pub fn tidy(paths: &Paths, cfg: &Config) {
     let mut log = Log::open(paths.changes(), String::new());
     if log.problem.is_none() {
         fix::purge_expired(&cleaner::area(paths), &mut log, cfg.cleaner.undo_days, win::now());
+        tidy_admin(cfg, &mut log);
     }
     let day_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(86_400);
     for e in std::fs::read_dir(&paths.data).into_iter().flatten().flatten() {

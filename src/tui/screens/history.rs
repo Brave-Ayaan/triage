@@ -12,12 +12,14 @@ use ratatui::layout::Rect;
 pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     let app = ui.app;
     let s = &app.history.scans;
-    let health: Vec<_> = s.iter().map(|x| (x.time, x.health as f64)).collect();
+    // A quick scan finds less, so its health is only compared with other quick scans.
+    let quick = s.last().is_some_and(|l| l.quick);
+    let health: Vec<_> = s.iter().filter(|x| x.quick == quick).map(|x| (x.time, x.health as f64)).collect();
     let boot: Vec<_> = s.iter().filter_map(|x| Some((x.time, x.boot_s? as f64))).collect();
     let free: Vec<_> = s.iter().filter(|x| x.free > 0).map(|x| (x.time, x.free as f64)).collect();
     let (top, rest) = rows(r, if wide { (r.height / 2).clamp(15, 22) } else { 9 }, 0);
     let c = columns(top, 3, wide as u16);
-    chart(ui, c[0], wide, "HEALTH", &health, &|v| (dec(v, 0), String::new()), true);
+    chart(ui, c[0], wide, if quick { "HEALTH (QUICK)" } else { "HEALTH" }, &health, &|v| (dec(v, 0), String::new()), true);
     chart(ui, c[1], wide, "BOOT TIME", &boot, &|v| (dec(v, 1), "s".into()), false);
     let bytes = |v: f64| {
         let (n, u) = size_parts(v.max(0.0) as u64);

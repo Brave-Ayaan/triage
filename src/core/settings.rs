@@ -59,10 +59,18 @@ impl Setting {
     /// better result: a refresh rate does not make memory faster.
     pub fn affects_speed(&self) -> bool {
         match self {
-            Setting::PowerPlan | Setting::PowerMode | Setting::ModeOn { .. } => true,
+            _ if self.is_power() => true,
             Setting::Reg { path, .. } => path.contains("GraphicsDrivers") || path.contains(r"Control\Power"),
             _ => false,
         }
+    }
+    /// Whether this is the power plan or mode, which a benchmark notes down with its result.
+    pub fn is_power(&self) -> bool {
+        matches!(self, Setting::PowerPlan | Setting::PowerMode | Setting::ModeOn { .. })
+    }
+    /// Whether the new value does nothing until Windows restarts.
+    pub fn needs_restart(&self) -> bool {
+        matches!(self, Setting::Reg { path, name, .. } if path.contains("GraphicsDrivers") || name == "PnPCapabilities")
     }
     pub fn needs_admin(&self) -> bool {
         matches!(self, Setting::Reg { hive: Hive::Machine, .. } | Setting::Service { .. } | Setting::Task { .. } | Setting::Dns { .. })

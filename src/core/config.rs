@@ -165,11 +165,44 @@ fn merge(base: &mut Table, over: Table) {
     }
 }
 
+fn parse(layer: &str) -> Result<Table, String> {
+    let mut t = layer.parse::<Table>().map_err(|e| e.message().to_string())?;
+    // Version 0.1 had a switch where there is a choice now.
+    if let Some(Value::Table(look)) = t.get_mut("look")
+        && look.remove("rounded") == Some(Value::Boolean(true))
+    {
+        look.entry("borders").or_insert("rounded".into());
+    }
+    Ok(t)
+}
+
+/// What the user wrote that no part of Triage reads. A typing mistake in `protected` must not look
+/// like protection.
+fn unknown(user: &Table) -> Vec<String> {
+    let known = Table::try_from(Config::default()).unwrap_or_default();
+    let mut out = Vec::new();
+    for (k, v) in user {
+        match (known.get(k), v) {
+            // Names of keys are checked where they are used.
+            (Some(Value::Table(_)), Value::Table(_)) if k == "keys" => {}
+            (Some(Value::Table(d)), Value::Table(o)) => out.extend(o.keys().filter(|x| !d.contains_key(*x)).map(|x| format!("{k}.{x}"))),
+            _ => out.push(k.clone()),
+        }
+    }
+    let ids = |section: &str, key: &str| -> Vec<String> {
+        let list = user.get(section).and_then(|s| s.get(key)).and_then(Value::as_array);
+        list.into_iter().flatten().filter_map(|v| v.as_str().map(Into::into)).collect()
+    };
+    out.extend(ids("checks", "off").into_iter().filter(|i| !super::model::checks().iter().any(|c| c.info().id == i)));
+    out.extend(ids("cleaner", "rules_off").into_iter().filter(|i| crate::cleaner::rule(i).is_none()));
+    out
+}
+
 /// Builds the settings from the layers, lowest first. A layer that does not parse is an error.
 pub fn layered(layers: &[&str]) -> Result<Config, String> {
     let mut t = Table::new();
     for l in layers {
-        merge(&mut t, l.parse::<Table>().map_err(|e| e.message().to_string())?);
+        merge(&mut t, parse(l)?);
     }
     t.try_into().map_err(|e: toml::de::Error| e.message().to_string())
 }
@@ -183,15 +216,26 @@ const PERSONAL: &str = "";
 /// app: the other layers are used and the problem is returned to show the user.
 pub fn load(paths: &Paths) -> (Config, Option<String>) {
     let file = paths.config_file();
-    let (mut cfg, problem) = match read_text(&file).and_then(|user| layered(&[PERSONAL, &user])) {
-        Ok(c) => (c, None),
+    let built_in = layered(&[PERSONAL]);
+    let below = if built_in.is_ok() { PERSONAL } else { "" };
+    let (mut cfg, mut problem) = match read_text(&file).and_then(|user| Ok((layered(&[below, &user])?, unknown(&parse(&user)?)))) {
+        Ok((c, bad)) if bad.is_empty() => (c, None),
+        Ok((c, bad)) => {
+            let msg = format!("{} has names Triage does not know, so they do nothing: {}", file.display(), bad.join(", "));
+            (c, Some(msg))
+        }
         Err(e) => {
             let msg = format!("{} has a mistake, so cleaning and fixing are off until it is repaired: {e}", file.display());
-            let mut c = layered(&[PERSONAL]).unwrap_or_default();
+            let mut c = layered(&[below]).unwrap_or_default();
             c.broken = true;
             (c, Some(msg))
         }
     };
+    if let Err(e) = built_in {
+        cfg.broken = true;
+        problem =
+            Some(format!("This copy of Triage was built with a mistake in personal/defaults.toml, so cleaning and fixing are off: {e}"));
+    }
     for h in inventory::iter::<ConfigHook> {
         (h.0)(&mut cfg);
     }
@@ -319,6 +363,23 @@ mod tests {
         assert!(load(&p).0.broken);
         std::fs::remove_file(p.config_file()).unwrap();
         assert!(!load(&p).0.broken);
+    }
+
+    #[test]
+    fn the_personal_layer_is_valid() {
+        layered(&[PERSONAL]).unwrap();
+        assert_eq!(unknown(&parse(PERSONAL).unwrap()), Vec::<String>::new());
+    }
+
+    #[test]
+    fn names_nobody_reads_are_reported() {
+        let text = "undo_days = 3\n[clean]\na = 1\n[cleaner]\nprotect = ['x']\nrules_off = ['temp_files', 'nope']\n\
+                    [checks]\noff = ['power_mode', 'zip']\n[keys]\nscan = 'x'";
+        let mut bad = unknown(&parse(text).unwrap());
+        bad.sort();
+        assert_eq!(bad, ["clean", "cleaner.protect", "nope", "undo_days", "zip"]);
+        assert_eq!(unknown(&parse(TEMPLATE).unwrap()), Vec::<String>::new());
+        assert_eq!(layered(&["[look]\nrounded = true"]).unwrap().look.borders, "rounded");
     }
 
     #[test]

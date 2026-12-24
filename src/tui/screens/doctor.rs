@@ -246,6 +246,9 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     top.sort_by_key(|f| std::cmp::Reverse(f.severity));
     let clicks = top.iter().filter(|f| matches!(f.fix, Fix::OneClick { .. })).count();
     let how = match (n, clicks) {
+        (0, _) if s.quick => {
+            format!("Nothing found. A full scan ({}) also watches the PC for a while.", app.keys.label(Action::Scan))
+        }
         (0, _) => "Nothing slows this PC down. Nice.".to_string(),
         (_, 0) => "All guided: Triage shows you how, you make the change.".into(),
         (n, c) if n == c => format!("All can be fixed with one click: press {}.", app.keys.label(Action::Fix)),
@@ -282,7 +285,7 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     ui.text(hx + 25, inner.y + 2, health.to_string(), bold(t.bright));
     if app.details {
         ui.text(hx, inner.y + 3, formula, fg(t.dim));
-    } else if let Some(old) = crate::core::history::last_week(&app.history.scans, s.snapshot.taken) {
+    } else if let Some(old) = crate::core::history::last_week(&app.history.scans, s.snapshot.taken, s.quick) {
         let d = health as i32 - old.health as i32;
         let x = ui.text(hx, inner.y + 3, format!("last week {}", old.health), fg(t.dim));
         let (m, c) = match d {
