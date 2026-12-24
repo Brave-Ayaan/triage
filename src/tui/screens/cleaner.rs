@@ -1,4 +1,4 @@
-//! What can go, what is ticked, and what fills the drive.
+//! What can go, what is ticked, and what the selected line is.
 
 use super::{rows, split};
 use crate::cleaner::{Found, Method};
@@ -8,7 +8,7 @@ use crate::tui::app::{CLEAN, CleanRow, JobKind, Tick, sentence};
 use crate::tui::fx::Smooth;
 use crate::tui::keys::Action;
 use crate::tui::pixel::{self, Mood};
-use crate::tui::ui::{Hit, Ui, bold, fg, window};
+use crate::tui::ui::{Hit, Ui, bold, fg, window, wrap};
 use crate::win::locale::decimal;
 use ratatui::layout::Rect;
 
@@ -25,7 +25,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     let (left, right) = split(r, r.width * 3 / 5);
     tree(ui, left, true);
     let (top, bottom) = rows(right, right.height - 14, 0);
-    super::disk::overview(ui, top);
+    about(ui, top);
     panel(ui, bottom, true);
 }
 
@@ -44,7 +44,7 @@ fn tree(ui: &mut Ui, r: Rect, wide: bool) {
     let body = Rect { y: inner.y + wide as u16, height: inner.height - foot - wide as u16, ..inner };
     let Some(found) = &app.found else {
         if !app.measuring && app.tx.is_some() {
-            return ui.empty(body, &pixel::SSD, &["Measuring was stopped", "Press 3 to start again"]);
+            return ui.empty(body, &pixel::SSD, &["Measuring was stopped", "Press 4 to start again"]);
         }
         ui.empty(body, &pixel::SSD, &["Measuring what can go", "Reading only. Nothing is deleted. Esc stops it"]);
         if body.height > 8 {
@@ -146,6 +146,67 @@ fn tree(ui: &mut Ui, r: Rect, wide: bool) {
     };
     ui.text_in(x, y + 2, w, &undo, fg(t.dim));
     ui.text_in(x, y + 3, w, "check-first items are never ticked for you", fg(t.dim));
+}
+
+/// What the selected line is, what happens when it goes, and what takes the most space in it.
+fn about(ui: &mut Ui, r: Rect) {
+    let (app, t) = (ui.app, ui.t());
+    let row = app.clean_rows().get(app.sel[CLEAN]).copied();
+    let (Some(found), Some(row)) = (&app.found, row) else {
+        let inner = ui.panel(r, "ABOUT THIS LINE", "");
+        return ui.empty(inner, &pixel::SSD, &["Pick a line on the left", "and read here what it is"]);
+    };
+    let mut lines = Vec::new();
+    // Name, size, and whether it is the selected one.
+    let mut parts: Vec<(&str, u64, bool)>;
+    let (name, bytes, color) = match row {
+        CleanRow::Category(c) => {
+            let kinds: Vec<_> = found.iter().filter(|f| f.info().category == c).collect();
+            let sum = |safe| kinds.iter().filter(|f| f.info().safe == safe).map(|f| f.bytes()).sum::<u64>();
+            lines.push((format!("{} comes back by itself when needed", size(sum(true))), t.green));
+            lines.push((format!("{} to look at first", size(sum(false))), t.amber));
+            parts = kinds.iter().map(|f| (f.info().name, f.bytes(), false)).collect();
+            (c.title(), sum(true) + sum(false), t.accent)
+        }
+        CleanRow::Rule(k) | CleanRow::Item(k, _) => {
+            let (f, info) = (&found[k], found[k].info());
+            lines.push((info.explain.to_string(), t.text));
+            lines.push((info.effect.to_string(), t.soft));
+            lines.push(match info.method {
+                Method::Move => (format!("Can be undone for {} days", app.cfg.cleaner.undo_days), t.green),
+                _ => ("Cannot be undone".to_string(), t.amber),
+            });
+            let on = |i| matches!(row, CleanRow::Item(_, n) if n == i);
+            parts = f.items.iter().enumerate().map(|(i, x)| (x.label.as_str(), x.bytes, on(i))).collect();
+            (info.name, f.bytes(), if info.safe { t.green } else { t.amber })
+        }
+    };
+    let inner = ui.panel(r, "ABOUT THIS LINE", &size(bytes));
+    let (x, w, end) = (inner.x + 2, inner.width.saturating_sub(4), inner.bottom());
+    ui.text_in(x, inner.y + 1, w, name, bold(t.bright));
+    let mut y = inner.y + 2;
+    for (s, c) in &lines {
+        for l in wrap(s, w) {
+            if y < end {
+                ui.text(x, y, l, fg(*c));
+            }
+            y += 1;
+        }
+    }
+    y += 1;
+    if y + 1 >= end || parts.is_empty() {
+        return;
+    }
+    ui.text(x, y, "BIGGEST", bold(t.dim));
+    parts.sort_by_key(|p| std::cmp::Reverse(p.1));
+    let most = parts[0].1.max(1) as f32;
+    let (label, bar) = (w / 2, (w - w / 2).saturating_sub(11));
+    for (name, bytes, on) in parts.into_iter().take((end - y - 1) as usize) {
+        y += 1;
+        ui.text_in(x, y, label, name, if on { bold(t.bright) } else { fg(t.soft) });
+        ui.bar(x + label + 1, y, bar, bytes as f32 / most, color);
+        ui.right(x + w, y, size(bytes), fg(t.text));
+    }
 }
 
 fn panel(ui: &mut Ui, r: Rect, wide: bool) {

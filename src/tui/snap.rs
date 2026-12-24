@@ -423,6 +423,7 @@ fn press(a: &mut App, keys: &str) {
             '\n' => KeyCode::Enter,
             '\x1b' => KeyCode::Esc,
             '↓' => KeyCode::Down,
+            '↑' => KeyCode::Up,
             '→' => KeyCode::Right,
             '⇥' => KeyCode::Tab,
             c => KeyCode::Char(c),
@@ -691,6 +692,14 @@ fn cleaner_screen() {
     press(&mut a, "4↓↓↓↓↓↓");
     settle(&mut a);
     check("cleaner", &a);
+    // The panel beside the list explains the selected line, and Triage does not read the drive for it.
+    press(&mut a, "↓");
+    let b = text(&draw(&a, (120, 36)));
+    assert!(b.contains("Copies of web pages") && b.contains("Can be undone for 7 days") && b.contains("BIGGEST"), "{b}");
+    press(&mut a, "↑↑↑↑↑");
+    let b = text(&draw(&a, (120, 36)));
+    assert!(b.contains("Cannot be undone") && a.mapping.is_none(), "{b}");
+    press(&mut a, "↓↓↓↓");
     start(&mut a, JobKind::Clean, 0.43, "Rust target\\");
     let done = |l: &str, b| Outcome { label: l.into(), ok: true, message: String::new(), bytes: b };
     a.job.as_mut().unwrap().done = vec![done("Temporary files", 1800 * MB), done("Crash dumps", 500 * MB)];
@@ -708,7 +717,7 @@ fn cleaner_screen() {
 
 #[test]
 fn startup_hardware_bench_history_settings() {
-    for (name, key) in [("disk", "4"), ("startup", "5"), ("hardware", "6"), ("benchmark", "7"), ("history", "8"), ("settings", "9")] {
+    for (name, key) in [("disk", "0"), ("startup", "5"), ("hardware", "6"), ("benchmark", "7"), ("history", "8"), ("settings", "9")] {
         let t = TempDir::new();
         let mut a = app(&t);
         // Without this the settings screen shows the path of the temporary folder.

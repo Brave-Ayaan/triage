@@ -1,17 +1,17 @@
   2 TO FIX  ▸ Apps: 3 kinds of files                                                              EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY    3 DOCTOR   ▌4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ C:  ·  1 TB  ·  287 GB FREE ───────────────┐
- │                                                                    │ │█Games█████████▐░Free░░░░░░░░███████▐█Hidden▐│
- │ ▾ [■] WINDOWS                                              6.2 GB  │ │█362 GB████████▐░287 GB░░░░░░███████▐███████▐│
- │      [■] Temp files                          safe          1.8 GB  │ │███████████████▐░░░░░░░░░░░░░███████▐███████▐│
- │      [■] Delivery Optimization files         safe          1.2 GB  │ │███████████████▐░░░░░░░░░░░░░▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
- │      [■] Thumbnail and icon caches           safe          600 MB  │ │███████████████▐░░░░░░░░░░░░░██████▐████▐███▐│
- │      [■] Crash dumps                         safe          500 MB  │ │███████████████▐░░░░░░░░░░░░░██████▐████▐███▐│
- │      [ ] Old Windows Update files            check         2.2 GB  │ │███████████████▐░░░░░░░░░░░░░▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
- │▌▾ [■] APPS                                                 3.3 GB  │ │███████████████▐░░░░░░░░░░░░░██████▐███▐██▐██│
- │      [■] Browser caches                      safe          2.1 GB  │ │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄░░░░░░░░░░░░░██████▐███▐██▐██│
- │      [■] Chat app caches                     safe          900 MB  │ │ ■ Development  ■ Photos & video  ■ Windows  │
+ ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ ABOUT THIS LINE ─────────────────── 3.3 GB ┐
+ │                                                                    │ │                                             │
+ │ ▾ [■] WINDOWS                                              6.2 GB  │ │  APPS                                       │
+ │      [■] Temp files                          safe          1.8 GB  │ │  2.9 GB comes back by itself when needed    │
+ │      [■] Delivery Optimization files         safe          1.2 GB  │ │  400 MB to look at first                    │
+ │      [■] Thumbnail and icon caches           safe          600 MB  │ │                                             │
+ │      [■] Crash dumps                         safe          500 MB  │ │  BIGGEST                                    │
+ │      [ ] Old Windows Update files            check         2.2 GB  │ │  Browser caches       ██████████    2.1 GB  │
+ │▌▾ [■] APPS                                                 3.3 GB  │ │  Chat app caches      ████▎         900 MB  │
+ │      [■] Browser caches                      safe          2.1 GB  │ │  Steam shader cache   █▉            400 MB  │
+ │      [■] Chat app caches                     safe          900 MB  │ │                                             │
  │      [ ] Steam shader cache                  check         400 MB  │ └─────────────────────────────────────────────┘
  │ ▾ [■] DEVELOPER                                           27.7 GB  │ ┌─ HOW IT WORKS ──────────────────────────────┐
  │      [■] node_modules · 3 items              safe          6.2 GB  │ │                                             │

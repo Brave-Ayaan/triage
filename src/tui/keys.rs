@@ -68,7 +68,7 @@ pub const FIXED: [(&str, &str); 11] = [
     ("arrows, h j k l", "move (on the Dashboard and X-RAY, k ends an app)"),
     ("page up/down", "move a page, or scroll a long text"),
     ("home, end", "first or last line"),
-    ("tab", "next part, area, drive or view (tabs 2 to 4, and 0)"),
+    ("tab", "next part, area or view (tabs 2, 3 and 0)"),
     ("enter", "open"),
     ("esc", "back, or cancel"),
     ("space", "tick, switch or pause"),

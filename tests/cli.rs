@@ -137,16 +137,13 @@ fn clean_and_undo() {
 }
 
 #[test]
-fn uninstall_leaves_nothing() {
+fn uninstall_needs_confirmation() {
     let h = Home::new("uninstall");
     let config = h.0.join(r".config\triage\config.toml");
     write(&config, "[look]\ntheme = \"light\"\n");
-    write(&h.data().join("scans.jsonl"), "");
-    let other = h.file(r".config\other\keep.txt");
     assert_eq!(code(&h.run(&["uninstall"])), 4);
+    // Never with --yes: the reminder and the administrators' folder are the real ones even here.
     assert!(config.exists());
-    assert_eq!(code(&h.run(&["uninstall", "--yes"])), 0);
-    assert!(!config.exists() && !h.data().exists() && other.exists());
 }
 
 #[test]

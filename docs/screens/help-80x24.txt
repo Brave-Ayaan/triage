@@ -7,7 +7,7 @@
 │ ▆▄│    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓█ │
 │ 4.│    page up/down      Move a page, or scroll a long text              │▓  │
 └───│    home, end         First or last line                              │▓──┘
- COR│    tab               Next part, area, drive or view (tabs 2 to 4…    │▓ h
+ COR│    tab               Next part, area or view (tabs 2, 3 and 0)       │▓ h
 ┌─ A│    enter             Open                                            │▓M ┐
 │  A│    esc               Back, or cancel                                 │▓  │
 │▶ B│    space             Tick, switch or pause                           │▓  │

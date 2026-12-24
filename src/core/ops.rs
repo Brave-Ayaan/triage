@@ -414,6 +414,12 @@ pub fn remove_everything(paths: &Paths, cfg: &Config, log: &mut Log) -> Result<(
             None => return Err(r.lost.unwrap_or("the elevated step did not run".into())),
         }
     }
+    remove_files(paths, log)
+}
+
+/// The part of it in the user's own folders. The reminder and the administrators' folder belong to
+/// the whole PC, so tests may only run this.
+fn remove_files(paths: &Paths, log: &Log) -> Result<(), String> {
     let area = cleaner::area(paths);
     for (batch, elevated, _) in waiting(log) {
         if !elevated {
@@ -480,6 +486,17 @@ mod tests {
         let t = TempDir::new();
         let p = Paths { config: t.path().join("config"), data: t.path().join("data") };
         (t, p, Config::default())
+    }
+
+    #[test]
+    fn removing_triage_leaves_nothing_of_its_own() {
+        let (t, p, _) = setup();
+        for f in [r"config\config.toml", r"data\scans.jsonl", r"other\keep.txt"] {
+            std::fs::create_dir_all(t.path().join(f).parent().unwrap()).unwrap();
+            std::fs::write(t.path().join(f), "").unwrap();
+        }
+        remove_files(&p, &Log::open(p.changes(), String::new())).unwrap();
+        assert!(!p.config.exists() && !p.data.exists() && t.path().join(r"other\keep.txt").exists());
     }
 
     /// Clean and change, then undo the whole session: everything is exactly as before.

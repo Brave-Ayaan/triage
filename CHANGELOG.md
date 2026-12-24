@@ -20,3 +20,6 @@ Express links, stuck clocks, full graphics memory, driver crashes and overlays.
 Smoother and livelier pictures: graphs flow to each new reading, the highlight slides between rows, a light sweeps over a
 new tab, X-RAY moves 30 times a second with glowing trails and a fan that really turns, bars shine while something runs,
 and the score counts up after a scan. *Reduce motion* in Settings switches all of it off.
+
+The Clean screen explains the selected line: what it is, what happens when it goes, whether that can be undone, and what
+takes the most space in it. The map of the drive is only on the Disk screen now (`0`).

@@ -1,24 +1,24 @@
-  2 TO FIX  ▸ Windows: 5 kinds of files
-  1 DASH  2 XRAY  3 DOC ▌4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
-┌─ WHAT CAN GO ──────────────────────────────────────── sizes measured 2:14 PM ┐
-│▌▾ [■] WINDOWS                                                        6.2 GB  │
-│      [■] Temp files                                         safe     1.8 GB  │
-│      [■] Delivery Optimization files                        safe     1.2 GB  │
-│      [■] Thumbnail and icon caches                          safe     600 MB  │
-│      [■] Crash dumps                                        safe     500 MB  │
-│      [ ] Old Windows Update files                           check    2.2 GB  │
-│ ▾ [■] APPS                                                           3.3 GB  │
-│      [■] Browser caches                                     safe     2.1 GB  │
-│      [■] Chat app caches                                    safe     900 MB  │
-│      [ ] Steam shader cache                                 check    400 MB  │
-│ ▾ [■] DEVELOPER                                                     27.7 GB  │
-│      [■] node_modules · 3 items                             safe     6.2 GB  │
-│      [■] Rust target\ · 3 items                             safe    17.8 GB  │
-│      [■] cargo registry cache                               safe     2.6 GB  │
-│      [ ] Python virtual environments                        check    1.1 GB  │
-│ ▾ [ ] DOWNLOADS                                                      3.1 GB  │
-│      [ ] Old installers                                     check    2.0 GB  │
-│                                                                    ↓ 1 more  │
-│ TICKED 33.6 GB of 40.4 GB · undo for 7 days                                  │
+  2 TO FIX  ▸ Games: Steam, Epic, Xbox and other game folders
+  1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET ▌0 DISK
+┌─ DRIVE C:  1 of 1 ──────────────────────── added up today · a reads it again ┐
+│ 713 GB used of 1 TB · 287 GB free · 71% full                                 │
+│ ██████████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░ │
 └──────────────────────────────────────────────────────────────────────────────┘
-  c  clean ticked   space  tick   a  all safe   n  none   U  undo   ?  help
+┌─ WHAT IT IS USED FOR ────────────────────────────────────────────────────────┐
+│▌ ■ Games                                       ████████████     362 GB   51%›│
+│  ■ Development                                 ██▌             74.0 GB   10% │
+│  ■ Hidden by Windows                           ██▎             69.0 GB   10% │
+│  ■ Photos & video                              █▉              58.0 GB    8% │
+│  ■ Windows                                     █▏              34.0 GB    5% │
+│  ■ Other apps                                  █▏              33.0 GB    5% │
+│  ■ Documents                                   █               31.0 GB    4% │
+│  ■ Downloads                                   ▊               22.0 GB    3% │
+│  ■ Productivity                                ▋               17.0 GB    2% │
+│  ■ Browsers                                    ▎                9.0 GB    1% │
+│  ■ Chat apps                                   ▏                4.0 GB    1% │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│  enter shows the folders behind a kind                                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+  enter  open   esc  back   tab  folders   a  read again   /  filter   ?  help

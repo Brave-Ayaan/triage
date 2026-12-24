@@ -7,7 +7,7 @@
  │ █▄▄   █ %    22 thr ││    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓│ ▄█▄  ▄  ▄█▄ MB/s   │
  │                     ││    page up/down      Move a page, or scroll a long text              │▓│      ▃█     ▃█     │
  │  ▁          ▁       ││    home, end         First or last line                              │▓│     ▅██    ▅██     │
- │ ▆█    ▂    ▆█    ▂  ││    tab               Next part, area, drive or view (tabs 2 to 4…    │▓│   ▃████  ▃████  ▃█ │
+ │ ▆█    ▂    ▆█    ▂  ││    tab               Next part, area or view (tabs 2, 3 and 0)       │▓│   ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ ││    enter             Open                                            │▓│ ▁▅█████▁▅█████▁▅██ │
  │ Example Core 9 185X ││    esc               Back, or cancel                                 │▓│  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────┘│    space             Tick, switch or pause                           │▓└────────────────────┘

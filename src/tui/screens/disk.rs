@@ -1,7 +1,7 @@
 //! What fills a drive: kinds of files, the folders behind them, and a map of both.
 
 use super::{rows, split};
-use crate::core::diskmap::{Kind, Map};
+use crate::core::diskmap::Kind;
 use crate::core::fmt::{ago, dec, size, whole};
 use crate::tui::app::{DISK, DiskRow, Place};
 use crate::tui::fx::mix;
@@ -181,32 +181,6 @@ fn table(ui: &mut Ui, r: Rect, list: &[DiskRow], wide: bool) {
         Place::Folder(_) => "enter opens · esc goes up".into(),
     };
     ui.text_in(inner.x + 2, y, inner.width.saturating_sub(14), &hint, fg(t.dim));
-}
-
-/// The kinds of files on a drive as a map, for the Cleaner.
-pub fn overview(ui: &mut Ui, r: Rect) {
-    let app = ui.app;
-    let Some(letter) = app.drive_letter() else {
-        let inner = ui.panel(r, "DRIVES", "");
-        return ui.empty(inner, &pixel::SSD, &["Reading the drives"]);
-    };
-    let more = if app.drives().len() > 1 { "tab next drive" } else { "4 shows more" };
-    let Some(m) = app.map() else {
-        let inner = ui.panel(r, &format!("{letter}:"), more);
-        let so_far = app.mapping.as_ref().map_or(0, |m| m.1.iter().sum());
-        ui.empty(inner, &pixel::SSD, &["Adding up every folder", &format!("{} so far", size(so_far))]);
-        return;
-    };
-    let inner = ui.panel(r, &format!("{letter}:  ·  {}  ·  {} FREE", whole(m.total), size(m.free)), more);
-    treemap(ui, inner, kinds(m));
-}
-
-fn kinds(m: &Map) -> Vec<Part<'static>> {
-    let part = |bytes, name, kind, free| Part { bytes, name, kind, free, on: false, hit: None };
-    let mut v: Vec<Part> = Kind::ALL.into_iter().map(|k| part(m.root.by[k as usize], k.title(), Some(k), false)).collect();
-    v.push(part(m.unknown(), "Hidden", None, false));
-    v.push(part(m.free, "Free", None, true));
-    v
 }
 
 struct Part<'a> {

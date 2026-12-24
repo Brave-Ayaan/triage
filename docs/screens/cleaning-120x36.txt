@@ -1,23 +1,23 @@
   CLEANING 43%    ▸ Moving Rust target\ to the undo area                                          EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY    3 DOCTOR   ▌4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ C:  ·  1 TB  ·  287 GB FREE ───────────────┐
- │                                                                    │ │█Games█████████▐░Free░░░░░░░░░░░░░░░░░░░░░░░░│
- │ ▾ [■] WINDOWS                                              6.2 GB  │ │█362 GB████████▐░287 GB░░░░░░░░░░░░░░░░░░░░░░│
- │      [■] Temp files                          safe          1.8 GB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
- │      [■] Delivery Optimization files         safe          1.2 GB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
- │      [■] Thumbnail and icon caches           safe          600 MB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
- │      [■] Crash dumps                         safe          500 MB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
- │      [ ] Old Windows Update files            check         2.2 GB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
- │▌▾ [■] APPS                                                 3.3 GB  │ │███████████████▐█Developme…▐███████▐████████▐│
- │      [■] Browser caches                      safe          2.1 GB  │ │███████████████▐█74.0 GB███▐███████▐████████▐│
- │      [■] Chat app caches                     safe          900 MB  │ │███████████████▐███████████▐███████▐████▐███▐│
- │      [ ] Steam shader cache                  check         400 MB  │ │███████████████▐▄▄▄▄▄▄▄▄▄▄▄▄███████▐████▐███▐│
- │ ▾ [■] DEVELOPER                                           27.7 GB  │ │███████████████▐█Hidden████▐▄▄▄▄▄▄▄▄████▐███▐│
- │      [■] node_modules · 3 items              safe          6.2 GB  │ │███████████████▐█69.0 GB███▐███████▐▄▄▄▄▄▄▄▄▄│
- │      [■] Rust target\ · 3 items              safe         17.8 GB  │ │███████████████▐███████████▐███████▐█████▐██▐│
- │      [■] cargo registry cache                safe          2.6 GB  │ │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█████▐██▐│
- │      [ ] Python virtual environments         check         1.1 GB  │ │ ■ Photos & video  ■ Windows  ■ Other apps   │
+ ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ ABOUT THIS LINE ─────────────────── 3.3 GB ┐
+ │                                                                    │ │                                             │
+ │ ▾ [■] WINDOWS                                              6.2 GB  │ │  APPS                                       │
+ │      [■] Temp files                          safe          1.8 GB  │ │  2.9 GB comes back by itself when needed    │
+ │      [■] Delivery Optimization files         safe          1.2 GB  │ │  400 MB to look at first                    │
+ │      [■] Thumbnail and icon caches           safe          600 MB  │ │                                             │
+ │      [■] Crash dumps                         safe          500 MB  │ │  BIGGEST                                    │
+ │      [ ] Old Windows Update files            check         2.2 GB  │ │  Browser caches       ██████████    2.1 GB  │
+ │▌▾ [■] APPS                                                 3.3 GB  │ │  Chat app caches      ████▎         900 MB  │
+ │      [■] Browser caches                      safe          2.1 GB  │ │  Steam shader cache   █▉            400 MB  │
+ │      [■] Chat app caches                     safe          900 MB  │ │                                             │
+ │      [ ] Steam shader cache                  check         400 MB  │ │                                             │
+ │ ▾ [■] DEVELOPER                                           27.7 GB  │ │                                             │
+ │      [■] node_modules · 3 items              safe          6.2 GB  │ │                                             │
+ │      [■] Rust target\ · 3 items              safe         17.8 GB  │ │                                             │
+ │      [■] cargo registry cache                safe          2.6 GB  │ │                                             │
+ │      [ ] Python virtual environments         check         1.1 GB  │ │                                             │
  │ ▾ [ ] DOWNLOADS                                            3.1 GB  │ └─────────────────────────────────────────────┘
  │      [ ] Old installers                      check         2.0 GB  │ ┌─ CLEANING ──────────────── c again to pause ┐
  │      [ ] Old archives                        check         1.2 GB  │ │                                             │

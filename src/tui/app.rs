@@ -998,7 +998,7 @@ impl App {
         let at = self.startup_items().get(self.sel[STARTUP]).map(|x| x.setting.clone());
         self.facts = Some(f);
         (self.fresh, self.stale) = (true, false);
-        if self.tab == CLEAN || self.tab == DISK {
+        if self.tab == DISK {
             self.map_drive(false);
         }
         let new = self.startup_items().iter().position(|x| Some(&x.setting) == at.as_ref());
@@ -1087,7 +1087,7 @@ impl App {
                     self.place = Place::Kinds;
                 }
                 // The user may have switched to another drive meanwhile.
-                if matches!(self.tab, CLEAN | DISK) {
+                if self.tab == DISK {
                     self.map_drive(false);
                 }
             }
@@ -1805,7 +1805,7 @@ impl App {
         if tab == CLEAN && self.found.is_none() {
             self.measure();
         }
-        if matches!(tab, CLEAN | DISK) {
+        if tab == DISK {
             self.map_drive(false);
         }
     }
@@ -1949,7 +1949,6 @@ impl App {
                 self.tab_at = self.now;
             }
             (DOCTOR, None) => self.move_by(d),
-            (CLEAN, _) => self.next_drive(d),
             (DISK, _) => {
                 let to = if self.place == Place::Kinds { Place::Folder(vec![]) } else { Place::Kinds };
                 self.disk_go(to);
@@ -2102,7 +2101,7 @@ impl App {
         } else if self.measuring && self.tab == CLEAN {
             self.measure_ctl.1.cancel.store(true, Relaxed);
             self.say("Stopped measuring");
-        } else if self.mapping.is_some() && matches!(self.tab, CLEAN | DISK) {
+        } else if self.mapping.is_some() && self.tab == DISK {
             self.map_ctl.cancel.store(true, Relaxed);
             self.say("Stopped adding up the drive");
         }

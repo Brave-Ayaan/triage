@@ -466,14 +466,14 @@
 <text x="290" y="195" fill="#0E0E10" textLength="30" font-weight="bold">tab</text>
 <text x="470" y="195" fill="#E5E7EB" textLength="40">Next</text>
 <text x="520" y="195" fill="#E5E7EB" textLength="50">part,</text>
-<text x="580" y="195" fill="#E5E7EB" textLength="50">area,</text>
-<text x="640" y="195" fill="#E5E7EB" textLength="50">drive</text>
-<text x="700" y="195" fill="#E5E7EB" textLength="20">or</text>
-<text x="730" y="195" fill="#E5E7EB" textLength="40">view</text>
-<text x="780" y="195" fill="#E5E7EB" textLength="50">(tabs</text>
-<text x="840" y="195" fill="#E5E7EB" textLength="10">2</text>
-<text x="860" y="195" fill="#E5E7EB" textLength="20">to</text>
-<text x="890" y="195" fill="#E5E7EB" textLength="20">4…</text>
+<text x="580" y="195" fill="#E5E7EB" textLength="40">area</text>
+<text x="630" y="195" fill="#E5E7EB" textLength="20">or</text>
+<text x="660" y="195" fill="#E5E7EB" textLength="40">view</text>
+<text x="710" y="195" fill="#E5E7EB" textLength="50">(tabs</text>
+<text x="770" y="195" fill="#E5E7EB" textLength="20">2,</text>
+<text x="800" y="195" fill="#E5E7EB" textLength="10">3</text>
+<text x="820" y="195" fill="#E5E7EB" textLength="30">and</text>
+<text x="860" y="195" fill="#E5E7EB" textLength="20">0)</text>
 <text x="950" y="195" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="195" fill="#3F3F46" textLength="10">│</text>
 <text x="1010" y="195" fill="#424750" textLength="10">▃</text>
