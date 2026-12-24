@@ -1,6 +1,7 @@
 //! What can go, what is ticked, and what fills the drive.
 
 use super::{rows, split};
+use crate::cleaner::{Found, Method};
 use crate::core::fmt::{ago, size, split as size_parts};
 use crate::core::ops;
 use crate::tui::app::{CLEAN, CleanRow, JobKind, Tick, sentence};
@@ -42,7 +43,10 @@ fn tree(ui: &mut Ui, r: Rect, wide: bool) {
     let foot = if wide { 5 } else { 2 };
     let body = Rect { y: inner.y + wide as u16, height: inner.height - foot - wide as u16, ..inner };
     let Some(found) = &app.found else {
-        ui.empty(body, &pixel::SSD, &["Measuring what can go", "Reading only. Nothing is deleted"]);
+        if !app.measuring && app.tx.is_some() {
+            return ui.empty(body, &pixel::SSD, &["Measuring was stopped", "Press 3 to start again"]);
+        }
+        ui.empty(body, &pixel::SSD, &["Measuring what can go", "Reading only. Nothing is deleted. Esc stops it"]);
         if body.height > 8 {
             ui.spinner(inner.x + inner.width / 2, body.bottom() - 2);
         }
@@ -133,7 +137,14 @@ fn tree(ui: &mut Ui, r: Rect, wide: bool) {
     let x = ui.text(x + 1, y + 2, part, bold(t.accent)) + 1;
     let w = end.saturating_sub(x);
     ui.text_in(x, y + 1, w, &format!("of {} found", size(all)), fg(t.text));
-    ui.text_in(x, y + 2, w, &format!("goes to the undo area for {days} days"), fg(t.dim));
+    let ticked = |f: &&Found| f.items.iter().any(|i| app.ticked.contains(&(f.rule, i.path.clone())));
+    let gone: Vec<_> = found.iter().filter(|f| f.info().method != Method::Move).filter(ticked).map(|f| f.info().name).collect();
+    let undo = match gone.as_slice() {
+        [] => format!("goes to the undo area for {days} days"),
+        [one] => format!("undo for {days} days, not for {one}"),
+        _ => format!("undo for {days} days, not for {} of them", gone.len()),
+    };
+    ui.text_in(x, y + 2, w, &undo, fg(t.dim));
     ui.text_in(x, y + 3, w, "check-first items are never ticked for you", fg(t.faint));
 }
 
@@ -169,7 +180,7 @@ fn panel(ui: &mut Ui, r: Rect, wide: bool) {
         }
         return;
     }
-    if let Some((done, bytes, at)) = &app.cleaned {
+    if let Some(crate::tui::app::Cleaned { done, bytes, back, at }) = &app.cleaned {
         let ok = done.iter().filter(|o| o.ok).count();
         let inner = ui.panel(r, "CLEANED", &format!("{ok} of {} items", done.len()));
         let x = inner.x + 2;
@@ -182,11 +193,15 @@ fn panel(ui: &mut Ui, r: Rect, wide: bool) {
         ui.text(end + 1, inner.y + 3, unit, bold(t.green));
         let k = |a| app.keys.label(a);
         let days = app.cfg.cleaner.undo_days;
-        let lines = [
-            format!("{}  puts everything back", k(Action::Undo)),
-            format!("The space is free in {days} days,"),
-            format!("or at once: {} then x", k(Action::Changes)),
-        ];
+        let undo = k(Action::Undo);
+        let lines = match back {
+            0 => vec!["This was for good.".to_string(), "The space is free now.".into()],
+            _ => vec![
+                if back < bytes { format!("{undo}  puts {} back", size(*back)) } else { format!("{undo}  puts everything back") },
+                format!("The space is free in {days} days,"),
+                format!("or at once: {} then x", k(Action::Changes)),
+            ],
+        };
         for (i, l) in lines.iter().enumerate() {
             ui.text_in(x, inner.y + 6 + i as u16, inner.width - 22, l, fg(if i == 0 { t.text } else { t.dim }));
         }

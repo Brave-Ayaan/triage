@@ -59,13 +59,25 @@ pub fn refresh(device: &str) -> Result<u32, String> {
     mode(device, ENUM_CURRENT_SETTINGS).map(|m| m.dmDisplayFrequency).ok_or("the display is not connected".into())
 }
 
-/// Changes only the refresh rate, after asking the driver whether it accepts the mode.
+/// Changes only the refresh rate, after asking the driver whether it accepts the mode. A faster rate
+/// lasts until the user signs out, unless `keep_refresh` follows: a screen that stays black must not
+/// come back black.
 pub fn set_refresh(device: &str, hz: u32) -> Result<(), String> {
+    let saved = mode(device, ENUM_REGISTRY_SETTINGS).map_or(0, |m| m.dmDisplayFrequency);
+    change(device, hz, if hz > saved { CDS_TYPE(0) } else { CDS_UPDATEREGISTRY })
+}
+
+/// Saves the refresh rate the display has now.
+pub fn keep_refresh(device: &str) -> Result<(), String> {
+    change(device, refresh(device)?, CDS_UPDATEREGISTRY)
+}
+
+fn change(device: &str, hz: u32, how: CDS_TYPE) -> Result<(), String> {
     let mut m = mode(device, ENUM_CURRENT_SETTINGS).ok_or("the display is not connected")?;
     m.dmDisplayFrequency = hz;
     m.dmFields = DM_DISPLAYFREQUENCY | DM_PELSWIDTH | DM_PELSHEIGHT;
     let w = wide(device);
-    for flags in [CDS_TEST, CDS_UPDATEREGISTRY] {
+    for flags in [CDS_TEST, how] {
         // SAFETY: `m` came from Windows and `w` is NUL-terminated.
         let r = unsafe { ChangeDisplaySettingsExW(PCWSTR(w.as_ptr()), Some(&m), None, flags, None) };
         if r != DISP_CHANGE_SUCCESSFUL {

@@ -1,10 +1,10 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                                                                                                            EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 52 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 55 checks ┐
  │  ▄▄▄                                                                                                                                                                                   ▄▄▄         │
  │  ▄▄█  things worth fixing                                                                                     HEALTH                                                              ▄▄▄▄▄▄▄▄▄▄▄▄▄    │
- │  █▄▄  0 problems · 50 checks fine                                                                             ████████████████████▏    84                                         ████▀▀▀█▄▀▀▀▄▄   │
+ │  █▄▄  0 problems · 53 checks fine                                                                             ████████████████████▏    84                                         ████▀▀▀█▄▀▀▀▄▄   │
  │                                                                                                               last week 79  ▲ +5                                                  █████▄▄▄▄▀▀█▄    │
  │  Display runs at 60 Hz of its 165 Hz: up to 2.8x smoother motion                                                                                                                  ▀▀▀▀▀▀▀▀▀▀▀▀▀    │
  │  1 can be fixed with one click (press f), 1 guided.                                                                                                                                ▀██▀▄█▄▄██ ▀    │
@@ -34,10 +34,10 @@
  │ █▄ ▄█▀   FINE                                 │ │ █▄ ▄█▀   FINE                                 │ │ █▄ ▄█▀   FINE                                 │ │ █▄ ▄█▀   FINE                                │
  │  ▀█▀                                          │ │  ▀█▀                                          │ │  ▀█▀                                          │ │  ▀█▀                                         │
  │                                               │ │                                               │ │                                               │ │                                              │
- │ Battery holds 92% of its original charge.     │ │ Boot takes 9.0 s. Fast Startup: on. No known  │ │ Wi-Fi is never switched off. Nothing          │ │ Animation effects: on. Search indexes your   │
- │ Charging at 41 W. No sustained heat.          │ │ preinstalled extras. 6 startup apps. No large │ │ downloads in the background (0 B/s in total). │ │ own folders only (Classic). Transparency     │
- │ Temperatures are fine (highest 61 °C).        │ │ unused apps.                                  │ │ DNS answers in 11 ms. Connection delay is 14  │ │ effects: on.                                 │
- │                                               │ │                                               │ │ ms. Wi-Fi link at 1201 Mbit/s.                │ │                                              │
+ │ Battery holds 92% of its original charge.     │ │ Boot takes 9.0 s. Fast Startup: on. No known  │ │ Wi-Fi is never switched off. Nothing          │ │ Animation effects: on. Online speech         │
+ │ Charging at 41 W. No sustained heat.          │ │ preinstalled extras. 6 startup apps. No large │ │ downloads in the background (0 B/s in total). │ │ recognition: off. Search indexes your own    │
+ │ Temperatures are fine (highest 61 °C).        │ │ unused apps.                                  │ │ DNS answers in 11 ms. Connection delay is 14  │ │ folders only (Classic). Transparency         │
+ │                                               │ │                                               │ │ ms. Wi-Fi link at 1201 Mbit/s.                │ │ effects: on.                                 │
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
@@ -45,6 +45,6 @@
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
- │ 0 to fix                                      │ │ 0 to fix                                      │ │ 0 to fix                                      │ │ 7 tips                                       │
+ │ 0 to fix                                      │ │ 0 to fix                                      │ │ 0 to fix                                      │ │ 9 tips                                       │
  └───────────────────────────────────────────────┘ └───────────────────────────────────────────────┘ └───────────────────────────────────────────────┘ └──────────────────────────────────────────────┘
-  arrows  move   enter  open area   f  fix all safe   e  export   s  rescan   t  network   ?  help                                                                                         triage 0.1.0
+  enter  open area   f  fix all safe   s  rescan   t  network   e  export   arrows  move   ?  help                                                                                         triage 0.1.0

@@ -22,7 +22,7 @@
  │   APP                         #      CPU          RAM ▼       GPU    DISK   │ ┌─ TOP FINDINGS ──────────── 2:09 PM ┐
  │                                                                             │ │ ! Display runs at 60 Hz of its 16… │
  │▶▾   Browser                  31    14.2% ▪▪▪▪▪·   6.2G ▪▪▪▪▪·  3%     1.1   │ │ ! RAM below its rated speed        │
- │   │ Weather – Browser         1     5.7% ▪▪····   2.5G ▪▪····  1%     0.4   │ │ ✓ 41 checks look fine              │
+ │   │ Weather – Browser         1     5.7% ▪▪····   2.5G ▪▪····  1%     0.4   │ │ ✓ 42 checks look fine              │
  │   │ A long video about old…   1     2.8% ▪·····   1.2G ▪·····  1%     0.2   │ │ 2  open in Doctor                  │
  │   │ browser.exe               1     2.1% ▪·····   0.9G ▪·····  0%     0.2   │ └────────────────────────────────────┘
  │   │ 28 more                  28     3.6% ▪▪····   1.6G ▪▪····  1%     0.3   │

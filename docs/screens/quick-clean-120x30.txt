@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
+                      ┌─ QUICK CLEAN ───────────────────────── nothing changes until you confirm ┐
+ ┌─ CPU ──────────────│                                                                          │▓ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz│  CLEAN · WINDOWS                                                         │▓▄▄      ▄▄▄        │
+ │ ▄▄█ █▄█        61°C│  ▶ - Temp files                           300 files              1.8 GB  │▓ █      ▄▄█        │
+ │ █▄▄   █ %    24 thr│    - Delivery Optimization files          300 files              1.2 GB  │▓▄█▄  ▄  █▄▄ MB/s   │
+ │                    │    - Thumbnail and icon caches            300 files              600 MB  │▓     ▃█     ▃█     │
+ │  ▁          ▁      │    - Crash dumps                          300 files              500 MB  │▓    ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂ │                                                                          │▓  ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│  CLEAN · APPS                                                            │▓▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X│    - Browser caches                       300 files              2.1 GB  │▓ ↓ 1.1  ↑ 0.1 MB/s │
+ └────────────────────│    - Chat app caches                      300 files              900 MB  │▓───────────────────┘
+ ┌─ PROCESSOR CORES ──│                                                                          │▓───────────────────┐
+ │ performance 32%   e│  CLEAN · DEVELOPER                                                       │▓             2 min │
+ │                    │    - node_modules                         933 files              6.2 GB  │▓               5 s │
+ │ ▅▅       ▃▃    ▆▆  │      ──────────────────────────────────────────────────────────────────  │▓           33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│      total                                                      33.6 GB  │▓             1 min │
+ │ 0  1  2  3  4  5  6│                                                                          │▓ange               │
+ └────────────────────│  UNDO                                                                    │▓t                  │
+ ┌─ APPS & PROCESSES ─│  Files: kept in the undo area for 7 days, then removed. The space comes  │▓───────────────────┘
+ │   APP              │  back then, or when you empty it.                                        │▓────────── 2:09 PM ┐
+ │                    │  Delivery Optimization files: cannot be undone.                          │▓t 60 Hz of its 16… │
+ │▶▸   Browser        │  Windows will ask for administrator approval.                            │▓rated speed        │
+ │ ▸   Memory compress│                                                                          │▓ fine              │
+ │ ▸   Code Editor    │     enter  APPLY         esc  cancel      space tick · → shows the fil…  │▓r                  │
+ │                    │                                                                          │▓───────────────────┘
+ │ enter expand   k en└──────────────────────────────────────────────────────────────────────────┘▓
+ └─────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+  enter  apply   esc  close   j/k  move                                                                    triage 0.1.0

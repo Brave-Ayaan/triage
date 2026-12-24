@@ -413,20 +413,20 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M720 680h470v20h-470z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 680h10v20h-10z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 700h10v20h-10z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h70v20h-70z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M80 700h70v20h-70z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M150 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M180 700h110v20h-110z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M290 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M320 700h70v20h-70z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M390 700h70v20h-70z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M460 700h90v20h-90z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M550 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M580 700h150v20h-150z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M40 700h150v20h-150z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M190 700h70v20h-70z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M260 700h70v20h-70z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M330 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M360 700h110v20h-110z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M470 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M500 700h70v20h-70z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M570 700h70v20h-70z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M640 700h90v20h-90z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M730 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M760 700h90v20h-90z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M850 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M880 700h70v20h-70z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M760 700h70v20h-70z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M830 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M860 700h90v20h-90z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M950 700h30v20h-30z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M980 700h220v20h-220z"/>
 <path fill="url(#d0)" d="M890 80h10v20h-10z"/>
@@ -501,7 +501,7 @@
 <text x="10" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="115" fill="#71717A" textLength="10">▾</text>
 <text x="50" y="115" fill="#71717A" textLength="10">[</text>
-<text x="60" y="115" fill="#DF8CA3" textLength="10">▪</text>
+<text x="60" y="115" fill="#DF8CA3" textLength="10">■</text>
 <text x="70" y="115" fill="#71717A" textLength="10">]</text>
 <text x="90" y="115" fill="#A1A1AA" textLength="70" font-weight="bold">WINDOWS</text>
 <text x="620" y="115" fill="#FAFAFA" textLength="30" font-weight="bold">6.2</text>
@@ -587,7 +587,7 @@
 <text x="20" y="235" fill="#DF8CA3" textLength="10">▌</text>
 <text x="30" y="235" fill="#71717A" textLength="10">▾</text>
 <text x="50" y="235" fill="#71717A" textLength="10">[</text>
-<text x="60" y="235" fill="#DF8CA3" textLength="10">▪</text>
+<text x="60" y="235" fill="#DF8CA3" textLength="10">■</text>
 <text x="70" y="235" fill="#71717A" textLength="10">]</text>
 <text x="90" y="235" fill="#A1A1AA" textLength="40" font-weight="bold">APPS</text>
 <text x="620" y="235" fill="#FAFAFA" textLength="30" font-weight="bold">3.3</text>
@@ -654,7 +654,7 @@
 <text x="10" y="315" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="315" fill="#71717A" textLength="10">▾</text>
 <text x="50" y="315" fill="#71717A" textLength="10">[</text>
-<text x="60" y="315" fill="#DF8CA3" textLength="10">▪</text>
+<text x="60" y="315" fill="#DF8CA3" textLength="10">■</text>
 <text x="70" y="315" fill="#71717A" textLength="10">]</text>
 <text x="90" y="315" fill="#A1A1AA" textLength="90" font-weight="bold">DEVELOPER</text>
 <text x="610" y="315" fill="#FAFAFA" textLength="40" font-weight="bold">27.7</text>
@@ -856,14 +856,14 @@
 <text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="200" y="655" fill="#DF8CA3" textLength="20" font-weight="bold">.6</text>
 <text x="230" y="655" fill="#DF8CA3" textLength="20" font-weight="bold">GB</text>
-<text x="260" y="655" fill="#71717A" textLength="40">goes</text>
-<text x="310" y="655" fill="#71717A" textLength="20">to</text>
-<text x="340" y="655" fill="#71717A" textLength="30">the</text>
-<text x="380" y="655" fill="#71717A" textLength="40">undo</text>
-<text x="430" y="655" fill="#71717A" textLength="40">area</text>
-<text x="480" y="655" fill="#71717A" textLength="30">for</text>
-<text x="520" y="655" fill="#71717A" textLength="10">7</text>
-<text x="540" y="655" fill="#71717A" textLength="40">days</text>
+<text x="260" y="655" fill="#71717A" textLength="40">undo</text>
+<text x="310" y="655" fill="#71717A" textLength="30">for</text>
+<text x="350" y="655" fill="#71717A" textLength="10">7</text>
+<text x="370" y="655" fill="#71717A" textLength="50">days,</text>
+<text x="430" y="655" fill="#71717A" textLength="30">not</text>
+<text x="470" y="655" fill="#71717A" textLength="30">for</text>
+<text x="510" y="655" fill="#71717A" textLength="80">Delivery</text>
+<text x="600" y="655" fill="#71717A" textLength="80">Optimiz…</text>
 <text x="700" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="720" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="950" y="655" fill="#52525B" textLength="20">╰─</text>
@@ -881,22 +881,22 @@
 <text x="1180" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="695" fill="#3F3F46" textLength="700">└────────────────────────────────────────────────────────────────────┘</text>
 <text x="720" y="695" fill="#3F3F46" textLength="470">└─────────────────────────────────────────────┘</text>
-<text x="20" y="715" fill="#0E0E10" textLength="50" font-weight="bold">space</text>
-<text x="90" y="715" fill="#71717A" textLength="40">tick</text>
-<text x="160" y="715" fill="#0E0E10" textLength="10" font-weight="bold">a</text>
-<text x="190" y="715" fill="#71717A" textLength="30">all</text>
-<text x="230" y="715" fill="#71717A" textLength="40">safe</text>
-<text x="300" y="715" fill="#0E0E10" textLength="10" font-weight="bold">n</text>
-<text x="330" y="715" fill="#71717A" textLength="40">none</text>
-<text x="400" y="715" fill="#0E0E10" textLength="50" font-weight="bold">enter</text>
-<text x="470" y="715" fill="#71717A" textLength="60">expand</text>
-<text x="560" y="715" fill="#0E0E10" textLength="10" font-weight="bold">c</text>
-<text x="590" y="715" fill="#71717A" textLength="50">clean</text>
-<text x="650" y="715" fill="#71717A" textLength="60">ticked</text>
-<text x="740" y="715" fill="#0E0E10" textLength="10" font-weight="bold">/</text>
-<text x="770" y="715" fill="#71717A" textLength="60">filter</text>
-<text x="860" y="715" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
-<text x="890" y="715" fill="#71717A" textLength="40">undo</text>
+<text x="20" y="715" fill="#0E0E10" textLength="10" font-weight="bold">c</text>
+<text x="50" y="715" fill="#71717A" textLength="50">clean</text>
+<text x="110" y="715" fill="#71717A" textLength="60">ticked</text>
+<text x="200" y="715" fill="#0E0E10" textLength="50" font-weight="bold">space</text>
+<text x="270" y="715" fill="#71717A" textLength="40">tick</text>
+<text x="340" y="715" fill="#0E0E10" textLength="10" font-weight="bold">a</text>
+<text x="370" y="715" fill="#71717A" textLength="30">all</text>
+<text x="410" y="715" fill="#71717A" textLength="40">safe</text>
+<text x="480" y="715" fill="#0E0E10" textLength="10" font-weight="bold">n</text>
+<text x="510" y="715" fill="#71717A" textLength="40">none</text>
+<text x="580" y="715" fill="#0E0E10" textLength="50" font-weight="bold">enter</text>
+<text x="650" y="715" fill="#71717A" textLength="60">expand</text>
+<text x="740" y="715" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
+<text x="770" y="715" fill="#71717A" textLength="40">undo</text>
+<text x="840" y="715" fill="#0E0E10" textLength="10" font-weight="bold">/</text>
+<text x="870" y="715" fill="#71717A" textLength="60">filter</text>
 <text x="960" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
 <text x="990" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>

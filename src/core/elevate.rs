@@ -228,7 +228,7 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
             let bytes = area.size(batch);
             Done { bytes, ..done(area.purge(batch)) }
         }
-        Action::RestorePoint => match win::shell::restore_point("Before changes by Triage") {
+        Action::RestorePoint => match sys.restore_point() {
             Ok(()) => ok("ready (Windows reuses one made in the last 24 hours)"),
             e => done(e),
         },
@@ -516,6 +516,28 @@ mod tests {
         let r = all(&q, &mut sys, &area(&t), 0);
         assert_eq!(r.done.iter().map(|d| d.ok).collect::<Vec<_>>(), [false, true, false], "{:?}", r.done);
         assert_eq!(sys.values.len(), 1);
+    }
+
+    #[test]
+    fn nothing_happens_without_the_restore_point() {
+        let t = TempDir::new();
+        let mut sys = MockSystem::default();
+        let r = all(&Request { actions: vec![Action::RestorePoint, hw(2), hw(1)], ..Default::default() }, &mut sys, &area(&t), 0);
+        assert!(r.done.len() == 3 && r.done.iter().all(|d| !d.ok) && sys.values.is_empty());
+        assert!(r.done[2].message.contains("no restore point"));
+    }
+
+    /// Every elevated rule runs in the helper and finds only what it finds itself.
+    #[test]
+    fn elevated_rules_take_no_foreign_paths() {
+        let t = TempDir::new();
+        let (a, mine) = (area(&t), t.file("mine.txt", 9));
+        for r in cleaner::rules().iter().map(|r| r.info()).filter(|i| i.admin && i.method == Method::Move) {
+            let clean = Action::Clean { rule: r.id.into(), batch: "1-1-1".into(), paths: vec![mine.clone()] };
+            let d = all(&Request { actions: vec![clean], ..Default::default() }, &mut MockSystem::default(), &a, 0).done;
+            assert!(!d[0].ok && d[0].message.contains("nothing moved"), "{}: {d:?}", r.id);
+        }
+        assert!(mine.exists());
     }
 
     /// An undo that arrives after the last day still wins over the clean-up.

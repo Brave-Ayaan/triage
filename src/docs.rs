@@ -5,7 +5,7 @@ use crate::cleaner::{self, Category, Method};
 use crate::core::model::{Area, PROBLEM_WEIGHT, WARN_WEIGHT, checks};
 use crate::testutil::public;
 use std::fmt::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -118,41 +118,113 @@ fn everything_is_explained_and_sourced() {
     }
 }
 
-fn files(dir: &Path, out: &mut Vec<PathBuf>) {
-    for e in std::fs::read_dir(dir).unwrap().flatten() {
-        let (p, name) = (e.path(), e.file_name());
-        // Ignored by git, so never published.
-        if ["target", "personal", ".git", ".tools"].iter().any(|x| name == *x) {
-            continue;
+/// Lower case, with every way to write a path made the same: `/`, `\` and the `\\` of strings.
+fn plain(text: &str) -> String {
+    let mut s = text.to_lowercase().replace('/', "\\");
+    while s.contains("\\\\") {
+        s = s.replace("\\\\", "\\");
+    }
+    s
+}
+
+/// Whether the text has this as a whole word, so short names do not match inside longer ones.
+fn has_word(text: &str, word: &str) -> bool {
+    text.match_indices(word).any(|(i, _)| {
+        let other = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric());
+        other(text[..i].chars().next_back()) && other(text[i + word.len()..].chars().next())
+    })
+}
+
+/// Names of user folders, apart from the made-up ones.
+fn homes(text: &str) -> impl Iterator<Item = &str> {
+    text.split("\\users\\").skip(1).filter_map(|t| {
+        let name = t.split(|c: char| !(c.is_alphanumeric() || "._-".contains(c))).next()?;
+        (!["", "al", "me", "x", "samex", "public", "default"].contains(&name)).then_some(name)
+    })
+}
+
+/// Nothing git publishes may name the person who wrote it or their folders. Words of one's own go
+/// into `personal/private-words.txt`, one per line, so they are not in this repository either.
+#[test]
+fn nothing_private_is_published() {
+    let env = |n: &str| plain(&std::env::var(n).unwrap_or_default());
+    let mut words: Vec<_> = [env("USERNAME"), env("USERPROFILE")].into_iter().filter(|w| w.len() > 2).collect();
+    let own = std::fs::read_to_string(root().join("personal/private-words.txt")).unwrap_or_default();
+    words.extend(own.lines().map(|l| plain(l.trim())).filter(|l| !l.is_empty()));
+    // Files that are new and not ignored count too.
+    let git = std::process::Command::new("git")
+        .args(["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
+        .current_dir(root())
+        .output();
+    let Some(list) = git.ok().filter(|o| o.status.success()) else { return };
+    let list = String::from_utf8(list.stdout).unwrap();
+    assert!(list.split('\0').count() > 100);
+    for f in list.split('\0').filter(|f| !f.is_empty()) {
+        let Ok(bytes) = std::fs::read(root().join(f)) else { continue };
+        let text = plain(&format!("{f}\n{}", String::from_utf8_lossy(&bytes)));
+        for w in &words {
+            assert!(!has_word(&text, w), "{f} contains {w:?}");
         }
-        if p.is_dir() { files(&p, out) } else { out.push(p) }
+        assert_eq!(homes(&text).next(), None, "{f} names a user folder");
     }
 }
 
-/// Nothing outside `personal/` may name the person who wrote it or their folders. The words are
-/// put together here, so that this file does not contain them.
 #[test]
-fn nothing_private_is_published() {
-    let words = [
-        concat!("aya", "an"),
-        concat!("du", "ck"),
-        concat!("gamemode", ".txt"),
-        concat!("documents\\", "productivity"),
-        concat!("documents/", "productivity"),
-        concat!(".config\\", "yasb"),
-        concat!("om", "en-16"),
-    ];
-    let mut all = Vec::new();
-    files(root(), &mut all);
-    assert!(all.len() > 100);
-    for f in all {
-        let text = String::from_utf8_lossy(&std::fs::read(&f).unwrap()).to_lowercase();
-        for w in words {
-            assert!(
-                !text.contains(w) && !f.strip_prefix(root()).unwrap().to_string_lossy().to_lowercase().contains(w),
-                "{} contains {w:?}",
-                f.display()
-            );
+fn private_words_are_found_in_every_spelling() {
+    // Put together here, or this file would name a user folder itself.
+    for t in [r"C:\Users\@\x", r"C:\\Users\\@", "c:/users/@"].map(|t| t.replace('@', "Someone")) {
+        assert!(has_word(&plain(&t), &format!(r"c:\users\{}", "someone")) && homes(&plain(&t)).next() == Some("someone"));
+    }
+    assert!(!has_word("someones", "someone") && has_word("(someone)", "someone"));
+}
+
+/// The licences of everything the exe contains have to come with it.
+#[test]
+fn third_party_licences_are_current() {
+    let out = std::process::Command::new(std::env::var("CARGO").unwrap_or("cargo".into()))
+        .args(["metadata", "--format-version=1", "--locked", "--offline", "--filter-platform", "x86_64-pc-windows-msvc"])
+        .current_dir(root())
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let all: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let nodes = all["resolve"]["nodes"].as_array().unwrap();
+    let me = all["resolve"]["root"].as_str().unwrap();
+    let (mut ids, mut next) = (std::collections::BTreeSet::new(), vec![me]);
+    while let Some(id) = next.pop() {
+        if ids.insert(id) {
+            let deps = nodes.iter().find(|n| n["id"] == id).unwrap()["deps"].as_array().unwrap();
+            // Kind null is a normal dependency. Build and test tools are not part of the exe.
+            let normal = deps.iter().filter(|d| d["dep_kinds"].as_array().unwrap().iter().any(|k| k["kind"].is_null()));
+            next.extend(normal.map(|d| d["pkg"].as_str().unwrap()));
         }
     }
+    ids.remove(me);
+    let mut packages: Vec<_> = all["packages"].as_array().unwrap().iter().filter(|p| ids.contains(p["id"].as_str().unwrap())).collect();
+    packages.sort_by_key(|p| p["name"].as_str());
+    let (mut list, mut texts) = (String::new(), std::collections::BTreeMap::<String, Vec<String>>::new());
+    for p in packages {
+        let name = format!("{} {}", p["name"].as_str().unwrap(), p["version"].as_str().unwrap());
+        let _ = writeln!(list, "- {name} ({})", p["license"].as_str().unwrap_or("see below"));
+        let dir = Path::new(p["manifest_path"].as_str().unwrap()).parent().unwrap();
+        let mut found: Vec<_> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).filter(|f| f.is_file()).collect();
+        found.sort();
+        for f in found {
+            let file = f.file_name().unwrap().to_string_lossy().to_uppercase();
+            if ["LICENSE", "LICENCE", "COPYING", "NOTICE", "UNLICENSE", "COPYRIGHT"].iter().any(|x| file.starts_with(x)) {
+                let text = String::from_utf8_lossy(&std::fs::read(&f).unwrap()).replace("\r\n", "\n");
+                texts.entry(text.trim().to_string()).or_default().push(name.clone());
+            }
+        }
+    }
+    let mut new = format!("The Triage exe contains these open source packages. Thank you.\n\n{list}");
+    for (text, names) in &texts {
+        let _ = write!(new, "\n{}\n{}:\n\n{text}\n", "=".repeat(80), names.join(", "));
+    }
+    let file = root().join("THIRD-PARTY-LICENSES");
+    if std::env::var("TRIAGE_UPDATE").is_ok() {
+        std::fs::write(&file, &new).unwrap();
+    }
+    let old = std::fs::read_to_string(&file).unwrap_or_default().replace("\r\n", "\n");
+    assert!(old == new, "THIRD-PARTY-LICENSES is out of date. Run the tests with TRIAGE_UPDATE=1.");
 }

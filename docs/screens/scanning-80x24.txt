@@ -1,6 +1,6 @@
   SCANNING 42%    ▸ Watching the system for 60 s
   1 DASH  ▌2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
-┌─ CHECKS ──────────────────────────────────────────────────────────── 16 / 51 ┐
+┌─ CHECKS ──────────────────────────────────────────────────────────── 16 / 54 ┐
 │                                                                              │
 │    ✓ Display refresh rate                                                    │
 │    ! Graphics throttling                                       worth fixing  │
@@ -21,4 +21,4 @@
 │ 42% · ~1 min left · read-only, changes nothing                               │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
-  esc  cancel scan   space  pause   d  details   ?  help           triage 0.1.0
+  esc  cancel scan   space  pause   d  details   ?  help

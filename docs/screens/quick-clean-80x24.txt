@@ -17,8 +17,8 @@
 │ │  Delivery Optimization files: cannot be undone.                          │▓│
 │ │  Windows will ask for administrator approval.                            │▓│
 │ │                                                                          │▓│
-│ │     enter  APPLY         esc  cancel      space toggle item              │▓│
+│ │     enter  APPLY         esc  cancel      space tick · → shows the fil…  │▓│
 │ │                                                                          │▓│
 │ └──────────────────────────────────────────────────────────────────────────┘▓│
 └──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
-  enter  apply   esc  close   j/k  move                            triage 0.1.0
+  enter  apply   esc  close   j/k  move

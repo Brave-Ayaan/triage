@@ -1,7 +1,7 @@
 //! One area of the Doctor: its findings, and everything about the selected one.
 
 use super::{rows, split};
-use crate::core::fmt::{dec, size, whole};
+use crate::core::fmt::{ago, dec, size, whole};
 use crate::core::model::{Area, Finding, Fix, Severity, checks};
 use crate::core::scan::Scan;
 use crate::core::snapshot::{GB, SysSample};
@@ -27,7 +27,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     ui.right(head.right() - 1, head.y, format!("{n} finding{} · {fix} worth fixing", if n == 1 { "" } else { "s" }), fg(t.dim));
     let (left, right) = split(body, if wide { r.width * 41 / 100 } else { 31 });
     let inner = ui.panel(left, "FINDINGS", &filter(app));
-    let visual = if wide && inner.height >= 24 { 9 } else { 0 };
+    let visual = if wide && inner.height >= 22 { 9 } else { 0 };
     let (list_r, visual_r) = rows(inner, inner.height - visual, 0);
     self::list(ui, list_r, &list, wide);
     if visual > 0 {
@@ -161,6 +161,20 @@ fn detail(ui: &mut Ui, r: Rect, f: &Finding) {
                 para(&mut l, note, fg(t.dim));
             }
         }
+    }
+    if app.details
+        && f.check == "unused_apps"
+        && let Some(s) = &app.scan
+    {
+        l.push(Line::Text(String::new(), head));
+        l.push(Line::Text(format!("ALL {} INSTALLED APPS", s.snapshot.apps.len()), head));
+        let mut v: Vec<_> = s.snapshot.apps.iter().collect();
+        v.sort_by_key(|a| std::cmp::Reverse(a.size));
+        l.extend(v.into_iter().map(|a| {
+            let used = a.last_used.map_or("no start noted".into(), |t| format!("opened {}", ago(t, s.snapshot.taken)));
+            let bytes = if a.size > 0 { size(a.size) } else { "size unknown".into() };
+            Line::Pair(a.name.clone(), format!("{bytes} · {used}"))
+        }));
     }
     if app.details {
         l.push(Line::Text(String::new(), head));

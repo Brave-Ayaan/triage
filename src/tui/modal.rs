@@ -16,6 +16,8 @@ use ratatui::style::Color;
 
 pub enum Modal {
     Preview(Preview),
+    /// The files of the selected line of a preview, and the first one shown.
+    Files(Box<Preview>, usize),
     /// The selected row.
     Changes(usize),
     /// The first line shown.
@@ -37,10 +39,17 @@ pub struct Confirm {
     /// The label of the pink button.
     pub yes: &'static str,
     pub then: Then,
+    /// Something else to do instead, with the key r.
+    pub other: Option<(&'static str, Then)>,
 }
 
 pub enum Then {
     Quit,
+    /// Stops the running job.
+    Stop,
+    /// The new refresh rate stays.
+    Keep,
+    Undo(Vec<u32>),
     /// A quick scan in the background.
     Check,
     /// Turns off a program that starts with Windows.
@@ -72,8 +81,8 @@ impl Preview {
                 rows.push((true, What::Set { title: f.title.clone(), area: f.area, change: c.clone(), note: note.clone() }));
             }
         }
-        // Taste settings do not change a benchmark, so only real fixes measure by default.
-        let real = list.iter().any(|f| f.to_fix());
+        // Most settings do not change a benchmark, so only those that can are measured by default.
+        let real = rows.iter().any(|r| matches!(&r.1, What::Set { change, .. } if change.setting.affects_speed()));
         if list.iter().any(|f| matches!(&f.fix, Fix::OneClick { changes, .. } if changes.iter().any(|c| c.setting.needs_admin()))) {
             rows.push((true, What::RestorePoint));
         }
@@ -111,19 +120,20 @@ impl Preview {
 
 impl Then {
     /// Cannot be undone, so it needs a key of its own instead of enter.
-    fn for_good(&self) -> bool {
+    pub fn for_good(&self) -> bool {
         matches!(self, Then::EndApp(..) | Then::FreeUndo | Then::RemoveAll)
     }
 }
 
 /// The rows of the changes window, newest first.
-fn change_ids(app: &App) -> Vec<u32> {
+pub fn change_ids(app: &App) -> Vec<u32> {
     app.log.changes().iter().rev().map(|c| c.0.id).collect()
 }
 
 fn rows(app: &App) -> usize {
     match &app.modal {
         Some(Modal::Preview(p)) => p.rows.len(),
+        Some(Modal::Files(p, _)) => files(p).len(),
         Some(Modal::Changes(_)) => app.log.changes().len(),
         Some(Modal::Help(_)) => help_lines(app).len(),
         Some(Modal::Export { .. }) => 3,
@@ -134,10 +144,20 @@ fn rows(app: &App) -> usize {
 
 pub fn scroll(app: &mut App, d: i32) {
     let last = rows(app).saturating_sub(1) as i32;
-    if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Help(sel) | Modal::Themes(sel)) = &mut app.modal {
+    if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Help(sel) | Modal::Themes(sel) | Modal::Files(_, sel)) =
+        &mut app.modal
+    {
         *sel = (*sel as i32 + d).clamp(0, last.max(0)) as usize;
     }
     show_theme(app);
+}
+
+/// What the selected line of a preview would clean.
+fn files(p: &Preview) -> &[Item] {
+    match p.rows.get(p.sel) {
+        Some((_, What::Clean { items, .. })) => items,
+        _ => &[],
+    }
 }
 
 /// The selected theme colours the whole app while the list is open.
@@ -182,6 +202,10 @@ pub fn key(app: &mut App, k: KeyEvent) {
             if matches!(app.modal, Some(Modal::Themes(_))) {
                 app.apply_look();
             }
+            if let Some(Modal::Files(p, _)) = app.modal.take_if(|m| matches!(m, Modal::Files(..))) {
+                app.modal = Some(Modal::Preview(*p));
+                return;
+            }
             return app.close();
         }
         KeyCode::Up | KeyCode::Char('k') => return scroll(app, -1),
@@ -191,7 +215,13 @@ pub fn key(app: &mut App, k: KeyEvent) {
         _ => {}
     }
     match app.modal.as_mut().expect("only called with a window open") {
+        Modal::Files(..) => {}
         Modal::Preview(p) => match k.code {
+            KeyCode::Right | KeyCode::Char('l') if !files(p).is_empty() => {
+                if let Some(Modal::Preview(p)) = app.modal.take() {
+                    app.modal = Some(Modal::Files(Box::new(p), 0));
+                }
+            }
             KeyCode::Char(' ') => {
                 if let Some(r) = p.rows.get_mut(p.sel) {
                     r.0 = !r.0;
@@ -226,13 +256,19 @@ pub fn key(app: &mut App, k: KeyEvent) {
                 _ => return,
             };
             app.close();
-            app.start_undo(undo);
+            // One line was chosen by itself. More than that is named first.
+            if undo.len() > 1 { app.ask_undo(undo) } else { app.start_undo(undo) }
         }
         Modal::Confirm(c) => {
             if k.code == if c.then.for_good() { KeyCode::Char('y') } else { KeyCode::Enter }
                 && let Some(Modal::Confirm(c)) = app.modal.take()
             {
                 app.confirmed(c.then);
+            } else if k.code == KeyCode::Char('r')
+                && matches!(&app.modal, Some(Modal::Confirm(c)) if c.other.is_some())
+                && let Some(Modal::Confirm(Confirm { other: Some((_, then)), .. })) = app.modal.take()
+            {
+                app.confirmed(then);
             }
         }
         Modal::Export { html, redact } => match k.code {
@@ -272,6 +308,7 @@ pub fn free_undo(bytes: u64) -> Confirm {
         lines: vec![format!("This frees {} for good.", size(bytes)), "The cleaned files in it can no longer be restored.".into()],
         yes: "free the space",
         then: Then::FreeUndo,
+        other: None,
     }
 }
 
@@ -307,6 +344,7 @@ fn wanted(app: &App, m: &Modal) -> (u16, u16) {
             let total = p.rows.iter().any(|r| matches!(r.1, What::Clean { .. })) as u16 * 2;
             (76, p.rows.len() as u16 + groups * 2 + total + 12)
         }
+        Modal::Files(p, _) => (100, files(p).len().min(200) as u16 + 8),
         Modal::Changes(_) => (96, app.log.changes().len().clamp(4, 22) as u16 + 7),
         Modal::Help(_) => (72, help_lines(app).len() as u16 + 4),
         Modal::Confirm(c) => (62, lines(&c.lines, 62) + 6),
@@ -353,6 +391,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
     }
     let (title, info) = match m {
         Modal::Preview(p) => (p.title.as_str(), "nothing changes until you confirm"),
+        Modal::Files(p, _) => ("FILES", if files(p).len() == 1 { "this goes" } else { "all of these go" }),
         Modal::Changes(_) => ("CHANGES & UNDO", "everything Triage ever changed here"),
         Modal::Help(_) => ("KEYS", ""),
         Modal::Confirm(c) => (c.title.as_str(), ""),
@@ -365,12 +404,32 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
     let body = Rect { x: area.x + 2, width: area.width.saturating_sub(4), ..area };
     match m {
         Modal::Preview(p) => preview(ui, p, body),
+        Modal::Files(p, top) => {
+            let (list, room) = (files(p), body.height.saturating_sub(4) as usize);
+            let top = (*top).min(list.len().saturating_sub(room));
+            for (y, i) in (body.y + 1..).zip(list.iter().skip(top).take(room)) {
+                let x = body.right() - 10;
+                // The end of a path says more than its start.
+                let path = i.path.display().to_string();
+                let long = path.chars().count().saturating_sub(x.saturating_sub(body.x + 2) as usize);
+                let path = if long > 0 { format!("…{}", path.chars().skip(long + 1).collect::<String>()) } else { path };
+                ui.text_in(body.x, y, x.saturating_sub(body.x + 1), &path, fg(t.text));
+                ui.right(body.right(), y, size(i.bytes), fg(t.soft));
+            }
+            let x = ui.button(body.x, body.bottom() - 2, "esc  back", false, Hit::Esc);
+            if list.len() > room {
+                ui.text(x, body.bottom() - 2, format!("{} of {}", top + room, list.len()), fg(t.dim));
+            }
+        }
         Modal::Changes(sel) => changes(ui, *sel, body),
         Modal::Help(top) => help(ui, *top, body),
         Modal::Confirm(c) => {
             paragraphs(ui, &c.lines, body);
             let (key, hit) = if c.then.for_good() { ("y", Hit::Yes) } else { ("enter", Hit::Enter) };
-            let x = ui.button(body.x, body.bottom() - 2, &format!("{key}  {}", c.yes), true, hit);
+            let mut x = ui.button(body.x, body.bottom() - 2, &format!("{key}  {}", c.yes), true, hit);
+            if let Some((what, _)) = &c.other {
+                x = ui.button(x, body.bottom() - 2, &format!("r  {what}"), false, Hit::Other);
+            }
             ui.button(x, body.bottom() - 2, "esc  cancel", false, Hit::Esc);
         }
         Modal::Info(_, lines) => {
@@ -470,7 +529,7 @@ fn preview(ui: &mut Ui, p: &Preview, r: Rect) {
     let y = r.bottom() - 2;
     let x = ui.button(r.x, y, "enter  APPLY", true, Hit::Enter);
     let x = ui.button(x, y, "esc  cancel", false, Hit::Esc);
-    ui.text_in(x, y, r.right().saturating_sub(x), "space toggle item", fg(t.dim));
+    ui.text_in(x, y, r.right().saturating_sub(x), if cleans { "space tick · → shows the files" } else { "space tick" }, fg(t.dim));
 }
 
 fn preview_row(ui: &mut Ui, p: &Preview, i: usize, r: Rect) {
@@ -528,6 +587,9 @@ fn undo_text(app: &App, p: &Preview) -> Vec<String> {
     if job.cleans.len() > gone.len() {
         let d = app.cfg.cleaner.undo_days;
         s += &format!("Files: kept in the undo area for {d} days, then removed. The space comes back then, or when you empty it.");
+        if job.cleans.iter().filter_map(|c| cleaner::rule(c.0)).any(|r| r.info().admin && r.info().method == Method::Move) {
+            s += " Files only administrators can touch are removed when Triage next has those rights.";
+        }
     }
     if s.is_empty() && gone.is_empty() {
         s = "Nothing is ticked.".into();
@@ -536,7 +598,7 @@ fn undo_text(app: &App, p: &Preview) -> Vec<String> {
     if !gone.is_empty() {
         v.push(format!("{}: cannot be undone.", gone.join(", ")));
     }
-    if job.needs_admin() {
+    if job.needs_admin() && !app.admin {
         v.push("Windows will ask for administrator approval.".into());
     }
     if let Some((_, What::Set { note, .. })) = p.rows.get(p.sel)

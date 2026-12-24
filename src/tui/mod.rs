@@ -135,8 +135,9 @@ fn open() -> io::Result<()> {
         app.open(Modal::Welcome);
     }
     // In a window, because the next message would replace a line within a moment.
-    if let Some(p) = problem {
-        app.open(Modal::Info("YOUR SETTINGS FILE".into(), vec![p]));
+    let problems: Vec<String> = problem.into_iter().chain(app.key_problems.clone()).collect();
+    if !problems.is_empty() {
+        app.open(Modal::Info("YOUR SETTINGS FILE".into(), problems));
     }
     // The last scan already knows this PC. What changed since is read when a screen needs it.
     if app.facts.is_none() {
@@ -177,6 +178,7 @@ fn open() -> io::Result<()> {
             again = None;
         }
         app.page = h.saturating_sub(12).max(4) as usize;
+        app.small = too_small(w, h);
         let (hits, wake) = frame(&app, &mut screen.next);
         app.hits = hits;
         screen.show()?;
@@ -234,12 +236,16 @@ fn start_sampler(app: &App, tx: Sender<Msg>) -> std::thread::Thread {
     t.thread().clone()
 }
 
+fn too_small(w: u16, h: u16) -> bool {
+    w < 80 || h < 24
+}
+
 /// Draws everything. Returns the areas the mouse can hit and when to draw again.
 pub fn frame(app: &App, buf: &mut Buffer) -> (Vec<(Rect, Hit)>, Option<u64>) {
     let area = buf.area;
     let mut ui = Ui { app, buf, hits: vec![], wake: None };
     ui.fill(area, app.theme.bg);
-    if area.width < 80 || area.height < 24 {
+    if too_small(area.width, area.height) {
         ui.center(area, area.height / 2, "Triage needs a window of at least 80 × 24", fg(app.theme.text));
     } else if let Some(at) = app.splash {
         splash::draw(&mut ui, area, app.now - at);
@@ -289,6 +295,7 @@ fn pill(app: &App) -> (String, Color) {
         let pct = format!("{:.0}%", (j.part * 100.0).min(99.0));
         let step = format!("{}/{}", (j.done.len() + 1).min(j.steps.max(1)), j.steps.max(1));
         return match j.kind {
+            _ if j.ctl.pause.load(Relaxed) => ("PAUSED".into(), t.soft),
             JobKind::Scan => (format!("SCANNING {pct}"), t.amber),
             JobKind::Clean => (format!("CLEANING {pct}"), t.pink),
             JobKind::Apply => (format!("APPLYING {step}"), t.pink),
@@ -376,15 +383,24 @@ fn footer(ui: &mut Ui, area: Rect) {
     let t = ui.t();
     let y = area.bottom() - 1;
     ui.fill(Rect { y, height: 1, ..area }, t.strip);
-    let version = concat!("triage ", env!("CARGO_PKG_VERSION"));
-    let end = area.width - 1 - width(version);
-    ui.text(end, y, version, fg(t.faint));
+    let mut end = area.width;
+    if area.width >= 100 {
+        let version = concat!("triage ", env!("CARGO_PKG_VERSION"));
+        end -= 1 + width(version);
+        ui.text(end, y, version, fg(t.faint));
+    }
+    let list = screens::footer(ui.app, area.width >= 100);
+    let room = |c: &Cap| width(&c.0) + 2 + 1 + width(c.1);
+    let help = Some(Hit::Do(Action::Help));
+    // The way to all other keys always fits.
+    let kept = list.iter().find(|c| c.2 == help).map_or(0, |c| room(c) + 2);
     let mut x = 1;
-    for (key, what, hit) in screens::footer(ui.app, area.width >= 100) {
-        let w = width(&key) + 2 + 1 + width(what);
-        if x + w >= end {
-            break;
+    for c in list {
+        let w = room(&c);
+        if x + w + if c.2 == help { 0 } else { kept } >= end {
+            continue;
         }
+        let (key, what, hit) = c;
         if let Some(h) = hit {
             ui.hit(Rect::new(x, y, w, 1), h);
         }

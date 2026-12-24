@@ -141,6 +141,8 @@ impl fmt::Display for Value {
 pub trait System {
     fn read(&self, s: &Setting) -> Result<Value, String>;
     fn write(&mut self, s: &Setting, v: &Value) -> Result<(), String>;
+    /// Makes a System Restore point.
+    fn restore_point(&mut self) -> Result<(), String>;
 }
 
 /// The real Windows settings.
@@ -187,9 +189,13 @@ impl System for RealSystem {
             Setting::Dns { adapter } => win::net::set_dns(adapter, v.text().ok_or_else(bad)?),
         }
     }
+
+    fn restore_point(&mut self) -> Result<(), String> {
+        crate::win::shell::restore_point("Before changes by Triage")
+    }
 }
 
-/// An in-memory system for tests. Unset registry values read as `Absent`, like the real one.
+/// An in-memory system for tests, with System Restore switched off. Unset registry values read as `Absent`, like the real one.
 #[cfg(test)]
 #[derive(Default, Clone, Debug, PartialEq)]
 pub struct MockSystem {
@@ -213,5 +219,8 @@ impl System for MockSystem {
             self.values.insert(s.clone(), v.clone());
         }
         Ok(())
+    }
+    fn restore_point(&mut self) -> Result<(), String> {
+        Err("System Restore is off".into())
     }
 }

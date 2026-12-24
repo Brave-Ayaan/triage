@@ -72,7 +72,15 @@ fn now(ui: &mut Ui, r: Rect) {
             line(ui, y, &super::app::sentence(j.kind.name()), t.bright);
             let s = (app.now - j.started) / 1000;
             if r.width > 30 {
-                ui.right(r.right(), y, format!("{} · esc stops it", span(s)), fg(t.dim));
+                ui.right(
+                    r.right(),
+                    y,
+                    match j.kind.home() {
+                        Some(t) => format!("{} · {} and esc stops it", span(s), t + 1),
+                        None => span(s),
+                    },
+                    fg(t.dim),
+                );
             }
             for l in wrap(j.kind.aim(), r.width).into_iter().take(2) {
                 y += 1;

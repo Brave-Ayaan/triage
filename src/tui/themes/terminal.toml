@@ -1,17 +1,19 @@
-# Follows the terminal's own 16 colours.
+# Follows the terminal's own 16 colours. Text is the terminal's text colour, so it can be read on
+# light and on dark backgrounds.
 bg = "reset"
 panel = "reset"
 strip = "reset"
 surface = "darkgray"
 border = "darkgray"
 faint = "darkgray"
-dim = "gray"
-soft = "gray"
+dim = "darkgray"
+soft = "reset"
 text = "reset"
-bright = "white"
+bright = "reset"
 pink = "lightmagenta"
 amber = "yellow"
 green = "green"
 violet = "magenta"
 blue = "lightblue"
 ink = "black"
+robot = "gray"

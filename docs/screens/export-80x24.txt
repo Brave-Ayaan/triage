@@ -21,4 +21,4 @@
 │  Cloud Drive                         1     0.0% ······   0.1G ······         │
 │ enter expand · < > sort · ? lists all keys                                   │
 └──────────────────────────────────────────────────────────────────────────────┘
-  enter  save   esc  close   j/k  move                             triage 0.1.0
+  enter  save   esc  close   j/k  move

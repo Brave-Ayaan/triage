@@ -5,11 +5,11 @@
 │      [■] Thumbnail and icon caches                          safe     600 MB  │
 │      [■] Crash dumps                                        safe     500 MB  │
 │      [ ] Old Windows Update files                           check    2.2 GB  │
-│▌▾ [▪] APPS                                                           3.3 GB  │
+│▌▾ [■] APPS                                                           3.3 GB  │
 │      [■] Browser caches                                     safe     2.1 GB  │
 │      [■] Chat app caches                                    safe     900 MB  │
 │      [ ] Steam shader cache                                 check    400 MB  │
-│ ▾ [▪] DEVELOPER                                                     27.7 GB  │
+│ ▾ [■] DEVELOPER                                                     27.7 GB  │
 │                                                                    ↓ 7 more  │
 │ TICKED 33.6 GB of 40.4 GB · undo for 7 days                                  │
 └──────────────────────────────────────────────────────────────────────────────┘
@@ -21,4 +21,4 @@
 │  ✓ Crash dumps                                                       500 MB  │
 │  ▸ Rust target\                                                      8.8 GB  │
 └──────────────────────────────────────────────────────────────────────────────┘
-  c  pause   esc  stop   ?  help                                   triage 0.1.0
+  c  pause   esc  stop   ?  help

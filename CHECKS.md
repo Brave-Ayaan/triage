@@ -2,7 +2,7 @@
 
 This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.
 
-**53 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
+**56 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
 old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
 
 ## Health score
@@ -485,6 +485,26 @@ Whether apps from the Store may run while you are not using them.
 - **Fix and undo:** One click, optional (Windows 10). On Windows 11 it is set per app, so it is guided.
 - **Source:** <https://support.microsoft.com/windows/windows-background-apps-and-your-privacy-83f2de44-d2d9-2b29-4649-2afe0913360a>
 
+### Feedback requests
+
+`feedback_requests`
+
+Windows sometimes asks what you think of it.
+
+- **Why it matters:** It does not slow the PC down. It is one interruption less.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Inking and typing personalization
+
+`inking_typing`
+
+Windows collects words you type and write to build a dictionary of your own.
+
+- **Why it matters:** It does not slow the PC down. It is a privacy choice.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
 ### Websites see your languages
 
 `language_list`
@@ -500,6 +520,16 @@ Lets websites read your language list to show local content.
 `launch_tracking`
 
 Windows remembers which apps you open, to improve Start and search.
+
+- **Why it matters:** It does not slow the PC down. It is a privacy choice.
+- **Fix and undo:** One click, optional. Undo puts the old value back.
+- **Source:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
+
+### Online speech recognition
+
+`online_speech`
+
+Sends your voice to Microsoft when you dictate or talk to apps that use it.
 
 - **Why it matters:** It does not slow the PC down. It is a privacy choice.
 - **Fix and undo:** One click, optional. Undo puts the old value back.

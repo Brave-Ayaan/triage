@@ -13,8 +13,8 @@ sh fmt.sh --check        # Git Bash. Plain `cargo fmt` misses the check and rule
 
 Tests use temporary folders and made-up data. They never change the PC they run on. Keep it that way.
 
-`TRIAGE_UPDATE=1 cargo test` rewrites `CHECKS.md`, the list in `README.md` and the pictures in `docs/screens`. Look at
-the difference before you commit it.
+`TRIAGE_UPDATE=1 cargo test` rewrites `CHECKS.md`, the list in `README.md`, `THIRD-PARTY-LICENSES` and the pictures in
+`docs/screens`. Look at the difference before you commit it.
 
 ## Safety rules
 
@@ -59,6 +59,9 @@ impl CleanRule for Old {
     fn find(&self, ctx: &Ctx) -> Vec<Item> { ctx.folders(&ctx.home, &["RenderCache"]) }
 }
 ```
+
+Words that must never be published, such as your name, go into `personal/private-words.txt`, one per line. The tests
+look for them in every file git would publish.
 
 Checks (`CheckEntry`) and `ConfigHook`, which adjusts the finished settings, work the same way.
 

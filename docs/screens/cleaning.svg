@@ -546,7 +546,7 @@
 <text x="10" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="115" fill="#71717A" textLength="10">▾</text>
 <text x="50" y="115" fill="#71717A" textLength="10">[</text>
-<text x="60" y="115" fill="#DF8CA3" textLength="10">▪</text>
+<text x="60" y="115" fill="#DF8CA3" textLength="10">■</text>
 <text x="70" y="115" fill="#71717A" textLength="10">]</text>
 <text x="90" y="115" fill="#A1A1AA" textLength="70" font-weight="bold">WINDOWS</text>
 <text x="620" y="115" fill="#FAFAFA" textLength="30" font-weight="bold">6.2</text>
@@ -632,7 +632,7 @@
 <text x="20" y="235" fill="#DF8CA3" textLength="10">▌</text>
 <text x="30" y="235" fill="#71717A" textLength="10">▾</text>
 <text x="50" y="235" fill="#71717A" textLength="10">[</text>
-<text x="60" y="235" fill="#DF8CA3" textLength="10">▪</text>
+<text x="60" y="235" fill="#DF8CA3" textLength="10">■</text>
 <text x="70" y="235" fill="#71717A" textLength="10">]</text>
 <text x="90" y="235" fill="#A1A1AA" textLength="40" font-weight="bold">APPS</text>
 <text x="620" y="235" fill="#FAFAFA" textLength="30" font-weight="bold">3.3</text>
@@ -699,7 +699,7 @@
 <text x="10" y="315" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="315" fill="#71717A" textLength="10">▾</text>
 <text x="50" y="315" fill="#71717A" textLength="10">[</text>
-<text x="60" y="315" fill="#DF8CA3" textLength="10">▪</text>
+<text x="60" y="315" fill="#DF8CA3" textLength="10">■</text>
 <text x="70" y="315" fill="#71717A" textLength="10">]</text>
 <text x="90" y="315" fill="#A1A1AA" textLength="90" font-weight="bold">DEVELOPER</text>
 <text x="610" y="315" fill="#FAFAFA" textLength="40" font-weight="bold">27.7</text>
@@ -890,14 +890,14 @@
 <text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="200" y="655" fill="#DF8CA3" textLength="20" font-weight="bold">.6</text>
 <text x="230" y="655" fill="#DF8CA3" textLength="20" font-weight="bold">GB</text>
-<text x="260" y="655" fill="#71717A" textLength="40">goes</text>
-<text x="310" y="655" fill="#71717A" textLength="20">to</text>
-<text x="340" y="655" fill="#71717A" textLength="30">the</text>
-<text x="380" y="655" fill="#71717A" textLength="40">undo</text>
-<text x="430" y="655" fill="#71717A" textLength="40">area</text>
-<text x="480" y="655" fill="#71717A" textLength="30">for</text>
-<text x="520" y="655" fill="#71717A" textLength="10">7</text>
-<text x="540" y="655" fill="#71717A" textLength="40">days</text>
+<text x="260" y="655" fill="#71717A" textLength="40">undo</text>
+<text x="310" y="655" fill="#71717A" textLength="30">for</text>
+<text x="350" y="655" fill="#71717A" textLength="10">7</text>
+<text x="370" y="655" fill="#71717A" textLength="50">days,</text>
+<text x="430" y="655" fill="#71717A" textLength="30">not</text>
+<text x="470" y="655" fill="#71717A" textLength="30">for</text>
+<text x="510" y="655" fill="#71717A" textLength="80">Delivery</text>
+<text x="600" y="655" fill="#71717A" textLength="80">Optimiz…</text>
 <text x="700" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="720" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="655" fill="#3F3F46" textLength="10">│</text>

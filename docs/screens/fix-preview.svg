@@ -256,7 +256,7 @@
 <text x="990" y="75" fill="#494950" textLength="10">·</text>
 <text x="1010" y="75" fill="#494950" textLength="40">scan</text>
 <text x="1060" y="75" fill="#494950" textLength="10">·</text>
-<text x="1080" y="75" fill="#494950" textLength="20">52</text>
+<text x="1080" y="75" fill="#494950" textLength="20">55</text>
 <text x="1110" y="75" fill="#494950" textLength="60">checks</text>
 <text x="1180" y="75" fill="#3F3F46" textLength="10">┐</text>
 <text x="10" y="95" fill="#3F3F46" textLength="10">│</text>
@@ -271,7 +271,7 @@
 <text x="90" y="135" fill="#494950" textLength="10">0</text>
 <text x="110" y="135" fill="#494950" textLength="80">problems</text>
 <text x="200" y="135" fill="#494950" textLength="10">·</text>
-<text x="220" y="135" fill="#494950" textLength="20">50</text>
+<text x="220" y="135" fill="#494950" textLength="20">53</text>
 <text x="250" y="135" fill="#494950" textLength="60">checks</text>
 <text x="320" y="135" fill="#494950" textLength="40">fine</text>
 <text x="880" y="135" fill="#4F5957" textLength="10">▏</text>
@@ -476,8 +476,7 @@
 <text x="490" y="535" fill="#E5E7EB" textLength="30">esc</text>
 <text x="540" y="535" fill="#E5E7EB" textLength="60">cancel</text>
 <text x="660" y="535" fill="#71717A" textLength="50">space</text>
-<text x="720" y="535" fill="#71717A" textLength="60">toggle</text>
-<text x="790" y="535" fill="#71717A" textLength="40">item</text>
+<text x="720" y="535" fill="#71717A" textLength="40">tick</text>
 <text x="970" y="535" fill="#DF8CA3" textLength="10">│</text>
 <text x="1020" y="535" fill="#4F5957" textLength="40">FINE</text>
 <text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
@@ -515,10 +514,8 @@
 <text x="860" y="615" fill="#53535A" textLength="20">in</text>
 <text x="890" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="910" y="615" fill="#3F3F46" textLength="10">│</text>
-<text x="930" y="615" fill="#53535A" textLength="60">Search</text>
-<text x="1000" y="615" fill="#53535A" textLength="70">indexes</text>
-<text x="1080" y="615" fill="#53535A" textLength="40">your</text>
-<text x="1130" y="615" fill="#53535A" textLength="30">own</text>
+<text x="930" y="615" fill="#53535A" textLength="60">Online</text>
+<text x="1000" y="615" fill="#53535A" textLength="60">speech</text>
 <text x="1180" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="635" fill="#53535A" textLength="20">at</text>
@@ -540,9 +537,9 @@
 <text x="850" y="635" fill="#53535A" textLength="30">in…</text>
 <text x="890" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="910" y="635" fill="#3F3F46" textLength="10">│</text>
-<text x="930" y="635" fill="#53535A" textLength="70">folders</text>
-<text x="1010" y="635" fill="#53535A" textLength="40">only</text>
-<text x="1060" y="635" fill="#53535A" textLength="100">(Classic)…</text>
+<text x="930" y="635" fill="#53535A" textLength="120">recognition:</text>
+<text x="1060" y="635" fill="#53535A" textLength="40">off.</text>
+<text x="1110" y="635" fill="#53535A" textLength="50">Sear…</text>
 <text x="1180" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="290" y="655" fill="#3F3F46" textLength="10">│</text>
@@ -568,7 +565,7 @@
 <text x="680" y="675" fill="#494950" textLength="30">fix</text>
 <text x="890" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="910" y="675" fill="#3F3F46" textLength="10">│</text>
-<text x="930" y="675" fill="#494950" textLength="10">7</text>
+<text x="930" y="675" fill="#494950" textLength="10">9</text>
 <text x="950" y="675" fill="#494950" textLength="40">tips</text>
 <text x="1180" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="695" fill="#3F3F46" textLength="290">└───────────────────────────┘</text>

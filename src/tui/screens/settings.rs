@@ -1,8 +1,9 @@
 //! Every switch, with what it does and what it needs. The full set is in the settings file.
 
 use super::split;
+use crate::core::changes;
 use crate::core::config::Config;
-use crate::core::fmt::size;
+use crate::core::fmt::{count, size};
 use crate::core::ops;
 use crate::tui::app::{App, SETTINGS, START_TABS};
 use crate::tui::keys::Action;
@@ -198,14 +199,26 @@ pub fn options() -> &'static [Opt] {
             key: ("", ""),
             help: "Deletes Triage's settings, history and undo area. Then you can delete the program",
             kind: Kind::Button(|a| {
+                let mut lines = vec![
+                    "This deletes settings, history, the changes log and the undo area, and the reminder task.".to_string(),
+                    "Changes that Triage made to Windows stay as they are, and can no longer be undone here.".into(),
+                ];
+                let files = |id: &u32| matches!(a.log.get(*id).map(|r| &r.kind), Some(changes::Kind::Files { .. }));
+                let ids: Vec<u32> = a.log.active().into_iter().filter(files).collect();
+                if !ids.is_empty() {
+                    let bytes = ops::waiting(&a.log).iter().map(|w| w.2).sum();
+                    lines.push(format!(
+                        "{} ({}) can still be restored. After this they are gone for good.",
+                        count(ids.len() as u64, "clean"),
+                        size(bytes)
+                    ));
+                }
                 a.open(Modal::Confirm(Confirm {
                     title: "REMOVE ALL DATA OF TRIAGE?".into(),
-                    lines: vec![
-                        "This deletes settings, history, the changes log and the undo area, and the reminder task.".into(),
-                        "Changes that Triage made to Windows stay as they are, and can no longer be undone here.".into(),
-                    ],
+                    lines,
                     yes: "remove",
                     then: Then::RemoveAll,
+                    other: (!ids.is_empty()).then_some(("restore first", Then::Undo(ids))),
                 }))
             }),
         },

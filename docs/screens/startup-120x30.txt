@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Chat used 1.4 s of processor time at the last start · press space to turn it off…   EXAMPLE-PC · 2:14 PM
+  1 DASH    2 DOCTOR    3 CLEAN    4 DISK   ▌5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
+
+ ┌─ LAST BOOT ────────────────────────────────────────────────────────────────── today 8:41 AM · from boot event logs ┐
+ │  ▄▄▄     ▄▄▄                                                                                                       │
+ │  █▄█     █ █                  firmware ██████████████ 3.1 s                                                        │
+ │  ▄▄█  ▄  █▄█ s                                                                                                     │
+ │                                Windows               ███████████████████ 4.3 s                                     │
+ │  until the desktop                                                                                                 │
+ │  ▼ 2.3 s vs Nov 23             sign-in                                  ███████ 1.6 s                              │
+ │                                                                                                                    │
+ │                             background                                         ███████████████████████ 5.2 s       │
+ │                                        ┊            ┊             ┊            ┊             ┊            ┊        │
+ │                                        0s           3s            6s           9s            12s          15s      │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ ┌─ STARTS WITH WINDOWS ──────────────────────────────────────────────────────────────────────────────── 6 on · 2 off ┐
+ │      APP                              WHERE                 CPU TIME AT START             PUBLISHER                │
+ │                                                                                                                    │
+ │▌ ON  Chat                             Run key (you)         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄  1.4 s   Chat Inc.                │
+ │  ON  Game Store                       Run key (you)         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄····  1.1 s   Example Games            │
+ │  ON  Cloud Drive                      Run key (you)         ▄▄▄▄▄▄▄▄▄▄▄▄▄·······  0.9 s   Example Cloud            │
+ │  ON  Laptop Control                   packaged app task     ▄▄▄▄▄▄▄▄▄▄▄·········  0.8 s   Contoso                  │
+ │  ON  Graphics App                     service               ▄▄▄▄▄▄▄▄▄···········  0.6 s   Example                  │
+ │                                                                                                           ↓ 3 more │
+ │  Turning an item off never uninstalls it. Every switch can be undone (U).                                          │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  j/k  move   space  on/off   enter  details   u  undo   ?  help                                           triage 0.1.0

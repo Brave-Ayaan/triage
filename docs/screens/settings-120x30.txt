@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes folder show up too                   2:14 PM
+  1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY   ▌9 SETTINGS
+
+ ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
+ │                                                                 │ │                                                │
+ │  LOOK                                                           │ │  Theme                                         │
+ │▌  Theme                                               ‹ zinc ›  │ │  Enter shows all of them. Your own theme       │
+ │   Accent colour                                          theme  │ │  files in the themes folder show up too        │
+ │   Borders                                                 thin  │ │                                                │
+ │   Graphs                                                  bars  │ │  THEME                                         │
+ │   Meters                                                 solid  │ │  ████████████████████████████████████████████  │
+ │   Icons                                                   auto  │ │  ████████████████████████████████████████████  │
+ │   Clock                                                     12  │ │                                                │
+ │   Temperatures                                               c  │ │  undo area  1.8 GB                             │
+ │   Transparent background                                   OFF  │ │  protected  0 of your own                      │
+ │   CRT mode                                                 OFF  │ │  network    off, except [online] checks        │
+ │   Screenshot mode                                          ON   │ │  file       config.toml                        │
+ │   Medi the robot medic                                     ON   │ │  o  opens it: keys, games, protected           │
+ │   Medi's shell                                           steel  │ │                                                │
+ │                                                                 │ │                                                │
+ │  MOTION & INPUT                                                 │ │                                                │
+ │   Smoothness                              60 pictures a second  │ │                                     ▄▄         │
+ │   Reduce motion                                            OFF  │ │                                ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │   Splash screen                                            OFF  │ │           ╭───────────────╮    ███▄███▄████    │
+ │   Mouse                                                    ON   │ │           │ make it yours │    ████▄▄▄▄████    │
+ │                                                                 │ │           ╰─────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │  DASHBOARD                                                      │ │                         ╰─     ▄ ██▄██▄██ █    │
+ │   Time between readings                                1000 ms  │ │                                ▀ ▀▀▀▀▀▀▀▀ ▀    │
+ └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
+  j/k  move   space  change   o  open the file   ?  help                                                   triage 0.1.0

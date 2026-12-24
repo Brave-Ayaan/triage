@@ -3,13 +3,13 @@
 
 use super::fx::{OPEN, Smooth};
 use super::keys::{Action, Keys};
-use super::modal::{Confirm, Modal, Preview, Then};
+use super::modal::{Confirm, Modal, Preview, Then, What};
 use super::pixel::Mood;
 use super::theme::{Depth, Theme};
 use super::ui::Hit;
 use crate::cleaner::{self, Category, Found, Method};
 use crate::core::bench::{self, Bench, Part};
-use crate::core::changes::Log;
+use crate::core::changes::{self, Log, State};
 use crate::core::config::{self, Config};
 use crate::core::diskmap::{self, Kind, Map, Sizes};
 use crate::core::fix::Outcome;
@@ -20,7 +20,7 @@ use crate::core::ops::{self, Progress};
 use crate::core::paths::{Paths, append_line};
 use crate::core::sampler::{AppRow, Sample, group};
 use crate::core::scan::{self, Control, Scan};
-use crate::core::settings::RealSystem;
+use crate::core::settings::{RealSystem, Setting};
 use crate::core::snapshot::{Snapshot, StartupItem, SysSample};
 use crate::core::{collect, elevate};
 use crate::win::{self, locale, shell};
@@ -62,6 +62,10 @@ const REST_MS: u64 = 600;
 /// Medi falls asleep after this long without a key or click.
 const NAP_MS: u64 = 60_000;
 const DAY: i64 = 86_400;
+/// How long the user has to say that the picture is fine after a change of the refresh rate.
+const KEEP_MS: u64 = 15_000;
+/// A preview shows values read at most this long ago.
+const CURRENT_MS: u64 = 60_000;
 
 pub enum Msg {
     Input(Event),
@@ -72,12 +76,14 @@ pub enum Msg {
     Facts(Box<Snapshot>),
     Scan(scan::Event),
     ScanDone(Option<Box<Scan>>),
-    Refreshed(Box<Scan>),
+    /// The PC read again, with the number of the request.
+    Refreshed(u32, Box<Scan>),
     Bench(Part, f32),
     Stage(String, f32),
     Step(Progress),
     Done(Box<Finished>),
-    Measured(Vec<Found>),
+    /// `None` when it was stopped.
+    Measured(u32, Option<Vec<Found>>),
     Map(char, Option<Box<Map>>),
     /// The sizes of a drive so far.
     Mapping(char, Sizes),
@@ -122,6 +128,16 @@ impl JobKind {
         }
     }
 
+    /// The tab that shows it, where esc stops it and space pauses it. Others have none.
+    pub fn home(self) -> Option<usize> {
+        match self {
+            JobKind::Scan => Some(DOCTOR),
+            JobKind::Clean => Some(CLEAN),
+            JobKind::Bench => Some(BENCH),
+            _ => None,
+        }
+    }
+
     /// What it is for, and what it touches.
     pub fn aim(self) -> &'static str {
         match self {
@@ -136,6 +152,15 @@ impl JobKind {
             JobKind::Remove => "Deletes Triage's settings, history and undo area.",
         }
     }
+}
+
+/// The result of the last clean.
+pub struct Cleaned {
+    pub done: Vec<Outcome>,
+    pub bytes: u64,
+    /// How much of it undo brings back. Windows' own tools remove things for good.
+    pub back: u64,
+    pub at: u64,
 }
 
 pub struct Job {
@@ -278,6 +303,17 @@ pub struct App {
     pub held: bool,
     /// The PC is being read again after a change, so lists may still show the old state.
     stale: bool,
+    /// The number of the newest reading that was asked for. Older ones come too late.
+    reading: u32,
+    /// When the findings were last read from the PC, and whether a fix preview waits for that.
+    current: Option<u64>,
+    fix_after: bool,
+    /// The window cannot show anything useful, so keys do nothing either.
+    pub small: bool,
+    /// What is wrong with the keys in the settings file.
+    pub key_problems: Vec<String>,
+    /// Changes of the refresh rate that go back at this time, unless the user keeps them.
+    pub keep: Option<(Vec<u32>, u64)>,
     /// First line shown of a finding's details.
     pub scroll: usize,
     /// CPU, GPU, memory, disk in percent, and the network in bytes per second.
@@ -297,13 +333,19 @@ pub struct App {
     pub area: Option<usize>,
     pub finding: usize,
     pub flash: Option<(Vec<Area>, u64)>,
+    /// The areas the running fix touches.
+    touching: Vec<Area>,
 
     pub found: Option<Vec<Found>>,
     pub found_new: Vec<Found>,
     pub measured: i64,
     pub measuring: bool,
+    measure_ctl: (u32, &'static Control),
+    map_ctl: &'static Control,
     clean_after: bool,
     pub ticked: HashSet<(&'static str, PathBuf)>,
+    /// What the user ticked and unticked. It outlives a new measurement.
+    choices: HashMap<(&'static str, PathBuf), bool>,
     pub closed: HashSet<Category>,
     pub opened: HashSet<&'static str>,
     pub maps: HashMap<char, Map>,
@@ -312,8 +354,7 @@ pub struct App {
     /// What the Disk tab lists.
     pub place: Place,
     pub drive: usize,
-    /// Result lines of the last clean, and its freed bytes for the ticking number.
-    pub cleaned: Option<(Vec<Outcome>, u64, u64)>,
+    pub cleaned: Option<Cleaned>,
 
     pub history: History,
     pub job: Option<Job>,
@@ -381,6 +422,12 @@ impl App {
             down: None,
             held: false,
             stale: false,
+            reading: 0,
+            current: None,
+            fix_after: false,
+            small: false,
+            key_problems: bad,
+            keep: None,
             scroll: 0,
             values: [Smooth::default(); 5],
             part: Smooth::default(),
@@ -395,12 +442,16 @@ impl App {
             area: None,
             finding: 0,
             flash: None,
+            touching: vec![],
             found: None,
             found_new: vec![],
             measured: 0,
             measuring: false,
+            measure_ctl: (0, Control::new()),
+            map_ctl: Control::new(),
             clean_after: false,
             ticked: HashSet::new(),
+            choices: HashMap::new(),
             closed: HashSet::new(),
             opened: HashSet::new(),
             maps: HashMap::new(),
@@ -421,9 +472,6 @@ impl App {
             cfg,
         };
         a.apply_look();
-        if let Some(b) = bad.first() {
-            a.say(format!("There is no action called {b}. Press ? to see the names for [keys]"));
-        }
         a
     }
 
@@ -626,11 +674,22 @@ impl App {
                 return;
             }
             let mut log = Log::open(paths.changes(), session);
-            end.outcomes = ops::apply(&mut RealSystem, &paths, &cfg, &mut log, &job, ctl, &mut |p| {
-                let _ = tx.send(Msg::Step(p));
-            });
-            if measure {
+            // The refresh rate comes last, so the question whether the picture is fine follows at once.
+            let mut job = job;
+            let screens = job.sets.extract_if(.., |s| matches!(s.1.setting, Setting::Refresh { .. })).collect();
+            let screens = ops::Job { sets: screens, ..Default::default() };
+            let mut apply = |job: &ops::Job| {
+                ops::apply(&mut RealSystem, &paths, &cfg, &mut log, job, ctl, &mut |p| {
+                    let _ = tx.send(Msg::Step(p));
+                })
+            };
+            end.outcomes = apply(&job);
+            let safe = !job.restore_point || end.outcomes.first().is_some_and(|o| o.ok);
+            if measure && safe {
                 end.bench = run("measuring after");
+            }
+            if safe && !screens.sets.is_empty() {
+                end.outcomes.extend(apply(&screens));
             }
             let _ = tx.send(Msg::Done(Box::new(end)));
         });
@@ -675,7 +734,18 @@ impl App {
         });
     }
 
+    /// While the PC is read again, a job must not start from what was true before.
+    fn wait_for_reading(&mut self) -> bool {
+        if self.stale {
+            self.say("One moment: Triage is still reading the last change");
+        }
+        self.stale
+    }
+
     fn start_admin(&mut self) {
+        if self.wait_for_reading() {
+            return;
+        }
         let Some(mut s) = self.scan.clone().filter(|_| elevate::active()) else { return self.ask_admin() };
         let Some(ctl) = self.start(JobKind::Admin, "reading what only administrators can see") else { return };
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
@@ -697,6 +767,9 @@ impl App {
     }
 
     fn start_online(&mut self) {
+        if self.wait_for_reading() {
+            return;
+        }
         let Some(mut s) = self.scan.clone() else { return self.say("Scan first: press s") };
         let Some(ctl) = self.start(JobKind::Online, "asking DNS servers [online]") else { return };
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
@@ -713,10 +786,23 @@ impl App {
             return;
         }
         self.measuring = true;
+        let (n, ctl) = (self.measure_ctl.0 + 1, Control::new());
+        self.measure_ctl = (n, ctl);
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
-            let _ = tx.send(Msg::Measured(cleaner::scan(&cfg, &paths, None, &mut |_| ())));
+            let f = cleaner::scan(&cfg, &paths, Some(&ctl.cancel), &mut |_| ());
+            let _ = tx.send(Msg::Measured(n, (!ctl.cancelled()).then_some(f)));
         });
+    }
+
+    /// Measures again after the rules for it changed.
+    fn forget_found(&mut self) {
+        self.measure_ctl.1.cancel.store(true, Relaxed);
+        self.measure_ctl.0 += 1;
+        (self.measuring, self.found) = (false, None);
+        if self.tab == CLEAN {
+            self.measure();
+        }
     }
 
     /// Shows the saved map of a drive, or adds it up. `again` always adds it up.
@@ -735,10 +821,12 @@ impl App {
         self.mapping = Some((v, Default::default()));
         self.note(format!("Started: adding up the folders on {v}:"));
         let paths = self.paths.clone();
+        let ctl = Control::new();
+        self.map_ctl = ctl;
         self.spawn(move |tx| {
             let root = PathBuf::from(format!(r"{v}:\"));
             let mut last = std::time::Instant::now();
-            let map = diskmap::measure(&root, Control::new(), &mut |s| {
+            let map = diskmap::measure(&root, ctl, &mut |s| {
                 if last.elapsed().as_millis() > 400 {
                     last = std::time::Instant::now();
                     let _ = tx.send(Msg::Mapping(v, *s));
@@ -858,16 +946,13 @@ impl App {
     /// Reads the PC again after something changed, keeping slow measurements.
     fn refresh(&mut self) {
         self.stale = self.tx.is_some();
-        let cfg = self.cfg.clone();
+        self.reading += 1;
+        let (cfg, n) = (self.cfg.clone(), self.reading);
         match self.scan.clone() {
-            Some(mut s) => {
-                let paths = self.paths.clone();
-                self.spawn(move |tx| {
-                    s.refresh(&cfg);
-                    let _ = s.save(&paths);
-                    let _ = tx.send(Msg::Refreshed(Box::new(s)));
-                });
-            }
+            Some(mut s) => self.spawn(move |tx| {
+                s.refresh(&cfg);
+                let _ = tx.send(Msg::Refreshed(n, Box::new(s)));
+            }),
             None => self.load_facts(),
         }
     }
@@ -896,18 +981,28 @@ impl App {
             Msg::Input(Event::FocusGained) => (self.away, self.poke) = (None, self.now),
             Msg::Input(_) => {}
             Msg::Sample(s) => self.sample(*s),
-            Msg::Facts(f) => self.set_facts(*f),
+            // Something newer may have arrived first.
+            Msg::Facts(f) if self.stale || !self.fresh => self.set_facts(*f),
+            Msg::Facts(_) => {}
             Msg::Scan(e) => self.scan_event(e),
             Msg::ScanDone(s) => self.scan_done(s.map(|s| *s)),
-            Msg::Refreshed(s) => {
+            Msg::Refreshed(n, _) if n != self.reading => {}
+            Msg::Refreshed(_, s) => {
                 self.set_facts(s.snapshot.clone());
-                self.scan = Some(*s);
+                self.set_scan(*s);
+                let (s, paths) = (self.scan.clone(), self.paths.clone());
+                self.spawn(move |_| drop(s.map(|s| s.save(&paths))));
+                if std::mem::take(&mut self.fix_after) && self.modal.is_none() {
+                    self.fix();
+                }
             }
             Msg::Bench(p, f) => self.stage(format!("measuring {}", p.title()), f),
             Msg::Stage(s, f) => self.stage(s, f),
             Msg::Step(p) => self.step(p),
             Msg::Done(d) => self.done(*d),
-            Msg::Measured(f) => {
+            Msg::Measured(n, _) if n != self.measure_ctl.0 => {}
+            Msg::Measured(_, None) => (self.measuring, self.clean_after) = (false, false),
+            Msg::Measured(_, Some(f)) => {
                 self.measuring = false;
                 self.set_found(f);
                 // Never in place of a window the user is looking at.
@@ -929,6 +1024,20 @@ impl App {
                     self.map_drive(false);
                 }
             }
+        }
+    }
+
+    /// New findings. The selection stays on the same one.
+    fn set_scan(&mut self, s: Scan) {
+        let key = |f: &Finding| (f.check.clone(), f.severity, f.title.clone());
+        let old = self.area_findings().get(self.finding).map(|f| key(f));
+        self.scan = Some(s);
+        self.current = Some(self.now);
+        if let Some(old) = old {
+            let v = self.area_findings();
+            let same = |f: &&Finding| key(f) == old;
+            let at = v.iter().position(same).or_else(|| v.iter().position(|f| f.check == old.0));
+            self.finding = at.unwrap_or(self.finding.min(v.len().saturating_sub(1)));
         }
     }
 
@@ -1004,12 +1113,13 @@ impl App {
             self.event = None;
             self.note("The scan is done");
         }
+        self.reading += 1;
         self.set_facts(s.snapshot.clone());
         self.report_at = self.now;
         self.touched = false;
         // Start on the first area that needs attention.
         self.sel[DOCTOR] = Area::ALL.iter().position(|a| s.findings.iter().any(|f| f.area == *a && f.to_fix())).unwrap_or(0);
-        self.scan = Some(s);
+        self.set_scan(s);
         self.history = History::load(&self.paths);
         if self.tab != DOCTOR {
             self.say(self.summary());
@@ -1023,7 +1133,11 @@ impl App {
     pub fn set_found(&mut self, f: Vec<Found>) {
         self.found = Some(f.into_iter().filter(|f| !f.items.is_empty()).collect());
         self.measured = self.clock;
-        self.tick_safe(true);
+        self.ticked.clear();
+        for f in self.found.iter().flatten() {
+            let on = |p: &PathBuf| self.choices.get(&(f.rule, p.clone())).copied().unwrap_or(f.info().safe);
+            self.ticked.extend(f.items.iter().filter(|i| on(&i.path)).map(|i| (f.rule, i.path.clone())));
+        }
     }
 
     fn step(&mut self, p: Progress) {
@@ -1056,14 +1170,23 @@ impl App {
             self.quit = true;
             return;
         }
+        let before = self.log.records.iter().map(|r| r.id).max().unwrap_or(0);
+        // The list of changes may be open: its selection stays on the same line.
+        let line = match self.modal {
+            Some(Modal::Changes(i)) => super::modal::change_ids(self).get(i).copied(),
+            _ => None,
+        };
         self.log = Log::open(self.paths.changes(), self.log.session.clone());
+        if let Some(at) = line.and_then(|id| super::modal::change_ids(self).iter().position(|x| *x == id)) {
+            self.modal = Some(Modal::Changes(at));
+        }
         self.history = History::load(&self.paths);
         if let Some(e) = d.error {
             return self.say(sentence(&e));
         }
         if let Some(s) = d.scan {
             self.set_facts(s.snapshot.clone());
-            self.scan = Some(s);
+            self.set_scan(s);
             self.report_at = self.now;
             return self.say(if j.kind == JobKind::Online { "Network checks done" } else { "Administrator checks done" });
         }
@@ -1078,8 +1201,13 @@ impl App {
         let bytes: u64 = d.outcomes.iter().map(|o| o.bytes).sum();
         let good = d.outcomes.len() - bad;
         let undo = self.keys.label(Action::Undo).to_string();
+        let new: Vec<_> = self.log.changes().into_iter().filter(|(r, s)| r.id > before && *s == State::Active).map(|c| c.0).collect();
+        let back: u64 = new.iter().map(|r| if let changes::Kind::Files { bytes, .. } = r.kind { bytes } else { 0 }).sum();
+        let screens = ops::new_refresh(&self.log, before);
         let what = match j.kind {
             JobKind::Undo => format!("Undid {}", count(good as u64, "change")),
+            JobKind::Clean if back == 0 => format!("Cleaned {} for good", size(bytes)),
+            JobKind::Clean if back < bytes => format!("Cleaned {} · {undo} brings {} of it back", size(bytes), size(back)),
             JobKind::Clean => format!("Cleaned {} · undo with {undo}", size(bytes)),
             JobKind::Free => format!("Freed {} for good", size(bytes)),
             _ if good == 1 => format!(
@@ -1090,18 +1218,28 @@ impl App {
         };
         if good > 0 {
             self.say(what);
-            let areas = self.flash.take().map(|f| f.0).unwrap_or_default();
-            self.flash = Some((areas, self.now));
+            self.flash = Some((std::mem::take(&mut self.touching), self.now));
         } else if d.outcomes.is_empty() {
             self.say("Cancelled. Nothing was changed");
         }
-        if j.kind == JobKind::Clean {
-            self.cleaned = Some((d.outcomes.clone(), bytes, self.now));
-        }
+        self.cleaned = match j.kind {
+            JobKind::Clean if good > 0 => Some(Cleaned { done: d.outcomes.clone(), bytes, back, at: self.now }),
+            _ => None,
+        };
         if bad > 0 {
             let lines = d.outcomes.iter().filter(|o| !o.ok).map(|o| format!("✗ {}: {}", o.label, o.message)).collect();
             let title = if good > 0 { "SOME STEPS DID NOT WORK" } else { "THAT DID NOT WORK" };
             self.open(Modal::Info(title.into(), lines));
+        }
+        if j.kind == JobKind::Apply && !screens.is_empty() {
+            self.keep = Some((screens, self.now + KEEP_MS));
+            self.open(Modal::Confirm(Confirm {
+                title: "KEEP THIS REFRESH RATE?".into(),
+                lines: vec![format!("Without an answer it goes back after {} seconds, in case you cannot see this.", KEEP_MS / 1000)],
+                yes: "keep it",
+                then: Then::Keep,
+                other: None,
+            }));
         }
         self.found = None;
         if self.tab == CLEAN {
@@ -1132,6 +1270,15 @@ impl App {
         if self.flash.as_ref().is_some_and(|f| self.now - f.1 > 1000) {
             self.flash = None;
         }
+        let asked = matches!(&self.modal, Some(Modal::Confirm(c)) if matches!(c.then, Then::Keep));
+        if self.job.is_none()
+            && let Some((ids, _)) = self.keep.take_if(|k| self.now >= k.1 || !asked)
+        {
+            if asked {
+                self.close();
+            }
+            self.start_undo(ids);
+        }
         if self.offer_due() {
             self.offer();
         }
@@ -1152,7 +1299,8 @@ impl App {
         let event = self.event.as_ref().map(|e| e.1 + EVENT_MS);
         let hover = self.hover.map(|_| self.hover_at + REST_MS);
         let held = self.pending.then_some(self.message.at + HOLD_MS);
-        [event, hover, held].into_iter().flatten().filter(|t| *t > self.now).min()
+        let keep = self.keep.as_ref().map(|k| k.1);
+        [event, hover, held, keep].into_iter().flatten().filter(|t| *t > self.now).min()
     }
 
     /// The last check is old, nothing is going on, and the user was not asked today.
@@ -1186,6 +1334,7 @@ impl App {
             ],
             yes: "check now",
             then: Then::Check,
+            other: None,
         }));
     }
 
@@ -1427,13 +1576,21 @@ impl App {
 
     pub fn tick_of(&self, r: CleanRow) -> Tick {
         let found = self.found.as_deref().unwrap_or_default();
-        let (mut on, mut all) = (0, 0);
-        for i in self.row_items(r) {
-            all += 1;
-            on += self.ticked.contains(&(found[i.0].rule, found[i.0].items[i.1].path.clone())) as usize;
+        let (mut on, mut all, mut extra) = (0, 0, 0);
+        let items = self.row_items(r);
+        // A category stands for its safe rules. The others are ticked one by one.
+        let whole = matches!(r, CleanRow::Category(_)) && items.iter().any(|i| found[i.0].info().safe);
+        for i in items {
+            let ticked = self.ticked.contains(&(found[i.0].rule, found[i.0].items[i.1].path.clone())) as usize;
+            if whole && !found[i.0].info().safe {
+                extra += ticked;
+            } else {
+                all += 1;
+                on += ticked;
+            }
         }
         match on {
-            0 => Tick::None,
+            0 if extra == 0 => Tick::None,
             n if n == all => Tick::All,
             _ => Tick::Some,
         }
@@ -1445,20 +1602,30 @@ impl App {
         let rules: Vec<usize> = match r {
             CleanRow::Item(r, i) => return vec![(r, i)],
             CleanRow::Rule(r) => vec![r],
-            CleanRow::Category(c) => (0..found.len()).filter(|i| found[*i].info().category == c).collect(),
+            // Rules a filter hides are left alone.
+            CleanRow::Category(c) => {
+                (0..found.len()).filter(|i| found[*i].info().category == c && self.matches(found[*i].info().name)).collect()
+            }
         };
         rules.into_iter().flat_map(|r| (0..found[r].items.len()).map(move |i| (r, i))).collect()
     }
 
     fn toggle_tick(&mut self, r: CleanRow) {
-        let on = self.tick_of(r) != Tick::All;
-        for (r2, i) in self.row_items(r) {
+        let items = self.row_items(r);
+        let safe = |i: &(usize, usize)| self.found.as_ref().is_some_and(|f| f[i.0].info().safe);
+        let category = matches!(r, CleanRow::Category(_));
+        let on = if category && !items.iter().any(safe) { false } else { self.tick_of(r) != Tick::All };
+        if category && !on && self.tick_of(r) == Tick::None {
+            return self.say("These need a look first, so tick them one by one");
+        }
+        for (r2, i) in items {
             let Some(f) = self.found.as_ref().map(|f| &f[r2]) else { return };
             // Ticking a whole category never ticks its "check first" rules.
-            if on && matches!(r, CleanRow::Category(_)) && !f.info().safe {
+            if on && category && !f.info().safe {
                 continue;
             }
             let key = (f.rule, f.items[i].path.clone());
+            self.choices.insert(key.clone(), on);
             if on {
                 self.ticked.insert(key);
             } else {
@@ -1467,12 +1634,16 @@ impl App {
         }
     }
 
-    fn tick_safe(&mut self, reset: bool) {
-        if reset {
-            self.ticked.clear();
-        }
+    fn tick_nothing(&mut self) {
+        let all = self.found.iter().flatten().flat_map(|f| f.items.iter().map(|i| ((f.rule, i.path.clone()), false)));
+        self.choices.extend(all);
+        self.ticked.clear();
+    }
+
+    fn tick_safe(&mut self) {
         let safe = self.found.iter().flatten().filter(|f| f.info().safe && self.matches(f.info().name));
         let keys: Vec<_> = safe.flat_map(|f| f.items.iter().map(|i| (f.rule, i.path.clone()))).collect();
+        self.choices.extend(keys.iter().cloned().map(|k| (k, true)));
         self.ticked.extend(keys);
     }
 
@@ -1546,11 +1717,18 @@ impl App {
         if k.modifiers == KeyModifiers::CONTROL && k.code == KeyCode::Char('c') {
             return self.stop_and_quit();
         }
+        // Nothing can be seen, so nothing may happen.
+        if self.small {
+            if self.keys.find(&k) == Some(Action::Quit) {
+                self.stop_and_quit();
+            }
+            return;
+        }
         if self.splash.take().is_some() {
             return;
         }
         // Doing something else means the user no longer waits for the "quick clean" preview.
-        self.clean_after = false;
+        (self.clean_after, self.fix_after) = (false, false);
         if self.modal.is_some() {
             return super::modal::key(self, k);
         }
@@ -1762,19 +1940,47 @@ impl App {
             self.toggle_panel();
         } else if !self.filter.is_empty() {
             self.filter.clear();
-        } else if let Some(j) = &self.job {
-            j.ctl.cancel.store(true, Relaxed);
-            self.say("Stopping…");
-        } else if self.tab == DISK {
+        } else if self.tab == DISK && self.place != Place::Kinds {
             self.disk_up();
-        } else if self.tab == DOCTOR && self.area.is_some() {
+        } else if self.tab == DOCTOR && self.area.is_some() && !self.scanning() {
             self.area = None;
             self.touched = false;
+        } else if let Some(kind) = self.job.as_ref().map(|j| j.kind) {
+            match kind {
+                _ if kind.home().is_some_and(|t| t != self.tab) => {
+                    let tab = kind.home().unwrap_or(DASH);
+                    self.say(format!("The {} goes on. To stop it, press {} and then esc", kind.name(), tab + 1));
+                }
+                JobKind::Clean | JobKind::Apply => self.open(Modal::Confirm(Confirm {
+                    title: "STOP HERE?".into(),
+                    lines: vec!["The step that runs now ends first. What is already done stays done, and undo lists it.".into()],
+                    yes: "stop",
+                    then: Then::Stop,
+                    other: None,
+                })),
+                _ => self.stop(),
+            }
+        } else if self.measuring && self.tab == CLEAN {
+            self.measure_ctl.1.cancel.store(true, Relaxed);
+            self.say("Stopped measuring");
+        } else if self.mapping.is_some() && matches!(self.tab, CLEAN | DISK) {
+            self.map_ctl.cancel.store(true, Relaxed);
+            self.say("Stopped adding up the drive");
         }
     }
 
+    fn stop(&mut self) {
+        let Some(j) = &self.job else { return };
+        j.ctl.cancel.store(true, Relaxed);
+        self.say(match j.kind {
+            JobKind::Admin | JobKind::Remove => "This cannot be stopped halfway. It ends by itself in a moment",
+            JobKind::Clean | JobKind::Apply | JobKind::Undo | JobKind::Free => "Stopping after the step that runs now",
+            _ => "Stopping…",
+        });
+    }
+
     fn space(&mut self) {
-        if self.job.as_ref().is_some_and(|j| matches!(j.kind, JobKind::Scan | JobKind::Bench)) {
+        if self.job.as_ref().is_some_and(|j| matches!(j.kind, JobKind::Scan | JobKind::Bench) && j.kind.home() == Some(self.tab)) {
             return self.pause();
         }
         match self.tab {
@@ -1807,29 +2013,28 @@ impl App {
         if x.on && x.guards() {
             return self.say(format!("{} protects this PC, so Triage leaves it on. Its own settings can change that", x.name));
         }
+        let service = "It is a background service. It will only start when something asks for it, and parts of its program may stop working until then.";
+        if x.setting.needs_admin() {
+            let note = if x.on && x.service() { service } else { "" };
+            let what = What::Set { title: "startup".into(), area: Area::Startup, change: startup_change(&x), note: note.into() };
+            let title = format!("TURN {} {}", if x.on { "OFF" } else { "ON" }, x.name.to_uppercase());
+            return self.open(Modal::Preview(Preview { title, rows: vec![(true, what), (false, What::RestorePoint)], sel: 0 }));
+        }
         if x.on && (x.service() || x.updater()) {
             let what = if x.service() {
-                "It is a background service. It will only start when something asks for it, and parts of its program may stop working until then."
+                service
             } else {
                 "Its only job is to run by itself, for example to install updates. That stops until you turn it on again."
             };
             let lines = vec![what.into(), "You can undo this at any time.".into()];
             let title = format!("TURN OFF {}?", x.name.to_uppercase());
-            return self.open(Modal::Confirm(Confirm { title, lines, yes: "turn it off", then: Then::Startup(Box::new(x)) }));
+            return self.open(Modal::Confirm(Confirm { title, lines, yes: "turn it off", then: Then::Startup(Box::new(x)), other: None }));
         }
         self.switch_startup(x);
     }
 
     fn switch_startup(&mut self, x: StartupItem) {
-        let word = |b: bool| if b { "on" } else { "off" }.to_string();
-        let change = Change {
-            label: format!("Start {} with Windows", x.name),
-            setting: x.setting.clone(),
-            new: if x.on { x.off_value.clone() } else { x.on_value.clone() },
-            new_text: word(!x.on),
-            old_text: word(x.on),
-        };
-        self.start_apply(ops::Job { sets: vec![("startup".into(), change)], ..Default::default() }, false);
+        self.start_apply(ops::Job { sets: vec![("startup".into(), startup_change(&x))], ..Default::default() }, false);
     }
 
     pub fn act(&mut self, a: Action) {
@@ -1849,7 +2054,7 @@ impl App {
             Action::Bench => self.start_bench(),
             Action::Undo => {
                 let ids = self.log.active().first().map(|id| self.log.same_job(*id)).unwrap_or_default();
-                self.start_undo(ids);
+                self.ask_undo(ids);
             }
             Action::Changes => self.open(Modal::Changes(0)),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true }),
@@ -1866,8 +2071,8 @@ impl App {
             Action::AllSafe if self.tab == DISK => self.map_drive(true),
             Action::SortLeft if self.tab == DISK => self.next_drive(-1),
             Action::SortRight if self.tab == DISK => self.next_drive(1),
-            Action::AllSafe if self.tab == CLEAN => self.tick_safe(false),
-            Action::None if self.tab == CLEAN => self.ticked.clear(),
+            Action::AllSafe if self.tab == CLEAN => self.tick_safe(),
+            Action::None if self.tab == CLEAN => self.tick_nothing(),
             Action::Activity => self.toggle_panel(),
             Action::Details => self.details = !self.details,
             Action::OpenSource => self.open_source(),
@@ -1879,6 +2084,7 @@ impl App {
                 lines: vec!["Quitting stops what is running. What is already done stays done and can be undone.".into()],
                 yes: "quit",
                 then: Then::Quit,
+                other: None,
             })),
             Action::Quit => self.quit = true,
             _ => {}
@@ -1959,6 +2165,7 @@ impl App {
             lines,
             yes: "end it",
             then: Then::EndApp(name, procs),
+            other: None,
         }));
     }
 
@@ -1984,9 +2191,35 @@ impl App {
         self.open(Modal::Info(name.to_uppercase(), lines));
     }
 
+    /// Names what would be undone, and asks. The newest change may be weeks old.
+    pub fn ask_undo(&mut self, ids: Vec<u32>) {
+        if self.held {
+            return;
+        }
+        let list: Vec<_> = ids.iter().filter_map(|i| self.log.get(*i)).collect();
+        let Some(first) = list.first() else { return self.say("There is nothing to undo") };
+        let mut lines = vec![format!("Changed {} at {}:", locale::day(first.time), self.time(first.time))];
+        lines.extend(list.iter().take(6).map(|r| format!("{}: {}", r.label(), r.detail())));
+        if list.len() > 6 {
+            lines.push(format!("and {} more", list.len() - 6));
+        }
+        let title = format!("UNDO {}?", count(list.len() as u64, "change").to_uppercase());
+        self.open(Modal::Confirm(Confirm { title, lines, yes: "undo", then: Then::Undo(ids), other: None }));
+    }
+
     /// Opens the preview for the selected finding, or for everything that is safe to fix.
     fn fix(&mut self) {
         if self.tab != DOCTOR || self.scanning() {
+            return;
+        }
+        // The findings may come from a scan last week. The preview shows today's values.
+        let old = self.current.is_none_or(|at| self.now.saturating_sub(at) > CURRENT_MS);
+        if old && self.scan.is_some() && self.tx.is_some() {
+            if !self.fix_after {
+                self.fix_after = true;
+                self.say("Reading the current values");
+                self.refresh();
+            }
             return;
         }
         let Some(s) = &self.scan else { return self.say("Scan first: press s") };
@@ -2010,7 +2243,8 @@ impl App {
     fn open_clean(&mut self, ticked: bool) {
         let mut cleans = Vec::new();
         for f in self.found.iter().flatten() {
-            let on = |p: &PathBuf| if ticked { self.ticked.contains(&(f.rule, p.clone())) } else { f.info().safe };
+            // A quick clean is everything safe, without what the user unticked.
+            let on = |p: &PathBuf| (ticked || f.info().safe) && self.ticked.contains(&(f.rule, p.clone()));
             let items: Vec<_> = f.items.iter().filter(|i| on(&i.path)).cloned().collect();
             if !items.is_empty() {
                 cleans.push((f.rule, items));
@@ -2024,13 +2258,22 @@ impl App {
 
     /// Remembers which areas a fix touches, to highlight them when it is done.
     pub fn will_touch(&mut self, areas: Vec<Area>) {
-        self.flash = Some((areas, u64::MAX / 2));
+        self.touching = areas;
     }
 
     pub fn confirmed(&mut self, t: Then) {
         match t {
             Then::Startup(x) => self.switch_startup(*x),
             Then::Quit => self.stop_and_quit(),
+            Then::Stop => self.stop(),
+            Then::Keep => {
+                let ids = self.keep.take().map(|k| k.0).unwrap_or_default();
+                match ops::keep_refresh(&self.log, &ids) {
+                    Ok(()) => self.say("Kept the new refresh rate"),
+                    Err(e) => self.say(format!("The refresh rate stays until you sign out. It could not be saved: {e}")),
+                }
+            }
+            Then::Undo(ids) => self.start_undo(ids),
             Then::Check => self.scan_in_background(true),
             Then::EndApp(name, procs) => {
                 let bad = procs.iter().filter_map(|p| win::procs::end(p.0, p.1).err()).next();
@@ -2057,12 +2300,18 @@ impl App {
         let (cfg, problem) = config::load(&self.paths);
         self.cfg = cfg;
         self.apply_look();
+        if section == "cleaner" && key != "undo_days" {
+            self.forget_found();
+        }
         if let Some(p) = problem {
             self.say(p);
         }
     }
 
     fn mouse(&mut self, e: MouseEvent) {
+        if self.small {
+            return;
+        }
         let at = |h: &[(Rect, Hit)]| h.iter().rev().find(|(r, _)| r.contains((e.column, e.row).into())).map(|h| h.1);
         match e.kind {
             MouseEventKind::Moved => {
@@ -2103,6 +2352,7 @@ impl App {
                     Some(Hit::Yes) => self.key(key(KeyCode::Char('y'))),
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
                     Some(Hit::Esc) => self.key(key(KeyCode::Esc)),
+                    Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),
                     Some(Hit::Space) => self.key(key(KeyCode::Char(' '))),
                     None => {}
                 }
@@ -2123,6 +2373,22 @@ pub fn start_tab(name: &str) -> usize {
         "startup" => STARTUP,
         "hardware" => HARDWARE,
         _ => DASH,
+    }
+}
+
+fn startup_change(x: &StartupItem) -> Change {
+    let word = |b: bool| match b {
+        true => "on",
+        // A service that is off can still be started by its program.
+        false if x.service() => "only when needed",
+        false => "off",
+    };
+    Change {
+        label: format!("Start {} with Windows", x.name),
+        setting: x.setting.clone(),
+        new: if x.on { x.off_value.clone() } else { x.on_value.clone() },
+        new_text: word(!x.on).into(),
+        old_text: word(x.on).into(),
     }
 }
 

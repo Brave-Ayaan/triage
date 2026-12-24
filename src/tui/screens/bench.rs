@@ -81,12 +81,15 @@ fn parts(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Comp
     let inner = ui.panel(r, title, &info);
     let n = new.parts.len() as u16;
     let head = (inner.height > n * 3 + 2) as u16;
-    let step = ((inner.height - 1 - head) / n.max(1)).clamp(1 + old.is_some() as u16, 4);
+    let room = (inner.height - 1 - head) / n.max(1);
+    // On a small screen every part keeps one line, and the old value shows as the change.
+    let both = old.is_some() && room >= 2;
+    let step = room.clamp(1, 4);
     let x = inner.x + 22;
     let full = inner.right().saturating_sub(x + 19);
     for (i, (p, v)) in new.parts.iter().enumerate() {
         let y = inner.y + head + i as u16 * step;
-        if y + 1 >= inner.bottom() {
+        if y >= inner.bottom() - 1 {
             break;
         }
         ui.text_in(inner.x + 2, y, 19, p.title(), fg(t.text));
@@ -94,7 +97,7 @@ fn parts(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Comp
         let max = row.map_or(*v, |r| r.1.max(r.2));
         let len = |v: f64| ((v / max * full as f64).round() as u16).max(1);
         let mut y = y;
-        if let Some((_, b, ..)) = row {
+        if let Some((_, b, ..)) = row.filter(|_| both) {
             let end = ui.text(x, y, "█".repeat(len(*b) as usize), fg(t.faint));
             ui.text(end + 1, y, p.text(*b), fg(t.dim));
             y += 1;

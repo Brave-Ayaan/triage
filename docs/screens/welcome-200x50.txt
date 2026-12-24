@@ -24,7 +24,7 @@
  ┌─ APPS & PROCESSES ─────────────────────────────────────────│   ✗  Never weakens Windows security, never installs drivers              │▓┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                      │   ✗  Sends nothing anywhere. Runs only while it is open                  │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                            │                                                                          │▓│ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                │  THE MAIN KEYS                                                           │▓│ │ ✓ 41 checks look fine                                  │
+ │▶▸   Browser                                                │  THE MAIN KEYS                                                           │▓│ │ ✓ 42 checks look fine                                  │
  │ ▸   Memory compression                                     │    s         scan this PC (reads only, changes nothing)                  │▓│ │ 2  open in Doctor                                      │
  │ ▸   Code Editor                                            │    1-9       switch tabs                                                 │▓│ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                   │    arrows    move, and enter to open                                     │▓│ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐

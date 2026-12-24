@@ -208,12 +208,12 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M500 680h690v20h-690z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 680h10v20h-10z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 700h10v20h-10z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h50v20h-50z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M60 700h70v20h-70z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M130 700h50v20h-50z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M180 700h70v20h-70z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M250 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M280 700h60v20h-60z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M40 700h60v20h-60z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M100 700h50v20h-50z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M150 700h70v20h-70z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M220 700h50v20h-50z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M270 700h70v20h-70z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M340 700h30v20h-30z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M370 700h100v20h-100z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M470 700h30v20h-30z"/>
@@ -648,12 +648,12 @@
 <text x="1180" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="695" fill="#3F3F46" textLength="480">└──────────────────────────────────────────────┘</text>
 <text x="500" y="695" fill="#3F3F46" textLength="690">└───────────────────────────────────────────────────────────────────┘</text>
-<text x="20" y="715" fill="#0E0E10" textLength="30" font-weight="bold">esc</text>
-<text x="70" y="715" fill="#71717A" textLength="40">back</text>
-<text x="140" y="715" fill="#0E0E10" textLength="30" font-weight="bold">j/k</text>
-<text x="190" y="715" fill="#71717A" textLength="40">move</text>
-<text x="260" y="715" fill="#0E0E10" textLength="10" font-weight="bold">f</text>
-<text x="290" y="715" fill="#71717A" textLength="30">fix</text>
+<text x="20" y="715" fill="#0E0E10" textLength="10" font-weight="bold">f</text>
+<text x="50" y="715" fill="#71717A" textLength="30">fix</text>
+<text x="110" y="715" fill="#0E0E10" textLength="30" font-weight="bold">esc</text>
+<text x="160" y="715" fill="#71717A" textLength="40">back</text>
+<text x="230" y="715" fill="#0E0E10" textLength="30" font-weight="bold">j/k</text>
+<text x="280" y="715" fill="#71717A" textLength="40">move</text>
 <text x="350" y="715" fill="#0E0E10" textLength="10" font-weight="bold">d</text>
 <text x="380" y="715" fill="#71717A" textLength="70">details</text>
 <text x="480" y="715" fill="#0E0E10" textLength="10" font-weight="bold">o</text>

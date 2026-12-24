@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz┌─ WELCOME TO TRIAGE ──────────────────────────────── the honest pc doctor ┐ ▄▄      ▄▄▄        │
+ │ ▄▄█ █▄█        61°C│                                                                          │▓ █      ▄▄█        │
+ │ █▄▄   █ %    24 thr│  WHAT IT DOES                                                            │▓▄█▄  ▄  █▄▄ MB/s   │
+ │                    │   ✓  Finds what slows this PC down and explains it in plain words        │▓     ▃█     ▃█     │
+ │  ▁          ▁      │   ✓  Shows every change before it happens, and can undo it               │▓    ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂ │   ✓  Measures before and after, so you see what really helped            │▓  ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│                                                                          │▓▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X│  WHAT IT NEVER DOES                                                      │▓ ↓ 1.1  ↑ 0.1 MB/s │
+ └────────────────────│   ✗  No registry cleaning, RAM boosters or other tricks                  │▓───────────────────┘
+ ┌─ PROCESSOR CORES ──│   ✗  Never weakens Windows security, never installs drivers              │▓───────────────────┐
+ │ performance 32%   e│   ✗  Sends nothing anywhere. Runs only while it is open                  │▓             2 min │
+ │                    │                                                                          │▓               5 s │
+ │ ▅▅       ▃▃    ▆▆  │  THE MAIN KEYS                                                           │▓           33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│    s         scan this PC (reads only, changes nothing)                  │▓             1 min │
+ │ 0  1  2  3  4  5  6│    1-9       switch tabs                                                 │▓ange               │
+ └────────────────────│    arrows    move, and enter to open                                     │▓t                  │
+ ┌─ APPS & PROCESSES ─│    ?         every key                                                   │▓───────────────────┘
+ │   APP              │                                                                          │▓────────── 2:09 PM ┐
+ │                    │                                                                          │▓t 60 Hz of its 16… │
+ │▶▸   Browser        │                                                                          │▓rated speed        │
+ │ ▸   Memory compress│     enter  start                                                         │▓ fine              │
+ │ ▸   Code Editor    │                                                                          │▓r                  │
+ │                    └──────────────────────────────────────────────────────────────────────────┘▓───────────────────┘
+ │ enter expand   k end▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+ └─────────────────────────────────────────────────────────────────────────────┘
+  enter  close                                                                                             triage 0.1.0

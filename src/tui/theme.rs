@@ -259,6 +259,38 @@ fn distance(a: [i32; 3], b: [i32; 3]) -> i32 {
     a.iter().zip(b).map(|(x, y)| (x - y).pow(2)).sum()
 }
 
+/// The partner of a theme colour on terminals with 16 colours. The nearest colour is not enough: a
+/// quiet green is nearest to grey, and "fine" would look like "noise".
+fn partner(c: Color, t: &Theme) -> Option<Color> {
+    use Color::*;
+    let light = matches!(t.bg, Rgb(r, ..) if r > 128);
+    let pairs = [
+        (t.pink, LightRed, Red),
+        (t.amber, LightYellow, Yellow),
+        (t.green, LightGreen, Green),
+        (t.violet, LightMagenta, Magenta),
+        (t.blue, LightBlue, Blue),
+        (t.bg, Black, White),
+        (t.panel, Black, White),
+        (t.strip, Black, White),
+        (t.surface, DarkGray, Gray),
+        (t.border, DarkGray, Gray),
+        (t.faint, DarkGray, DarkGray),
+        (t.dim, Gray, DarkGray),
+        (t.soft, Gray, DarkGray),
+        (t.text, White, Black),
+        (t.bright, White, Black),
+        (t.ink, Black, White),
+    ];
+    let of = |c: Color| pairs.iter().find(|p| p.0 == c).map(|p| if light { p.2 } else { p.1 });
+    // An accent of its own takes the partner of the colour it looks most like.
+    let near = || {
+        let rgb = |c| if let Rgb(r, g, b) = c { [r as i32, g as i32, b as i32] } else { [0; 3] };
+        pairs[..5].iter().min_by_key(|p| distance(rgb(p.0), rgb(t.accent))).and_then(|p| of(p.0))
+    };
+    of(c).or_else(|| (c == t.accent).then(near).flatten())
+}
+
 fn convert(c: Color, d: Depth) -> Color {
     let Color::Rgb(r, g, b) = c else { return if d == Depth::None { Color::Reset } else { c } };
     let rgb = [r as i32, g as i32, b as i32];
@@ -339,8 +371,15 @@ pub fn finish(buf: &mut Buffer, t: &Theme, depth: Depth, basic: bool, crt: bool)
                 cell.modifier |= Modifier::BOLD;
             }
         }
-        cell.fg = convert(cell.fg, depth);
-        cell.bg = convert(cell.bg, depth);
+        let to = |c: Color| match c {
+            Color::Rgb(..) if depth == Depth::C16 => partner(c, t).unwrap_or_else(|| convert(c, depth)),
+            _ => convert(c, depth),
+        };
+        (cell.fg, cell.bg) = (to(cell.fg), to(cell.bg));
+        // With so few colours, faint text can end up on its own colour.
+        if cell.fg == cell.bg && cell.fg != Color::Reset && !cell.symbol().trim_matches(['▀', '▄', '█', ' ']).is_empty() {
+            cell.fg = to(t.text);
+        }
     }
 }
 
@@ -397,11 +436,29 @@ mod tests {
     #[test]
     fn the_three_inks_stay_apart_on_every_terminal() {
         let t = Theme::default();
-        for d in [Depth::C256, Depth::C16] {
-            let c: Vec<_> = [t.pink, t.amber, t.green, t.bright, t.bg].iter().map(|c| convert(*c, d)).collect();
+        let c: Vec<_> = [t.pink, t.amber, t.green, t.bright, t.bg].iter().map(|c| convert(*c, Depth::C256)).collect();
+        for i in 0..c.len() {
+            assert!(!c[i + 1..].contains(&c[i]), "{c:?}");
+        }
+        for name in Theme::names(Path::new("")).iter().filter(|n| *n != "terminal") {
+            let t = Theme::load(name, Path::new("")).unwrap();
+            // Where a theme uses one colour for two things, so does the terminal.
+            let mut c = vec![t.pink, t.amber, t.green, t.violet, t.blue, t.soft, t.surface, t.bg];
+            c.sort_by_key(|c| format!("{c:?}"));
+            c.dedup();
+            let c: Vec<_> = c.iter().map(|c| partner(*c, &t).unwrap()).collect();
             for i in 0..c.len() {
-                assert!(!c[i + 1..].contains(&c[i]), "{d:?} {c:?}");
+                assert!(!c[i + 1..].contains(&c[i]), "{name}: {c:?}");
             }
         }
+    }
+
+    #[test]
+    fn no_text_hides_on_its_own_colour() {
+        let t = Theme::load("terminal", Path::new("")).unwrap();
+        let mut b = Buffer::empty(ratatui::layout::Rect::new(0, 0, 3, 1));
+        b.set_string(0, 0, "off", ratatui::style::Style::new().fg(t.faint).bg(t.surface));
+        finish(&mut b, &t, Depth::True, false, false);
+        assert!(b.content.iter().all(|c| c.fg != c.bg));
     }
 }

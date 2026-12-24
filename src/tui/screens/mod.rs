@@ -43,6 +43,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
     if let Some(m) = &a.modal {
         let ok = match m {
             Modal::Preview(_) => "apply",
+            Modal::Files(..) => return vec![fixed("esc", "back", Some(Hit::Esc)), fixed("j/k", "move", None)],
             Modal::Export { .. } => "save",
             Modal::Confirm(c) => c.yes,
             Modal::Changes(_) => "undo",
@@ -53,7 +54,12 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
         match m {
             Modal::Help(_) => drop(v.remove(0)),
             Modal::Info(..) | Modal::Welcome => v.truncate(1),
-            Modal::Confirm(_) => v.truncate(2),
+            Modal::Confirm(c) => {
+                v.truncate(2);
+                if c.then.for_good() {
+                    v[0] = fixed("y", ok, Some(Hit::Yes));
+                }
+            }
             _ => {}
         }
         return v;
@@ -75,33 +81,33 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             help,
         ],
         app::DOCTOR if a.area.is_some() => vec![
+            cap(a, Action::Fix, "fix"),
             fixed("esc", "back", Some(Hit::Esc)),
             fixed("j/k", "move", None),
-            cap(a, Action::Fix, "fix"),
             cap(a, Action::Details, "details"),
             cap(a, Action::OpenSource, "open source"),
             help,
         ],
         app::DOCTOR => vec![
-            fixed("arrows", "move", None),
             fixed("enter", "open area", Some(Hit::Enter)),
             cap(a, Action::Fix, "fix all safe"),
-            cap(a, Action::Export, "export"),
             cap(a, Action::Scan, if a.scan.is_some() { "rescan" } else { "scan" }),
             cap(a, Action::Online, "network"),
+            cap(a, Action::Export, "export"),
+            fixed("arrows", "move", None),
             help,
         ],
         app::CLEAN if running == Some(JobKind::Clean) => {
             vec![cap(a, Action::Clean, "pause"), fixed("esc", "stop", Some(Hit::Esc)), help]
         }
         app::CLEAN => vec![
+            cap(a, Action::Clean, "clean ticked"),
             fixed("space", "tick", Some(Hit::Space)),
             cap(a, Action::AllSafe, "all safe"),
             cap(a, Action::None, "none"),
             fixed("enter", "expand", Some(Hit::Enter)),
-            cap(a, Action::Clean, "clean ticked"),
-            cap(a, Action::Filter, "filter"),
             cap(a, Action::Changes, "undo"),
+            cap(a, Action::Filter, "filter"),
             help,
         ],
         app::DISK => vec![

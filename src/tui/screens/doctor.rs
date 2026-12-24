@@ -155,11 +155,15 @@ fn watch(ui: &mut Ui, r: Rect) {
             .collect();
         ui.graph(Rect::new(x, y, w, 3.min(each)), &v, w - filled, &|v| if v > 80.0 { t.pink } else { t.soft });
         if i == 0
-            && each > 3
             && let Some((at, name, time)) = &app.view.spike
         {
             let at = x + col(*at);
             let label = format!("▲ {name} spike {}", app.time(*time));
+            if each <= 3 {
+                // No free line below the graph, so it goes into the frame.
+                ui.text_in(r.x + 14, r.y, r.width.saturating_sub(30), &format!(" {label} "), fg(t.pink));
+                continue;
+            }
             let x = at.min(inner.right().saturating_sub(width(&label) + 1)).max(x);
             ui.text_in(x, y + 3, inner.right() - x, &label, fg(t.pink));
         }
@@ -295,8 +299,10 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
         };
         ui.text(x, inner.y + 3, m, fg(c));
     }
-    let mood = if n == 0 { Mood::Happy } else { Mood::Worried };
-    ui.medi(inner.right() - 18, inner.y, mood, &[]);
+    // Never over the score, which ends 29 columns after its start.
+    if hx + 29 <= inner.right() - 18 {
+        ui.medi(inner.right() - 18, inner.y, if n == 0 { Mood::Happy } else { Mood::Worried }, &[]);
+    }
 }
 
 /// What an area's tile says: its status, a few lines, and the bottom line.
@@ -352,7 +358,9 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool, s: &Scan) {
     let end = if wide { end.as_str() } else { end.split(" · ").next().unwrap_or_default() };
     ui.hit(r, Hit::Row(i));
     let (x, w) = (inner.x + 1, inner.width - 2);
-    let body = if wide {
+    // At 120 x 30, the usual size of a new window, the picture would leave no room for words.
+    let tall = wide && inner.height >= 8;
+    let body = if tall {
         ui.sprite(x, inner.y, art);
         ui.text(x + 9, inner.y + 1, word, bold(c));
         inner.y + 4
@@ -362,7 +370,7 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool, s: &Scan) {
     };
     let last = inner.bottom() - 1;
     let lines = wrap(&text, w);
-    let room = last.saturating_sub(body + wide as u16) as usize;
+    let room = last.saturating_sub(body + tall as u16) as usize;
     for (k, l) in lines.iter().take(room).enumerate() {
         let l = if k + 1 == room && lines.len() > room {
             format!("{}…", crate::tui::ui::cut(l, w - 1).trim_end_matches(['…', '.']))

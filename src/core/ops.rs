@@ -205,6 +205,21 @@ fn apply_admin(sys: &mut dyn System, cfg: &Config, log: &mut Log, job: &Job, ctl
     go_on
 }
 
+/// The newest changes after `id` that set a refresh rate, which the user has to confirm.
+pub fn new_refresh(log: &Log, id: u32) -> Vec<u32> {
+    let refresh =
+        |i: &u32| matches!(log.get(*i).map(|r| &r.kind), Some(Kind::Setting { setting: super::settings::Setting::Refresh { .. }, .. }));
+    log.active().into_iter().filter(|i| *i > id).filter(refresh).collect()
+}
+
+/// Makes the refresh rates these changes set permanent.
+pub fn keep_refresh(log: &Log, ids: &[u32]) -> Result<(), String> {
+    ids.iter().filter_map(|i| log.get(*i)).try_for_each(|r| match &r.kind {
+        Kind::Setting { setting: super::settings::Setting::Refresh { device }, .. } => crate::win::display::keep_refresh(device),
+        _ => Ok(()),
+    })
+}
+
 /// Undoes changes. Give the ids newest first, as `Log` returns them.
 #[allow(clippy::too_many_arguments)] // One more than `apply`, for the same parts.
 pub fn undo(

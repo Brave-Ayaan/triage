@@ -625,8 +625,12 @@
 <text x="490" y="615" fill="#E5E7EB" textLength="30">esc</text>
 <text x="540" y="615" fill="#E5E7EB" textLength="60">cancel</text>
 <text x="660" y="615" fill="#71717A" textLength="50">space</text>
-<text x="720" y="615" fill="#71717A" textLength="60">toggle</text>
-<text x="790" y="615" fill="#71717A" textLength="40">item</text>
+<text x="720" y="615" fill="#71717A" textLength="40">tick</text>
+<text x="770" y="615" fill="#71717A" textLength="10">·</text>
+<text x="790" y="615" fill="#71717A" textLength="10">→</text>
+<text x="810" y="615" fill="#71717A" textLength="50">shows</text>
+<text x="870" y="615" fill="#71717A" textLength="30">the</text>
+<text x="910" y="615" fill="#71717A" textLength="40">fil…</text>
 <text x="970" y="615" fill="#DF8CA3" textLength="10">│</text>
 <text x="990" y="615" fill="#43434A" textLength="10">╮</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>

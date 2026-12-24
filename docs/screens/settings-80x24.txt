@@ -21,4 +21,4 @@
 │   Reduce motion                           OFF  │ │                           │
 │   Splash screen                           OFF  │ │                           │
 └────────────────────────────────────────────────┘ └───────────────────────────┘
-  j/k  move   space  change   o  open the file   ?  help           triage 0.1.0
+  j/k  move   space  change   o  open the file   ?  help

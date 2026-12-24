@@ -3,14 +3,14 @@
 
 use super::app::*;
 use super::keys::Action;
-use super::modal::{Modal, Preview};
+use super::modal::{Confirm, Modal, Preview, Then, What};
 use super::*;
 use crate::cleaner::{self, Found, Item};
 use crate::core::bench::{Bench, Part};
-use crate::core::changes;
+use crate::core::changes::{self, Log};
 use crate::core::diskmap::{Folder, KINDS, Kind, Map};
 use crate::core::fix::Outcome;
-use crate::core::model::{Finding, Severity};
+use crate::core::model::{Area, Finding, Severity};
 use crate::core::paths::append_line;
 use crate::core::sample::{self, NOW};
 use crate::core::sampler::{ProcRow, Sample};
@@ -25,7 +25,8 @@ use std::path::{Path, PathBuf};
 
 const DAY: i64 = 86_400;
 const START: u64 = 100_000;
-const SIZES: [(u16, u16); 3] = [(80, 24), (120, 36), (200, 50)];
+/// The smallest, the size a new Windows Terminal window has, the size of the design, and a big one.
+const SIZES: [(u16, u16); 4] = [(80, 24), (120, 30), (120, 36), (200, 50)];
 
 fn procs() -> Vec<ProcRow> {
     let list: [(&str, u32, f32, f32, f32, f32); 11] = [
@@ -374,7 +375,7 @@ fn check(name: &str, a: &App) {
     for size in SIZES {
         let b = draw(a, size);
         compare(&format!("{name}-{}x{}.txt", size.0, size.1), &text(&b));
-        if size.0 == 120 {
+        if size == (120, 36) {
             compare(&format!("{name}.svg"), &svg(&b));
         }
     }
@@ -533,8 +534,11 @@ fn cleaner_screen() {
     a.now = a.now / 1000 * 1000;
     check("cleaning", &a);
     a.job = None;
-    a.cleaned = Some((vec![done("Temporary files", 4100 * MB)], 4100 * MB, 1));
+    let done = vec![done("Temporary files", 4100 * MB)];
+    a.cleaned = Some(Cleaned { done, bytes: 4100 * MB, back: 4100 * MB, at: 1 });
     assert!(text(&draw(&a, (120, 36))).contains("puts everything back"));
+    a.cleaned.as_mut().unwrap().back = 0;
+    assert!(text(&draw(&a, (120, 36))).contains("for good"));
 }
 
 #[test]
@@ -589,13 +593,13 @@ fn keys_never_start_a_change_without_asking() {
     a.scan.as_mut().unwrap().snapshot = sample::troubled();
     let cfg = a.cfg.clone();
     a.scan.as_mut().unwrap().recheck(&cfg);
-    for tab in 0..7 {
+    for tab in 0..TABS.len() {
         for key in "hjlgxv< >?/\x1b"
             .chars()
-            .chain(['↓', '→', '⇥', '\x1b', 'f', '\x1b', 'c', '\x1b', 'e', '\x1b', 'U', '\x1b', 'k', '\x1b', 'i', '\x1b'])
+            .chain(['↓', '→', '⇥', '\x1b', 'f', '\x1b', 'c', '\x1b', 'e', '\x1b', 'U', '\x1b', 'k', '\x1b', 'i', '\x1b', 'u', '\x1b'])
         {
             a.job = None;
-            // Space switches startup items and Enter opens windows: both are tested elsewhere.
+            // Space switches startup items: tested in `held_keys_confirm_and_switch_nothing`.
             if (key == ' ' && tab == STARTUP) || (key == 'c' && tab == HARDWARE) {
                 continue;
             }
@@ -605,6 +609,69 @@ fn keys_never_start_a_change_without_asking() {
             SIZES.iter().for_each(|s| drop(draw(&a, *s)));
         }
         a.modal = None;
+    }
+}
+
+/// What each question does after a yes, and that a second Enter does nothing more.
+#[test]
+fn answers_do_what_they_say_once() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let ask = |a: &mut App, then: Then| {
+        a.job = None;
+        let yes = if then.for_good() { "y" } else { "\n" };
+        a.open(Modal::Confirm(Confirm { title: "X".into(), lines: vec![], yes: "x", then, other: None }));
+        if yes == "y" {
+            a.now += 1000;
+            press(a, "\n");
+            assert!(a.modal.is_some() && a.job.is_none(), "Enter is not enough for this");
+        }
+        a.now += 1000;
+        press(a, yes);
+        press(a, "\n");
+        a.job.as_ref().map(|j| j.kind)
+    };
+    assert_eq!(ask(&mut a, Then::Check), Some(JobKind::Scan));
+    assert_eq!(ask(&mut a, Then::RemoveAll), Some(JobKind::Remove));
+    let item = a.facts.as_ref().unwrap().startup.iter().find(|x| x.on).unwrap().clone();
+    assert_eq!(ask(&mut a, Then::Startup(Box::new(item))), Some(JobKind::Apply));
+    assert_eq!(ask(&mut a, Then::Undo(vec![])), None);
+    assert_eq!(ask(&mut a, Then::Quit), None);
+    assert!(a.quit);
+}
+
+#[test]
+fn quitting_during_a_clean_asks_first() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    start(&mut a, JobKind::Clean, 0.3, "x");
+    press(&mut a, "q");
+    assert!(!a.quit && matches!(a.modal, Some(Modal::Confirm(_))));
+    press(&mut a, "\x1b");
+    assert!(!a.quit && !a.job.as_ref().unwrap().ctl.cancelled());
+    press(&mut a, "q");
+    a.now += 1000;
+    press(&mut a, "\n");
+    // It waits for the running step, so nothing is cut in half.
+    assert!(a.job.as_ref().is_none_or(|j| j.ctl.cancelled()));
+    a.update(Msg::Done(Box::default()));
+    a.tick();
+    assert!(a.quit);
+}
+
+#[test]
+fn clicks_stay_inside_an_open_window() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.act(Action::Help);
+    settle(&mut a);
+    let mut b = Buffer::empty(Rect::new(0, 0, 120, 36));
+    a.hits = frame(&a, &mut b).0;
+    for (column, row) in (0..120).flat_map(|x| (3..35).map(move |y| (x, y))) {
+        let e = MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column, row, modifiers: KeyModifiers::NONE };
+        a.update(Msg::Input(Event::Mouse(e)));
+        assert!(a.tab == DASH && a.job.is_none(), "{column} {row}");
+        a.modal = Some(Modal::Help(0));
     }
 }
 
@@ -672,7 +739,13 @@ fn services_and_security_programs_are_handled_with_care() {
     };
     set(&mut a, "service", r"C:\Apps\a.exe");
     press(&mut a, " ");
-    assert!(a.job.is_none() && matches!(a.modal, Some(Modal::Confirm(_))));
+    assert!(a.job.is_none() && matches!(a.modal, Some(Modal::Confirm(_) | Modal::Preview(_))));
+    // What needs administrator rights always shows its preview, with the offer of a restore point.
+    a.modal = None;
+    a.facts.as_mut().unwrap().startup.iter_mut().for_each(|x| x.setting = Setting::Service { name: "x".into() });
+    press(&mut a, " ");
+    let Some(Modal::Preview(p)) = &a.modal else { panic!("no preview") };
+    assert!(p.rows.iter().any(|r| matches!(r.1, What::RestorePoint)));
     a.modal = None;
     set(&mut a, "Run key (you)", r"C:\Windows\System32\SecurityHealthSystray.exe");
     press(&mut a, " ");
@@ -687,7 +760,7 @@ fn a_late_measurement_opens_nothing_over_a_window() {
     a.found = None;
     a.act(Action::Clean);
     a.open(Modal::Help(0));
-    a.update(Msg::Measured(found()));
+    a.update(Msg::Measured(0, Some(found())));
     assert!(matches!(a.modal, Some(Modal::Help(_))));
 }
 
@@ -711,6 +784,183 @@ fn ticks_follow_the_rules() {
     a.sel[CLEAN] = at(&a, CleanRow::Rule(check));
     press(&mut a, " ");
     assert_eq!(a.tick_of(CleanRow::Rule(check)), Tick::All);
+}
+
+/// What the user unticked stays unticked: in a quick clean and after a new measurement.
+#[test]
+fn choices_outlive_a_measurement() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(CLEAN);
+    let safe = a.found.as_ref().unwrap().iter().position(|f| f.info().safe).unwrap();
+    let bytes = a.found.as_ref().unwrap()[safe].bytes();
+    let all = a.ticked_bytes();
+    a.sel[CLEAN] = a.clean_rows().iter().position(|x| *x == CleanRow::Rule(safe)).unwrap();
+    press(&mut a, " ");
+    a.set_found(found());
+    assert_eq!(a.ticked_bytes(), all - bytes);
+    a.go(DASH);
+    press(&mut a, "c");
+    let Some(Modal::Preview(p)) = &a.modal else { panic!("no preview") };
+    let sum = |p: &Preview| {
+        p.rows.iter().map(|r| if let What::Clean { items, .. } = &r.1 { items.iter().map(|i| i.bytes).sum() } else { 0 }).sum::<u64>()
+    };
+    assert_eq!(sum(p), all - bytes);
+    // The preview shows every path, and esc goes back to it.
+    press(&mut a, "→");
+    assert!(matches!(a.modal, Some(Modal::Files(..))));
+    settle(&mut a);
+    assert!(text(&draw(&a, (120, 36))).contains(":\\"));
+    press(&mut a, "\x1b");
+    assert!(matches!(a.modal, Some(Modal::Preview(_))));
+    a.modal = None;
+    // Space on a category ticks its safe rules, and then unticks them again.
+    a.go(CLEAN);
+    for c in cleaner::Category::ALL {
+        let row = CleanRow::Category(c);
+        let Some(at) = a.clean_rows().iter().position(|x| *x == row) else { continue };
+        a.sel[CLEAN] = at;
+        press(&mut a, " ");
+        if a.tick_of(row) == Tick::None {
+            press(&mut a, " ");
+        }
+        let safe = a.found.iter().flatten().any(|f| f.info().category == c && f.info().safe);
+        assert_eq!(a.tick_of(row), if safe { Tick::All } else { Tick::None }, "{c:?}");
+        press(&mut a, " ");
+        assert_eq!(a.tick_of(row), Tick::None, "{c:?}");
+    }
+}
+
+fn logged(a: &mut App, setting: Setting) -> u32 {
+    let kind = changes::Kind::Setting {
+        label: "A setting".into(),
+        setting,
+        old: Value::Dword(1),
+        new: Value::Dword(2),
+        old_text: "one".into(),
+        new_text: "two".into(),
+    };
+    a.log.add(NOW, "fix", kind).unwrap()
+}
+
+#[test]
+fn undo_names_the_change_and_asks() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    logged(&mut a, Setting::Animations);
+    press(&mut a, "u");
+    assert!(a.job.is_none() && matches!(a.modal, Some(Modal::Confirm(_))));
+    settle(&mut a);
+    assert!(text(&draw(&a, (80, 24))).contains("one → two"));
+    a.now += 1000;
+    press(&mut a, "\n");
+    assert!(a.job.as_ref().is_some_and(|j| j.kind == JobKind::Undo));
+}
+
+/// A picture nobody can see must not need an answer to go away.
+#[test]
+fn a_new_refresh_rate_goes_back_without_an_answer() {
+    for answer in ["\n", "\x1b", ""] {
+        let t = TempDir::new();
+        let mut a = app(&t);
+        start(&mut a, JobKind::Apply, 0.0, "x");
+        let mut other = Log::open(a.paths.changes(), "s".into());
+        std::mem::swap(&mut a.log, &mut other);
+        logged(&mut a, Setting::Refresh { device: "d".into() });
+        std::mem::swap(&mut a.log, &mut other);
+        let outcomes = vec![Outcome::ok("Refresh rate", "60 Hz → 180 Hz", 0)];
+        a.update(Msg::Done(Box::new(Finished { outcomes, ..Default::default() })));
+        a.tick();
+        assert!(a.keep.is_some() && a.job.is_none());
+        a.now += 1000;
+        press(&mut a, answer);
+        a.tick();
+        if answer.is_empty() {
+            assert!(a.job.is_none());
+            a.now += 14_000;
+            a.tick();
+        }
+        assert_eq!(a.job.is_some(), answer != "\n", "{answer:?}");
+        assert!(a.keep.is_none() && a.modal.is_none());
+    }
+}
+
+/// After a clean the touched tile lights up, and undo is only offered for what can come back.
+#[test]
+fn the_end_of_a_clean_is_told_right() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let end = |a: &mut App, bytes, moved: bool| {
+        a.will_touch(vec![Area::Storage]);
+        start(a, JobKind::Clean, 0.0, "x");
+        a.tick();
+        let mut log = Log::open(a.paths.changes(), "s".into());
+        let label = "Temporary files".to_string();
+        let kind = match moved {
+            true => changes::Kind::Files { label, batch: "1-a".into(), count: 1, bytes, elevated: false },
+            false => changes::Kind::Permanent { label, bytes },
+        };
+        log.add(NOW, "clean", kind).unwrap();
+        let outcomes = vec![Outcome::ok("Temporary files", "", bytes)];
+        a.update(Msg::Done(Box::new(Finished { outcomes, ..Default::default() })));
+        a.tick();
+    };
+    end(&mut a, 100 * MB, true);
+    assert!(a.message.text.contains("undo with u") && a.flash.as_ref().is_some_and(|f| f.0 == [Area::Storage]));
+    a.now += 10_000;
+    end(&mut a, 100 * MB, false);
+    assert!(a.message.text.contains("for good"), "{}", a.message.text);
+    start(&mut a, JobKind::Undo, 0.0, "x");
+    a.update(Msg::Done(Box::default()));
+    assert!(a.cleaned.is_none());
+}
+
+#[test]
+fn keys_do_nothing_nobody_can_see() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.small = true;
+    press(&mut a, "c\n 5 u");
+    assert!(a.modal.is_none() && a.job.is_none() && a.tab == DASH);
+    press(&mut a, "q");
+    assert!(a.quit);
+}
+
+/// Esc goes back first, stops a job only where it is shown, and asks before it stops a clean.
+#[test]
+fn esc_and_space_mean_what_the_screen_shows() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    start(&mut a, JobKind::Bench, 0.1, "x");
+    let stopped = |a: &App| a.job.as_ref().unwrap().ctl.cancelled();
+    press(&mut a, "2\n\x1b");
+    assert!(a.area.is_none() && !stopped(&a));
+    press(&mut a, "\x1b");
+    assert!(!stopped(&a));
+    press(&mut a, "3 ");
+    assert!(!a.job.as_ref().unwrap().ctl.pause.load(std::sync::atomic::Ordering::Relaxed));
+    press(&mut a, "7 ");
+    assert!(text(&draw(&a, (120, 36))).contains("PAUSED"));
+    press(&mut a, " \x1b");
+    assert!(stopped(&a));
+    start(&mut a, JobKind::Clean, 0.1, "x");
+    press(&mut a, "3\x1b");
+    assert!(!stopped(&a) && matches!(a.modal, Some(Modal::Confirm(_))));
+    a.now += 1000;
+    press(&mut a, "\n");
+    assert!(stopped(&a));
+}
+
+#[test]
+fn an_older_reading_never_replaces_a_newer_one() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let old = a.scan.clone().unwrap();
+    let mut new = old.clone();
+    new.snapshot.taken += 60;
+    a.update(Msg::ScanDone(Some(Box::new(new.clone()))));
+    a.update(Msg::Refreshed(0, Box::new(old)));
+    assert_eq!(a.scan.as_ref().unwrap().snapshot.taken, new.snapshot.taken);
 }
 
 #[test]
@@ -830,7 +1080,7 @@ fn every_look_draws() {
             a.try_theme(&theme);
             for tab in 0..9 {
                 a.go(tab);
-                draw(&a, SIZES[tab % 3]);
+                draw(&a, SIZES[tab % 4]);
             }
         }
     }

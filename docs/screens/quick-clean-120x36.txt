@@ -28,7 +28,7 @@
  │ ▸   Microsoft Defen│  Windows will ask for administrator approval.                            │▓
  │ ▸   Terminal       │                                                                          │▓          ▄▄
  │ ▸   Desktop Window │                                                                          │▓     ▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explore│     enter  APPLY         esc  cancel      space toggle item              │▓╮    ███▄███▄████
+ │ ▸   Windows Explore│     enter  APPLY         esc  cancel      space tick · → shows the fil…  │▓╮    ███▄███▄████
  │ ▸   Cloud Drive    │                                                                          │▓│    ████▄▄▄▄████
  │                    └──────────────────────────────────────────────────────────────────────────┘▓╯    ▄▄▄▄▄▄▄▄▄▄▄▄
  │ enter expand   k end▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓     ▄ ██▄██▄██ █

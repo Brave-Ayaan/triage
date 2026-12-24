@@ -24,7 +24,7 @@
  ┌─ APPS & PROCESSES ─────────────────────────────────────────│  CLEAN · DEVELOPER                                                       │▓┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                      │    - node_modules                         933 files              6.2 GB  │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                            │    - Rust target\                         933 files             17.8 GB  │▓│ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                │    - cargo registry cache                 300 files              2.6 GB  │▓│ │ ✓ 41 checks look fine                                  │
+ │▶▸   Browser                                                │    - cargo registry cache                 300 files              2.6 GB  │▓│ │ ✓ 42 checks look fine                                  │
  │ ▸   Memory compression                                     │      ──────────────────────────────────────────────────────────────────  │▓│ │ 2  open in Doctor                                      │
  │ ▸   Code Editor                                            │      total                                                      33.6 GB  │▓│ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                   │                                                                          │▓│ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
@@ -35,7 +35,7 @@
  │ ▸   Cloud Drive                                            │  Windows will ask for administrator approval.                            │▓│ │                                                        │
  │ ▸   Music                                                  │                                                                          │▓│ │                                                        │
  │ ▸   Search Indexer                                         │                                                                          │▓│ │                                                        │
- │                                                            │     enter  APPLY         esc  cancel      space toggle item              │▓│ │                                                        │
+ │                                                            │     enter  APPLY         esc  cancel      space tick · → shows the fil…  │▓│ │                                                        │
  │                                                            │                                                                          │▓│ │                                                        │
  │                                                            └──────────────────────────────────────────────────────────────────────────┘▓│ │                                                        │
  │                                                             ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ └────────────────────────────────────────────────────────┘

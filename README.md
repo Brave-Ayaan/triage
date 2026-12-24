@@ -69,9 +69,9 @@ user name, serial numbers and addresses unless you ask for them.
 
 ## Remove it
 
-`triage uninstall`, or Settings, *Remove everything*. It tells you when cleaned files can still be restored, then asks, and deletes the settings
-(`%USERPROFILE%\.config\triage`), the data (`%LOCALAPPDATA%\Triage`), the undo areas and the reminder task. Then delete
-the exe.
+`triage uninstall`, or Settings, *Remove everything*. It tells you when cleaned files can still be restored, then asks,
+and deletes the settings (`%USERPROFILE%\.config\triage`), the data (`%LOCALAPPDATA%\Triage`), the undo areas and the
+reminder task. Then delete the exe.
 
 ## What it checks and cleans
 
@@ -87,7 +87,7 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 | **THERMALS & POWER** | Display on battery · Battery wear · Charging · Sustained heat · Temperatures · PC maker's performance modes |
 | **STARTUP & BOOT** | Boot time · Fast Startup · Preinstalled apps · Startup programs · Unused apps |
 | **NETWORK** | Network adapter power saving · Background downloads · DNS speed · Connection delay · Link speed |
-| **WINDOWS SETTINGS** | Advertising ID · Animation effects · Background apps · Websites see your languages · App launch tracking · Search indexing · Storage Sense · Suggestions and tips · Tailored experiences · Transparency effects |
+| **WINDOWS SETTINGS** | Advertising ID · Animation effects · Background apps · Feedback requests · Inking and typing personalization · Websites see your languages · App launch tracking · Online speech recognition · Search indexing · Storage Sense · Suggestions and tips · Tailored experiences · Transparency effects |
 | **Cleaner** |  |
 | **WINDOWS** | Crash dumps · Delivery Optimization files · Error reports · System crash dumps · Temp files · Thumbnail and icon caches · Windows temp files · Old Windows Update files · Recycle Bin |
 | **APPS** | Chat app caches · Browser caches · Firefox cache · Spotify cache · Teams cache · Graphics shader caches · Steam shader cache |
@@ -96,6 +96,11 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 | **DUPLICATES** | Files with the same content |
 | **APP LEFTOVERS** | App data without an app · Program folders without an app |
 <!-- end -->
+
+## Left out on purpose
+
+- **Diagnostic data and activity history** have no documented switch for one user, only company policies. Those make
+  Settings say that an organisation manages your PC. You find both in Settings, Privacy & security.
 
 ## Limits
 

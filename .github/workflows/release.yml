@@ -18,6 +18,7 @@ jobs:
       - run: cargo test --locked
       - run: |
           mkdir dist
+          cp LICENSE THIRD-PARTY-LICENSES dist/
           for t in x86_64 aarch64; do
             sh release.sh $t-pc-windows-msvc
             cp target/public/$t-pc-windows-msvc/release/triage.exe dist/triage-$t.exe

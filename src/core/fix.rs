@@ -397,6 +397,12 @@ mod tests {
                 let mut l = Log::open(t.path().join(format!("{}.jsonl", tried.len())), "s".into());
                 for ch in &changes {
                     assert!(ch.old_text != ch.new_text, "{}: {} does nothing", f.check, ch.label);
+                    // The helper must accept both directions. Whether a service or adapter is there depends on the PC.
+                    if ch.setting.needs_admin() && matches!(ch.setting, Setting::Reg { .. } | Setting::Task { .. }) {
+                        for v in [&ch.new, &before.values.get(&ch.setting).cloned().unwrap_or(Value::Absent)] {
+                            assert!(crate::core::elevate::allowed(&ch.setting, v), "{}: {} = {v}", f.check, ch.setting);
+                        }
+                    }
                     assert!(apply(&mut sys, &mut l, &f.title, ch, 1).ok);
                     assert_eq!(sys.read(&ch.setting).unwrap(), ch.new);
                 }

@@ -70,15 +70,22 @@ pub const FIXED: [(&str, &str); 6] = [
 pub struct Keys(Vec<(Action, String)>);
 
 impl Keys {
-    /// The defaults with the user's changes. Unknown names are returned as problems.
+    /// The defaults with the user's changes. What cannot work keeps its default and is returned as
+    /// a problem.
     pub fn new(user: &BTreeMap<String, String>) -> (Self, Vec<String>) {
         let mut v: Vec<_> = KEYS.iter().map(|k| (k.0, k.2.to_string())).collect();
         let mut bad = Vec::new();
         for (name, key) in user {
-            match KEYS.iter().position(|k| k.1 == name) {
-                Some(i) if !key.is_empty() => v[i].1 = key.clone(),
-                _ => bad.push(name.clone()),
+            match (KEYS.iter().position(|k| k.1 == name), usable(key)) {
+                (None, _) => bad.push(format!("[keys] {name}: there is no such action. Press ? and d to see the names")),
+                (Some(i), Some(k)) if k != "k" || KEYS[i].0 == Action::EndApp => v[i].1 = k,
+                _ => bad.push(format!("[keys] {name}: {key:?} is not a key that can be used here")),
             }
+        }
+        // Two actions may swap their keys, so this looks at the finished list.
+        while let Some(i) = (0..v.len()).find(|i| v[*i].1 != KEYS[*i].2 && v.iter().filter(|o| o.1 == v[*i].1).count() > 1) {
+            bad.push(format!("[keys] {}: {:?} already does something else", KEYS[i].1, v[i].1));
+            v[i].1 = KEYS[i].2.into();
         }
         (Keys(v), bad)
     }
@@ -92,6 +99,29 @@ impl Keys {
     pub fn label(&self, a: Action) -> &str {
         self.0.iter().find(|k| k.0 == a).map_or("", |k| &k.1)
     }
+}
+
+/// The name of a key as `name` writes it, or nothing if no key press gives it or Triage needs it.
+fn usable(key: &str) -> Option<String> {
+    let key = key.trim();
+    let (with, last) = match key.rsplit_once('+') {
+        Some((m, l)) if !l.is_empty() => (format!("{}+", m.trim().to_lowercase()), l.trim()),
+        _ => (String::new(), key),
+    };
+    if !matches!(with.as_str(), "" | "ctrl+" | "alt+") {
+        return None;
+    }
+    let small = last.to_lowercase();
+    let last = match last.chars().count() {
+        1 if with.is_empty() => last.to_string(),
+        1 => small,
+        _ if matches!(small.as_str(), "delete" | "insert") => small,
+        _ if small.strip_prefix('f').and_then(|n| n.parse::<u8>().ok()).is_some_and(|n| (1..=24).contains(&n)) => small,
+        _ => return None,
+    };
+    let fixed = with.is_empty() && last.len() == 1 && "123456789hjl".contains(&last);
+    let out = with + &last;
+    (!fixed && out != "ctrl+c").then_some(out)
 }
 
 /// "s", "S", "ctrl+s", "f5", "delete".
@@ -117,13 +147,34 @@ mod tests {
     fn keys_can_be_remapped() {
         let user = [("scan", "ctrl+r"), ("nonsense", "x")].map(|(a, b)| (a.to_string(), b.to_string())).into();
         let (k, bad) = Keys::new(&user);
-        assert_eq!(bad, ["nonsense"]);
+        assert!(bad.len() == 1 && bad[0].contains("nonsense"));
         let press = |c, m| k.find(&KeyEvent::new(KeyCode::Char(c), m));
         assert_eq!(press('r', KeyModifiers::CONTROL), Some(Action::Scan));
         assert_eq!(press('s', KeyModifiers::NONE), None);
         assert_eq!(press('S', KeyModifiers::SHIFT), Some(Action::QuickScan));
         assert_eq!(press('/', KeyModifiers::CONTROL | KeyModifiers::ALT), Some(Action::Filter));
         assert_eq!(k.label(Action::Scan), "ctrl+r");
+    }
+
+    #[test]
+    fn keys_that_cannot_work_keep_their_default() {
+        let with = |l: &[(&str, &str)]| Keys::new(&l.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect());
+        for (name, key) in [
+            ("quit", "c"),
+            ("scan", "enter"),
+            ("scan", "3"),
+            ("scan", "space"),
+            ("scan", "ctrl+shift+r"),
+            ("scan", "ctrl+c"),
+            ("scan", "k"),
+        ] {
+            let (k, bad) = with(&[(name, key)]);
+            assert_eq!(bad.len(), 1, "{name} = {key}");
+            assert_eq!((k.label(Action::Quit), k.label(Action::Scan)), ("q", "s"));
+        }
+        let (k, bad) = with(&[("scan", "Ctrl+R"), ("bench", "F5"), ("undo", "+"), ("quit", "c"), ("clean", "q")]);
+        assert_eq!(bad, Vec::<String>::new());
+        assert_eq!([Action::Scan, Action::Bench, Action::Undo, Action::Quit].map(|a| k.label(a).to_string()), ["ctrl+r", "f5", "+", "c"]);
     }
 
     #[test]

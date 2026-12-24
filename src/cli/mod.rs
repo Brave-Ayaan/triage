@@ -177,6 +177,14 @@ fn confirm(question: &str) -> bool {
     s.trim().eq_ignore_ascii_case("y")
 }
 
+/// Like `confirm`, but no answer within 15 seconds means no: the screen may be black.
+fn in_time(question: &str) -> bool {
+    let question = question.to_string();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || tx.send(confirm(&question)));
+    rx.recv_timeout(std::time::Duration::from_secs(15)).unwrap_or(false)
+}
+
 /// A progress line on stderr, so stdout stays clean for scripts. An empty text clears it.
 fn status(text: &str) {
     if std::io::stderr().is_terminal() {
@@ -304,7 +312,9 @@ impl Cli {
             return Ok(OK);
         }
         if job.needs_admin() {
-            out("Windows will ask for administrator approval.");
+            if !elevate::active() {
+                out("Windows will ask for administrator approval.");
+            }
             if !job.restore_point {
                 out("Add --restore-point to make a System Restore point first.");
             }
@@ -315,9 +325,20 @@ impl Cli {
         if a.has("--bench") {
             self.run_bench()?;
         }
-        let o = ops::apply(&mut RealSystem, &self.paths, &self.cfg, &mut self.log(), &job, Control::new(), &mut print_progress);
+        let mut log = self.log();
+        let before = log.records.iter().map(|r| r.id).max().unwrap_or(0);
+        let o = ops::apply(&mut RealSystem, &self.paths, &self.cfg, &mut log, &job, Control::new(), &mut print_progress);
         status("");
         let code = show(&o);
+        let screens = ops::new_refresh(&log, before);
+        if !screens.is_empty() {
+            if a.has("--yes") || in_time("Keep this refresh rate? Without an answer it goes back.") {
+                ops::keep_refresh(&log, &screens)?;
+            } else {
+                show(&ops::undo(&mut RealSystem, &self.paths, &self.cfg, &mut log, &screens, Control::new(), &mut print_progress));
+                return Ok(NOT_CONFIRMED);
+            }
+        }
         if a.has("--bench") {
             self.print_bench(&self.run_bench()?);
         }

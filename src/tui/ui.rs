@@ -27,6 +27,8 @@ pub enum Hit {
     Yes,
     Esc,
     Space,
+    /// The second choice in a question.
+    Other,
 }
 
 pub struct Ui<'a> {

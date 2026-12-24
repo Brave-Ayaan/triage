@@ -885,8 +885,8 @@
 <text x="810" y="715" fill="#0E0E10" textLength="10" font-weight="bold">></text>
 <text x="840" y="715" fill="#71717A" textLength="40">next</text>
 <text x="890" y="715" fill="#71717A" textLength="50">drive</text>
-<text x="970" y="715" fill="#0E0E10" textLength="10" font-weight="bold">/</text>
-<text x="1000" y="715" fill="#71717A" textLength="60">filter</text>
+<text x="970" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="1000" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
 <text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
 </svg>
