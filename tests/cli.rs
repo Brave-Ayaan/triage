@@ -72,6 +72,8 @@ fn version_help_and_mistakes() {
         &["apply-elevated"],
         &["scan", "extra"],
         &["scan", "-x"],
+        &["bottleneck", "--seconds", "5"],
+        &["bottleneck", "--seconds", "x"],
     ] {
         assert_eq!(code(&h.run(bad)), 2, "{bad:?}");
     }

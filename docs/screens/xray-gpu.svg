@@ -121,13 +121,15 @@
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M180 700h50v20h-50z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M230 700h70v20h-70z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M300 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M330 700h100v20h-100z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M430 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M460 700h80v20h-80z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M540 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M570 700h120v20h-120z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M690 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M720 700h480v20h-480z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M330 700h130v20h-130z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M460 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M490 700h100v20h-100z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M590 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M620 700h120v20h-120z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M740 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M770 700h80v20h-80z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M850 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M880 700h320v20h-320z"/>
 <text x="20" y="15" fill="#0E0E10" textLength="10" font-weight="bold">2</text>
 <text x="40" y="15" fill="#0E0E10" textLength="20" font-weight="bold">TO</text>
 <text x="70" y="15" fill="#0E0E10" textLength="30" font-weight="bold">FIX</text>
@@ -225,57 +227,59 @@
 <text x="30" y="195" fill="#A1A1AA" textLength="60">DECODE</text>
 <text x="290" y="195" fill="#A1A1AA" textLength="10">▌</text>
 <text x="620" y="195" fill="#E5E7EB" textLength="30">38%</text>
-<text x="670" y="195" fill="#71717A" textLength="50">Other</text>
-<text x="730" y="195" fill="#71717A" textLength="50">chips</text>
-<text x="860" y="195" fill="#E5E7EB" textLength="50">press</text>
-<text x="920" y="195" fill="#E5E7EB" textLength="10">g</text>
-<text x="940" y="195" fill="#E5E7EB" textLength="30">for</text>
-<text x="980" y="195" fill="#E5E7EB" textLength="30">the</text>
-<text x="1020" y="195" fill="#E5E7EB" textLength="40">next</text>
-<text x="1070" y="195" fill="#E5E7EB" textLength="30">one</text>
+<text x="670" y="195" fill="#71717A" textLength="50">Clock</text>
+<text x="860" y="195" fill="#E5E7EB" textLength="30">n/a</text>
 <text x="1180" y="195" fill="#FAFAFA" textLength="10">│</text>
 <text x="10" y="215" fill="#FAFAFA" textLength="10">│</text>
+<text x="670" y="215" fill="#71717A" textLength="50">Other</text>
+<text x="730" y="215" fill="#71717A" textLength="50">chips</text>
+<text x="860" y="215" fill="#E5E7EB" textLength="50">press</text>
+<text x="920" y="215" fill="#E5E7EB" textLength="10">g</text>
+<text x="940" y="215" fill="#E5E7EB" textLength="30">for</text>
+<text x="980" y="215" fill="#E5E7EB" textLength="30">the</text>
+<text x="1020" y="215" fill="#E5E7EB" textLength="40">next</text>
+<text x="1070" y="215" fill="#E5E7EB" textLength="30">one</text>
 <text x="1180" y="215" fill="#FAFAFA" textLength="10">│</text>
 <text x="10" y="235" fill="#FAFAFA" textLength="10">│</text>
 <text x="30" y="235" fill="#A1A1AA" textLength="60">ENCODE</text>
 <text x="630" y="235" fill="#E5E7EB" textLength="20">0%</text>
-<text x="670" y="235" fill="#71717A" textLength="30" font-weight="bold">WHO</text>
-<text x="710" y="235" fill="#71717A" textLength="40" font-weight="bold">USES</text>
-<text x="760" y="235" fill="#71717A" textLength="20" font-weight="bold">IT</text>
 <text x="1180" y="235" fill="#FAFAFA" textLength="10">│</text>
 <text x="10" y="255" fill="#FAFAFA" textLength="10">│</text>
-<text x="670" y="255" fill="#E5E7EB" textLength="70">Desktop</text>
-<text x="750" y="255" fill="#E5E7EB" textLength="60">Window</text>
-<text x="820" y="255" fill="#E5E7EB" textLength="70">Manager</text>
-<text x="1030" y="255" fill="#A1A1AA" textLength="20">4%</text>
-<text x="1060" y="255" fill="#A1A1AA" textLength="20">3D</text>
-<text x="1090" y="255" fill="#A1A1AA" textLength="10">·</text>
-<text x="1110" y="255" fill="#A1A1AA" textLength="30">0.4</text>
-<text x="1150" y="255" fill="#A1A1AA" textLength="20">GB</text>
+<text x="670" y="255" fill="#71717A" textLength="30" font-weight="bold">WHO</text>
+<text x="710" y="255" fill="#71717A" textLength="40" font-weight="bold">USES</text>
+<text x="760" y="255" fill="#71717A" textLength="20" font-weight="bold">IT</text>
 <text x="1180" y="255" fill="#FAFAFA" textLength="10">│</text>
 <text x="10" y="275" fill="#FAFAFA" textLength="10">│</text>
 <text x="30" y="275" fill="#A1A1AA" textLength="40">COPY</text>
 <text x="130" y="275" fill="#A1A1AA" textLength="10">▉</text>
 <text x="630" y="275" fill="#E5E7EB" textLength="20">4%</text>
-<text x="670" y="275" fill="#E5E7EB" textLength="70">Browser</text>
-<text x="990" y="275" fill="#A1A1AA" textLength="20">3%</text>
-<text x="1020" y="275" fill="#A1A1AA" textLength="60">DECODE</text>
+<text x="670" y="275" fill="#E5E7EB" textLength="70">Desktop</text>
+<text x="750" y="275" fill="#E5E7EB" textLength="60">Window</text>
+<text x="820" y="275" fill="#E5E7EB" textLength="70">Manager</text>
+<text x="1030" y="275" fill="#A1A1AA" textLength="20">4%</text>
+<text x="1060" y="275" fill="#A1A1AA" textLength="20">3D</text>
 <text x="1090" y="275" fill="#A1A1AA" textLength="10">·</text>
-<text x="1110" y="275" fill="#A1A1AA" textLength="30">0.3</text>
+<text x="1110" y="275" fill="#A1A1AA" textLength="30">0.4</text>
 <text x="1150" y="275" fill="#A1A1AA" textLength="20">GB</text>
 <text x="1180" y="275" fill="#FAFAFA" textLength="10">│</text>
 <text x="10" y="295" fill="#FAFAFA" textLength="10">│</text>
-<text x="670" y="295" fill="#E5E7EB" textLength="40">Chat</text>
-<text x="1030" y="295" fill="#A1A1AA" textLength="20">1%</text>
-<text x="1060" y="295" fill="#A1A1AA" textLength="20">3D</text>
+<text x="670" y="295" fill="#E5E7EB" textLength="70">Browser</text>
+<text x="990" y="295" fill="#A1A1AA" textLength="20">3%</text>
+<text x="1020" y="295" fill="#A1A1AA" textLength="60">DECODE</text>
 <text x="1090" y="295" fill="#A1A1AA" textLength="10">·</text>
-<text x="1110" y="295" fill="#A1A1AA" textLength="30">0.1</text>
+<text x="1110" y="295" fill="#A1A1AA" textLength="30">0.3</text>
 <text x="1150" y="295" fill="#A1A1AA" textLength="20">GB</text>
 <text x="1180" y="295" fill="#FAFAFA" textLength="10">│</text>
 <text x="10" y="315" fill="#FAFAFA" textLength="10">│</text>
 <text x="30" y="315" fill="#A1A1AA" textLength="70">COMPUTE</text>
 <text x="120" y="315" fill="#A1A1AA" textLength="10">▉</text>
 <text x="630" y="315" fill="#E5E7EB" textLength="20">2%</text>
+<text x="670" y="315" fill="#E5E7EB" textLength="40">Chat</text>
+<text x="1030" y="315" fill="#A1A1AA" textLength="20">1%</text>
+<text x="1060" y="315" fill="#A1A1AA" textLength="20">3D</text>
+<text x="1090" y="315" fill="#A1A1AA" textLength="10">·</text>
+<text x="1110" y="315" fill="#A1A1AA" textLength="30">0.1</text>
+<text x="1150" y="315" fill="#A1A1AA" textLength="20">GB</text>
 <text x="1180" y="315" fill="#FAFAFA" textLength="10">│</text>
 <text x="10" y="335" fill="#FAFAFA" textLength="10">│</text>
 <text x="1180" y="335" fill="#FAFAFA" textLength="10">│</text>
@@ -319,16 +323,18 @@
 <text x="120" y="715" fill="#71717A" textLength="40">part</text>
 <text x="190" y="715" fill="#0E0E10" textLength="30" font-weight="bold">esc</text>
 <text x="240" y="715" fill="#71717A" textLength="40">back</text>
-<text x="310" y="715" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
-<text x="340" y="715" fill="#71717A" textLength="30">end</text>
-<text x="380" y="715" fill="#71717A" textLength="30">app</text>
-<text x="440" y="715" fill="#0E0E10" textLength="10" font-weight="bold">p</text>
-<text x="470" y="715" fill="#71717A" textLength="50">pause</text>
-<text x="550" y="715" fill="#0E0E10" textLength="10" font-weight="bold">g</text>
-<text x="580" y="715" fill="#71717A" textLength="50">other</text>
-<text x="640" y="715" fill="#71717A" textLength="30">GPU</text>
-<text x="700" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
-<text x="730" y="715" fill="#71717A" textLength="40">help</text>
+<text x="310" y="715" fill="#0E0E10" textLength="10" font-weight="bold">B</text>
+<text x="340" y="715" fill="#71717A" textLength="100">bottleneck</text>
+<text x="470" y="715" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
+<text x="500" y="715" fill="#71717A" textLength="30">end</text>
+<text x="540" y="715" fill="#71717A" textLength="30">app</text>
+<text x="600" y="715" fill="#0E0E10" textLength="10" font-weight="bold">g</text>
+<text x="630" y="715" fill="#71717A" textLength="50">other</text>
+<text x="690" y="715" fill="#71717A" textLength="30">GPU</text>
+<text x="750" y="715" fill="#0E0E10" textLength="10" font-weight="bold">p</text>
+<text x="780" y="715" fill="#71717A" textLength="50">pause</text>
+<text x="860" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="890" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
 <text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
 </svg>

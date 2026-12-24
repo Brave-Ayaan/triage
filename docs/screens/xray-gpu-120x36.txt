@@ -7,13 +7,13 @@
  │                                                                 Borrowed from RAM  0.2 GB                          │
  │ 3D       █████████▋                                        21%  Temperature        47°C                            │
  │                                                                 Power              18% of its limit                │
- │ DECODE   █████████████████▌                                38%  Other chips        press g for the next one        │
- │                                                                                                                    │
- │ ENCODE                                                      0%  WHO USES IT                                        │
- │                                                                 Desktop Window Manager              4% 3D · 0.4 GB │
- │ COPY     █▉                                                 4%  Browser                         3% DECODE · 0.3 GB │
- │                                                                 Chat                                1% 3D · 0.1 GB │
- │ COMPUTE  ▉                                                  2%                                                     │
+ │ DECODE   █████████████████▌                                38%  Clock              n/a                             │
+ │                                                                 Other chips        press g for the next one        │
+ │ ENCODE                                                      0%                                                     │
+ │                                                                 WHO USES IT                                        │
+ │ COPY     █▉                                                 4%  Desktop Window Manager              4% 3D · 0.4 GB │
+ │                                                                 Browser                         3% DECODE · 0.3 GB │
+ │ COMPUTE  ▉                                                  2%  Chat                                1% 3D · 0.1 GB │
  │                                                                                                                    │
  │                                                                                                                    │
  │                                                                                                                    │
@@ -33,4 +33,4 @@
  │                                                                                                                    │
  │                                                                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  tab  next part   esc  back   k  end app   p  pause   g  other GPU   ?  help                              triage 0.1.0
+  tab  next part   esc  back   B  bottleneck   k  end app   g  other GPU   p  pause   ?  help              triage 0.1.0

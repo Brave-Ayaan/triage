@@ -1,7 +1,7 @@
   SCANNING 42%    ▸ Watching the system for 60 s                                                  EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ CHECKS ────────────────────────────────────────── 16 / 58 ┐ ┌─ LIVE WATCH ─────────────────────────── 0:38 / 1:00 ┐
+ ┌─ CHECKS ────────────────────────────────────────── 16 / 63 ┐ ┌─ LIVE WATCH ─────────────────────────── 0:38 / 1:00 ┐
  │                                                            │ │ CPU                   ▇                             │
  │    ✓ Driver interrupts                                     │ │   24%  ▂▂▅▄▃▃▇█▂▂▅▄▃▂▇█▂▄▅▄▃▂█▄▂▄▅················  │
  │    ✓ Pending restart                                       │ │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  │
@@ -10,27 +10,27 @@
  │    ✓ Throttle detective                                    │ │    8%                                               │
  │    ✓ Timer hogs                                            │ │        ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂················  │
  │                                                            │ │                                                     │
- │  GPU                                                  6/8  │ │ DISK                                                │
+ │  GPU                                                 6/13  │ │ DISK                                                │
  │    ✓ Graphics card per app                                 │ │    3%                                               │
  │    ✓ Background graphics use                               │ │        ▁▁▁▁▁▁▁▁▁▁▁▆▆▁▁▁▁▁▁▁▁▁▁▆▆▁▁················  │
  │    ✓ Graphics driver age                                   │ │                                                     │
- │    ! Background game recording               worth fixing  │ │ NET                                                 │
- │    ✓ Game Mode                                             │ │    2%                                               │
- │    ✓ GPU scheduling                                        │ │        ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁················  │
- │   ▄▄ Display refresh rate                        checking  │ │                                                     │
+ │    ! Display driver crashes                  worth fixing  │ │ NET                                                 │
+ │    ✓ Background game recording                             │ │    2%                                               │
+ │    ✓ Game Mode                                             │ │        ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁················  │
+ │   ▄▄ GPU scheduling                              checking  │ │                                                     │
+ │    · Game overlays                                         │ │                                                     │
+ │    · PCI Express link                                      │ │                                                     │
+ │    · Display refresh rate                                  │ └─────────────────────────■ heat limit─■ power limit──┘
+ │    · Stuck graphics clocks                                 │ ┌─ PROGRESS ──────────────────────────────────────────┐
  │    · Graphics throttling                                   │ │                                                     │
- │                                                            │ │                                                     │
- │  MEMORY                                               0/7  │ └─────────────────────────■ heat limit─■ power limit──┘
- │    · Why RAM boosters don't help                           │ ┌─ PROGRESS ──────────────────────────────────────────┐
- │    · Dual channel                                          │ │                                                     │
- │    · Memory growth                                         │ │                                                     │
- │    · Page file                                             │ │ 42% · ~1 min left · read-only, changes nothing      │
- │    · Memory pressure                                       │ │                                          ▀▀         │
- │    · RAM speed                                             │ │          ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │    · What uses memory                                      │ │          │ hmm… let me look at │    ███▄▄██▄▄███    │
- │                                                            │ │          │ your graphics setup │    ███▀▀▄▄▀▀███▄▄▄ │
- │  STORAGE                                              0/6  │ │          ╰───────────────────┬─╯    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
- │    · Files that can go                                     │ │                              ╰─     ▄ ██▄██▄██ ▀    │
+ │    · Graphics memory                                       │ │                                                     │
+ │                                                            │ │ 42% · ~1 min left · read-only, changes nothing      │
+ │  MEMORY                                               0/7  │ │                                          ▀▀         │
+ │    · Why RAM boosters don't help                           │ │          ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │    · Dual channel                                          │ │          │ hmm… let me look at │    ███▄▄██▄▄███    │
+ │    · Memory growth                                         │ │          │ your graphics setup │    ███▀▀▄▄▀▀███▄▄▄ │
+ │    · Page file                                             │ │          ╰───────────────────┬─╯    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+ │    · Memory pressure                                       │ │                              ╰─     ▄ ██▄██▄██ ▀    │
  │                                                            │ │                                     ▀ ▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────┘
   esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.0

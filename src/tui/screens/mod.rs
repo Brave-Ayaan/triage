@@ -2,6 +2,7 @@
 
 mod bench;
 mod board;
+mod bottleneck;
 mod cleaner;
 mod dashboard;
 mod disk;
@@ -18,12 +19,17 @@ use super::keys::Action;
 use super::modal::Modal;
 use super::ui::{Hit, Ui};
 use super::{Cap, cap, facts};
+use crate::core::model::Area;
 use ratatui::layout::Rect;
 
 pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     match ui.app.tab {
         app::DASH => dashboard::draw(ui, r, wide),
         app::XRAY => xray::draw(ui, r, wide),
+        app::DOCTOR if ui.app.limits.is_some() => {
+            let app = ui.app;
+            app.limits.iter().for_each(|s| bottleneck::draw(ui, r, s));
+        }
         app::DOCTOR if ui.app.area.is_some() && ui.app.scan.is_some() => findings::draw(ui, r, wide),
         app::DOCTOR => doctor::draw(ui, r, wide),
         app::CLEAN => cleaner::draw(ui, r, wide),
@@ -85,6 +91,9 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
                 cap(a, Action::Pause, if a.xray.paused.is_some() { "go on" } else { "pause" }),
                 help,
             ];
+            if a.xray.zoom && a.xray.part == Some(xray::Part::Gpu) {
+                v.insert(2, cap(a, Action::Bottleneck, "bottleneck"));
+            }
             if facts(a).is_some_and(|f| f.gpus.len() > 1) {
                 v.insert(4, cap(a, Action::NextGpu, "other GPU"));
             }
@@ -93,6 +102,20 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
         app::DOCTOR if running == Some(JobKind::Scan) => vec![
             fixed("esc", "cancel scan", Some(Hit::Esc)),
             fixed("space", "pause", Some(Hit::Space)),
+            cap(a, Action::Details, "details"),
+            help,
+        ],
+        app::DOCTOR if running == Some(JobKind::Bottleneck) => {
+            vec![fixed("esc", "stop", Some(Hit::Esc)), fixed("space", "pause", Some(Hit::Space)), help]
+        }
+        app::DOCTOR if a.limits.is_some() => {
+            vec![fixed("esc", "back", Some(Hit::Esc)), cap(a, Action::Bottleneck, "measure again"), help]
+        }
+        app::DOCTOR if a.area.is_some_and(|x| Area::ALL[x] == Area::Gpu) => vec![
+            cap(a, Action::Bottleneck, "find bottleneck"),
+            cap(a, Action::Fix, "fix"),
+            fixed("esc", "back", Some(Hit::Esc)),
+            fixed("j/k", "move", None),
             cap(a, Action::Details, "details"),
             help,
         ],

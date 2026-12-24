@@ -29,7 +29,7 @@ pub fn snapshot() -> Snapshot {
         elevated,
         pc,
         cpu: cpu(),
-        gpus: win::gpu::list(),
+        gpus: gpus(),
         displays: win::display::list(),
         ram,
         volumes: win::disks::volumes(),
@@ -48,6 +48,8 @@ pub fn snapshot() -> Snapshot {
         store: store_apps(),
         settings: settings(),
         firmware_limits: firmware_limits(),
+        driver_crashes: driver_crashes(),
+        overlays: crate::checks::gpu::overlays::running(&win::procs::list(false).into_iter().map(|p| p.name).collect::<Vec<_>>()),
         ..Default::default()
     };
     if let Some(d) = s.system_disk().and_then(|d| d.health.clone()) {
@@ -208,6 +210,41 @@ pub fn changed(s: &Setting) -> bool {
     use super::changes::{Kind, Log};
     let log = Log::open(super::paths::Paths::find().changes(), String::new());
     log.active().into_iter().any(|id| matches!(log.get(id).map(|r| &r.kind), Some(Kind::Setting { setting, .. }) if setting == s))
+}
+
+fn gpus() -> Vec<Gpu> {
+    let (mut v, changes) = (win::gpu::list(), win::pci::driver_changes());
+    for g in &mut v {
+        g.changed = changes.iter().find(|c| c.0 == g.name).map_or(0, |c| c.1);
+    }
+    v
+}
+
+/// Stop codes that come from the display driver.
+const DRIVER_STOPS: [(&str, &str); 4] = [
+    ("0x00000116", "blue screen: the driver did not recover (0x116)"),
+    ("0x00000117", "the driver stopped answering (0x117)"),
+    ("0x00000119", "blue screen: graphics scheduler (0x119)"),
+    ("0x000000ea", "blue screen: the driver got stuck (0xEA)"),
+];
+
+/// "Display driver stopped responding and has recovered" (event 4101), and blue screens the display
+/// driver caused (event 1001 names the stop code).
+fn driver_crashes() -> Vec<(i64, String)> {
+    let month = "TimeCreated[timediff(@SystemTime) <= 2592000000]";
+    let read = |from: &str| win::events::query("System", &format!("*[System[{from} and {month}]]"), 100).unwrap_or_default();
+    let mut v: Vec<(i64, String)> = read("Provider[@Name='Display'] and EventID=4101")
+        .iter()
+        .filter_map(|x| Some((win::events::time(x)?, "stopped responding and recovered".into())))
+        .collect();
+    for x in read("Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and EventID=1001") {
+        let low = x.to_lowercase();
+        if let (Some(t), Some(s)) = (win::events::time(&x), DRIVER_STOPS.iter().find(|s| low.contains(s.0))) {
+            v.push((t, s.1.into()));
+        }
+    }
+    v.sort_by_key(|x| -x.0);
+    v
 }
 
 /// Event 37: "the speed of processor n is being limited by system firmware". One line per moment,

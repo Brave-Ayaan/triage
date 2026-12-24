@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Stopping…
+  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ WHAT LIMITS THE SPEED? ──────────────────────────────────────── 1:00 / 1:00 ┐
+│ The graphics card sets the pace · 56% of the time · Game                     │
+│ It worked at full load without being held back. That is how it should be:    │
+│ the card is fully used.                                                      │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ SECOND BY SECOND ──────────────────────────────────────── one step a second ┐
+│ graphics   ···············████████████████████████████████·················· │
+│ power      ························································█████████ │
+│ heat       ···············································█████████········· │
+│ memory     ································································· │
+│ processor  ······█████████·················································· │
+│ frame cap  ································································· │
+│ unclear    ································································· │
+│            0:00                                                         1:00 │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ EVIDENCE ───────── seconds with work only ┐ ┌─ WHAT USUALLY HELPS ──────────┐
+│ graphics card     91% on average           │ │ ■ Lower the resolution,       │
+│ busiest core      64% on average, core 4…  │ │   shadows or ray tracing.     │
+│ whole processor   30% on average           │ │ ■ Turn on DLSS, FSR or XeSS   │
+└────────────────────────────────────────────┘ └───────────────────────────────┘
+  esc  back   B  measure again   ?  help

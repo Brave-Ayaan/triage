@@ -4,7 +4,7 @@ use super::config::Config;
 use super::model::{Check, Finding, Severity, checks, health};
 use super::paths::{Paths, append_line};
 use super::sampler::{Sample, Sampler, Watcher};
-use super::snapshot::Snapshot;
+use super::snapshot::{PciLink, Snapshot, SysSample};
 use super::{collect, online};
 use crate::{cleaner, win};
 use serde::{Deserialize, Serialize};
@@ -188,6 +188,28 @@ pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit
     ctl.go().then_some(s)
 }
 
+/// Notes how fast the PCI Express links run, once for each device while it works. What stayed idle
+/// is read at the end and marked as such.
+fn link_speeds(known: &mut Vec<PciLink>, s: &SysSample, last: bool) {
+    let busy = |l: &PciLink| if l.gpu { s.card >= 50.0 } else { s.disk >= 20.0 };
+    let seen = |known: &[PciLink], l: &PciLink| known.iter().any(|k| k.gpu == l.gpu && k.name == l.name);
+    if !(last || s.card >= 50.0 || s.disk >= 20.0) || known.iter().all(|k| k.loaded) && !known.is_empty() {
+        return;
+    }
+    for mut l in win::pci::links() {
+        l.loaded = busy(&l);
+        // Windows notes the link of a card when the card starts. NVIDIA's driver knows it now.
+        if let Some(n) = s.nvidia.as_ref().filter(|_| l.gpu && l.name.contains("NVIDIA"))
+            && let (Some(now), Some(max)) = (n.link, n.link_max)
+        {
+            (l.speed, l.width, l.max_speed, l.max_width) = (now.0, now.1, max.0, max.1);
+        }
+        if (l.loaded || last) && !seen(known, &l) {
+            known.push(l);
+        }
+    }
+}
+
 fn watch(seconds: u32, ctl: &Control, from: f32, to: f32, emit: &mut dyn FnMut(Event)) -> Option<super::snapshot::Watch> {
     let mut sampler = Sampler::new(true);
     let mut w = Watcher::default();
@@ -203,6 +225,7 @@ fn watch(seconds: u32, ctl: &Control, from: f32, to: f32, emit: &mut dyn FnMut(E
         next = Instant::now() + Duration::from_secs(1);
         let s = sampler.sample(true);
         w.add(&s);
+        link_speeds(&mut w.watch.links, &s.sys, i + 1 == seconds);
         emit(Event::Stage(format!("watching the system for {seconds} s"), from + (to - from) * (i + 1) as f32 / seconds as f32));
         emit(Event::Sample(Box::new(s)));
     }

@@ -65,6 +65,8 @@ pub struct Board {
     pub engines: Vec<(u64, String, f32)>,
     /// Memory in use by graphics chip: its own, and borrowed from the PC.
     pub vram: Vec<(u64, u64, u64)>,
+    /// Memory each process borrowed from the PC for the dedicated card.
+    pub spill: HashMap<u32, u64>,
     /// Revolutions a minute of the graphics card's fan.
     pub fan_rpm: Option<u32>,
     /// A thermal zone slows devices down: because of heat, and because of electrical current.
@@ -107,6 +109,8 @@ pub struct ProcRow {
     pub title: Option<String>,
     /// Graphics memory: the card's own, and borrowed from the PC. Only with `Board`.
     pub vram: (u64, u64),
+    /// Memory it borrowed from the PC for the dedicated card.
+    pub spill: u64,
     /// Where its busy threads are meant to run: (logical processor, percent of one processor).
     /// Only with `Board`.
     pub cores: Vec<(usize, f32)>,
@@ -265,8 +269,13 @@ impl Sampler {
         for (n, x) in q.array(10) {
             parse_pid(&n).into_iter().for_each(|p| by_pid.entry(p).or_default().0 += x as u64);
         }
+        let mut spill: HashMap<u32, u64> = HashMap::new();
         for (n, x) in q.array(11) {
-            parse_pid(&n).into_iter().for_each(|p| by_pid.entry(p).or_default().1 += x as u64);
+            let Some(p) = parse_pid(&n) else { continue };
+            by_pid.entry(p).or_default().1 += x as u64;
+            if parse_luid(&n) == Some(self.card) {
+                *spill.entry(p).or_default() += x as u64;
+            }
         }
         let b = Board {
             limits: per_core(q.array(0)),
@@ -278,6 +287,7 @@ impl Sampler {
             cache: sum(&[5, 6, 7]),
             engines: engines.to_vec(),
             vram,
+            spill,
             // On battery, asking would wake a sleeping card.
             fan_rpm: self.sensor.as_ref().filter(|_| power::status().ACLineStatus != 0).and_then(Sensor::fan),
             zone: (slowed && reasons & 1 != 0, slowed && reasons & 2 != 0),
@@ -293,6 +303,7 @@ impl Sampler {
         }
         if let Some(x) = &self.sensor {
             (s.gpu_temp, s.gpu_power) = x.read();
+            s.gpu_clock = x.clock();
         }
         if !self.nvml_tried {
             self.nvml_tried = true;
@@ -389,6 +400,7 @@ impl Sampler {
             s.limited = low.clone().filter(|l| *l < 97.0).count() as u16;
             s.limit_low = low.reduce(f32::min);
             s.limit_flags = b.flags.iter().fold(0, |a, f| a | f);
+            s.vram_shared = b.vram.iter().find(|v| v.0 == self.card).map_or(0, |v| v.2);
             (s.zone, s.cpu_w, s.timer) = (b.zone, b.cpu_w, procs::timer());
             let top = cores.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1));
             s.top_core = top.map_or((0.0, 0), |(i, v)| (*v, i as u16));
@@ -457,6 +469,7 @@ impl Sampler {
                 conns,
                 eco: k.eco,
                 vram: vram.get(&p.pid).copied().unwrap_or_default(),
+                spill: board.as_ref().and_then(|b| b.spill.get(&p.pid)).copied().unwrap_or(0),
                 cores: runs,
                 title: titles.get(&p.pid).cloned(),
                 exe: p.name,
@@ -666,6 +679,8 @@ impl Watcher {
             // Browsers slow down single helpers on purpose. Only a whole program counts.
             w.eco |= a.procs.iter().all(|p| p.eco);
             w.yours |= a.procs.iter().any(|p| yours.contains(&p.pid));
+            let spill: u64 = a.procs.iter().map(|p| p.spill).sum();
+            w.vram = (w.vram.0.max(a.vram.0), w.vram.1.max(spill));
             for (core, pct) in a.cores() {
                 if w.cores.len() <= core {
                     w.cores.resize(core + 1, 0.0);

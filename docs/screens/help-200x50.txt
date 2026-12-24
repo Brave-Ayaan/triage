@@ -24,7 +24,7 @@
  ┌─ APPS & PROCESSES ───────────────────────────────────────────│    /                 Filter the list                                 │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                        │    ?                 All keys                                        │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                              │    q                 Quit                                            │▓  │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                  │  DASHBOARD                                                           │▓  │ │ ✓ 56 checks look fine                                  │
+ │▶▸   Browser                                                  │  DASHBOARD                                                           │▓  │ │ ✓ 59 checks look fine                                  │
  │ ▸   Memory compression                                       │    k                 End the selected app (also on X-RAY)            │▓  │ │ 2  open in Doctor                                      │
  │ ▸   Code Editor                                              │    i                 What is this?                                   │▓  │ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                     │    <                 Sort by the column to the left                  │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
@@ -36,15 +36,15 @@
  │ ▸   Music                                                    │    t                 Run the [online] network checks                 │▓  │ │                                                        │
  │ ▸   Search Indexer                                           │    A                 Rerun checks that need administrator rights     │▓  │ │                                                        │
  │                                                              │    o                 Open the link of a finding                      │▓  │ │                                                        │
+ │                                                              │    B                 Find what limits a game: card, processor…       │▓  │ │                                                        │
  │                                                              │    d                 Show or hide technical details                  │▓  │ │                                                        │
- │                                                              │    e                 Export the report                               │▓  │ │                                                        │
- │                                                              │  CLEANER                                                             │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │
- │                                                              │    a                 Tick all safe items                             │▓  │                                                ▀▀▀
- │                                                              │    n                 Tick nothing                                    │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │                                                                      │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              └──────────────────────────────────────────────────────────────────────┘▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
- │                                                               ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
- │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▀██▀▄█▄▄██ ▀
+ │                                                              │    e                 Export the report                               │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │  CLEANER                                                             │▓  │
+ │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │                                                ▀▀▀
+ │                                                              │    a                 Tick all safe items                             │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    n                 Tick nothing                                    │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │                                                                      │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              └──────────────────────────────────────────────────────────────────────┘▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filt▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                             ▀▀▀▀▀▀▀▀▀
   esc  close   j/k  move                                                                                                                                                                   triage 0.1.0

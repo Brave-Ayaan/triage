@@ -1,4 +1,5 @@
 pub mod bench;
+pub mod bottleneck;
 pub mod changes;
 pub mod collect;
 pub mod config;

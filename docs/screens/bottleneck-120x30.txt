@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Stopping…                                                                           EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ WHAT LIMITS THE SPEED? ────────────────────────────────────────────────────────────────────────────── 1:00 / 1:00 ┐
+ │ The graphics card sets the pace · 56% of the time · Game                                                           │
+ │ It worked at full load without being held back. That is how it should be: the card is fully used.                  │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌─ SECOND BY SECOND ────────────────────────────────────────────────────────────────────────────── one step a second ┐
+ │ graphics   ························███████████████████████████████████████████████████···························· │
+ │ power      ·························································································██████████████ │
+ │ heat       ···········································································██████████████·············· │
+ │ memory     ······································································································· │
+ │ processor  ··········██████████████··············································································· │
+ │ frame cap  ······································································································· │
+ │ unclear    ······································································································· │
+ │            0:00                                                                                               1:00 │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌─ EVIDENCE ─────────────────────────────── seconds with work only ┐ ┌─ WHAT USUALLY HELPS ──────────────────────────┐
+ │ graphics card     91% on average                                 │ │ ■ Lower the resolution, shadows or ray        │
+ │ busiest core      64% on average, core 4 at its peak (estimate)  │ │   tracing.                                    │
+ │ whole processor   30% on average                                 │ │ ■ Turn on DLSS, FSR or XeSS if the game has   │
+ │ card clock        2222 of 2500 MHz                               │ │   it.                                         │
+ │ card temperature  70 °C at most                                  │ │                                               │
+ │ graphics memory   5.0 of 8.0 GB                                  │ │ Nobody can say how many frames it brings.     │
+ │ held back by      heat 14%, power 14% of the time                │ │                                               │
+ │ frame times       not measured, they need administrator rights   │ │                                               │
+ └──────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────┘
+  esc  back   B  measure again   ?  help                                                                   triage 0.1.0

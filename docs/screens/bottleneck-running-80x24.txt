@@ -1,0 +1,24 @@
+  MEASURING 50%   ▸ Measuring what limits the speed
+  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ WHAT LIMITS THE SPEED? ──────────────────────────────────────── 0:30 / 1:00 ┐
+│ ▄▄ So far: the graphics card sets the pace (67% of the time)                 │
+│                                                                              │
+│ Read-only, changes nothing. A verdict needs at least 5 seconds of work.      │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ SECOND BY SECOND ──────────────────────────────────────── one step a second ┐
+│ graphics   ···············█████████████████································· │
+│ power      ································································· │
+│ heat       ································································· │
+│ memory     ································································· │
+│ processor  ······█████████·················································· │
+│ frame cap  ································································· │
+│ unclear    ································································· │
+│            0:00                                                         1:00 │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ EVIDENCE ───────── seconds with work only ┐ ┌─ WHAT USUALLY HELPS ──────────┐
+│ graphics card     83% on average           │ │ Tips follow with the verdict. │
+│ busiest core      72% on average, core 4…  │ │                               │
+│ whole processor   30% on average           │ │                               │
+└────────────────────────────────────────────┘ └───────────────────────────────┘
+  esc  stop   space  pause   ?  help

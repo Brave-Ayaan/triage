@@ -6,6 +6,7 @@ use super::xray::{
     self, Cell, ENGINES, GLOW, Part, Trace, Use, busiest, cells, chosen, engines, heat, hottest, lights, net_name, parts, ram_map, recent,
     use_color,
 };
+use crate::checks::gpu::vram_pressure::spills;
 use crate::core::fmt::{dec, size};
 use crate::core::prelude::short_name;
 use crate::core::sampler::AppRow;
@@ -503,8 +504,13 @@ fn graphics(ui: &mut Ui, n: &Now, p: &Places) {
             let hot = if used as f32 > total as f32 * 0.9 { t.pink } else { t.amber };
             ui.text(r.x + 6 + k * 3, r.y, "██", fg(mix(t.surface, hot, fill)));
         }
-        let text = format!(" {}/{} GB", gb(used), dec(total as f64 / GB as f64, 0));
-        ui.right(r.right(), r.y, text, fg(t.text));
+        // Full: what does not fit is in the PC's memory.
+        let (text, c) = if spills(used, more, total) {
+            (format!(" ▸+{} RAM", gb(more)), t.pink)
+        } else {
+            (format!(" {}/{} GB", gb(used), dec(total as f64 / GB as f64, 0)), t.text)
+        };
+        ui.right(r.right(), r.y, text, fg(c));
     } else {
         ui.text_in(r.x + 1, r.y, r.width - 1, &format!("uses {} GB of the RAM", gb(used + more)), fg(t.dim));
     }

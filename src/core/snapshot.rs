@@ -57,6 +57,12 @@ pub struct Snapshot {
     /// administrators can ask, so it is read on request.
     #[serde(default)]
     pub timers: Option<Vec<(String, f32)>>,
+    /// Display driver crashes of the last 30 days: (when, what Windows recorded).
+    #[serde(default)]
+    pub driver_crashes: Vec<(i64, String)>,
+    /// Running programs that can draw over games, by the ids of the overlay check.
+    #[serde(default)]
+    pub overlays: Vec<String>,
     /// Times firmware slowed the processor down in the last week: (when, seconds).
     #[serde(default)]
     pub firmware_limits: Vec<(i64, u32)>,
@@ -130,6 +136,9 @@ pub struct Gpu {
     /// Hardware scheduling: whether the driver offers it, and whether it is on. `None` when unknown.
     #[serde(default)]
     pub scheduling: Option<(bool, bool)>,
+    /// When its driver was last installed. 0 when unknown.
+    #[serde(default)]
+    pub changed: i64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -377,6 +386,28 @@ pub struct Nvidia {
     pub vram_total: u64,
     /// NVML clocks-event-reasons bit mask. `None` when the driver did not say.
     pub reasons: Option<u64>,
+    /// Performance state: 0 is the fastest, 15 the slowest.
+    #[serde(default)]
+    pub state: Option<u32>,
+    /// PCI Express generation and lanes now, and the most this card and PC can do together.
+    #[serde(default)]
+    pub link: Option<(u32, u32)>,
+    #[serde(default)]
+    pub link_max: Option<(u32, u32)>,
+}
+
+/// The PCI Express link of a graphics card or drive.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct PciLink {
+    pub name: String,
+    pub gpu: bool,
+    /// Generation and lanes, now and at most.
+    pub speed: u32,
+    pub width: u32,
+    pub max_speed: u32,
+    pub max_width: u32,
+    /// Read while the device worked. An idle link slows down on purpose.
+    pub loaded: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -413,6 +444,12 @@ pub struct SysSample {
     /// The dedicated card's temperature, and its power as a share of its limit in percent.
     pub gpu_temp: Option<f32>,
     pub gpu_power: Option<f32>,
+    /// Megahertz of the dedicated card now, and at most.
+    #[serde(default)]
+    pub gpu_clock: Option<(f32, f32)>,
+    /// Memory of the PC the dedicated card uses, because its own is full or by the program's choice.
+    #[serde(default)]
+    pub vram_shared: u64,
     pub nvidia: Option<Nvidia>,
     /// Battery rate, read every few seconds of a watch.
     #[serde(default)]
@@ -491,6 +528,9 @@ pub struct AppWatch {
     /// Where Windows prefers to run its threads: average percent of each logical processor.
     #[serde(default)]
     pub cores: Vec<f32>,
+    /// The most memory it had on the dedicated card, and the most it borrowed from the PC for it.
+    #[serde(default)]
+    pub vram: (u64, u64),
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -498,6 +538,8 @@ pub struct Watch {
     pub seconds: u32,
     pub samples: Vec<SysSample>,
     pub apps: Vec<AppWatch>,
+    #[serde(default)]
+    pub links: Vec<PciLink>,
 }
 
 impl Watch {

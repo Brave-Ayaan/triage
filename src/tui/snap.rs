@@ -74,6 +74,7 @@ fn procs() -> Vec<ProcRow> {
                 net_bps: if app == "Browser" { 1.2e6 * part } else { 0.0 },
                 conns: matches!(app, "Browser" | "Chat" | "Cloud Drive") as u32 * 2,
                 vram: ((gpu * part * 1.2e8) as u64, 0),
+                spill: 0,
                 cores: if cpu * part >= 0.2 { vec![(pid as usize / 4 % 22, cpu * part * 22.0)] } else { vec![] },
                 eco: false,
                 title,
@@ -118,6 +119,7 @@ fn board() -> Board {
         cache: Some(7 * GB),
         engines: kinds.map(|(n, v)| (luid, n.to_string(), v)).into(),
         vram: vec![(luid, 2 * GB, GB / 5)],
+        spill: Default::default(),
         fan_rpm: None,
         zone: (false, false),
         battery: Some(Power { pct: 87, plugged: true, rate_mw: Some(41_000) }),
@@ -524,6 +526,56 @@ fn dashboard() {
     a.touched = false;
     settle(&mut a);
     check("dashboard", &a);
+}
+
+#[test]
+fn bottleneck() {
+    use crate::core::bottleneck::{Session, tests::second};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(DOCTOR);
+    let mut s = Session { seconds: 60, vram: 8 * GB, ..Default::default() };
+    for i in 0..60u32 {
+        s.add(&match i {
+            0..6 => second(2.0, 4.0, Some(0)),
+            6..14 => second(45.0 + i as f32, 97.0, Some(0)),
+            14..44 => second(97.0, 60.0, Some(0)),
+            44..52 => second(96.0, 55.0, Some(0x20)),
+            _ => second(97.0, 58.0, Some(0x04)),
+        });
+    }
+    let mut half = s.clone();
+    half.moments.truncate(30);
+    a.limits = Some(half);
+    start(&mut a, JobKind::Bottleneck, 0.5, "measuring what limits the speed");
+    a.tick();
+    a.now = START + 20_004;
+    a.tick();
+    check("bottleneck-running", &a);
+    // Keys for the lists behind it do nothing, and esc stops the measuring first.
+    press(&mut a, "\n↓f");
+    assert!(a.area.is_none() && a.modal.is_none());
+    press(&mut a, "\x1b");
+    assert!(a.limits.is_some() && a.job.as_ref().unwrap().ctl.cancelled());
+    a.job = None;
+    s.finished = true;
+    a.limits = Some(s);
+    settle(&mut a);
+    check("bottleneck", &a);
+    press(&mut a, "\x1b");
+    assert!(a.limits.is_none());
+}
+
+#[test]
+fn full_graphics_memory_is_marked() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "2");
+    settle(&mut a);
+    assert!(!text(&draw(&a, (120, 36))).contains("▸+"));
+    let b = a.xray.board.as_mut().unwrap();
+    (b.vram[0].1, b.vram[0].2) = (8 * GB - 100 * MB, 2 * GB);
+    assert!(text(&draw(&a, (120, 36))).contains("▸+2.0 RAM"));
 }
 
 #[test]

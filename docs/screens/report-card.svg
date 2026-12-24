@@ -483,7 +483,7 @@
 <text x="990" y="75" fill="#71717A" textLength="10">·</text>
 <text x="1010" y="75" fill="#71717A" textLength="40">scan</text>
 <text x="1060" y="75" fill="#71717A" textLength="10">·</text>
-<text x="1080" y="75" fill="#71717A" textLength="20">58</text>
+<text x="1080" y="75" fill="#71717A" textLength="20">61</text>
 <text x="1110" y="75" fill="#71717A" textLength="60">checks</text>
 <text x="1180" y="75" fill="#3F3F46" textLength="10">┐</text>
 <text x="10" y="95" fill="#3F3F46" textLength="10">│</text>
@@ -498,7 +498,7 @@
 <text x="90" y="135" fill="#71717A" textLength="10">0</text>
 <text x="110" y="135" fill="#71717A" textLength="80">problems</text>
 <text x="200" y="135" fill="#71717A" textLength="10">·</text>
-<text x="220" y="135" fill="#71717A" textLength="20">56</text>
+<text x="220" y="135" fill="#71717A" textLength="20">59</text>
 <text x="250" y="135" fill="#71717A" textLength="60">checks</text>
 <text x="320" y="135" fill="#71717A" textLength="40">fine</text>
 <text x="880" y="135" fill="#8DBF9A" textLength="10">▏</text>

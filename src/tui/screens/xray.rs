@@ -4,6 +4,7 @@
 use super::board;
 use super::dashboard::{gb, icon, speed};
 use super::{facts, split};
+use crate::checks::gpu::vram_pressure::spills;
 use crate::core::fmt::{dec, size};
 use crate::core::prelude::short_name;
 use crate::core::sampler::{AppRow, Board, Sample, part_of_windows};
@@ -612,6 +613,11 @@ fn zoom(ui: &mut Ui, r: Rect, p: Part) {
             fact(ui, right, &mut y, "Borrowed from RAM", &format!("{} GB", gb(mem.2)));
             fact(ui, right, &mut y, "Temperature", &sensors(a).0.map_or(na(), |v| a.degrees(v)));
             fact(ui, right, &mut y, "Power", &sensors(a).1.map_or(na(), |v| format!("{v:.0}% of its limit")));
+            let clock = a.live.back().filter(|_| g.is_some_and(|g| g.dedicated) || list.len() < 2).and_then(|s| s.gpu_clock);
+            fact(ui, right, &mut y, "Clock", &clock.map_or(na(), |c| format!("{:.0} of {:.0} MHz", c.0, c.1)));
+            if g.is_some_and(|g| spills(mem.1, mem.2, g.vram)) {
+                fact(ui, right, &mut y, "Memory is full", "the rest is in the slower RAM");
+            }
             if list.len() > 1 {
                 fact(
                     ui,
@@ -624,7 +630,9 @@ fn zoom(ui: &mut Ui, r: Rect, p: Part) {
             let used = |x: &AppRow| x.gpu + x.vram.0 as f32 / GB as f32;
             let list = top(a, used, 0.1, |x| {
                 let e = engine_at(x.engine()).filter(|_| x.gpu >= 0.5).map_or("", |i| ENGINES[i].1);
-                format!("{:.0}% {e} · {} GB", x.gpu, gb(x.vram.0))
+                let spill: u64 = x.procs.iter().map(|p| p.spill).sum();
+                let more = if spill >= 100 * MB { format!(" +{} RAM", gb(spill)) } else { String::new() };
+                format!("{:.0}% {e} · {} GB{more}", x.gpu, gb(x.vram.0))
             });
             who(ui, right, y + 1, "WHO USES IT", &list);
         }

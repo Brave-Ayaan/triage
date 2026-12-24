@@ -1,19 +1,19 @@
   SCANNING 42%    ▸ Watching the system for 60 s
   1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
-┌─ CHECKS ──────────────────────────────────────────────────────────── 16 / 58 ┐
+┌─ CHECKS ──────────────────────────────────────────────────────────── 16 / 63 ┐
 │                                                                              │
 │    ✓ Graphics card per app                                                   │
 │    ✓ Background graphics use                                                 │
 │    ✓ Graphics driver age                                                     │
-│    ! Background game recording                                 worth fixing  │
+│    ! Display driver crashes                                    worth fixing  │
+│    ✓ Background game recording                                               │
 │    ✓ Game Mode                                                               │
-│    ✓ GPU scheduling                                                          │
-│   ▄▄ Display refresh rate                                          checking  │
+│   ▄▄ GPU scheduling                                                checking  │
+│    · Game overlays                                                           │
+│    · PCI Express link                                                        │
+│    · Display refresh rate                                                    │
+│    · Stuck graphics clocks                                                   │
 │    · Graphics throttling                                                     │
-│                                                                              │
-│  MEMORY                                                                 0/7  │
-│    · Why RAM boosters don't help                                             │
-│    · Dual channel                                                            │
 │                                                                              │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ PROGRESS ───────────────────────────────────────────────────────────────────┐

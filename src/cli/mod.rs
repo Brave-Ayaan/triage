@@ -2,6 +2,7 @@
 
 use crate::cleaner::{self, Category};
 use crate::core::bench::{self, Bench};
+use crate::core::bottleneck::{self, Verdict};
 use crate::core::changes::{Log, State};
 use crate::core::config::{self, Config};
 use crate::core::fmt::{ago, count, size};
@@ -38,6 +39,8 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
                                         show what can go; only --yes moves it (with undo).
                                         Some rules make Windows ask for administrator approval
   triage bench [--json]                 run the benchmark (about a minute)
+  triage bottleneck [--seconds 60] [--json]
+                                        what limits a game: play while it measures (30 to 120 s)
   triage uninstall [--yes]              remove Triage's settings, data and undo area
   triage --version
 
@@ -107,6 +110,7 @@ pub fn run(args: &[String]) -> i32 {
         "fix" => &["--yes", "--bench", "--restore-point"],
         "undo" => &["--last", "--session"],
         "changes" | "bench" => &["--json"],
+        "bottleneck" => &["--seconds=", "--json"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
         "remind" => &[],
@@ -136,6 +140,10 @@ pub fn run(args: &[String]) -> i32 {
     if cmd == "report" && a.value("--html").is_some() == a.value("--md").is_some() {
         return usage("report needs --html FILE or --md FILE");
     }
+    let seconds = a.value("--seconds").map_or(Ok(bottleneck::SECONDS), str::parse);
+    let Some(seconds) = seconds.ok().filter(|s| bottleneck::RANGE.contains(s)) else {
+        return usage("--seconds goes from 30 to 120");
+    };
     let paths = Paths::find();
     let (cfg, problem) = config::load(&paths);
     if let Some(p) = problem {
@@ -150,6 +158,7 @@ pub fn run(args: &[String]) -> i32 {
         "changes" => c.changes(&a),
         "clean" => c.clean(&a),
         "bench" => c.bench(&a),
+        "bottleneck" => limits(seconds, a.has("--json")),
         "uninstall" => c.uninstall(&a),
         _ => remind(),
     };
@@ -532,6 +541,42 @@ impl Cli {
         out("Done. Delete triage.exe to finish.");
         Ok(OK)
     }
+}
+
+/// Reads only, and keeps nothing.
+fn limits(seconds: usize, json: bool) -> Exit {
+    if !json {
+        out(&format!("Switch to your game or program now. Triage measures for {seconds} seconds and changes nothing."));
+    }
+    let s = bottleneck::run(seconds, Control::new(), &mut |s| {
+        let now = s.moments.last().map_or("", |m| m.verdict.word());
+        status(&format!("{} of {seconds} s · {now}", s.moments.len()));
+    });
+    status("");
+    let (v, share) = s.answer();
+    if json {
+        let e: serde_json::Map<_, _> = s.evidence().into_iter().map(|(k, v)| (k.to_string(), v.into())).collect();
+        let v = serde_json::json!({ "verdict": v, "share": share, "program": s.app(), "evidence": e, "session": s });
+        out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?.to_string());
+        return Ok(OK);
+    }
+    out(&format!("\n{}", v.title()));
+    out(v.means());
+    for (k, v) in s.evidence() {
+        out(&format!("  {k:<18}{v}"));
+    }
+    if v == Verdict::Idle {
+        return Ok(OK);
+    }
+    out("\nSecond by second");
+    for lane in Verdict::LANES.into_iter().filter(|l| s.moments.iter().any(|m| m.verdict == *l)) {
+        let line: String = s.moments.iter().map(|m| if m.verdict == lane { '█' } else { '·' }).collect();
+        out(&format!("  {:<11}{line}", lane.word()));
+    }
+    out("\nWhat usually helps");
+    v.helps().iter().for_each(|h| out(&format!("  {h}")));
+    out("  Nobody can say how many frames it brings.");
+    Ok(OK)
 }
 
 fn print_scan(s: &Scan) {

@@ -90,7 +90,12 @@ fn facts_of(a: &App, i: usize, s: &SysSample) -> ([Fact; 3], String) {
             let short = format!("{}/{} GB", gb(used), dec(all as f64 / GB as f64, 0));
             let vram = if all > 0 { (format!("VRAM {short}"), short) } else { none() };
             let temp = s.gpu_temp.map_or(none(), |v| same(a.degrees(v)));
-            let power = s.gpu_power.map_or(none(), |v| (format!("{v:.0}% power"), format!("{v:.0}% pwr")));
+            let power = match (s.gpu_power, s.gpu_clock) {
+                (Some(v), Some(c)) => (format!("{} GHz · {v:.0}% pwr", dec(c.0 as f64 / 1000.0, 1)), format!("{v:.0}% power")),
+                (Some(v), None) => (format!("{v:.0}% power"), format!("{v:.0}% pwr")),
+                (None, Some(c)) => same(format!("{} GHz", dec(c.0 as f64 / 1000.0, 1))),
+                _ => none(),
+            };
             ([vram, temp, power], g.map_or(String::new(), |g| short_name(&g.name)))
         }
         2 => {

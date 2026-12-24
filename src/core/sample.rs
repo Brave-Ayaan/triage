@@ -81,7 +81,7 @@ pub fn healthy() -> Snapshot {
             temp_c: Some(61.0),
             mem_used: 14 * GB,
             commit: 20 * GB,
-            nvidia: Some(Nvidia { temp_c: 47, vram_used: GB, vram_total: 8 * GB, reasons: Some(1) }),
+            nvidia: Some(Nvidia { temp_c: 47, vram_used: GB, vram_total: 8 * GB, reasons: Some(1), ..Default::default() }),
             ..Default::default()
         })
         .collect();
@@ -118,6 +118,7 @@ pub fn healthy() -> Snapshot {
                 driver_date: NOW - 21 * DAY,
                 luid: 2,
                 scheduling: Some((true, true)),
+                changed: NOW - 20 * DAY,
             },
             Gpu {
                 name: "Intel(R) Graphics".into(),
@@ -218,6 +219,7 @@ pub fn healthy() -> Snapshot {
         },
         watch: Some(Watch {
             seconds: 60,
+            links: vec![],
             samples,
             apps: vec![
                 app("Browser", 26, 4.0, 5.3),
@@ -272,6 +274,8 @@ pub fn troubled() -> Snapshot {
     }
     s.settings.retain(|(k, _)| *k != Setting::Animations);
     s.settings.push((Setting::Animations, Value::Dword(1)));
+    s.overlays = vec!["Xbox Game Bar".into(), "Steam".into()];
+    s.driver_crashes = vec![(NOW - DAY, "stopped responding and recovered".into()); 3];
     let cap = |id: &str, ac| Setting::Processor { plan: crate::win::power::POWER_SAVER.into(), id: id.into(), ac };
     s.settings
         .extend([(cap(crate::win::power::MAX_STATE, true), Value::Dword(80)), (cap(crate::win::power::BOOST, true), Value::Dword(0))]);

@@ -12,6 +12,7 @@ pub mod gpu;
 pub mod gpubench;
 pub mod locale;
 pub mod net;
+pub mod pci;
 pub mod pdh;
 pub mod pipe;
 pub mod power;

@@ -2,7 +2,7 @@
 
 This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.
 
-**60 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
+**65 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
 old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
 
 ## Health score
@@ -143,6 +143,16 @@ How old each graphics driver is.
 - **Fix and undo:** Guided: opens the maker's official download page.
 - **Source:** <https://learn.microsoft.com/windows-hardware/drivers/dashboard/understanding-windows-update-automatic-and-optional-rules-for-driver-distribution>
 
+### Display driver crashes
+
+`driver_crashes`
+
+How often the display driver stopped responding (event 4101), or caused a blue screen, in the last 30 days, before and after the driver was last changed.
+
+- **Why it matters:** Each time the picture freezes for a few seconds, and games and drawing programs can close.
+- **Fix and undo:** Guided: the usual causes, and the card maker's driver page. Triage never installs drivers.
+- **Source:** <https://learn.microsoft.com/windows-hardware/drivers/display/timeout-detection-and-recovery>
+
 ### Background game recording
 
 `game_dvr`
@@ -173,6 +183,26 @@ Hardware-accelerated GPU scheduling, a Windows option that lets a processor on t
 - **Fix and undo:** One click, optional. Needs admin and a restart. Undo restores the old value.
 - **Source:** <https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/>
 
+### Game overlays
+
+`overlays`
+
+Running programs that can draw over games: chat, launchers, recorders and tuning tools. Triage sees that a program runs, not whether its overlay is switched on, and it can only measure the program itself, not what the overlay costs inside a game.
+
+- **Why it matters:** Every overlay hooks into the game's picture. Several at once can cost frames, cause stutter or crash games.
+- **Fix and undo:** One click: turns off Windows' own game captures (Game DVR). Undo puts it back. Others are guided.
+- **Source:** <https://support.microsoft.com/windows/record-game-clips-on-your-windows-device-2f477001-54d4-1276-9144-b0416a307f3c>
+
+### PCI Express link
+
+`pcie_link` · full scan only
+
+Whether the graphics card and NVMe drives use the full speed and all lanes of their connection. Only judged while the device works, because an idle link slows down on purpose. NVIDIA's driver reports the link as it is now. For other devices Windows gives the link it saw when the device started.
+
+- **Why it matters:** On fewer or slower lanes, new pictures, textures and files take longer to arrive.
+- **Fix and undo:** Guided: seat the card or drive again, or set the slot in the firmware. On laptops the wiring is fixed.
+- **Source:** <https://learn.microsoft.com/windows-hardware/drivers/ddi/ntddk/ns-ntddk-_pci_express_link_capabilities_register>
+
 ### Display refresh rate
 
 `refresh_rate`
@@ -183,6 +213,16 @@ Whether each display runs at the highest refresh rate it supports.
 - **Fix and undo:** One click: switches to the highest rate at the current resolution. Undo switches back.
 - **Source:** <https://support.microsoft.com/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a>
 
+### Stuck graphics clocks
+
+`stuck_clocks` · full scan only
+
+Whether the graphics card stayed slow while it worked, or never rested because an idle program keeps memory on it. NVIDIA's driver reports a performance state from 0 (fastest) to 15. For other cards the clock speed decides, compared with the highest one the driver names.
+
+- **Why it matters:** A card stuck in a slow state wastes the speed you paid for. One that never rests wastes battery and makes heat.
+- **Fix and undo:** Guided: power mode, the PC maker's mode, or the program that keeps the card awake.
+- **Source:** <https://docs.nvidia.com/deploy/nvml-api/group__nvmlDeviceQueries.html>
+
 ### Graphics throttling
 
 `throttle_reasons` · full scan only
@@ -192,6 +232,16 @@ Why an NVIDIA card held its speed back while it was working, as reported by its 
 - **Why it matters:** Heat or a weak power supply makes the card run slower than it can.
 - **Fix and undo:** Guided: cooling, charger and power cables.
 - **Source:** <https://github.com/NVIDIA/go-nvml/blob/main/gen/nvml/nvml.h>
+
+### Graphics memory
+
+`vram_pressure` · full scan only
+
+Whether the memory of the graphics card was full, so programs had to use the PC's slower memory instead.
+
+- **Why it matters:** What does not fit travels over the PCI Express link again and again. That is a common cause of stutter.
+- **Fix and undo:** Guided: lower texture settings, or close what else uses the card.
+- **Source:** <https://learn.microsoft.com/windows/win32/direct3d12/residency>
 
 ## MEMORY
 

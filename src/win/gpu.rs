@@ -122,6 +122,22 @@ impl Sensor {
         (tenths(d.Temperature, 130.0), tenths(d.Power, 300.0))
     }
 
+    /// Megahertz of the engine that draws, now and at most. Every maker's driver can report it.
+    /// A card that just woke up can give impossible values, which are left out.
+    pub fn clock(&self) -> Option<(f32, f32)> {
+        let mut d = D3DKMT_NODE_PERFDATA::default();
+        let mut q = D3DKMT_QUERYADAPTERINFO {
+            hAdapter: self.0,
+            Type: KMTQAITYPE_NODEPERFDATA,
+            pPrivateDriverData: (&raw mut d).cast(),
+            PrivateDriverDataSize: size_of_val(&d) as u32,
+        };
+        // SAFETY: the buffer and its size match the query type. Node 0 is the first engine.
+        let ok = unsafe { D3DKMTQueryAdapterInfo(&mut q) }.is_ok();
+        let mhz = |hz: u64| hz as f32 / 1e6;
+        Some((mhz(d.Frequency), mhz(d.MaxFrequency))).filter(|c| ok && c.0 > 0.0 && c.0 <= c.1 * 1.2 && c.1 < 10_000.0)
+    }
+
     /// Revolutions a minute. Laptops do not report their fans here.
     pub fn fan(&self) -> Option<u32> {
         self.perf().map(|d| d.FanRPM).filter(|n| (1..20_000).contains(n))
@@ -197,7 +213,17 @@ impl Nvml {
                 f(self.device, 0, &mut temp);
             }
         }
-        Nvidia { temp_c: temp, vram_total: mem[0], vram_used: mem[2], reasons: self.get(c"nvmlDeviceGetCurrentClocksThrottleReasons") }
+        let link = |speed, width| Some((self.get::<u32>(speed)?, self.get::<u32>(width)?));
+        Nvidia {
+            temp_c: temp,
+            vram_total: mem[0],
+            vram_used: mem[2],
+            reasons: self.get(c"nvmlDeviceGetCurrentClocksThrottleReasons"),
+            // 32 stands for "unknown".
+            state: self.get(c"nvmlDeviceGetPerformanceState").filter(|s| *s < 32),
+            link: link(c"nvmlDeviceGetCurrPcieLinkGeneration", c"nvmlDeviceGetCurrPcieLinkWidth"),
+            link_max: link(c"nvmlDeviceGetMaxPcieLinkGeneration", c"nvmlDeviceGetMaxPcieLinkWidth"),
+        }
     }
 }
 

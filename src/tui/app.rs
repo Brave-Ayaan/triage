@@ -9,6 +9,7 @@ use super::theme::{Depth, Theme};
 use super::ui::Hit;
 use crate::cleaner::{self, Category, Found, Method};
 use crate::core::bench::{self, Bench, Part};
+use crate::core::bottleneck::{self, Session};
 use crate::core::changes::{self, Log, State};
 use crate::core::config::{self, Config};
 use crate::core::diskmap::{self, Kind, Map, Sizes};
@@ -88,6 +89,7 @@ pub enum Msg {
     /// The PC read again, with the number of the request.
     Refreshed(u32, Box<Scan>),
     Bench(Part, f32),
+    Limits(Box<Session>),
     Stage(String, f32),
     Step(Progress),
     Done(Box<Finished>),
@@ -103,6 +105,7 @@ pub enum Msg {
 pub struct Finished {
     pub outcomes: Vec<Outcome>,
     pub bench: Option<Bench>,
+    pub limits: Option<Session>,
     pub scan: Option<Scan>,
     pub error: Option<String>,
 }
@@ -114,6 +117,7 @@ pub enum JobKind {
     Apply,
     Undo,
     Bench,
+    Bottleneck,
     Admin,
     Online,
     /// Emptying the undo area.
@@ -130,6 +134,7 @@ impl JobKind {
             JobKind::Apply => "applying a change",
             JobKind::Undo => "undoing a change",
             JobKind::Bench => "benchmark",
+            JobKind::Bottleneck => "bottleneck finder",
             JobKind::Admin => "administrator checks",
             JobKind::Online => "network checks",
             JobKind::Free => "emptying the undo area",
@@ -140,7 +145,7 @@ impl JobKind {
     /// The tab that shows it, where esc stops it and space pauses it. Others have none.
     pub fn home(self) -> Option<usize> {
         match self {
-            JobKind::Scan => Some(DOCTOR),
+            JobKind::Scan | JobKind::Bottleneck => Some(DOCTOR),
             JobKind::Clean => Some(CLEAN),
             JobKind::Bench => Some(BENCH),
             _ => None,
@@ -155,6 +160,7 @@ impl JobKind {
             JobKind::Apply => "Writes the settings you approved. Each old value is saved first, so you can undo it.",
             JobKind::Undo => "Puts the old settings and files back.",
             JobKind::Bench => "Measures processor, memory, disk and graphics speed. It writes one test file and deletes it again.",
+            JobKind::Bottleneck => "Measures graphics card and processor once a second while you play. It changes nothing.",
             JobKind::Admin => {
                 "Reads boot times and other logs that only administrators can see, and watches the system timer for 10 s. It changes nothing."
             }
@@ -354,6 +360,8 @@ pub struct App {
     pub scan: Option<Scan>,
     pub view: ScanView,
     pub report_at: u64,
+    /// The bottleneck finder, on the Doctor tab until esc closes it.
+    pub limits: Option<Session>,
     pub area: Option<usize>,
     pub finding: usize,
     pub flash: Option<(Vec<Area>, u64)>,
@@ -467,6 +475,7 @@ impl App {
             scan,
             view: ScanView::default(),
             report_at: 0,
+            limits: None,
             area: None,
             finding: 0,
             flash: None,
@@ -656,7 +665,7 @@ impl App {
     pub fn start_scan(&mut self, quick: bool) {
         self.scan_in_background(quick);
         if self.scanning() {
-            self.area = None;
+            (self.area, self.limits) = (None, None);
             self.go(DOCTOR);
         }
     }
@@ -684,6 +693,19 @@ impl App {
             });
             let error = b.as_ref().and_then(|b| append_line(&paths.benches(), b).err());
             let _ = tx.send(Msg::Done(Box::new(Finished { bench: b, error, ..Default::default() })));
+        });
+    }
+
+    fn start_bottleneck(&mut self) {
+        let Some(ctl) = self.start(JobKind::Bottleneck, "measuring what limits the speed") else { return };
+        self.limits = Some(Session { seconds: bottleneck::SECONDS, ..Default::default() });
+        self.go(DOCTOR);
+        self.say("Switch to your game now. Triage measures for a minute");
+        self.spawn(move |tx| {
+            let s = bottleneck::run(bottleneck::SECONDS, ctl, &mut |s| {
+                let _ = tx.send(Msg::Limits(Box::new(s.clone())));
+            });
+            let _ = tx.send(Msg::Done(Box::new(Finished { limits: Some(s), ..Default::default() })));
         });
     }
 
@@ -1035,6 +1057,10 @@ impl App {
                 }
             }
             Msg::Bench(p, f) => self.stage(format!("measuring {}", p.title()), f),
+            Msg::Limits(s) => {
+                self.stage("measuring what limits the speed".into(), s.moments.len() as f32 / s.seconds.max(1) as f32);
+                self.limits = Some(*s);
+            }
             Msg::Stage(s, f) => self.stage(s, f),
             Msg::Step(p) => self.step(p),
             Msg::Done(d) => self.done(*d),
@@ -1246,6 +1272,11 @@ impl App {
             self.set_scan(s);
             self.report_at = self.now;
             return self.say(if j.kind == JobKind::Online { "Network checks done" } else { "Administrator checks done" });
+        }
+        if let Some(s) = d.limits {
+            self.say(s.answer().0.title());
+            self.limits = Some(s);
+            return;
         }
         if j.kind == JobKind::Bench {
             match &d.bench {
@@ -1832,11 +1863,14 @@ impl App {
             (_, Some(a)) => self.act(a),
             (KeyCode::Char(c @ '0'..='9'), _) => {
                 let n = (c as usize - '0' as usize + 9) % 10;
-                if n == DOCTOR && self.tab == DOCTOR {
+                if n == DOCTOR && self.tab == DOCTOR && !self.limits_shown() {
                     self.area = None;
                 }
                 self.go(n);
             }
+            (KeyCode::Esc, _) => self.back(),
+            (KeyCode::Char(' '), _) => self.space(),
+            _ if self.limits_shown() => {}
             (KeyCode::Up | KeyCode::Char('k'), _) => self.vertical(-1),
             (KeyCode::Down | KeyCode::Char('j'), _) => self.vertical(1),
             (KeyCode::Left | KeyCode::Char('h'), _) => self.horizontal(-1),
@@ -1850,8 +1884,6 @@ impl App {
             (KeyCode::Tab, _) => self.pane(1),
             (KeyCode::BackTab, _) => self.pane(-1),
             (KeyCode::Enter, _) => self.enter(),
-            (KeyCode::Esc, _) => self.back(),
-            (KeyCode::Char(' '), _) => self.space(),
             _ => {}
         }
     }
@@ -2023,6 +2055,11 @@ impl App {
         }
     }
 
+    /// The bottleneck finder covers the Doctor, so keys for the Doctor's lists do nothing.
+    fn limits_shown(&self) -> bool {
+        self.tab == DOCTOR && self.limits.is_some()
+    }
+
     fn back(&mut self) {
         if self.panel.0 {
             self.toggle_panel();
@@ -2032,6 +2069,12 @@ impl App {
             self.xray.zoom = false;
         } else if self.tab == DISK && self.place != Place::Kinds {
             self.disk_up();
+        } else if self.limits_shown() {
+            if self.job.as_ref().is_some_and(|j| j.kind == JobKind::Bottleneck) {
+                self.stop();
+            } else {
+                self.limits = None;
+            }
         } else if self.tab == DOCTOR && self.area.is_some() && !self.scanning() {
             self.area = None;
             self.touched = false;
@@ -2073,7 +2116,11 @@ impl App {
     }
 
     fn space(&mut self) {
-        if self.job.as_ref().is_some_and(|j| matches!(j.kind, JobKind::Scan | JobKind::Bench) && j.kind.home() == Some(self.tab)) {
+        if self
+            .job
+            .as_ref()
+            .is_some_and(|j| matches!(j.kind, JobKind::Scan | JobKind::Bench | JobKind::Bottleneck) && j.kind.home() == Some(self.tab))
+        {
             return self.pause();
         }
         match self.tab {
@@ -2084,7 +2131,8 @@ impl App {
             }
             STARTUP => self.toggle_startup(),
             SETTINGS => super::screens::settings::press(self),
-            DASH | DOCTOR | DISK => self.enter(),
+            DASH | DISK => self.enter(),
+            DOCTOR if !self.limits_shown() => self.enter(),
             _ => {}
         }
     }
@@ -2138,6 +2186,8 @@ impl App {
         match a {
             Action::Scan => self.start_scan(false),
             Action::QuickScan => self.start_scan(true),
+            Action::Bottleneck => self.start_bottleneck(),
+            Action::Fix | Action::OpenSource | Action::Filter if self.limits_shown() => {}
             Action::Fix => self.fix(),
             Action::Clean if self.tab == HARDWARE => self.copy_hardware(),
             Action::Clean if self.job.as_ref().is_some_and(|j| j.kind == JobKind::Clean) => self.pause(),
