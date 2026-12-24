@@ -19,32 +19,32 @@
  │ ▁▁▁▁▁                         ▃▃▃▃▃                          │    b                 Run the benchmark                               │▓  │ │  c  Quick clean                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    u                 Undo the last change                            │▓  │ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    U                 Changes and undo                                │▓  │ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9     1│    /                 Filter the list                                 │▓  │ │  e  Export report                                      │
- └──────────────────────────────────────────────────────────────│    ?                 All keys                                        │▓──┘ └────────────────────────────────────────────────────────┘
- ┌─ APPS & PROCESSES ───────────────────────────────────────────│    q                 Quit                                            │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
- │   APP                                                        │  DASHBOARD                                                           │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
- │                                                              │    k                 End the selected app (also on X-RAY)            │▓  │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                  │    i                 What is this?                                   │▓  │ │ ✓ 59 checks look fine                                  │
- │ ▸   Memory compression                                       │    <                 Sort by the column to the left                  │▓  │ │ 3  open in Doctor                                      │
- │ ▸   Code Editor                                              │    >                 Sort by the column to the right                 │▓  │ └────────────────────────────────────────────────────────┘
- │ ▸   Chat                                                     │  X-RAY                                                               │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │    p                 Stop the picture, or go on                      │▓  │ │ Nothing yet                                            │
- │ ▸   Terminal                                                 │    g                 Show the other graphics chip                    │▓  │ │                                                        │
- │ ▸   Desktop Window Manager                                   │  DOCTOR                                                              │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    s                 Full scan                                       │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
- │ ▸   Music                                                    │    f                 Fix the selected finding, or all safe ones      │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    t                 Run the [online] network checks                 │▓  │ │                                                        │
+ │ 0     1     2     3     4     5     6     7     8     9     1│    v                 What changed since the healthy baseline         │▓  │ │  e  Export report                                      │
+ └──────────────────────────────────────────────────────────────│    /                 Filter the list                                 │▓──┘ └────────────────────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ───────────────────────────────────────────│    ?                 All keys                                        │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
+ │   APP                                                        │    q                 Quit                                            │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
+ │                                                              │  DASHBOARD                                                           │▓  │ │ ! RAM below its rated speed                            │
+ │▶▸   Browser                                                  │    k                 End the selected app (also on X-RAY)            │▓  │ │ ✓ 59 checks look fine                                  │
+ │ ▸   Memory compression                                       │    i                 What is this?                                   │▓  │ │ 3  open in Doctor                                      │
+ │ ▸   Code Editor                                              │    <                 Sort by the column to the left                  │▓  │ └────────────────────────────────────────────────────────┘
+ │ ▸   Chat                                                     │    >                 Sort by the column to the right                 │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                       │  X-RAY                                                               │▓  │ │ Nothing yet                                            │
+ │ ▸   Terminal                                                 │    p                 Stop the picture, or go on                      │▓  │ │                                                        │
+ │ ▸   Desktop Window Manager                                   │    g                 Show the other graphics chip                    │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │  DOCTOR                                                              │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │    s                 Full scan                                       │▓  │ │                                                        │
+ │ ▸   Music                                                    │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    f                 Fix the selected finding, or all safe ones      │▓  │ │                                                        │
+ │                                                              │    t                 Run the [online] network checks                 │▓  │ │                                                        │
  │                                                              │    A                 Rerun checks that need administrator rights     │▓  │ │                                                        │
  │                                                              │    o                 Open the link of a finding                      │▓  │ │                                                        │
- │                                                              │    B                 Find what limits a game: card, processor…       │▓  │ │                                                        │
- │                                                              │    d                 Show or hide technical details                  │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    e                 Export the report                               │▓  │
- │                                                              │  CLEANER                                                             │▓  │                                                ▀▀▀
- │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    a                 Tick all safe items                             │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    n                 Tick nothing                                    │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
- │                                                              │                                                                      │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │                                                              │    B                 Find what limits a game: card, processor…       │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    d                 Show or hide technical details                  │▓  │
+ │                                                              │    e                 Export the report                               │▓  │                                                ▀▀▀
+ │                                                              │  CLEANER                                                             │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    a                 Tick all safe items                             │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀
   esc  close   j/k  move                                                                                                                                                                   triage 0.1.0

@@ -26,3 +26,9 @@ takes the most space in it. The map of the drive is only on the Disk screen now 
 
 A second review of everything since the first one: 75 findings, all fixed (`REVIEW.md`). The two that mattered most: a
 file in overlapping folders could be offered as its own duplicate, and a refused power exemption counted as done.
+
+What changed since it was fast? Save a healthy baseline in Settings, and `v` (or `triage baseline diff`) lists every change
+since: startup programs, services, tasks, drivers, apps, settings, free space, boot time, background work and the benchmark.
+
+Dust detector: every benchmark now notes temperatures and clocks under load. After a few weeks a check compares them with
+the first runs under the same conditions, and says when the PC gets hotter or slower at the same work.

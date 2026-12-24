@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─┌─ SINCE THE BASELINE ───────────────────── what changed since it was fast ┐─┐
+│ │                                                                          │▓│
+│ │   Compared with the healthy baseline of 10/24/2026. What most likely     │▓│
+│ │   matters comes first.                                                   │▓│
+│ │                                                                          │▓│
+│ │  SPEED                                                                   │▓│
+└─│ ▌ Benchmark, Memory…           66.6 → 83.4                             ▸ │▓┘
+ C│   Benchmark, Memory latency…   117 → 99.6                              ▸ │▓
+┌─│   More background CPU use      1.4% → 2.8%                             ▸ │▓┐
+│ │                                                                          │▓│
+│▶│  STARTS WITH WINDOWS                                                     │▓│
+│ │   Chat                         not there → 1.4 s of CPU at the start   ▸ │▓│
+│ │                                                                          │▓│
+│ │  DRIVERS                                                                 │▓│
+│ │   RTX 4060                     560.94 → 566.36                           │▓│
+│ │                                                                          │▓│
+│ │                                                                          │▓│
+│ │   enter  open that tab   s  save a new baseline   esc  close             │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  enter  open   esc  close   j/k  move

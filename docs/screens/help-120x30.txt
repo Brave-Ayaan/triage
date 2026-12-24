@@ -19,11 +19,11 @@
  │ 0  1  2  3  4  5  6  │    b                 Run the benchmark                               │▓change               │
  └──────────────────────│    u                 Undo the last change                            │▓ort                  │
  ┌─ APPS & PROCESSES ───│    U                 Changes and undo                                │▓─────────────────────┘
- │   APP                │    /                 Filter the list                                 │▓──────────── 2:09 PM ┐
- │                      │    ?                 All keys                                        │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    q                 Quit                                            │▓s rated speed        │
- │ ▸   Memory compressio│  DASHBOARD                                                           │▓ok fine              │
- │ ▸   Code Editor      │    k                 End the selected app (also on X-RAY)            │▓tor                  │
+ │   APP                │    v                 What changed since the healthy baseline         │▓──────────── 2:09 PM ┐
+ │                      │    /                 Filter the list                                 │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    ?                 All keys                                        │▓s rated speed        │
+ │ ▸   Memory compressio│    q                 Quit                                            │▓ok fine              │
+ │ ▸   Code Editor      │  DASHBOARD                                                           │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

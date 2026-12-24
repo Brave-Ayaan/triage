@@ -49,6 +49,7 @@ pub fn snapshot() -> Snapshot {
         store: store_apps(),
         settings: settings(),
         firmware_limits: firmware_limits(),
+        benches: super::history::History::load(&super::paths::Paths::find()).benches.into_iter().filter(|b| b.heat.is_some()).collect(),
         no_crash_log: crashes.is_err(),
         driver_crashes: crashes.unwrap_or_default(),
         overlays: crate::checks::gpu::overlays::running(&win::procs::list(false).into_iter().map(|p| p.name).collect::<Vec<_>>()),
@@ -474,6 +475,7 @@ fn uninstall_entries(hidden: bool) -> Vec<InstalledApp> {
             let date = reg::text(h, &key, "InstallDate");
             let n = |a, b| date.get(a..b).and_then(|s: &str| s.parse().ok());
             out.push(InstalledApp {
+                version: reg::text(h, &key, "DisplayVersion"),
                 publisher: reg::text(h, &key, "Publisher"),
                 size: reg::dword(h, &key, "EstimatedSize").unwrap_or(0) as u64 * 1024,
                 last_used: match_use(&used, &name, &location),

@@ -83,12 +83,24 @@ fn read(t: &IRegisteredTask) -> Result<Option<Task>> {
 
 /// Startup and sign-in tasks outside `\Microsoft\`, which belong to Windows itself.
 pub fn list() -> Vec<Task> {
-    fn walk(f: &ITaskFolder, out: &mut Vec<Task>) -> Result<()> {
+    each(&|t| read(t))
+}
+
+/// (path, on) of every task outside `\Microsoft\`.
+pub fn all() -> Vec<(String, bool)> {
+    // SAFETY: COM calls on a task the walk found.
+    each(&|t| unsafe { Ok(Some((text(&t.Path()?), t.Enabled()?.as_bool()))) })
+}
+
+type Get<'a, T> = &'a dyn Fn(&IRegisteredTask) -> Result<Option<T>>;
+
+fn each<T>(get: Get<T>) -> Vec<T> {
+    fn walk<T>(f: &ITaskFolder, get: Get<T>, out: &mut Vec<T>) -> Result<()> {
         // SAFETY: as above.
         unsafe {
             let tasks = f.GetTasks(TASK_ENUM_HIDDEN.0)?;
             for i in 1..=tasks.Count()? {
-                if let Ok(Some(t)) = tasks.get_Item(&VARIANT::from(i)).and_then(|t| read(&t)) {
+                if let Ok(Some(t)) = tasks.get_Item(&VARIANT::from(i)).and_then(|t| get(&t)) {
                     out.push(t);
                 }
             }
@@ -96,7 +108,7 @@ pub fn list() -> Vec<Task> {
             for i in 1..=folders.Count()? {
                 let sub = folders.get_Item(&VARIANT::from(i))?;
                 if text(&sub.Path()?) != "\\Microsoft" {
-                    let _ = walk(&sub, out);
+                    let _ = walk(&sub, get, out);
                 }
             }
         }
@@ -105,7 +117,7 @@ pub fn list() -> Vec<Task> {
     let mut out = Vec::new();
     // SAFETY: as above.
     if let Ok(root) = service().and_then(|s| unsafe { s.GetFolder(&BSTR::from("\\")) }) {
-        let _ = walk(&root, &mut out);
+        let _ = walk(&root, get, &mut out);
     }
     out
 }

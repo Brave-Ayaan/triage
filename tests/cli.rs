@@ -118,6 +118,18 @@ fn a_fix_needs_confirmation() {
 }
 
 #[test]
+fn the_baseline_is_not_replaced_without_asking() {
+    let h = Home::new("baseline");
+    assert_eq!(code(&h.run(&["baseline", "diff"])), 3, "there is none");
+    assert_eq!(code(&h.run(&["baseline", "sve"])), 2);
+    assert_eq!(code(&h.run(&["baseline", "save"])), 0);
+    assert!(h.data().join("baseline.json").exists());
+    assert_eq!(code(&h.run(&["baseline", "save"])), 4);
+    let o = h.run(&["baseline", "diff", "--json"]);
+    assert!(code(&o) == 0 && text(&o).contains("\"changes\""), "{}", text(&o));
+}
+
+#[test]
 fn clean_and_undo() {
     let h = Home::new("clean");
     let junk = h.file(r"AppData\Local\npm-cache\_cacache\a");

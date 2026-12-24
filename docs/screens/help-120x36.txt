@@ -19,17 +19,17 @@
  │ 0  1  2  3  4  5  6  │    b                 Run the benchmark                               │▓change               │
  └──────────────────────│    u                 Undo the last change                            │▓ort                  │
  ┌─ APPS & PROCESSES ───│    U                 Changes and undo                                │▓─────────────────────┘
- │   APP                │    /                 Filter the list                                 │▓──────────── 2:09 PM ┐
- │                      │    ?                 All keys                                        │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    q                 Quit                                            │▓s rated speed        │
- │ ▸   Memory compressio│  DASHBOARD                                                           │▓ok fine              │
- │ ▸   Code Editor      │    k                 End the selected app (also on X-RAY)            │▓tor                  │
- │ ▸   Chat             │    i                 What is this?                                   │▓─────────────────────┘
- │ ▸   Microsoft Defende│    <                 Sort by the column to the left                  │▓
- │ ▸   Terminal         │    >                 Sort by the column to the right                 │▓           ▀▀▀
- │ ▸   Desktop Window Ma│  X-RAY                                                               │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer │    p                 Stop the picture, or go on                      │▓──╮   ██▄█▄█▄█▄████
- │ ▸   Cloud Drive      │    g                 Show the other graphics chip                    │▓x │   █████▄▄▄▄███▄
+ │   APP                │    v                 What changed since the healthy baseline         │▓──────────── 2:09 PM ┐
+ │                      │    /                 Filter the list                                 │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    ?                 All keys                                        │▓s rated speed        │
+ │ ▸   Memory compressio│    q                 Quit                                            │▓ok fine              │
+ │ ▸   Code Editor      │  DASHBOARD                                                           │▓tor                  │
+ │ ▸   Chat             │    k                 End the selected app (also on X-RAY)            │▓─────────────────────┘
+ │ ▸   Microsoft Defende│    i                 What is this?                                   │▓
+ │ ▸   Terminal         │    <                 Sort by the column to the left                  │▓           ▀▀▀
+ │ ▸   Desktop Window Ma│    >                 Sort by the column to the right                 │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer │  X-RAY                                                               │▓──╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive      │    p                 Stop the picture, or go on                      │▓x │   █████▄▄▄▄███▄
  │                      │                                                              ↓ more  │▓┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓        ▀▀▀▀▀▀▀▀▀

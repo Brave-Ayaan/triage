@@ -1,3 +1,4 @@
+pub mod baseline;
 pub mod bench;
 pub mod bottleneck;
 pub mod changes;

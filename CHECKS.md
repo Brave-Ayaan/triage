@@ -2,7 +2,7 @@
 
 This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.
 
-**65 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
+**66 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
 old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
 
 ## Bottleneck finder
@@ -417,6 +417,16 @@ Whether the battery really charges while plugged in, and how fast.
 - **Why it matters:** A charger that is too weak drains the battery under load and makes the laptop slow itself down.
 - **Fix and undo:** Guided: the right charger.
 - **Source:** <https://learn.microsoft.com/windows/win32/power/battery-status-str>
+
+### Dust detector
+
+`dust`
+
+Compares how hot the PC gets during the benchmark with your first runs. The work is the same every time, and only runs with the same power source, power mode and starting temperature count.
+
+- **Why it matters:** Dust in the vents, dried thermal paste or a weak fan come slowly, so nobody notices. The PC gets hotter and slower at the same work.
+- **Fix and undo:** Guided: how to clean the vents and fans.
+- **Source:** <https://www.intel.com/content/www/us/en/support/articles/000005791.html>
 
 ### Sustained heat
 

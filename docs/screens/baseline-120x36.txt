@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
+ │ █▄┌─ SINCE THE BASELINE ─────────────────────────────────────────────────────── what changed since it was fast ┐   │
+ │   │                                                                                                            │▓  │
+ │  ▁│   Compared with the healthy baseline of 10/24/2026. What most likely matters comes first.                  │▓  │
+ │ ▆█│                                                                                                            │▓█ │
+ │ ██│  SPEED                                                                                                     │▓█ │
+ │ Ex│ ▌ Benchmark, Memory bandwidth: +25.3%  66.6 → 83.4                                                       ▸ │▓s │
+ └───│   Benchmark, Memory latency: +17.9%    117 → 99.6                                                        ▸ │▓──┘
+ ┌─ P│   More background CPU use              1.4% → 2.8%                                                       ▸ │▓──┐
+ │ pe│                                                                                                            │▓n │
+ │   │  STARTS WITH WINDOWS                                                                                       │▓s │
+ │ ▅▅│   Chat                                 not there → 1.4 s of CPU at the start                             ▸ │▓B │
+ │ ██│                                                                                                            │▓n │
+ │ 0 │  DRIVERS                                                                                                   │▓  │
+ └───│   RTX 4060                             560.94 → 566.36                                                     │▓  │
+ ┌─ A│                                                                                                            │▓──┘
+ │   │  SERVICES AND TASKS                                                                                        │▓M ┐
+ │   │   New service: Vendor Update Service   not there → on                                                      │▓  │
+ │▶▸ │                                                                                                            │▓  │
+ │ ▸ │  SPACE                                                                                                     │▓  │
+ │ ▸ │   60.0 GB less free space              347 GB → 287 GB                                                   ▸ │▓  │
+ │ ▸ │                                                                                                            │▓──┘
+ │ ▸ │     enter  open that tab         s  save a new baseline         esc  close                                 │▓
+ │ ▸ │                                                                                                            │▓
+ │ ▸ └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓▄
+ │ ▸  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+ │ ▸   Cloud Drive               1     0.0% ······   0.1G ······  0%     0.0   │        │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                                             │        ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     ▀██▀▄█▄▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────┘                         ▀▀▀▀▀▀▀▀▀
+  enter  open   esc  close   j/k  move                                                                     triage 0.1.0

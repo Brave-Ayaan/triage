@@ -1,6 +1,7 @@
 //! The plain command line. Same engine as the TUI, text or JSON output, meaningful exit codes.
 
 use crate::cleaner::{self, Category};
+use crate::core::baseline::{Baseline, Link, diff, grouped};
 use crate::core::bench::{self, Bench};
 use crate::core::bottleneck::{self, Verdict};
 use crate::core::changes::{Log, State};
@@ -41,6 +42,8 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
   triage bench [--json]                 run the benchmark (about a minute)
   triage bottleneck [--seconds 60] [--json]
                                         what limits a game: play while it measures (30 to 120 s)
+  triage baseline save [--yes]          remember how this PC is set up while it is fast
+  triage baseline diff [--json]         show what changed since then
   triage uninstall [--yes]              remove Triage's settings, data and undo area
   triage --version
 
@@ -110,6 +113,7 @@ pub fn run(args: &[String]) -> i32 {
         "fix" => &["--yes", "--bench", "--restore-point"],
         "undo" => &["--last", "--session"],
         "changes" | "bench" => &["--json"],
+        "baseline" => &["--json", "--yes"],
         "bottleneck" => &["--seconds=", "--json"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
@@ -132,7 +136,7 @@ pub fn run(args: &[String]) -> i32 {
         Ok(a) => a,
         Err(e) => return usage(&e),
     };
-    if !matches!(cmd, "fix" | "undo" | "clean")
+    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline")
         && let Some(x) = a.names.first()
     {
         return usage(&format!("{cmd} does not know what to do with {x}"));
@@ -159,6 +163,7 @@ pub fn run(args: &[String]) -> i32 {
         "changes" => c.changes(&a),
         "clean" => c.clean(&a),
         "bench" => c.bench(&a),
+        "baseline" => c.baseline(&a),
         "bottleneck" => limits(seconds, a.has("--json")),
         "uninstall" => c.uninstall(&a),
         _ => remind(),
@@ -273,6 +278,70 @@ impl Cli {
         }
         let found = s.findings.iter().any(|f| f.to_fix());
         Ok(if found { FOUND } else { OK })
+    }
+
+    fn baseline(&self, a: &Args) -> Exit {
+        let save = match a.names.as_slice() {
+            [n] if n == "save" => true,
+            [n] if n == "diff" => false,
+            _ => return Ok(usage("baseline needs save or diff")),
+        };
+        // Saving again is also the way out of one that cannot be read.
+        let old = match Baseline::load(&self.paths) {
+            Err(e) if !save => return Err(e),
+            r => r.unwrap_or_default(),
+        };
+        if let Some(b) = old.as_ref().filter(|_| save)
+            && !a.has("--yes")
+            && !confirm(&format!("Replace the baseline of {}?", locale::date(b.taken)))
+        {
+            return Ok(NOT_CONFIRMED);
+        }
+        let old = old.filter(|_| !save);
+        if !save && old.is_none() {
+            return Err("There is no baseline yet. Run triage baseline save while the PC feels fast.".into());
+        }
+        // Slow measurements, such as the cost of a startup item, come from the last scan.
+        let mut s = Scan::load(&self.paths).unwrap_or(Scan { quick: true, snapshot: Default::default(), findings: vec![] });
+        s.refresh(&self.cfg);
+        let now = Baseline::read(&s.snapshot, &self.paths);
+        let Some(old) = old else {
+            now.save(&self.paths)?;
+            let missing = [("a full scan", now.tax.is_none()), ("a benchmark", now.bench.is_none())];
+            let missing: Vec<_> = missing.iter().filter(|m| m.1).map(|m| m.0).collect();
+            out("Saved the baseline. triage baseline diff shows what changed since.");
+            if !missing.is_empty() {
+                out(&format!("Without {} it cannot compare speed. Run that and save again.", missing.join(" and ")));
+            }
+            return Ok(OK);
+        };
+        let list = diff(&old, &now);
+        if a.has("--json") {
+            let v = serde_json::json!({ "baseline": old.taken, "taken": now.taken, "changes": list });
+            out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?);
+            return Ok(OK);
+        }
+        out(&format!("Since the baseline of {}:", locale::date(old.taken)));
+        if list.is_empty() {
+            out("Nothing changed that Triage knows of.");
+        }
+        for (g, items) in grouped(&list) {
+            out(&format!("\n{}", g.title()));
+            for d in items {
+                let link = match &d.link {
+                    Link::Startup(_) if d.worse == Some(true) => "  (Startup tab turns it off)".into(),
+                    Link::Check(id) => format!("  (check {id})"),
+                    _ => String::new(),
+                };
+                let mark = match d.worse {
+                    Some(true) => "!",
+                    Some(false) => "✓",
+                    None => "·",
+                };
+                out(&format!("{mark} {}: {} → {}{link}", d.what, d.old, d.new));
+            }
+        }
+        Ok(OK)
     }
 
     fn last_scan(&self) -> Result<Scan, String> {

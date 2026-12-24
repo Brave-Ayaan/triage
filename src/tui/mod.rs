@@ -2,9 +2,11 @@
 
 mod activity;
 mod app;
+mod baseline;
 mod fx;
 mod keys;
 mod modal;
+mod page;
 mod pixel;
 mod screen;
 mod screens;

@@ -95,7 +95,16 @@ impl Part {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+/// How hot the PC got at the end of the two heavy parts, and how fast it still ran.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Heat {
+    pub cpu_c: Option<f32>,
+    pub cpu_mhz: Option<f32>,
+    pub gpu_c: Option<f32>,
+    pub gpu_mhz: Option<f32>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Bench {
     pub time: i64,
     pub parts: Vec<(Part, f64)>,
@@ -112,6 +121,8 @@ pub struct Bench {
     /// Parts without a result, and why.
     #[serde(default)]
     pub skipped: Vec<(Part, String)>,
+    #[serde(default)]
+    pub heat: Option<Heat>,
 }
 
 /// 1: long batches. 0: short ones, which mostly measured the waiting on fast cards.
@@ -140,6 +151,9 @@ impl Bench {
         let mut s = format!("{} · {}", if self.on_ac { "plugged in" } else { "on battery" }, self.mode);
         if let Some(t) = self.temp_c {
             s += &format!(" · {t:.0}°C start");
+        }
+        if let Some(t) = self.heat.and_then(|h| h.cpu_c) {
+            s += &format!(", {t:.0}°C under load");
         }
         s
     }
@@ -396,7 +410,9 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
         // SAFETY: no arguments.
         boot: win::now() - (unsafe { windows::Win32::System::SystemInformation::GetTickCount64() } / 1000) as i64,
         skipped: vec![],
+        heat: None,
     };
+    let mut heat = Heat::default();
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
     let mut disk = Err(String::new());
     let mut chase = Vec::new();
@@ -414,6 +430,7 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
             }
         }
         let mut best: Option<f64> = None;
+        let gauge = matches!(p, Part::CpuMulti | Part::Gpu).then(Gauge::start);
         for n in 0..size.rounds {
             let v = match p {
                 Part::CpuSingle => Some(cpu(1, size.round, ctl)),
@@ -437,13 +454,59 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
             }
             each(p, (i as f32 + (n + 1) as f32 / size.rounds as f32) / Part::ALL.len() as f32);
         }
+        match (gauge.map(Gauge::end), p) {
+            (Some((c, mhz, _, _)), Part::CpuMulti) => (heat.cpu_c, heat.cpu_mhz) = (c, mhz),
+            (Some((_, _, c, mhz)), _) => (heat.gpu_c, heat.gpu_mhz) = (c, mhz),
+            _ => {}
+        }
         match (best, &disk) {
             (Some(v), _) => b.parts.push((p, v)),
             (None, Err(e)) if p.group() == "disk" => b.skipped.push((p, e.clone())),
             (None, _) => b.skipped.push((p, "it gave no result".into())),
         }
     }
+    b.heat = (heat != Heat::default()).then_some(heat);
     Some(b)
+}
+
+/// Reads temperatures and clocks while a part runs. The last three readings count, because the
+/// heat needs time to arrive.
+struct Gauge(std::sync::Arc<std::sync::atomic::AtomicBool>, std::thread::JoinHandle<Vec<super::snapshot::SysSample>>);
+
+/// Temperature and megahertz of the processor side, and of the graphics card.
+type Reading = (Option<f32>, Option<f32>, Option<f32>, Option<f32>);
+
+impl Gauge {
+    fn start() -> Self {
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let end = stop.clone();
+        let job = std::thread::spawn(move || {
+            let (mut sampler, mut out) = (super::sampler::Sampler::new(true), Vec::new());
+            while !end.load(std::sync::atomic::Ordering::Relaxed) {
+                for _ in 0..10 {
+                    std::thread::sleep(Duration::from_millis(100));
+                    if end.load(std::sync::atomic::Ordering::Relaxed) {
+                        return out;
+                    }
+                }
+                out.push(sampler.sample(false).sys);
+            }
+            out
+        });
+        Gauge(stop, job)
+    }
+
+    fn end(self) -> Reading {
+        self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+        let all = self.1.join().unwrap_or_default();
+        let v = &all[all.len().saturating_sub(3)..];
+        let mean = |f: &dyn Fn(&super::snapshot::SysSample) -> Option<f32>| {
+            let x: Vec<f32> = v.iter().filter(|s| !s.blind).filter_map(f).filter(|x| *x > 0.0).collect();
+            (!x.is_empty()).then(|| x.iter().sum::<f32>() / x.len() as f32)
+        };
+        let gpu = mean(&|s| s.nvidia.as_ref().map(|n| n.temp_c as f32).or(s.gpu_temp));
+        (mean(&|s| s.temp_c), mean(&|s| Some(s.mhz)), gpu, mean(&|s| Some(s.gpu_clock?.0)))
+    }
 }
 
 fn start_temperature() -> Option<f32> {
@@ -466,6 +529,7 @@ mod tests {
             gpu_way: GPU_WAY,
             boot: 0,
             skipped: vec![],
+            heat: None,
         }
     }
 

@@ -31,6 +31,7 @@ pub enum Modal {
     Welcome,
     /// The selected theme, shown at once and saved with enter.
     Themes(usize),
+    Page(Box<super::page::Page>),
 }
 
 pub struct Confirm {
@@ -57,6 +58,8 @@ pub enum Then {
     EndApp(String, Vec<(u32, i64)>),
     /// Cleaned files are kept for fewer days, which ends the undo of some.
     KeepDays(u32),
+    /// The PC as it is now becomes the healthy baseline.
+    Baseline,
     FreeUndo,
     RemoveAll,
 }
@@ -148,6 +151,9 @@ pub fn scroll(app: &mut App, d: i32) {
         *top = (*top as i32 + d).clamp(0, app.most.get() as i32) as usize;
         return;
     }
+    if let Some(Modal::Page(p)) = &mut app.modal {
+        return p.move_by(d);
+    }
     let last = rows(app).saturating_sub(1) as i32;
     if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Themes(sel) | Modal::Files(_, sel)) = &mut app.modal {
         *sel = (*sel as i32 + d).clamp(0, last.max(0)) as usize;
@@ -182,6 +188,7 @@ pub fn click(app: &mut App, i: usize) {
             }
         }
         Some(Modal::Changes(sel)) => *sel = i,
+        Some(Modal::Page(p)) => p.sel = i,
         Some(Modal::Themes(sel)) => {
             *sel = i;
             show_theme(app);
@@ -222,6 +229,7 @@ pub fn key(app: &mut App, k: KeyEvent) {
     }
     match app.modal.as_mut().expect("only called with a window open") {
         Modal::Files(..) => {}
+        Modal::Page(_) => super::page::key(app, k.code),
         Modal::Preview(p) => match k.code {
             KeyCode::Right | KeyCode::Char('l') if !files(p).is_empty() => {
                 if let Some(Modal::Preview(p)) = app.modal.take() {
@@ -342,7 +350,7 @@ fn help_lines(app: &App) -> Vec<(String, String)> {
 }
 
 /// The size a window wants, before it is fitted to the screen.
-fn wanted(app: &App, m: &Modal) -> (u16, u16) {
+fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
     let lines = |l: &[String], w: u16| l.iter().map(|l| wrap(l, w - 6).len() as u16).sum::<u16>();
     match m {
         Modal::Preview(p) => {
@@ -363,11 +371,12 @@ fn wanted(app: &App, m: &Modal) -> (u16, u16) {
         Modal::Export { .. } => (62, 13),
         Modal::Welcome => (76, 23),
         Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
+        Modal::Page(p) => p.wanted(screen),
     }
 }
 
 pub fn rect(app: &App, m: &Modal, screen: Rect) -> Rect {
-    let (w, h) = wanted(app, m);
+    let (w, h) = wanted(app, m, screen.width);
     let (w, h) = (w.min(screen.width - 4), h.min(screen.height - 4));
     Rect { x: (screen.width - w) / 2, y: 2 + (screen.height - 3 - h) / 2, width: w, height: h }
 }
@@ -410,6 +419,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Export { .. } => ("EXPORT THE REPORT", "saved on this PC only"),
         Modal::Welcome => ("WELCOME TO TRIAGE", "the honest pc doctor"),
         Modal::Themes(_) => ("THEMES", "shown as you move"),
+        Modal::Page(p) => (p.title.as_str(), p.info),
     };
     let area = ui.panel_in(r, title, info, t.accent, bold(t.bright), t.strip);
     let body = Rect { x: area.x + 2, width: area.width.saturating_sub(4), ..area };
@@ -450,6 +460,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Export { html, redact } => export_form(ui, *html, *redact, body),
         Modal::Welcome => welcome(ui, body),
         Modal::Themes(sel) => themes(ui, *sel, body),
+        Modal::Page(p) => super::page::draw(ui, p, body),
     }
 }
 

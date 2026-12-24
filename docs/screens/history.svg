@@ -501,11 +501,13 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 680h10v20h-10z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 700h10v20h-10z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M40 700h190v20h-190z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M230 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M260 700h120v20h-120z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M380 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M410 700h790v20h-790z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M40 700h210v20h-210z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M250 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M280 700h190v20h-190z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M470 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M500 700h120v20h-120z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M620 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M650 700h550v20h-550z"/>
 <text x="20" y="15" fill="#0E0E10" textLength="10" font-weight="bold">2</text>
 <text x="40" y="15" fill="#0E0E10" textLength="20" font-weight="bold">TO</text>
 <text x="70" y="15" fill="#0E0E10" textLength="30" font-weight="bold">FIX</text>
@@ -807,14 +809,18 @@
 <text x="10" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="695" fill="#3F3F46" textLength="1180">└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="20" y="715" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
-<text x="50" y="715" fill="#71717A" textLength="70">changes</text>
-<text x="130" y="715" fill="#71717A" textLength="30">and</text>
-<text x="170" y="715" fill="#71717A" textLength="40">undo</text>
-<text x="240" y="715" fill="#0E0E10" textLength="10" font-weight="bold">b</text>
-<text x="270" y="715" fill="#71717A" textLength="90">benchmark</text>
-<text x="390" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
-<text x="420" y="715" fill="#71717A" textLength="40">help</text>
+<text x="20" y="715" fill="#0E0E10" textLength="10" font-weight="bold">v</text>
+<text x="50" y="715" fill="#71717A" textLength="50">since</text>
+<text x="110" y="715" fill="#71717A" textLength="30">the</text>
+<text x="150" y="715" fill="#71717A" textLength="80">baseline</text>
+<text x="260" y="715" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
+<text x="290" y="715" fill="#71717A" textLength="70">changes</text>
+<text x="370" y="715" fill="#71717A" textLength="30">and</text>
+<text x="410" y="715" fill="#71717A" textLength="40">undo</text>
+<text x="480" y="715" fill="#0E0E10" textLength="10" font-weight="bold">b</text>
+<text x="510" y="715" fill="#71717A" textLength="90">benchmark</text>
+<text x="630" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="660" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
 <text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
 </svg>

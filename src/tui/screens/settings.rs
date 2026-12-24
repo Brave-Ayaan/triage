@@ -186,6 +186,13 @@ pub fn options() -> &'static [Opt] {
         },
         Opt {
             group: "YOUR DATA",
+            name: "Save as healthy baseline",
+            key: ("", ""),
+            help: "Notes how the PC is set up while it is fast. Press v later to see everything that changed since",
+            kind: Kind::Button(|a| a.ask_baseline()),
+        },
+        Opt {
+            group: "YOUR DATA",
             name: "Free the undo area now",
             key: ("", ""),
             help: "Gives the space of cleaned files back at once. Those cleans can no longer be undone",

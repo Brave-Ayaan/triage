@@ -325,7 +325,7 @@
 <text x="110" y="75" fill="#3F3F46" textLength="420">──────────────────────────────────────────</text>
 <text x="540" y="75" fill="#71717A" textLength="20">16</text>
 <text x="570" y="75" fill="#71717A" textLength="10">/</text>
-<text x="590" y="75" fill="#71717A" textLength="20">63</text>
+<text x="590" y="75" fill="#71717A" textLength="20">64</text>
 <text x="620" y="75" fill="#3F3F46" textLength="10">┐</text>
 <text x="640" y="75" fill="#3F3F46" textLength="20">┌─</text>
 <text x="670" y="75" fill="#FAFAFA" textLength="40" font-weight="bold">LIVE</text>

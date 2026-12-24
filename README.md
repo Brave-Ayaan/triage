@@ -61,6 +61,8 @@ triage scan --quick --json
 triage clean developer --older-than 90d      only shows what can go; --yes moves it
 triage undo --last
 triage bottleneck --seconds 60               play while it measures
+triage baseline save                         remember how the PC is set up while it is fast
+triage baseline diff                         everything that changed since, most likely causes first
 triage report --html report.html
 triage --help
 ```
@@ -100,7 +102,7 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 | **GPU** | Graphics card per app · Background graphics use · Graphics driver age · Display driver crashes · Background game recording · Game Mode · GPU scheduling · Game overlays · PCI Express link · Display refresh rate · Stuck graphics clocks · Graphics throttling · Graphics memory |
 | **MEMORY** | Why RAM boosters don't help · Dual channel · Memory growth · Page file · Memory pressure · RAM speed · What uses memory |
 | **STORAGE** | Files that can go · Background disk use · Free space · Drive health · TRIM · Windows on a hard drive |
-| **THERMALS & POWER** | Display on battery · Battery wear · Charging · Sustained heat · Temperatures · PC maker's performance modes |
+| **THERMALS & POWER** | Display on battery · Battery wear · Charging · Dust detector · Sustained heat · Temperatures · PC maker's performance modes |
 | **STARTUP & BOOT** | Boot time · Fast Startup · Preinstalled apps · Startup programs · Unused apps |
 | **NETWORK** | Network adapter power saving · Background downloads · DNS speed · Connection delay · Link speed |
 | **WINDOWS SETTINGS** | Advertising ID · Animation effects · Background apps · Feedback requests · Inking and typing personalization · Websites see your languages · App launch tracking · Online speech recognition · Search indexing · Storage Sense · Suggestions and tips · Tailored experiences · Transparency effects |

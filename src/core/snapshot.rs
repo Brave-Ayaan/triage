@@ -72,6 +72,9 @@ pub struct Snapshot {
     /// Times firmware slowed the processor down in the last week: (when, seconds).
     #[serde(default)]
     pub firmware_limits: Vec<(i64, u32)>,
+    /// Benchmarks that also noted temperatures, oldest first.
+    #[serde(default)]
+    pub benches: Vec<super::bench::Bench>,
     /// Bytes the cleaner could free: (safe, everything).
     pub cleanable: Option<(u64, u64)>,
 }
@@ -389,6 +392,8 @@ impl StartupItem {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct InstalledApp {
     pub name: String,
+    #[serde(default)]
+    pub version: String,
     pub publisher: String,
     pub size: u64,
     pub last_used: Option<i64>,

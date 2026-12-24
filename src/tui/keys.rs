@@ -14,6 +14,7 @@ pub enum Action {
     Bottleneck,
     Undo,
     Changes,
+    Baseline,
     Export,
     EndApp,
     WhatIsThis,
@@ -34,7 +35,7 @@ pub enum Action {
 }
 
 /// (action, name in the settings file, default key, group, description)
-pub const KEYS: [(Action, &str, &str, &str, &str); 25] = [
+pub const KEYS: [(Action, &str, &str, &str, &str); 26] = [
     (Action::Scan, "scan", "s", "Doctor", "full scan"),
     (Action::QuickScan, "quick_scan", "S", "Doctor", "quick scan, without the 60-second watch"),
     (Action::Fix, "fix", "f", "Doctor", "fix the selected finding, or all safe ones"),
@@ -57,6 +58,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 25] = [
     (Action::Bench, "bench", "b", "Everywhere", "run the benchmark"),
     (Action::Undo, "undo", "u", "Everywhere", "undo the last change"),
     (Action::Changes, "changes", "U", "Everywhere", "changes and undo"),
+    (Action::Baseline, "baseline", "v", "Everywhere", "what changed since the healthy baseline"),
     (Action::Filter, "filter", "/", "Everywhere", "filter the list"),
     (Action::Help, "help", "?", "Everywhere", "all keys"),
     (Action::Quit, "quit", "q", "Everywhere", "quit"),

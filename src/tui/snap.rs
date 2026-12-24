@@ -174,6 +174,7 @@ fn bench(days: i64, k: f64) -> Bench {
         mode: "Balanced".into(),
         temp_c: Some(46.0),
         gpu_way: crate::core::bench::GPU_WAY,
+        heat: None,
         boot: 0,
         skipped: vec![],
     }
@@ -728,6 +729,37 @@ fn startup_hardware_bench_history_settings() {
         settle(&mut a);
         check(name, &a);
     }
+}
+
+/// What changed since the PC was fast, and the way from a change to the place that turns it back.
+#[test]
+fn since_the_baseline() {
+    use crate::core::baseline::{Baseline, diff};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "v");
+    assert!(matches!(&a.modal, Some(Modal::Confirm(c)) if c.title.contains("BASELINE")), "there is none yet, so it offers one");
+    press(&mut a, "\x1b");
+    let s = a.facts.clone().unwrap();
+    let now =
+        Baseline::of(&s, &a.history, vec![("Vendor Update Service".into(), true)], vec![], vec![("RTX 4060".into(), "566.36".into())]);
+    let mut old = now.clone();
+    old.taken = NOW - 60 * DAY;
+    old.startup.remove(0);
+    old.services.clear();
+    old.drivers[0].1 = "560.94".into();
+    (old.tax, old.boot, old.free) = (Some(1.4), Some(8.2), old.free + 60 * GB);
+    old.bench = a.history.benches.first().cloned();
+    let list = diff(&old, &now);
+    a.show_page(0, Ok(super::baseline::page(&old, &list)));
+    settle(&mut a);
+    check("baseline", &a);
+    let Some(Modal::Page(p)) = &a.modal else { panic!() };
+    let new = p.lines.iter().position(|l| matches!(l, super::page::Line::Fact(n, ..) if *n == now.startup[0].name)).unwrap();
+    super::modal::click(&mut a, new);
+    a.now += 1000;
+    press(&mut a, "\n");
+    assert!(a.tab == STARTUP && a.startup_items()[a.sel[STARTUP]].name == now.startup[0].name);
 }
 
 #[test]

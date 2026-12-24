@@ -31,6 +31,8 @@ pub enum Hit {
     Space,
     /// The second choice in a question.
     Other,
+    /// A key of the open page.
+    Key(usize),
 }
 
 pub struct Ui<'a> {

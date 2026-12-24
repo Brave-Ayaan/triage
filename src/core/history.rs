@@ -127,6 +127,7 @@ mod tests {
             plan,
             temp_c: None,
             gpu_way: 1,
+            heat: None,
             boot: 0,
             skipped: vec![],
         }

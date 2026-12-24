@@ -98,6 +98,8 @@ pub enum Msg {
     Map(char, Option<Box<Map>>),
     /// The sizes of a drive so far.
     Mapping(char, Sizes),
+    /// A page made in the background, with the number of the request.
+    Page(u32, Box<Result<super::page::Page, String>>),
 }
 
 /// The end of a job other than a scan.
@@ -375,6 +377,8 @@ pub struct App {
     pub measured: i64,
     pub measuring: bool,
     pub measure_ctl: (u32, &'static Control),
+    /// Counts pages made in the background. Only the newest one opens.
+    pub page_no: u32,
     map_ctl: &'static Control,
     clean_after: bool,
     pub ticked: HashSet<(&'static str, PathBuf)>,
@@ -488,6 +492,7 @@ impl App {
             measured: 0,
             measuring: false,
             measure_ctl: (0, Control::new()),
+            page_no: 0,
             map_ctl: Control::new(),
             clean_after: false,
             ticked: HashSet::new(),
@@ -590,7 +595,7 @@ impl App {
 
     // ---------------------------------------------------------------- background work
 
-    fn spawn(&self, f: impl FnOnce(Sender<Msg>) + Send + 'static) {
+    pub fn spawn(&self, f: impl FnOnce(Sender<Msg>) + Send + 'static) {
         if let Some(tx) = self.tx.clone() {
             std::thread::spawn(move || f(tx));
         }
@@ -652,7 +657,7 @@ impl App {
     }
 
     /// Reads the PC when a screen needs more than the last scan knows.
-    fn need_facts(&mut self) {
+    pub fn need_facts(&mut self) {
         if !self.fresh && !self.stale && self.tx.is_some() {
             self.stale = true;
             self.load_facts();
@@ -1080,6 +1085,7 @@ impl App {
                     self.open_clean(false);
                 }
             }
+            Msg::Page(n, p) => self.show_page(n, *p),
             Msg::Mapping(c, s) => self.mapping = Some((c, s)),
             Msg::Map(c, m) => {
                 self.mapping = None;
@@ -1302,7 +1308,11 @@ impl App {
         }
         if j.kind == JobKind::Bench {
             match &d.bench {
-                Some(b) => self.say(self.bench_message(b)),
+                Some(b) => {
+                    self.say(self.bench_message(b));
+                    // The dust detector compares it with older runs.
+                    self.refresh();
+                }
                 None => self.say("Benchmark cancelled"),
             }
             return;
@@ -2235,6 +2245,7 @@ impl App {
                 self.ask_undo(ids);
             }
             Action::Changes => self.open(Modal::Changes(0)),
+            Action::Baseline => self.show_baseline(),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),
@@ -2474,6 +2485,7 @@ impl App {
                     Some(e) => format!("Could not end all of {name}: {e}"),
                 });
             }
+            Then::Baseline => self.save_baseline(),
             Then::KeepDays(n) => self.set_config("cleaner", "undo_days", n as i64),
             Then::FreeUndo => self.start_free(false),
             Then::RemoveAll => self.start_free(true),
@@ -2553,6 +2565,13 @@ impl App {
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
                     Some(Hit::Esc) => self.key(key(KeyCode::Esc)),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),
+                    Some(Hit::Key(i)) => {
+                        if let Some(Modal::Page(p)) = &self.modal
+                            && let Some(k) = p.keys.get(i).map(|k| k.0)
+                        {
+                            self.key(key(KeyCode::Char(k)));
+                        }
+                    }
                     Some(Hit::Space) => self.key(key(KeyCode::Char(' '))),
                     None => {}
                 }

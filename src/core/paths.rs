@@ -35,6 +35,9 @@ impl Paths {
     pub fn last_scan(&self) -> PathBuf {
         self.data.join("last-scan.json")
     }
+    pub fn baseline(&self) -> PathBuf {
+        self.data.join("baseline.json")
+    }
     /// When Triage last offered a check, as unix time.
     pub fn offered(&self) -> PathBuf {
         self.data.join("last-offer")

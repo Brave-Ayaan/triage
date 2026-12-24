@@ -57,11 +57,17 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             Modal::Confirm(c) => c.yes,
             Modal::Changes(_) => "undo",
             Modal::Themes(_) => "use it",
+            Modal::Page(_) => "open",
             _ => "close",
         };
         let mut v = vec![fixed("enter", ok, Some(Hit::Enter)), fixed("esc", "close", Some(Hit::Esc)), fixed("j/k", "move", None)];
         match m {
             Modal::Help(_) => drop(v.remove(0)),
+            Modal::Page(p) => {
+                if p.go().is_none() {
+                    v.remove(0);
+                }
+            }
             Modal::Info(..) | Modal::Welcome => v.truncate(1),
             Modal::Confirm(c) => {
                 v.truncate(2);
@@ -176,7 +182,12 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             cap(a, Action::Export, "export"),
             help,
         ],
-        app::HISTORY => vec![cap(a, Action::Changes, "changes and undo"), cap(a, Action::Bench, "benchmark"), help],
+        app::HISTORY => vec![
+            cap(a, Action::Baseline, "since the baseline"),
+            cap(a, Action::Changes, "changes and undo"),
+            cap(a, Action::Bench, "benchmark"),
+            help,
+        ],
         _ => {
             vec![fixed("j/k", "move", None), fixed("space", "change", Some(Hit::Space)), cap(a, Action::OpenSource, "open the file"), help]
         }

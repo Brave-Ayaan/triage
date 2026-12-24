@@ -38,29 +38,42 @@ fn text(node: u32, key: &DEVPROPKEY) -> String {
 
 /// Every graphics chip and NVMe drive that is plugged into PCI Express.
 fn nodes() -> Vec<(u32, bool)> {
-    let flags = CM_GETIDLIST_FILTER_ENUMERATOR | CM_GETIDLIST_FILTER_PRESENT;
+    // PCI class 3 is a display, class 1 with subclass 8 an NVMe controller.
+    let kind = |node| match (number(node, &BASE_CLASS)?, number(node, &SUB_CLASS)?) {
+        (3, _) => Some((node, true)),
+        (1, 8) => Some((node, false)),
+        _ => None,
+    };
+    devices(w!("PCI"), CM_GETIDLIST_FILTER_ENUMERATOR).into_iter().filter_map(kind).collect()
+}
+
+/// (device, version) of every driver that is not from Microsoft, for devices that are there now.
+pub fn drivers() -> Vec<(String, String)> {
+    let driver = |node| {
+        let maker = text(node, &DEVPKEY_Device_DriverProvider);
+        let version = text(node, &DEVPKEY_Device_DriverVersion);
+        let name = name(node).trim().to_string();
+        (![&maker, &version, &name].iter().any(|s| s.is_empty()) && !maker.starts_with("Microsoft")).then_some((name, version))
+    };
+    devices(PCWSTR::null(), 0).into_iter().filter_map(driver).collect()
+}
+
+fn devices(filter: PCWSTR, flags: u32) -> Vec<u32> {
+    let flags = flags | CM_GETIDLIST_FILTER_PRESENT;
     let mut n = 0;
     // SAFETY: the list is sized by the first call, and every id in it ends with a NUL.
     unsafe {
-        if CM_Get_Device_ID_List_SizeW(&mut n, w!("PCI"), flags) != CR_SUCCESS {
+        if CM_Get_Device_ID_List_SizeW(&mut n, filter, flags) != CR_SUCCESS {
             return vec![];
         }
         let mut b = vec![0u16; n as usize];
-        if CM_Get_Device_ID_ListW(w!("PCI"), &mut b, flags) != CR_SUCCESS {
+        if CM_Get_Device_ID_ListW(filter, &mut b, flags) != CR_SUCCESS {
             return vec![];
         }
         let ids = b.split(|c| *c == 0).filter(|s| !s.is_empty()).map(String::from_utf16_lossy);
         ids.filter_map(|id| {
             let (id, mut node) = (wide(id), 0);
-            if CM_Locate_DevNodeW(&mut node, PCWSTR(id.as_ptr()), CM_LOCATE_DEVNODE_NORMAL) != CR_SUCCESS {
-                return None;
-            }
-            // PCI class 3 is a display, class 1 with subclass 8 an NVMe controller.
-            match (number(node, &BASE_CLASS)?, number(node, &SUB_CLASS)?) {
-                (3, _) => Some((node, true)),
-                (1, 8) => Some((node, false)),
-                _ => None,
-            }
+            (CM_Locate_DevNodeW(&mut node, PCWSTR(id.as_ptr()), CM_LOCATE_DEVNODE_NORMAL) == CR_SUCCESS).then_some(node)
         })
         .collect()
     }
@@ -113,6 +126,7 @@ mod tests {
         for l in super::links() {
             assert!((1..=8).contains(&l.max_speed) && l.max_width <= 32 && !l.name.is_empty(), "{l:?}");
         }
+        assert!(super::drivers().iter().all(|d| !d.0.is_empty() && !d.1.is_empty()));
         assert!(super::driver_changes().iter().all(|d| d.1 > 0));
     }
 }

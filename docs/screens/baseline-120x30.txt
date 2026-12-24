@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ C┌─ SINCE THE BASELINE ─────────────────────────────────────────────────────── what changed since it was fast ┐───┐
+ │ ▄▄│                                                                                                            │▓  │
+ │ ▄▄│   Compared with the healthy baseline of 10/24/2026. What most likely matters comes first.                  │▓  │
+ │ █▄│                                                                                                            │▓  │
+ │   │  SPEED                                                                                                     │▓  │
+ │  ▁│ ▌ Benchmark, Memory bandwidth: +25.3%  66.6 → 83.4                                                       ▸ │▓  │
+ │ ▆█│   Benchmark, Memory latency: +17.9%    117 → 99.6                                                        ▸ │▓█ │
+ │ ██│   More background CPU use              1.4% → 2.8%                                                       ▸ │▓█ │
+ │ Ex│                                                                                                            │▓s │
+ └───│  STARTS WITH WINDOWS                                                                                       │▓──┘
+ ┌─ P│   Chat                                 not there → 1.4 s of CPU at the start                             ▸ │▓──┐
+ │ pe│                                                                                                            │▓n │
+ │   │  DRIVERS                                                                                                   │▓s │
+ │ ▅▅│   RTX 4060                             560.94 → 566.36                                                     │▓B │
+ │ ██│                                                                                                            │▓n │
+ │ 0 │  SERVICES AND TASKS                                                                                        │▓  │
+ └───│   New service: Vendor Update Service   not there → on                                                      │▓  │
+ ┌─ A│                                                                                                            │▓──┘
+ │   │  SPACE                                                                                                     │▓M ┐
+ │   │   60.0 GB less free space              347 GB → 287 GB                                                   ▸ │▓  │
+ │▶▸ │                                                                                                            │▓  │
+ │ ▸ │     enter  open that tab         s  save a new baseline         esc  close                                 │▓  │
+ │ ▸ │                                                                                                            │▓  │
+ │   └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓──┘
+ │ ent▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+ └─────────────────────────────────────────────────────────────────────────────┘
+  enter  open   esc  close   j/k  move                                                                     triage 0.1.0
