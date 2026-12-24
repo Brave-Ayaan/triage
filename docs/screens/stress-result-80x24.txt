@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Tick at least one part
+  1 DASH ▌2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─┌─ STRESS TEST ────────────────────────────────────────────────────────────┐ ┐
+│ │                                                                          │▓│
+│ │  RESULT                                                                  │▓│
+│ │   Some results were wrong. A healthy PC makes no mistakes. Undo any      │▓│
+│ │   overclocking, undervolting or memory profile (XMP, EXPO), then test    │▓│
+│ │   again. If it stays, run Windows Memory Diagnostic.                     │▓│
+│ │ ▌ It ended              after 4:32. The graphics card reached 90 °C,     │▓│
+│ │ ▌                       which is close to its limit.                     │▓│
+│ │                                                                          │▓│
+│ │  WHAT IT TESTED                                                          │▓│
+└─│   Processor, all cores  5,120 checks, all right                          │▓┘
+┌─│   Processor, one core   5,120 checks, all right                          │▓┐
+│▌│   Memory                2 of 5,120 checks wrong                          │▓│
+│ │   Drive                 5,120 checks, all right                          │▓│
+│ │   Graphics card         5,120 checks, all right                          │▓│
+│ │                                                                          │▓│
+│ │                                                                          │▓│
+│ │     r  test again         esc  close                          ↓ 17 more  │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  esc  close   j/k  move

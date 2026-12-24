@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Tick at least one part                                                              EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+     ┌─ STRESS TEST ──────────────────────────────────────────────────────────────────────────────────────────────┐
+ ┌───│                                                                                                            │▓t ┐
+ │ ┌B│  RESULT                                                                                                    │▓  │
+ │ │░│   Some results were wrong. A healthy PC makes no mistakes. Undo any overclocking, undervolting or memory   │▓  │
+ │ └─│   profile (XMP, EXPO), then test again. If it stays, run Windows Memory Diagnostic.                        │▓  │
+ │   │ ▌ It ended              after 4:32. The graphics card reached 90 °C, which is close to its limit.          │▓  │
+ │ ┌G│                                                                                                            │▓  │
+ │ │░│  WHAT IT TESTED                                                                                            │▓  │
+ │ │░│   Processor, all cores  5,120 checks, all right                                                            │▓  │
+ │ │░│   Processor, one core   5,120 checks, all right                                                            │▓  │
+ │ │░│   Memory                2 of 5,120 checks wrong                                                            │▓  │
+ │·│░│   Drive                 5,120 checks, all right                                                            │▓  │
+ │ │░│   Graphics card         5,120 checks, all right                                                            │▓  │
+ │ └─│                                                                                                            │▓  │
+ │   │  PROCESSOR                                                                                                 │▓  │
+ │· V│   Speed                 4.10 GHz on average, 4.10 at the slowest                                           │▓  │
+ │   │   Temperature           88°C at the hottest                                                                │▓  │
+ │   │   Power                 61 W on average, 61 W at most                                                      │▓  │
+ │   │   Held back             never (estimate)                                                                   │▓  │
+ │   │                                                                                                            │▓  │
+ │   │  GRAPHICS CARD                                                                                             │▓  │
+ │ ┌S│   Speed                 2.40 GHz on average, 2.40 at the slowest                                           │▓  │
+ │ │░│   Temperature           81°C at the hottest                                                                │▓──┘
+ │ │░│   Power                 98 W on average, 98 W at most                                                      │▓──┐
+ │ │░│   Held back             never                                                                              │▓  │
+ │ │░│                                                                                                            │▓  │
+ │ │░│  DRIVE                                                                                                     │▓  │
+ │ │░│   Temperature           58°C at the hottest                                                                │▓  │
+ │ │░│                                                                                                            │▓  │
+ │ │░│     r  test again         esc  close                                                             ↓ 2 more  │▓  │
+ │ └─│                                                                                                            │▓  │
+ │◯  └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓  │
+ └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘
+  esc  close   j/k  move                                                                                   triage 0.1.0

@@ -142,8 +142,8 @@ pub struct Session {
 }
 
 /// See `throttle_reasons`: slowed by heat, and limited by power.
-const HEAT: u64 = 0x20 | 0x40;
-const POWER: u64 = 0x04 | 0x80;
+pub const HEAT: u64 = 0x20 | 0x40;
+pub const POWER: u64 = 0x04 | 0x80;
 
 impl Session {
     pub fn add(&mut self, s: &Sample) {

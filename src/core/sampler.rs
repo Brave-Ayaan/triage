@@ -222,7 +222,7 @@ impl Sampler {
         let mut s = Sampler {
             q,
             nvml: None,
-            nvml_tried: !deep,
+            nvml_tried: false,
             sensor: card.and_then(|g| Sensor::open(g.luid)),
             board: None,
             threads: HashMap::new(),
@@ -323,7 +323,7 @@ impl Sampler {
     }
 
     /// Readings from the card itself. Skipped on battery while it is idle, because asking would wake it.
-    fn card(&mut self, s: &mut SysSample) {
+    fn card(&mut self, s: &mut SysSample, detail: bool) {
         if power::status().ACLineStatus == 0 && s.card <= 2.0 {
             return;
         }
@@ -331,7 +331,8 @@ impl Sampler {
             (s.gpu_temp, s.gpu_power) = x.read();
             s.gpu_clock = x.clock();
         }
-        if !self.nvml_tried {
+        // Opening NVIDIA's library costs memory, so only X-RAY and measurements do it.
+        if !self.nvml_tried && (detail || self.deep) {
             self.nvml_tried = true;
             self.nvml = Nvml::load();
         }
@@ -414,7 +415,7 @@ impl Sampler {
         s.net_bps = down_bps + up_bps;
         self.last_net = now;
         s.net = if link > 0 { (s.net_bps * 8.0 / link as f32 * 100.0).min(100.0) } else { 0.0 };
-        self.card(&mut s);
+        self.card(&mut s, detail);
         (s.mem_used, s.commit) = memory();
         // Opening the battery takes a moment, so a watch asks every ten seconds.
         if self.deep && self.ticks.is_multiple_of(10) {

@@ -11,6 +11,7 @@ mod baseline;
 mod detective;
 mod fx;
 mod keys;
+mod lab;
 mod modal;
 mod page;
 mod pixel;

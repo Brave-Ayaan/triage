@@ -33,6 +33,7 @@ pub enum Modal {
     Themes(usize),
     Page(Box<super::page::Page>),
     Type(Typing),
+    Lab(super::lab::Lab),
 }
 
 /// One line the user types.
@@ -152,6 +153,7 @@ fn rows(app: &App) -> usize {
         Some(Modal::Changes(_)) => app.log.changes().len(),
         Some(Modal::Export { .. }) => 3,
         Some(Modal::Themes(_)) => app.themes.len(),
+        Some(Modal::Lab(_)) => 6,
         _ => 0,
     }
 }
@@ -165,7 +167,14 @@ pub fn scroll(app: &mut App, d: i32) {
         return p.move_by(d);
     }
     let last = rows(app).saturating_sub(1) as i32;
-    if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Themes(sel) | Modal::Files(_, sel)) = &mut app.modal {
+    if let Some(
+        Modal::Preview(Preview { sel, .. })
+        | Modal::Changes(sel)
+        | Modal::Themes(sel)
+        | Modal::Files(_, sel)
+        | Modal::Lab(super::lab::Lab { sel, .. }),
+    ) = &mut app.modal
+    {
         *sel = (*sel as i32 + d).clamp(0, last.max(0)) as usize;
     }
     show_theme(app);
@@ -199,6 +208,10 @@ pub fn click(app: &mut App, i: usize) {
         }
         Some(Modal::Changes(sel)) => *sel = i,
         Some(Modal::Page(p)) => p.sel = i,
+        Some(Modal::Lab(l)) => {
+            l.sel = i;
+            super::lab::key(app, KeyCode::Char(' '));
+        }
         Some(Modal::Themes(sel)) => {
             *sel = i;
             show_theme(app);
@@ -256,6 +269,7 @@ pub fn key(app: &mut App, k: KeyEvent) {
     }
     match app.modal.as_mut().expect("only called with a window open") {
         Modal::Files(..) | Modal::Type(_) => {}
+        Modal::Lab(_) => super::lab::key(app, k.code),
         Modal::Page(_) => super::page::key(app, k.code),
         Modal::Preview(p) => match k.code {
             KeyCode::Right | KeyCode::Char('l') if !files(p).is_empty() => {
@@ -399,6 +413,7 @@ fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
         Modal::Welcome => (76, 23),
         Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
         Modal::Page(p) => p.wanted(screen),
+        Modal::Lab(_) => (72, 17),
         Modal::Type(t) => (62, lines(std::slice::from_ref(&t.help), 62) + 8),
     }
 }
@@ -449,6 +464,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Themes(_) => ("THEMES", "shown as you move"),
         Modal::Page(p) => (p.title.as_str(), p.info),
         Modal::Type(t) => (t.title, ""),
+        Modal::Lab(_) => ("STRESS LAB", "load on purpose, every result checked"),
     };
     let area = ui.panel_in(r, title, info, t.accent, bold(t.bright), t.strip);
     let body = Rect { x: area.x + 2, width: area.width.saturating_sub(4), ..area };
@@ -490,6 +506,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Welcome => welcome(ui, body),
         Modal::Themes(sel) => themes(ui, *sel, body),
         Modal::Page(p) => super::page::draw(ui, p, body),
+        Modal::Lab(l) => super::lab::draw(ui, l, body),
         Modal::Type(p) => {
             paragraphs(ui, std::slice::from_ref(&p.help), body);
             let line = Rect { y: body.bottom() - 4, height: 1, ..body };

@@ -214,9 +214,9 @@ impl Comparison {
     }
 }
 
-struct Rng(u64);
+pub struct Rng(pub u64);
 impl Rng {
-    fn next(&mut self) -> u64 {
+    pub fn next(&mut self) -> u64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
@@ -225,7 +225,7 @@ impl Rng {
 }
 
 /// One unit of mixed work: random numbers, sorting, floating point. Fits in the fastest cache.
-fn work(r: &mut Rng, buf: &mut [u32; 2048]) -> f64 {
+pub fn work(r: &mut Rng, buf: &mut [u32; 2048]) -> f64 {
     buf.iter_mut().for_each(|x| *x = r.next() as u32);
     buf.sort_unstable();
     buf.iter().fold(0.0, |a, x| a + (*x as f64).sqrt() * 1.000_1)
@@ -305,15 +305,15 @@ fn latency(next: &[u32], time: Duration, ctl: &Control) -> f64 {
 }
 
 /// Reads or writes blocks past every cache, and returns MB/s.
-struct DiskTest {
-    file: std::fs::File,
+pub struct DiskTest {
+    pub file: std::fs::File,
     size: u64,
     /// Unbuffered access needs memory aligned to the drive's sector size.
-    raw: Vec<u8>,
-    skip: usize,
+    pub raw: Vec<u8>,
+    pub skip: usize,
 }
 
-const BLOCK: usize = 8 << 20;
+pub const BLOCK: usize = 8 << 20;
 
 /// The test must not fill the drive.
 fn room(free: u64, size: u64) -> Result<(), String> {
@@ -321,7 +321,7 @@ fn room(free: u64, size: u64) -> Result<(), String> {
 }
 
 impl DiskTest {
-    fn new(paths: &Paths, size: u64) -> Result<Self, String> {
+    pub fn new(paths: &Paths, size: u64) -> Result<Self, String> {
         use std::os::windows::fs::OpenOptionsExt;
         const NO_BUFFERING: u32 = 0x2000_0000;
         const WRITE_THROUGH: u32 = 0x8000_0000;

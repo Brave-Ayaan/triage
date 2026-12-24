@@ -772,6 +772,45 @@ fn since_the_baseline() {
     assert!(a.tab == STARTUP && a.startup_items()[a.sel[STARTUP]].name == now.startup[0].name);
 }
 
+/// The window, the live panel, and the result. Any key stops the test and does nothing else.
+#[test]
+fn stress_lab() {
+    use crate::core::stress::{Load, Reading};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "T5");
+    settle(&mut a);
+    check("stress", &a);
+    a.now += 1000;
+    press(&mut a, "1512345");
+    press(&mut a, "12345\n");
+    assert!(a.stress.is_none(), "nothing is ticked, so nothing starts");
+    press(&mut a, "2\n");
+    let Some(s) = &a.stress else { return }; // This PC has a nearly empty battery.
+    assert_eq!((s.loads.clone(), a.tab), (vec![Load::CpuOne], XRAY));
+    settle(&mut a);
+    assert!(text(&draw(&a, (120, 36))).contains("STRESS LAB") && a.message.text.contains("Any key stops"));
+    press(&mut a, "q");
+    assert!(!a.quit);
+    let s = a.stress.as_ref().unwrap();
+    assert!(s.shared.ended().is_some());
+    let one = Reading { cpu_mhz: 4100.0, cpu_c: Some(88.0), cpu_w: Some(61.0), ..Default::default() };
+    *s.shared.readings.lock().unwrap() = vec![one; 4];
+    a.stressed();
+    assert!(a.stress.is_none() && matches!(a.modal, Some(Modal::Page(_))));
+    // The same page with numbers that never change.
+    let s = crate::core::stress::Shared::default();
+    *s.readings.lock().unwrap() =
+        vec![Reading { gpu_c: Some(81.0), gpu_mhz: Some(2400.0), gpu_w: Some(98.0), drive_c: Some(58.0), ..one }; 4];
+    s.rounds.iter().for_each(|r| r.store(5120, std::sync::atomic::Ordering::Relaxed));
+    s.errors[Load::Memory as usize].store(2, std::sync::atomic::Ordering::Relaxed);
+    s.finish("The graphics card reached 90 °C, which is close to its limit");
+    let page = super::lab::report(&s, &Load::ALL, std::time::Duration::from_secs(272), &|v| format!("{v:.0}°C"));
+    a.open(Modal::Page(Box::new(page)));
+    settle(&mut a);
+    check("stress-result", &a);
+}
+
 /// Hot parts glow, cool ones do not, and a part without a sensor says so.
 #[test]
 fn heat_map() {

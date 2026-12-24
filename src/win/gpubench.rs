@@ -18,8 +18,17 @@ const GROUPS: u32 = 4096;
 /// 64 threads x 256 rounds x 4 lanes x 3 operations.
 const OPS: f64 = GROUPS as f64 * 64.0 * 256.0 * 4.0 * 3.0;
 
-/// Billions of operations per second, or `None` when there is no Direct3D 11 graphics.
-pub fn run(time: Duration, stop: &dyn Fn() -> bool) -> Option<f64> {
+/// The shader, ready to run.
+struct Card {
+    ctx: ID3D11DeviceContext,
+    dev: ID3D11Device,
+    buf: ID3D11Buffer,
+    view: ID3D11UnorderedAccessView,
+    done: ID3D11Asynchronous,
+}
+
+/// `None` when there is no Direct3D 11 graphics.
+fn open() -> Option<Card> {
     // SAFETY: ordinary Direct3D 11 calls; every out value is checked before use and all objects
     // are reference-counted by the windows crate.
     unsafe {
@@ -62,23 +71,31 @@ pub fn run(time: Duration, stop: &dyn Fn() -> bool) -> Option<f64> {
         };
         let (mut buf, mut view) = (None, None);
         dev.CreateBuffer(&desc, None, Some(&mut buf)).ok()?;
-        dev.CreateUnorderedAccessView(&buf?, None, Some(&mut view)).ok()?;
+        let buf = buf?;
+        dev.CreateUnorderedAccessView(&buf, None, Some(&mut view)).ok()?;
         ctx.CSSetShader(&shader?, None);
         ctx.CSSetUnorderedAccessViews(0, 1, Some(&view), None);
-
         let mut done = None;
         let q = D3D11_QUERY_DESC { Query: D3D11_QUERY_EVENT, MiscFlags: 0 };
         dev.CreateQuery(&q, Some(&mut done)).ok()?;
         let done: ID3D11Asynchronous = done?.cast().ok()?;
-        let batch = |n: u32| -> Option<Duration> {
-            let t = Instant::now();
+        Some(Card { ctx, dev, buf, view: view?, done })
+    }
+}
+
+impl Card {
+    /// Runs the shader `n` times and waits for the end.
+    fn batch(&self, n: u32) -> Option<Duration> {
+        let t = Instant::now();
+        // SAFETY: calls on live objects, and `ready` is as large as the answer.
+        unsafe {
             for _ in 0..n {
-                ctx.Dispatch(GROUPS, 1, 1);
+                self.ctx.Dispatch(GROUPS, 1, 1);
             }
-            ctx.End(&done);
+            self.ctx.End(&self.done);
             let mut ready = 0i32;
             loop {
-                ctx.GetData(&done, Some((&raw mut ready).cast()), 4, 0).ok()?;
+                self.ctx.GetData(&self.done, Some((&raw mut ready).cast()), 4, 0).ok()?;
                 if ready != 0 {
                     break;
                 }
@@ -87,20 +104,73 @@ pub fn run(time: Duration, stop: &dyn Fn() -> bool) -> Option<f64> {
                     return None;
                 }
             }
-            Some(t.elapsed())
-        };
-        // The card wakes up here, and the batch grows until one takes 15 ms or so: long enough to
-        // keep the card busy between two looks, short enough to keep the desktop smooth.
+        }
+        Some(t.elapsed())
+    }
+
+    /// Wakes the card up. The batch grows until one takes 15 ms or so: long enough to keep the card
+    /// busy between two looks, short enough to keep the desktop smooth.
+    fn warm_up(&self, stop: &dyn Fn() -> bool) -> Option<u32> {
         let (warm, mut size) = (Instant::now(), 4u32);
         while warm.elapsed() < Duration::from_millis(600) && !stop() {
-            let took = batch(size)?.as_secs_f64().max(1e-6);
+            let took = self.batch(size)?.as_secs_f64().max(1e-6);
             size = (size as f64 * (0.015 / took).clamp(0.5, 4.0)).clamp(1.0, 8192.0) as u32;
         }
-        let (t, mut n) = (Instant::now(), 0u32);
-        while t.elapsed() < time && !stop() {
-            batch(size)?;
-            n += size;
-        }
-        (n > 0).then(|| n as f64 * OPS / t.elapsed().as_secs_f64() / 1e9)
+        Some(size)
     }
+
+    /// What the shader calculated, from the card's memory.
+    fn result(&self, copy: &ID3D11Buffer) -> Option<Vec<u8>> {
+        // SAFETY: the mapped memory has the size of the buffer and is read before it is unmapped.
+        unsafe {
+            self.ctx.CopyResource(copy, &self.buf);
+            let mut m = D3D11_MAPPED_SUBRESOURCE::default();
+            self.ctx.Map(copy, 0, D3D11_MAP_READ, 0, Some(&mut m)).ok()?;
+            let v = std::slice::from_raw_parts(m.pData.cast::<u8>(), (GROUPS * 64 * 16) as usize).to_vec();
+            self.ctx.Unmap(copy, 0);
+            Some(v)
+        }
+    }
+}
+
+/// Billions of operations per second, or `None` when there is no Direct3D 11 graphics.
+pub fn run(time: Duration, stop: &dyn Fn() -> bool) -> Option<f64> {
+    let card = open()?;
+    let size = card.warm_up(stop)?;
+    let (t, mut n) = (Instant::now(), 0u32);
+    while t.elapsed() < time && !stop() {
+        card.batch(size)?;
+        n += size;
+    }
+    (n > 0).then(|| n as f64 * OPS / t.elapsed().as_secs_f64() / 1e9)
+}
+
+/// Repeats the same calculation until `stop`. `round` hears after each one whether the result was
+/// the same as the first. `None` when the card does not work, or stopped working.
+pub fn stress(stop: &dyn Fn() -> bool, round: &dyn Fn(bool)) -> Option<()> {
+    let card = open()?;
+    let size = card.warm_up(stop)?;
+    let desc = D3D11_BUFFER_DESC {
+        ByteWidth: GROUPS * 64 * 16,
+        Usage: D3D11_USAGE_STAGING,
+        CPUAccessFlags: D3D11_CPU_ACCESS_READ.0 as u32,
+        ..Default::default()
+    };
+    let mut copy = None;
+    // SAFETY: a valid description and out pointer.
+    unsafe { card.dev.CreateBuffer(&desc, None, Some(&mut copy)).ok()? };
+    let (copy, mut first) = (copy?, None);
+    while !stop() {
+        // SAFETY: the view belongs to this device.
+        unsafe { card.ctx.ClearUnorderedAccessViewUint(&card.view, &[0; 4]) };
+        for _ in 0..20 {
+            if stop() {
+                return Some(());
+            }
+            card.batch(size)?;
+        }
+        let now = card.result(&copy)?;
+        round(*first.get_or_insert_with(|| now.clone()) == now);
+    }
+    Some(())
 }

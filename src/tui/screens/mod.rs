@@ -58,6 +58,8 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             Modal::Changes(_) => "undo",
             Modal::Themes(_) => "use it",
             Modal::Page(_) => "open",
+            Modal::Type(_) => "save",
+            Modal::Lab(_) => "start",
             _ => "close",
         };
         let mut v = vec![fixed("enter", ok, Some(Hit::Enter)), fixed("esc", "close", Some(Hit::Esc)), fixed("j/k", "move", None)];

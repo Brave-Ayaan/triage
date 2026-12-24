@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ CPU ────────┐┌─ GPU ────────┐┌─ RAM ────────┐┌─ DISK ───────┐┌─ NET ────────┐
+│          24% ││           8% ││          71% ││           3% ││       1.1 MB │
+│   ┌─ STRESS LAB ────────────────── load on purpose, every result checked ┐   │
+│   │                                                                      │▓▄ │
+│ ▆▄│ ▌ [■] Processor, all cores  the most heat and power                  │▓█ │
+│ 4.│   [ ] Processor, one core   the highest clock speed                  │▓  │
+└───│   [ ] Memory                fills up to 4 GB and reads it back       │▓──┘
+ COR│   [ ] Drive                 a 512 MB file, deleted at the end        │▓ h
+┌─ A│   [■] Graphics card         a small calculation, again and again     │▓M ┐
+│  A│       Minutes               ‹1›  5   15                              │▓  │
+│▶ B│                                                                      │▓  │
+│  M│  This makes the PC hot and loud on purpose. It stops at once on any  │▓  │
+│  C│  key, close to a part's temperature limit, below 20% battery, or     │▓  │
+│  C│  when Windows answers too slowly. Save your work first: an unstable  │▓  │
+│  M│  PC can crash.                                                       │▓  │
+│  T│                                                                      │▓  │
+│  D│     enter  START         esc  cancel      space tick · ←→ minutes    │▓  │
+│  W│                                                                      │▓  │
+│  C└──────────────────────────────────────────────────────────────────────┘▓  │
+│ ent▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │
+└──────────────────────────────────────────────────────────────────────────────┘
+  enter  start   esc  close   j/k  move

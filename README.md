@@ -46,6 +46,8 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
 - **X-RAY:** the PC as an x-ray of an open laptop. Every part shows what it does right now, dots on the traces follow the
   real data and watts, and a selected app lights the parts it uses. Needs a window of 110 × 32; smaller ones get a list
+- **Stress lab (key `T`):** load on purpose, with every result checked. Finds heat problems and unstable parts, and stops
+  itself before anything gets dangerous
 - **Heat map (`h` on X-RAY):** every part in the colour of its temperature. Parts without a sensor stay grey
 - **Electricity cost:** what the PC and each app cost per hour, day and month on X-RAY's power part, and per day in
   History. Measured at the battery, or from the processor's and card's own meters plus a labelled estimate

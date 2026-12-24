@@ -23,6 +23,7 @@ use crate::core::sampler::{AppRow, Sample, group};
 use crate::core::scan::{self, Control, Scan};
 use crate::core::settings::{RealSystem, Setting};
 use crate::core::snapshot::{Snapshot, StartupItem, SysSample};
+use crate::core::stress::Stress;
 use crate::core::{collect, elevate, energy};
 use crate::tui::screens::xray;
 use crate::win::{self, locale, shell};
@@ -100,6 +101,8 @@ pub enum Msg {
     Mapping(char, Sizes),
     /// A page made in the background, with the number of the request.
     Page(u32, Box<Result<super::page::Page, String>>),
+    /// The stress test has stopped.
+    Stressed,
     /// Seconds the PC was awake, by day.
     Awake(BTreeMap<i64, i64>),
 }
@@ -379,6 +382,8 @@ pub struct App {
     pub measured: i64,
     pub measuring: bool,
     pub measure_ctl: (u32, &'static Control),
+    /// A running stress test.
+    pub stress: Option<Stress>,
     pub meter: energy::Meter,
     pub awake: BTreeMap<i64, i64>,
     /// What each app used in the last minute: (when, [cpu, disk, gpu]).
@@ -498,6 +503,7 @@ impl App {
             measured: 0,
             measuring: false,
             measure_ctl: (0, Control::new()),
+            stress: None,
             meter: energy::Meter::load(&paths),
             awake: BTreeMap::new(),
             past: HashMap::new(),
@@ -1096,6 +1102,7 @@ impl App {
             }
             Msg::Page(n, p) => self.show_page(n, *p),
             Msg::Awake(v) => self.awake = v,
+            Msg::Stressed => self.stressed(),
             Msg::Mapping(c, s) => self.mapping = Some((c, s)),
             Msg::Map(c, m) => {
                 self.mapping = None;
@@ -1169,7 +1176,9 @@ impl App {
                 self.xray.clear();
             }
         }
-        if let Some(d) = energy::draw(std::iter::once(&s.sys), self.laptop()).filter(|_| self.facts.is_some()) {
+        if let Some(d) =
+            energy::draw(std::iter::once(&s.sys), self.laptop()).filter(|d| self.facts.is_some() && (d.battery || s.board.is_some()))
+        {
             self.meter.add(locale::day_number(self.clock), d.watts, self.now.saturating_sub(self.live_at) as f64 / 1000.0);
             self.save_meter(false);
         }
@@ -1452,7 +1461,10 @@ impl App {
         if self.offer_due() {
             self.offer();
         }
-        let new = self.keys.own(&self.wanted_message());
+        if let Some(s) = &self.stress {
+            s.beat();
+        }
+        let new = self.lab_message().unwrap_or_else(|| self.keys.own(&self.wanted_message()));
         // What the user does shows at once. Anything else stays long enough to be read.
         let own = self.event.as_ref().is_some_and(|e| self.now - e.1 < EVENT_MS) || self.now.saturating_sub(self.poke) < 300;
         let ready = own || self.message.at == 0 || self.now.saturating_sub(self.message.at) >= HOLD_MS;
@@ -1483,6 +1495,7 @@ impl App {
             && self.clock >= (last + days * DAY).max(self.offered + DAY)
             && self.now.saturating_sub(self.poke) > 2_500
             && self.job.is_none()
+            && self.stress.is_none()
             && self.modal.is_none()
             && self.splash.is_none()
             && !self.typing_filter
@@ -1914,6 +1927,9 @@ impl App {
         if k.modifiers == KeyModifiers::CONTROL && k.code == KeyCode::Char('c') {
             return self.stop_and_quit();
         }
+        if self.stop_stress() {
+            return;
+        }
         // Nothing can be seen, so nothing may happen.
         if self.small {
             if self.keys.find(&k) == Some(Action::Quit) {
@@ -2300,6 +2316,7 @@ impl App {
             }
             Action::Changes => self.open(Modal::Changes(0)),
             Action::Baseline => self.show_baseline(),
+            Action::Stress => self.open_lab(),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),
@@ -2566,6 +2583,9 @@ impl App {
             }
             MouseEventKind::Down(MouseButton::Left) => {
                 self.poke = self.now;
+                if self.stop_stress() {
+                    return;
+                }
                 if self.splash.take().is_some() {
                     return;
                 }

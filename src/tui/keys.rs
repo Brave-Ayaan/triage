@@ -12,6 +12,7 @@ pub enum Action {
     Clean,
     Bench,
     Bottleneck,
+    Stress,
     Undo,
     Changes,
     Baseline,
@@ -35,7 +36,7 @@ pub enum Action {
 }
 
 /// (action, name in the settings file, default key, group, description)
-pub const KEYS: [(Action, &str, &str, &str, &str); 26] = [
+pub const KEYS: [(Action, &str, &str, &str, &str); 27] = [
     (Action::Scan, "scan", "s", "Doctor", "full scan"),
     (Action::QuickScan, "quick_scan", "S", "Doctor", "quick scan, without the 60-second watch"),
     (Action::Fix, "fix", "f", "Doctor", "fix the selected finding, or all safe ones"),
@@ -54,6 +55,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 26] = [
     (Action::NextGpu, "next_gpu", "g", "X-RAY", "show the other graphics chip"),
     (Action::SortLeft, "sort_left", "<", "Dashboard", "sort by the column to the left"),
     (Action::SortRight, "sort_right", ">", "Dashboard", "sort by the column to the right"),
+    (Action::Stress, "stress", "T", "X-RAY", "stress lab: load on purpose, checked"),
     (Action::Activity, "activity", "w", "Everywhere", "what Triage is doing, opened or closed"),
     (Action::Bench, "bench", "b", "Everywhere", "run the benchmark"),
     (Action::Undo, "undo", "u", "Everywhere", "undo the last change"),

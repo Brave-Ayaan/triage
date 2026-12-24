@@ -24,3 +24,4 @@ pub mod sampler;
 pub mod scan;
 pub mod settings;
 pub mod snapshot;
+pub mod stress;

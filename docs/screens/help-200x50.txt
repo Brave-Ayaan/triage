@@ -31,19 +31,19 @@
  │ ▸   Microsoft Defender                                       │  X-RAY                                                               │▓  │ │ Nothing yet                                            │
  │ ▸   Terminal                                                 │    p                 Stop the picture, or go on                      │▓  │ │                                                        │
  │ ▸   Desktop Window Manager                                   │    g                 Show the other graphics chip                    │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │  DOCTOR                                                              │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    s                 Full scan                                       │▓  │ │                                                        │
- │ ▸   Music                                                    │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    f                 Fix the selected finding, or all safe ones      │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │    T                 Stress lab: load on purpose, checked            │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │  DOCTOR                                                              │▓  │ │                                                        │
+ │ ▸   Music                                                    │    s                 Full scan                                       │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
+ │                                                              │    f                 Fix the selected finding, or all safe ones      │▓  │ │                                                        │
  │                                                              │    t                 Run the [online] network checks                 │▓  │ │                                                        │
  │                                                              │    A                 Rerun checks that need administrator rights     │▓  │ │                                                        │
- │                                                              │    o                 Open the link of a finding                      │▓  │ │                                                        │
- │                                                              │    B                 Find what limits a game: card, processor…       │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    d                 Show or hide technical details                  │▓  │
- │                                                              │    e                 Export the report                               │▓  │                                                ▀▀▀
- │                                                              │  CLEANER                                                             │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    a                 Tick all safe items                             │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    o                 Open the link of a finding                      │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    B                 Find what limits a game: card, processor…       │▓  │
+ │                                                              │    d                 Show or hide technical details                  │▓  │                                                ▀▀▀
+ │                                                              │    e                 Export the report                               │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │  CLEANER                                                             │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀
