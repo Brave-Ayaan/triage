@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C
+  1 DASH ▌2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ SSD ──────────────── read 11 · write 3.8 MB/s · 287 GB free · esc goes back ┐
+│                                                                              │
+│ HOW BUSY THE DRIVE IS                      Reading            11 MB/s        │
+│                                            Writing            3.8 MB/s       │
+│                                            Free on this drive 287 GB         │
+│                                                                              │
+│                                            WHO USES IT                       │
+│                                            Microsoft…    reads 3.2 · writes… │
+│                                            Browser       reads 0.0 · writes… │
+│                                            Search Index… reads 0.5 · writes… │
+│                                            Code Editor   reads 0.2 · writes… │
+│                                                                              │
+│                                                                              │
+│              ▃▃               ▃▃                                             │
+│              ██               ██                                             │
+│              ██               ██                                             │
+│ ▃▃▃▃▃▃▃▃▃▃▃▃▃██▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃██▃▃▃▃▃▃▃▃▃                                    │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+  tab  part   esc  back   k  end   p  pause   g  other GPU   ?  help

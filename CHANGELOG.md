@@ -8,4 +8,5 @@ and a command line for all of it.
 
 Added since the first build: a Disk screen that sorts the whole drive by kind, every processor core on the Dashboard, a
 top line that opens to show what Triage is doing, more themes and look settings, smooth animations, one question for
-administrator rights at the start, and an offer to check again instead of checks by themselves.
+administrator rights at the start, an offer to check again instead of checks by themselves, and X-RAY: the live PC drawn
+as an open laptop, with cores, watts, graphics engines, a map of the memory, connections and moving dots on the traces.

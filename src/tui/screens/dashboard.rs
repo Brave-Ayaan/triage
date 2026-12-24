@@ -5,7 +5,7 @@ use crate::core::fmt::{dec, size, span, whole};
 use crate::core::model::Severity;
 use crate::core::prelude::short_name;
 use crate::core::snapshot::{GB, MB, SysSample};
-use crate::tui::app::{App, DashRow, JobKind};
+use crate::tui::app::{App, DOCTOR, DashRow, JobKind};
 use crate::tui::fx::mix;
 use crate::tui::keys::Action;
 use crate::tui::pixel::{self, Mood};
@@ -61,11 +61,11 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     }
 }
 
-fn gb(b: u64) -> String {
+pub fn gb(b: u64) -> String {
     dec(b as f64 / GB as f64, 1)
 }
 
-fn speed(b: f32) -> String {
+pub fn speed(b: f32) -> String {
     let m = b as f64 / MB as f64;
     dec(m, if m >= 10.0 { 0 } else { 1 })
 }
@@ -267,7 +267,7 @@ fn core_line(ui: &mut Ui, r: Rect) {
 }
 
 /// A Nerd Font icon for a kind of app.
-fn icon(name: &str) -> &'static str {
+pub fn icon(name: &str) -> &'static str {
     let n = name.to_lowercase();
     let is = |w: &[&str]| w.iter().any(|w| n.contains(w));
     match () {
@@ -435,7 +435,7 @@ fn findings(ui: &mut Ui, r: Rect) {
         ui.text(x, inner.y + 1, " to scan this PC.", fg(t.dim));
         return;
     };
-    ui.hit(inner, Hit::Tab(1));
+    ui.hit(inner, Hit::Tab(DOCTOR));
     let mut top: Vec<_> = s.findings.iter().filter(|f| f.to_fix()).collect();
     top.sort_by_key(|f| std::cmp::Reverse(f.severity));
     let room = inner.height as usize - 1;

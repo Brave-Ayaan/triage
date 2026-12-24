@@ -28,7 +28,7 @@
 # refresh_ms = 1000         # time between two readings
 
 [start]
-# tab = "dash"              # dash, doctor, clean, disk, startup or hardware
+# tab = "dash"              # dash, xray, doctor, clean, disk, startup or hardware
 # admin = true              # ask for administrator rights once, when Triage opens
 # check_days = 7            # offer a quick check when the last one is this old. 0 never asks
 

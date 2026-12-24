@@ -2,6 +2,7 @@
 
 use super::snapshot::{AppWatch, SysSample, Watch};
 use crate::win::{
+    battery,
     gpu::{self, Nvml, Sensor},
     net,
     pdh::Query,
@@ -27,6 +28,58 @@ const COUNTERS: [&str; 14] = [
     r"\Processor Information(*)\% Processor Time",
 ];
 
+/// Only read for X-RAY and scans. Each one can be missing.
+const BOARD: [&str; 14] = [
+    r"\Processor Information(*)\% Performance Limit",
+    r"\Processor Information(*)\Performance Limit Flags",
+    r"\Processor Information(*)\Actual Frequency",
+    r"\Energy Meter(*)\Power",
+    r"\Memory\Free & Zero Page List Bytes",
+    r"\Memory\Standby Cache Reserve Bytes",
+    r"\Memory\Standby Cache Normal Priority Bytes",
+    r"\Memory\Standby Cache Core Bytes",
+    r"\GPU Adapter Memory(*)\Dedicated Usage",
+    r"\GPU Adapter Memory(*)\Shared Usage",
+    r"\GPU Process Memory(*)\Dedicated Usage",
+    r"\GPU Process Memory(*)\Shared Usage",
+    r"\Thermal Zone Information(*)\Throttle Reasons",
+    r"\Thermal Zone Information(*)\% Passive Limit",
+];
+
+/// What the parts of the PC do, in more detail than the totals. `None` and empty lists stand for
+/// numbers Windows does not have on this PC.
+#[derive(Clone, Debug, Default)]
+pub struct Board {
+    /// Highest speed each logical processor may reach now, in percent of its rated speed.
+    pub limits: Vec<f32>,
+    /// Windows' reasons for a limit. Microsoft does not say what the bits mean.
+    pub flags: Vec<u32>,
+    pub mhz: Vec<f32>,
+    /// Watts of the whole processor, and of its parts by name.
+    pub cpu_w: Option<f32>,
+    pub rails: Vec<(String, f32)>,
+    /// Memory that holds nothing, and memory that only holds copies of files.
+    pub free: Option<u64>,
+    pub cache: Option<u64>,
+    /// Use of each kind of engine in percent, by graphics chip.
+    pub engines: Vec<(u64, String, f32)>,
+    /// Memory in use by graphics chip: its own, and borrowed from the PC.
+    pub vram: Vec<(u64, u64, u64)>,
+    /// Revolutions a minute of the graphics card's fan.
+    pub fan_rpm: Option<u32>,
+    /// A thermal zone slows devices down: because of heat, and because of electrical current.
+    pub zone: (bool, bool),
+    pub battery: Option<Power>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Power {
+    pub pct: u8,
+    pub plugged: bool,
+    /// Milliwatts into the battery, negative while it empties.
+    pub rate_mw: Option<i32>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct ProcRow {
     pub pid: u32,
@@ -41,10 +94,21 @@ pub struct ProcRow {
     /// Only the engine that draws: playing a video does not count here.
     pub gpu_3d: f32,
     pub gpu_luid: u64,
+    /// Its busiest engine, such as "3D" or "VideoDecode".
+    pub engine: String,
     pub disk_bps: f32,
+    /// The part of it that is written.
+    pub write_bps: f32,
     pub net_bps: f32,
+    /// Open connections and sockets to other machines.
+    pub conns: u32,
     pub eco: bool,
     pub title: Option<String>,
+    /// Graphics memory: the card's own, and borrowed from the PC. Only with `Board`.
+    pub vram: (u64, u64),
+    /// Where its busy threads are meant to run: (logical processor, percent of one processor).
+    /// Only with `Board`.
+    pub cores: Vec<(usize, f32)>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -60,7 +124,11 @@ pub struct Sample {
     /// The process whose window has the keyboard.
     pub focus: u32,
     pub procs: Vec<ProcRow>,
+    pub board: Option<Board>,
 }
+
+/// Processor time in 100 ns, and bytes read, written and moved elsewhere, since a process started.
+pub type Work = [u64; 4];
 
 struct Known {
     app: String,
@@ -73,7 +141,12 @@ pub struct Sampler {
     nvml: Option<Nvml>,
     nvml_tried: bool,
     sensor: Option<Sensor>,
-    prev: HashMap<(u32, i64), (u64, u64, u64)>,
+    /// Counters for `Board`, open only while somebody wants them.
+    board: Option<Query>,
+    /// Processor time of every thread at the last `Board`.
+    threads: HashMap<u32, u64>,
+    battery: Option<Power>,
+    prev: HashMap<(u32, i64), Work>,
     known: HashMap<(u32, i64), Known>,
     names: HashMap<String, String>,
     last: Instant,
@@ -87,21 +160,30 @@ pub struct Sampler {
     listed: Instant,
 }
 
-/// `pid_1234_luid_0x00000000_0x0000D1F4_phys_0_eng_0_engtype_3D` to (pid, luid, engine, is 3D).
-fn parse_engine(s: &str) -> Option<(u32, u64, String, bool)> {
-    let p: Vec<&str> = s.split('_').collect();
-    let hex = |i: usize| u64::from_str_radix(p.get(i)?.trim_start_matches("0x"), 16).ok();
-    (p.first() == Some(&"pid")).then_some(())?;
-    Some((p.get(1)?.parse().ok()?, hex(3)? << 32 | hex(4)?, p.get(5..9)?.join("_"), p.get(10) == Some(&"3D")))
+/// `luid_0x00000000_0x0000D1F4_...` to the number of the graphics chip.
+fn parse_luid(s: &str) -> Option<u64> {
+    let mut p = s.split('_').skip_while(|p| !p.eq_ignore_ascii_case("luid")).skip(1);
+    let mut hex = || u64::from_str_radix(p.next()?.trim_start_matches("0x"), 16).ok();
+    Some(hex()? << 32 | hex()?)
+}
+
+fn parse_pid(s: &str) -> Option<u32> {
+    s.strip_prefix("pid_")?.split('_').next()?.parse().ok()
+}
+
+/// `pid_1234_luid_0x00000000_0x0000D1F4_phys_0_eng_0_engtype_3D` to (pid, luid, engine, its kind).
+fn parse_engine(s: &str) -> Option<(u32, u64, &str, &str)> {
+    let (id, kind) = s.split_once("_engtype_")?;
+    Some((parse_pid(id)?, parse_luid(id)?, &id[id.find("phys_")?..], kind))
 }
 
 /// Processor instances are called "0,5" (group, number), with totals in between.
-fn core_loads(all: Vec<(String, f64)>) -> Vec<f32> {
+fn per_core(all: Vec<(String, f64)>) -> Vec<f32> {
     let mut v: Vec<((u32, u32), f32)> = all
         .into_iter()
-        .filter_map(|(n, pct)| {
+        .filter_map(|(n, x)| {
             let (g, i) = n.split_once(',')?;
-            Some(((g.parse().ok()?, i.parse().ok()?), (pct as f32).clamp(0.0, 100.0)))
+            Some(((g.parse().ok()?, i.parse().ok()?), x as f32))
         })
         .collect();
     v.sort_by_key(|x| x.0);
@@ -123,6 +205,9 @@ impl Sampler {
             nvml: None,
             nvml_tried: !deep,
             sensor: card.and_then(|g| Sensor::open(g.luid)),
+            board: None,
+            threads: HashMap::new(),
+            battery: None,
             prev: HashMap::new(),
             known: HashMap::new(),
             names: HashMap::new(),
@@ -135,8 +220,69 @@ impl Sampler {
             listed: Instant::now(),
         };
         s.listed = Instant::now();
-        s.prev = procs::list().iter().map(|p| ((p.pid, p.created), (p.cpu_time, p.disk_bytes, p.other_bytes))).collect();
+        s.prev = procs::list(false).iter().map(|p| ((p.pid, p.created), p.work())).collect();
         s
+    }
+
+    /// The detailed readings, and graphics memory by process.
+    #[allow(clippy::type_complexity)]
+    fn board(&mut self, engines: &[(u64, String, f32)]) -> Option<(Board, HashMap<u32, (u64, u64)>)> {
+        if self.board.is_none() {
+            // Speeds need two readings. Waiting a moment is better than a second without numbers.
+            self.board = Query::new(&BOARD);
+            self.board.as_ref()?.collect();
+            self.threads = procs::list(true).into_iter().flat_map(|p| p.threads).collect();
+            std::thread::sleep(std::time::Duration::from_millis(150));
+        }
+        if self.battery.is_none() || self.ticks.is_multiple_of(10) {
+            let s = power::status();
+            let none = s.BatteryFlag & 128 != 0 || s.BatteryLifePercent > 100;
+            self.battery = (!none).then(|| Power {
+                pct: s.BatteryLifePercent,
+                plugged: s.ACLineStatus == 1,
+                rate_mw: battery::read().and_then(|b| b.1),
+            });
+        }
+        let q = self.board.as_ref()?;
+        q.collect();
+        let sum = |i: &[usize]| i.iter().map(|i| q.value(*i).map(|v| v as u64)).sum::<Option<u64>>();
+        let rails: Vec<(String, f32)> = q.array(3).into_iter().map(|(n, mw)| (n, mw as f32 / 1000.0)).collect();
+        let reasons = q.array(12).iter().fold(0, |a, x| a | x.1 as u32);
+        // A zone at its full limit slows nothing down, whatever its reason says.
+        let slowed = q.array(13).iter().any(|x| x.1 > 0.0 && x.1 < 100.0);
+        let shared: HashMap<String, f64> = q.array(9).into_iter().collect();
+        let mut vram: Vec<(u64, u64, u64)> = Vec::new();
+        for (n, own) in q.array(8) {
+            let Some(luid) = parse_luid(&n) else { continue };
+            let more = shared.get(&n).copied().unwrap_or(0.0) as u64;
+            match vram.iter_mut().find(|v| v.0 == luid) {
+                Some(v) => (v.1, v.2) = (v.1 + own as u64, v.2 + more),
+                None => vram.push((luid, own as u64, more)),
+            }
+        }
+        let mut by_pid: HashMap<u32, (u64, u64)> = HashMap::new();
+        for (n, x) in q.array(10) {
+            parse_pid(&n).into_iter().for_each(|p| by_pid.entry(p).or_default().0 += x as u64);
+        }
+        for (n, x) in q.array(11) {
+            parse_pid(&n).into_iter().for_each(|p| by_pid.entry(p).or_default().1 += x as u64);
+        }
+        let b = Board {
+            limits: per_core(q.array(0)),
+            flags: per_core(q.array(1)).into_iter().map(|f| f as u32).collect(),
+            mhz: per_core(q.array(2)),
+            cpu_w: package_watts(&rails),
+            rails,
+            free: sum(&[4]),
+            cache: sum(&[5, 6, 7]),
+            engines: engines.to_vec(),
+            vram,
+            // On battery, asking would wake a sleeping card.
+            fan_rpm: self.sensor.as_ref().filter(|_| power::status().ACLineStatus != 0).and_then(Sensor::fan),
+            zone: (slowed && reasons & 1 != 0, slowed && reasons & 2 != 0),
+            battery: self.battery,
+        };
+        Some((b, by_pid))
     }
 
     /// Readings from the card itself. Skipped on battery while it is idle, because asking would wake it.
@@ -154,12 +300,14 @@ impl Sampler {
         s.nvidia = self.nvml.as_ref().map(Nvml::read);
     }
 
-    pub fn sample(&mut self) -> Sample {
+    /// `detail` also reads what `Board` holds.
+    pub fn sample(&mut self, detail: bool) -> Sample {
         let dt = self.last.elapsed().as_secs_f32().max(0.05);
         self.last = Instant::now();
         let mut s = SysSample::default();
-        // Per process: its busiest engine, the adapter that is on, and its 3D use.
-        let mut by_pid: HashMap<u32, (f32, u64, f32)> = HashMap::new();
+        // Per process: its busiest engine, the adapter that is on, its 3D use, and the engine's kind.
+        let mut by_pid: HashMap<u32, (f32, u64, f32, String)> = HashMap::new();
+        let mut kinds: Vec<(u64, String, f32)> = Vec::new();
         let mut cores = vec![];
         if let Some(q) = &self.q {
             q.collect();
@@ -167,7 +315,7 @@ impl Sampler {
             s.cpu = v(0).clamp(0.0, 100.0);
             s.perf_pct = q.value(1).map(|x| x as f32).filter(|x| *x > 0.0);
             s.mhz = v(2) * s.perf_pct.map_or(1.0, |p| p / 100.0);
-            cores = core_loads(q.array(13));
+            cores = per_core(q.array(13)).into_iter().map(|v| v.clamp(0.0, 100.0)).collect();
             s.blind = q.value(0).is_none();
             s.limit_pct = q.value(3).unwrap_or(100.0) as f32;
             s.dpc = v(4);
@@ -177,29 +325,40 @@ impl Sampler {
             s.disk = (100.0 - idle).clamp(0.0, 100.0);
             (s.read_bps, s.write_bps) = (v(7), v(8));
             s.pages_in = v(9);
-            let mut engines: HashMap<(u64, String), f32> = HashMap::new();
-            for (name, pct) in q.array(10) {
+            let all = q.array(10);
+            let mut engines: HashMap<(u64, &str), (f32, &str)> = HashMap::new();
+            for (name, pct) in &all {
+                let pct = *pct as f32;
+                let Some((pid, luid, eng, kind)) = parse_engine(name) else { continue };
+                if pct <= 0.0 && !detail {
+                    continue;
+                }
+                let e = engines.entry((luid, eng)).or_insert((0.0, kind));
+                e.0 += pct;
                 if pct <= 0.0 {
                     continue;
                 }
-                if let Some((pid, luid, eng, draws)) = parse_engine(&name) {
-                    *engines.entry((luid, eng)).or_default() += pct as f32;
-                    let e = by_pid.entry(pid).or_default();
-                    // Like Task Manager: an app's use is its busiest engine.
-                    if pct as f32 > e.0 {
-                        (e.0, e.1) = (pct as f32, luid);
-                    }
-                    if draws {
-                        e.2 = e.2.max(pct as f32);
-                    }
+                let e = by_pid.entry(pid).or_default();
+                // Like Task Manager: an app's use is its busiest engine.
+                if pct > e.0 {
+                    (e.0, e.1, e.3) = (pct, luid, kind.to_string());
+                }
+                if kind == "3D" {
+                    e.2 = e.2.max(pct);
                 }
             }
-            s.gpu = engines.values().fold(0.0f32, |a, b| a.max(*b)).min(100.0);
+            s.gpu = engines.values().fold(0.0f32, |a, b| a.max(b.0)).min(100.0);
             let mine = engines.iter().filter(|e| e.0.0 == self.card);
-            s.card = mine.fold(0.0f32, |a, b| a.max(*b.1)).min(100.0);
-            // Instances are named "luid_0x00000000_0x0000ABCD_phys_0".
-            let id = format!("luid_0x{:08x}_0x{:08x}_", self.card >> 32, self.card as u32);
-            s.vram_used = q.array(11).iter().filter(|x| x.0.to_lowercase().starts_with(&id)).map(|x| x.1 as u64).sum();
+            s.card = mine.fold(0.0f32, |a, b| a.max(b.1.0)).min(100.0);
+            // A chip can have several engines of one kind. The busiest one counts.
+            for ((luid, _), (pct, kind)) in engines.into_iter().filter(|_| detail) {
+                match kinds.iter_mut().find(|k| k.0 == luid && k.1 == kind) {
+                    Some(k) => k.2 = k.2.max(pct.min(100.0)),
+                    None => kinds.push((luid, kind.to_string(), pct.min(100.0))),
+                }
+            }
+            kinds.sort_by(|a, b| (a.0, &a.1).cmp(&(b.0, &b.1)));
+            s.vram_used = q.array(11).iter().filter(|x| parse_luid(&x.0) == Some(self.card)).map(|x| x.1 as u64).sum();
             // Thermal zones report whole kelvins; some firmware reports a fixed dummy value.
             let hottest = q.array(12).iter().map(|x| x.1 as f32 - 273.15).fold(0.0f32, f32::max);
             s.temp_c = (30.0..115.0).contains(&hottest).then_some(hottest);
@@ -217,23 +376,38 @@ impl Sampler {
         (s.mem_used, s.commit) = memory();
         // Opening the battery takes a moment, so a watch asks every ten seconds.
         if self.deep && self.ticks.is_multiple_of(10) {
-            s.rate_mw = crate::win::battery::read().and_then(|b| b.1);
+            s.rate_mw = battery::read().and_then(|b| b.1);
         }
+        if !detail {
+            (self.board, self.battery) = (None, None);
+        }
+        let (board, vram) = detail.then(|| self.board(&kinds)).flatten().unzip();
+        let vram = vram.unwrap_or_default();
 
-        let online = net::connected_pids();
+        let online = net::connections();
         let titles = procs::window_titles();
         // Loading a driver library above can take a while, so this has its own clock.
         let dt = self.listed.elapsed().as_secs_f32().max(0.05);
         self.listed = Instant::now();
-        let list = procs::list();
+        let list = procs::list(detail);
+        let old = if detail { std::mem::take(&mut self.threads) } else { HashMap::new() };
         self.ticks += 1;
         let refresh = self.ticks % 10 == 1;
         let mut out = Vec::with_capacity(list.len());
         let mut prev = HashMap::with_capacity(list.len());
         for p in list {
             let key = (p.pid, p.created);
-            let now = (p.cpu_time, p.disk_bytes, p.other_bytes);
-            let (cpu, disk_bps, other_bps) = rates(&self.prev, key, now, dt, self.cores);
+            let now = p.work();
+            let (cpu, [read_bps, write_bps, other_bps]) = rates(&self.prev, key, now, dt, self.cores);
+            let busy = busy_threads(&old, &p.threads, dt);
+            let mut runs: Vec<(usize, f32)> = Vec::new();
+            for (core, pct) in busy.into_iter().filter_map(|(id, pct)| Some((procs::ideal_core(id)?, pct))) {
+                match runs.iter_mut().find(|r| r.0 == core) {
+                    Some(r) => r.1 += pct,
+                    None => runs.push((core, pct)),
+                }
+            }
+            self.threads.extend(p.threads);
             prev.insert(key, now);
             if p.name == "Memory Compression" {
                 s.compressed = p.mem;
@@ -253,7 +427,8 @@ impl Sampler {
             if refresh {
                 k.eco = procs::eco(p.pid);
             }
-            let gpu = by_pid.get(&p.pid).copied().unwrap_or_default();
+            let gpu = by_pid.remove(&p.pid).unwrap_or_default();
+            let conns = online.get(&p.pid).copied().unwrap_or(0);
             out.push(ProcRow {
                 pid: p.pid,
                 created: p.created,
@@ -264,9 +439,14 @@ impl Sampler {
                 gpu: gpu.0.min(100.0),
                 gpu_3d: gpu.2.min(100.0),
                 gpu_luid: gpu.1,
-                disk_bps,
-                net_bps: if online.contains(&p.pid) { other_bps } else { 0.0 },
+                engine: gpu.3,
+                disk_bps: read_bps + write_bps,
+                write_bps,
+                net_bps: if conns > 0 { other_bps } else { 0.0 },
+                conns,
                 eco: k.eco,
+                vram: vram.get(&p.pid).copied().unwrap_or_default(),
+                cores: runs,
                 title: titles.get(&p.pid).cloned(),
                 exe: p.name,
             });
@@ -277,20 +457,34 @@ impl Sampler {
         let free = crate::win::disks::space(&system).map_or(0, |x| x.0);
         // SAFETY: no arguments.
         let uptime_s = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() } / 1000;
-        Sample { focus: procs::focused(), sys: s, cores, down_bps, up_bps, free, uptime_s, procs: out }
+        Sample { focus: procs::focused(), sys: s, cores, down_bps, up_bps, free, uptime_s, procs: out, board }
     }
 }
 
-/// Processor time in 100 ns, disk bytes and other bytes a process has used so far.
-type Work = (u64, u64, u64);
+/// Watts of all processor packages. The other meters are parts of these, or parts of the PC.
+fn package_watts(rails: &[(String, f32)]) -> Option<f32> {
+    let v: Vec<f32> = rails.iter().filter(|r| r.0.to_uppercase().ends_with("_PKG")).map(|r| r.1).collect();
+    (!v.is_empty()).then(|| v.iter().sum())
+}
 
-/// What a process did since the last reading: percent of the processor, and bytes a second. The start
-/// time is part of the key, because Windows gives the number of an ended process to a new one.
-fn rates(prev: &HashMap<(u32, i64), Work>, key: (u32, i64), now: Work, dt: f32, cores: f32) -> (f32, f32, f32) {
+/// The threads that worked since the last reading, in percent of one processor, busiest first.
+/// Asking where a thread runs costs a call each, so only the busiest count.
+fn busy_threads(old: &HashMap<u32, u64>, now: &[(u32, u64)], dt: f32) -> Vec<(u32, f32)> {
+    let used = |(id, t): &(u32, u64)| Some((*id, t.saturating_sub(*old.get(id)?) as f32 / 1e5 / dt));
+    let mut v: Vec<(u32, f32)> = now.iter().filter_map(used).filter(|t| t.1 >= 1.0).collect();
+    v.sort_by(|a, b| b.1.total_cmp(&a.1));
+    v.truncate(16);
+    v
+}
+
+/// What a process did since the last reading: percent of the processor, and bytes read, written and
+/// moved elsewhere a second. The start time is part of the key, because Windows gives the number of
+/// an ended process to a new one.
+fn rates(prev: &HashMap<(u32, i64), Work>, key: (u32, i64), now: Work, dt: f32, cores: f32) -> (f32, [f32; 3]) {
     // A process that was not there last time did all its work since then.
     let old = prev.get(&key).copied().unwrap_or_default();
-    let cpu = (now.0.saturating_sub(old.0) as f32 / 1e5 / dt / cores).min(100.0);
-    (cpu, now.1.saturating_sub(old.1) as f32 / dt, now.2.saturating_sub(old.2) as f32 / dt)
+    let more = |i: usize| now[i].saturating_sub(old[i]) as f32;
+    ((more(0) / 1e5 / dt / cores).min(100.0), [1, 2, 3].map(|i| more(i) / dt))
 }
 
 fn app_name(path: &str, exe: &str) -> String {
@@ -355,7 +549,24 @@ pub struct AppRow {
     pub gpu: f32,
     pub gpu_3d: f32,
     pub disk_bps: f32,
+    pub write_bps: f32,
     pub net_bps: f32,
+    pub conns: u32,
+    pub vram: (u64, u64),
+}
+
+impl AppRow {
+    /// Percent of one processor by logical processor, for all its processes.
+    pub fn cores(&self) -> HashMap<usize, f32> {
+        let mut m = HashMap::new();
+        self.procs.iter().flat_map(|p| &p.cores).for_each(|c| *m.entry(c.0).or_default() += c.1);
+        m
+    }
+
+    /// The engine of the graphics chip it uses most.
+    pub fn engine(&self) -> &str {
+        self.procs.iter().max_by(|a, b| a.gpu.total_cmp(&b.gpu)).map_or("", |p| &p.engine)
+    }
 }
 
 pub fn group(procs: &[ProcRow]) -> Vec<AppRow> {
@@ -370,7 +581,10 @@ pub fn group(procs: &[ProcRow]) -> Vec<AppRow> {
         a.gpu = (a.gpu + p.gpu).min(100.0);
         a.gpu_3d = (a.gpu_3d + p.gpu_3d).min(100.0);
         a.disk_bps += p.disk_bps;
+        a.write_bps += p.write_bps;
         a.net_bps += p.net_bps;
+        a.conns += p.conns;
+        (a.vram.0, a.vram.1) = (a.vram.0 + p.vram.0, a.vram.1 + p.vram.1);
         a.procs.push(p.clone());
     }
     let mut v: Vec<AppRow> = map.into_values().collect();
@@ -447,22 +661,28 @@ mod tests {
 
     #[test]
     fn rates_follow_a_process_and_not_its_number() {
-        let prev = HashMap::from([((7, 100), (10_000_000, 1000, 500))]);
+        let prev = HashMap::from([((7, 100), [10_000_000, 1000, 0, 500])]);
         // One second of work in one second on four cores is a quarter.
-        assert_eq!(rates(&prev, (7, 100), (20_000_000, 3000, 500), 1.0, 4.0), (25.0, 2000.0, 0.0));
+        assert_eq!(rates(&prev, (7, 100), [20_000_000, 3000, 10, 500], 1.0, 4.0), (25.0, [2000.0, 10.0, 0.0]));
         // The same number with another start time is a new process.
-        assert_eq!(rates(&prev, (7, 200), (10_000_000, 400, 0), 2.0, 1.0), (50.0, 200.0, 0.0));
+        assert_eq!(rates(&prev, (7, 200), [10_000_000, 400, 0, 0], 2.0, 1.0), (50.0, [200.0, 0.0, 0.0]));
         // Counters that fall count as nothing.
-        assert_eq!(rates(&prev, (7, 100), (0, 0, 0), 1.0, 1.0), (0.0, 0.0, 0.0));
+        assert_eq!(rates(&prev, (7, 100), [0; 4], 1.0, 1.0), (0.0, [0.0; 3]));
+        let old = HashMap::from([(1, 0), (2, 5_000_000)]);
+        // Half a second of work in one second. A thread without an old reading says nothing yet.
+        assert_eq!(busy_threads(&old, &[(1, 5_000_000), (2, 5_000_000), (3, 9_000_000)], 1.0), [(1, 50.0)]);
     }
 
     #[test]
     fn parses_gpu_engine_names() {
         let e = parse_engine("pid_42_luid_0x00000001_0x0000D1F4_phys_0_eng_3_engtype_3D").unwrap();
-        assert_eq!(e, (42, 0x1_0000_D1F4, "phys_0_eng_3".into(), true));
+        assert_eq!(e, (42, 0x1_0000_D1F4, "phys_0_eng_3", "3D"));
         assert!(parse_engine("_Total").is_none());
+        assert_eq!(parse_luid("luid_0x00000000_0x0000ABCD_phys_0"), Some(0xABCD));
+        let rails = [("RAPL_Package0_PKG", 38.0), ("RAPL_Package0_PP0", 30.0), ("_Total", 68.0)].map(|r| (r.0.to_string(), r.1));
+        assert_eq!((package_watts(&rails), package_watts(&rails[1..])), (Some(38.0), None));
         let c = [("0,10", 3.0), ("0,_Total", 9.0), ("0,2", 1.0), ("_Total", 9.0), ("1,0", 4.0)];
-        assert_eq!(core_loads(c.map(|(n, v)| (n.into(), v)).into()), [1.0, 3.0, 4.0]);
+        assert_eq!(per_core(c.map(|(n, v)| (n.into(), v)).into()), [1.0, 3.0, 4.0]);
         assert_eq!((windows_name("MsMpEng.exe", ""), windows_name("foo.exe", "")), (Some("Microsoft Defender"), None));
         let real = std::env::var("SystemRoot").unwrap() + r"\System32\dwm.exe";
         assert_eq!(windows_name("dwm.exe", &real), Some("Desktop Window Manager"), "also when its path is readable");
@@ -503,7 +723,11 @@ mod tests {
     fn samples_the_real_system() {
         let mut s = Sampler::new(false);
         std::thread::sleep(std::time::Duration::from_millis(200));
-        let x = s.sample();
+        let x = s.sample(false);
+        assert!(x.board.is_none());
+        // With details nothing may fail, whatever this PC can report.
+        let b = s.sample(true).board.unwrap();
+        assert!(b.limits.len() == b.flags.len() && b.cpu_w.is_none_or(|w| (0.0..2000.0).contains(&w)));
         assert!(x.sys.mem_used > 0 && x.procs.len() > 5);
         assert!((0.0..=100.0).contains(&x.sys.cpu));
         assert!(x.cores.is_empty() || x.cores.len() >= std::thread::available_parallelism().unwrap().get());

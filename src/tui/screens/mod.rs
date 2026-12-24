@@ -1,6 +1,7 @@
 //! One file per tab. Each has a `draw` that only reads the app state.
 
 mod bench;
+mod board;
 mod cleaner;
 mod dashboard;
 mod disk;
@@ -10,6 +11,7 @@ mod hardware;
 mod history;
 pub mod settings;
 mod startup;
+pub mod xray;
 
 use super::app::{self, App, JobKind};
 use super::keys::Action;
@@ -21,6 +23,7 @@ use ratatui::layout::Rect;
 pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     match ui.app.tab {
         app::DASH => dashboard::draw(ui, r, wide),
+        app::XRAY => xray::draw(ui, r, wide),
         app::DOCTOR if ui.app.area.is_some() && ui.app.scan.is_some() => findings::draw(ui, r, wide),
         app::DOCTOR => doctor::draw(ui, r, wide),
         app::CLEAN => cleaner::draw(ui, r, wide),
@@ -74,6 +77,19 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             help,
             cap(a, Action::Quit, "quit"),
         ],
+        app::XRAY => {
+            let mut v = vec![
+                fixed("tab", if wide { "next part" } else { "part" }, None),
+                if a.xray.zoom { fixed("esc", "back", Some(Hit::Esc)) } else { fixed("enter", "zoom", Some(Hit::Enter)) },
+                cap(a, Action::EndApp, if wide { "end app" } else { "end" }),
+                cap(a, Action::Pause, if a.xray.paused.is_some() { "go on" } else { "pause" }),
+                help,
+            ];
+            if facts(a).is_some_and(|f| f.gpus.len() > 1) {
+                v.insert(4, cap(a, Action::NextGpu, "other GPU"));
+            }
+            v
+        }
         app::DOCTOR if running == Some(JobKind::Scan) => vec![
             fixed("esc", "cancel scan", Some(Hit::Esc)),
             fixed("space", "pause", Some(Hit::Space)),

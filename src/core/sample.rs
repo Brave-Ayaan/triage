@@ -91,6 +91,7 @@ pub fn healthy() -> Snapshot {
             base_mhz: 2300,
             cache_mb: 24,
             fast: (0..22).map(|i| i < 12).collect(),
+            core: (0..22).map(|i| if i < 12 { i / 2 } else { i - 6 }).collect(),
         },
         gpus: vec![
             Gpu {

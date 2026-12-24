@@ -56,11 +56,33 @@ pub struct Proc {
     /// CPU time used so far, in 100 ns units.
     pub cpu_time: u64,
     pub mem: u64,
-    pub disk_bytes: u64,
+    pub read_bytes: u64,
+    pub write_bytes: u64,
     pub other_bytes: u64,
+    /// (thread id, processor time), only when asked for.
+    pub threads: Vec<(u32, u64)>,
 }
 
-pub fn list() -> Vec<Proc> {
+impl Proc {
+    pub fn work(&self) -> [u64; 4] {
+        [self.cpu_time, self.read_bytes, self.write_bytes, self.other_bytes]
+    }
+}
+
+/// SYSTEM_THREAD_INFORMATION. A process entry is followed by one for each of its threads.
+#[repr(C)]
+struct RawThread {
+    kernel: i64,
+    user: i64,
+    _created: i64,
+    _wait: u32,
+    _start: usize,
+    _pid: usize,
+    tid: usize,
+    _rest: [u32; 6],
+}
+
+pub fn list(threads: bool) -> Vec<Proc> {
     const PROCESS_INFO: u32 = 5;
     let mut size = 512 * 1024;
     // SAFETY: the buffer is aligned and its size is passed; entries are walked only while `next`
@@ -86,13 +108,19 @@ pub fn list() -> Vec<Proc> {
                     String::from_utf16_lossy(std::slice::from_raw_parts(p.name, p.name_len as usize / 2))
                 };
                 if p.pid != 0 {
+                    let first = at + size_of::<Raw>();
+                    let n = if threads { p.threads as usize } else { 0 };
+                    let n = n.min((got as usize - first) / size_of::<RawThread>());
+                    let list = std::slice::from_raw_parts(base.add(first).cast::<RawThread>(), n);
                     out.push(Proc {
+                        threads: list.iter().map(|t| (t.tid as u32, (t.kernel + t.user) as u64)).collect(),
                         pid: p.pid as u32,
                         name,
                         created: p.created,
                         cpu_time: (p.user + p.kernel) as u64,
                         mem: p.private_ws.max(0) as u64,
-                        disk_bytes: (p.read + p.write) as u64,
+                        read_bytes: p.read as u64,
+                        write_bytes: p.write as u64,
                         other_bytes: p.other as u64,
                     });
                 }
@@ -132,9 +160,21 @@ pub fn eco(pid: u32) -> bool {
     }
 }
 
+/// The logical processor Windows prefers for a thread, counted through all groups. Windows may run it
+/// elsewhere for a while, so this is a good guess and no measurement.
+pub fn ideal_core(thread: u32) -> Option<usize> {
+    let mut n = Default::default();
+    // SAFETY: the handle is closed by `Owned`; `n` is written on success.
+    unsafe {
+        let h = Owned(OpenThread(THREAD_QUERY_LIMITED_INFORMATION, false, thread).ok()?);
+        GetThreadIdealProcessorEx(h.0, &mut n).ok()?;
+        Some((0..n.Group).map(|g| GetActiveProcessorCount(g) as usize).sum::<usize>() + n.Number as usize)
+    }
+}
+
 /// Ends a process, but only if it is still the same one the user saw.
 pub fn end(pid: u32, created: i64) -> Result<(), String> {
-    if !list().iter().any(|p| p.pid == pid && p.created == created) {
+    if !list(false).iter().any(|p| p.pid == pid && p.created == created) {
         return Err("it already closed".into());
     }
     let h =
@@ -234,7 +274,7 @@ mod tests {
     #[test]
     fn finds_itself() {
         let me = std::process::id();
-        let all = super::list();
+        let all = super::list(true);
         let p = all.iter().find(|p| p.pid == me).expect("own process");
         assert!(p.mem > 100_000 && p.name.contains("triage"));
         assert!(super::path(me).unwrap().to_lowercase().contains("triage"));

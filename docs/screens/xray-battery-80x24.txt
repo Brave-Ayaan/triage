@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C
+  1 DASH ▌2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ BATTERY ─────────────────────────────────────── 87% · +41 W · esc goes back ┐
+│                                                                              │
+│ ▄▄▄ ▄▄▄                                    Charger            plugged in     │
+│ █▄█  ▄▀                                    Into the battery   +41 W          │
+│ █▄█  █  %                                  Holds when full    65 Wh of 70…   │
+│                                                                              │
+│ ███████████████████████████████████▋                                         │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+  tab  part   esc  back   k  end   p  pause   g  other GPU   ?  help

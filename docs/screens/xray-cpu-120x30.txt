@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C                                 EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ──────────────────────────────────────────────────────────────────────── 24% · 4.8 GHz · 61°C · esc goes back ┐
+ │                                                                                                                    │
+ │ EVERY THREAD, NEWEST AT THE TOP             bright: fast cores  Model              Example Core 9 185X             │
+ │ ▄ ▄ █ █ █ █ ▄ ▄ █ █ ▄ █ ▄ ▄ ▄ █ █ █ █ ▄ ▄ ▄                     Speed              4.8 GHz on average              │
+ │ █ ▄ ▄ ▄ █ █ █ █ ▄ ▄ █ █ ▄ █ ▄ ▄ ▄ █ █ █ █ ▄                     Fastest core       4.8 GHz                         │
+ │ █ ▄ █ ▄ ▄ ▄ █ █ █ █ ▄ ▄ █ █ ▄ █ ▄ ▄ ▄ █ █ █                     Power              38.0 W                          │
+ │ █ █ █ ▄ █ ▄ ▄ ▄ █ █ █ █ ▄ ▄ █ █ ▄ █ ▄ ▄ ▄ █                     Temperature        61°C                            │
+ │ █ ▄ █ █ █ ▄ █ ▄ ▄ ▄ █ █ █ █ ▄ ▄ █ █ ▄ █ ▄ ▄                     Speed limit        none                            │
+ │ █ █ █ ▄ █ █ █ ▄ █ ▄ ▄ ▄ █ █ █ █ ▄ ▄ █ █ ▄ █                                                                        │
+ │ █ ▄ █ █ █ ▄ █ █ █ ▄ █ ▄ ▄ ▄ █ █ █ █ ▄ ▄ █ █                     WHO WORKS, AND WHERE WINDOWS PREFERS TO RUN IT…    │
+ │ ▄ ▄ █ ▄ █ █ █ ▄ █ █ █ ▄ █ ▄ ▄ ▄ █ █ █ █ ▄ ▄                     Browser                        11.6% · cores 4 5 6 │
+ │ ▄ █ ▄ ▄ █ ▄ █ █ █ ▄ █ █ █ ▄ █ ▄ ▄ ▄ █ █ █ █                     Microsoft Defender                  2.9% · cores 0 │
+ │ █ █ ▄ █ ▄ ▄ █ ▄ █ █ █ ▄ █ █ █ ▄ █ ▄ ▄ ▄ █ █                     Desktop Window Manager              1.7% · cores 1 │
+ │ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ █ ▄ █ █ █ ▄ █ ▄ ▄ ▄                     Code Editor                    1.2% · cores 8 11 9 │
+ │ █ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ █ ▄ █ █ █ ▄ █ ▄                     Chat                               0.8% · cores 12 │
+ │ ▄ █ █ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ █ ▄ █ █ █ ▄                     Windows Explorer                              0.2% │
+ │ ▄ █ ▄ █ █ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ █ ▄ █ █                     Terminal                                      0.2% │
+ │ █ ▄ ▄ █ ▄ █ █ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ █ ▄                     Search Indexer                                0.1% │
+ │ █ ▄ █ ▄ ▄ █ ▄ █ █ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █                     Music                                         0.1% │
+ │ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄                                                                        │
+ │ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ ▄ ▄ █ █ █ ▄ █ ▄ ▄                                                                        │
+ │ █ ▄ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ ▄ ▄ █ █ █ ▄ █                                                                        │
+ │ █ ▄ █ ▄ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ ▄ ▄ █ █ █                                                                        │
+ │ ▄ ▄ █ ▄ █ ▄ ▄ ▄ █ █ █ ▄ █ ▄ ▄ █ ▄ █ █ ▄ ▄ █                                                                        │
+ │ 0         5         10        15        20                                                                         │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  tab  next part   esc  back   k  end app   p  pause   g  other GPU   ?  help                              triage 0.1.0

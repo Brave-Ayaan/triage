@@ -20,6 +20,8 @@ pub enum Hit {
     Do(Action),
     /// A row of the current screen's list.
     Row(usize),
+    /// A part of the PC on X-RAY.
+    Part(usize),
     /// A row in the open window.
     Item(usize),
     Enter,

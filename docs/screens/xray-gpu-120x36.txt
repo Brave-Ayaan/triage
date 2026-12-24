@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C                                 EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ GPU ────────────────────────────────────────────────────────────────── 38% · 2.0 GB in use · 47°C · esc goes back ┐
+ │                                                                                                                    │
+ │ NVIDIA GeForce RTX 4060 Laptop GPU                              Own memory         2.0 of 8.0 GB                   │
+ │                                                                 Borrowed from RAM  0.2 GB                          │
+ │ 3D       █████████▋                                        21%  Temperature        47°C                            │
+ │                                                                 Power              18% of its limit                │
+ │ DECODE   █████████████████▌                                38%  Other chips        press g for the next one        │
+ │                                                                                                                    │
+ │ ENCODE                                                      0%  WHO USES IT                                        │
+ │                                                                 Desktop Window Manager              4% 3D · 0.4 GB │
+ │ COPY     █▉                                                 4%  Browser                         3% DECODE · 0.3 GB │
+ │                                                                 Chat                                1% 3D · 0.1 GB │
+ │ COMPUTE  ▉                                                  2%                                                     │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  tab  next part   esc  back   k  end app   p  pause   g  other GPU   ?  help                              triage 0.1.0

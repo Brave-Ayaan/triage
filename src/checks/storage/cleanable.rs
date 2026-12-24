@@ -18,7 +18,7 @@ inventory::submit!(CheckEntry(&CHECK));
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let Some((safe, all)) = s.cleanable else {
-        return Finding::skipped(i, "Open the Cleaner (press 3) to measure this.");
+        return Finding::skipped(i, "Open the Cleaner (press 4) to measure this.");
     };
     let sev = if safe > 5 * GB { Severity::Info } else { Severity::Fine };
     vec![

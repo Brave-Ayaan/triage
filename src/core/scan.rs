@@ -197,7 +197,7 @@ fn watch(seconds: u32, ctl: &Control, from: f32, to: f32, emit: &mut dyn FnMut(E
             return None;
         }
         next = Instant::now() + Duration::from_secs(1);
-        let s = sampler.sample();
+        let s = sampler.sample(true);
         w.add(&s);
         emit(Event::Stage(format!("watching the system for {seconds} s"), from + (to - from) * (i + 1) as f32 / seconds as f32));
         emit(Event::Sample(Box::new(s)));

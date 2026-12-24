@@ -16,6 +16,8 @@ pub enum Action {
     Export,
     EndApp,
     WhatIsThis,
+    Pause,
+    NextGpu,
     SortLeft,
     SortRight,
     Filter,
@@ -31,7 +33,7 @@ pub enum Action {
 }
 
 /// (action, name in the settings file, default key, group, description)
-pub const KEYS: [(Action, &str, &str, &str, &str); 22] = [
+pub const KEYS: [(Action, &str, &str, &str, &str); 24] = [
     (Action::Scan, "scan", "s", "Doctor", "full scan"),
     (Action::QuickScan, "quick_scan", "S", "Doctor", "quick scan, without the 60-second watch"),
     (Action::Fix, "fix", "f", "Doctor", "fix the selected finding, or all safe ones"),
@@ -43,8 +45,10 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 22] = [
     (Action::Clean, "clean", "c", "Cleaner", "quick clean, or clean what is ticked. Copies on tab 6"),
     (Action::AllSafe, "all_safe", "a", "Cleaner", "tick all safe items"),
     (Action::None, "none", "n", "Cleaner", "tick nothing"),
-    (Action::EndApp, "end_app", "k", "Dashboard", "end the selected app"),
+    (Action::EndApp, "end_app", "k", "Dashboard", "end the selected app (also on X-RAY)"),
     (Action::WhatIsThis, "what_is_this", "i", "Dashboard", "what is this?"),
+    (Action::Pause, "pause", "p", "X-RAY", "stop the picture, or go on"),
+    (Action::NextGpu, "next_gpu", "g", "X-RAY", "show the other graphics chip"),
     (Action::SortLeft, "sort_left", "<", "Dashboard", "sort by the column to the left"),
     (Action::SortRight, "sort_right", ">", "Dashboard", "sort by the column to the right"),
     (Action::Activity, "activity", "w", "Everywhere", "what Triage is doing, opened or closed"),
@@ -58,11 +62,11 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 22] = [
 
 /// Keys that cannot be changed.
 pub const FIXED: [(&str, &str); 11] = [
-    ("1-9", "switch tabs"),
-    ("arrows, h j k l", "move (on the Dashboard, k ends an app)"),
+    ("1-9, 0", "switch tabs (0 is the Disk tab)"),
+    ("arrows, h j k l", "move (on the Dashboard and X-RAY, k ends an app)"),
     ("page up/down", "move a page, or scroll a long text"),
     ("home, end", "first or last line"),
-    ("tab", "next area, drive or view (tabs 2 to 4)"),
+    ("tab", "next part, area, drive or view (tabs 2 to 4, and 0)"),
     ("enter", "open"),
     ("esc", "back, or cancel"),
     ("space", "tick, switch or pause"),
@@ -143,7 +147,7 @@ fn usable(key: &str) -> Option<String> {
         _ if small.strip_prefix('f').and_then(|n| n.parse::<u8>().ok()).is_some_and(|n| (1..=24).contains(&n)) => small,
         _ => return None,
     };
-    let fixed = with.is_empty() && last.len() == 1 && "123456789hjl".contains(&last);
+    let fixed = with.is_empty() && last.len() == 1 && "0123456789hjl".contains(&last);
     let out = with + &last;
     (!fixed && out != "ctrl+c").then_some(out)
 }

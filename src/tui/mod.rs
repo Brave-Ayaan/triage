@@ -238,9 +238,9 @@ fn open() -> io::Result<()> {
     Ok(())
 }
 
-/// Regular readings while the Dashboard is visible; asleep otherwise.
+/// Regular readings while the Dashboard or X-RAY is visible; asleep otherwise.
 fn start_sampler(app: &App, tx: Sender<Msg>) -> std::thread::Thread {
-    let (on, every) = (app.sampling.clone(), app.interval.clone());
+    let (on, every, detail) = (app.sampling.clone(), app.interval.clone(), app.detail.clone());
     let t = std::thread::spawn(move || {
         let mut s = Sampler::new(false);
         std::thread::sleep(Duration::from_millis(300));
@@ -250,10 +250,10 @@ fn start_sampler(app: &App, tx: Sender<Msg>) -> std::thread::Thread {
                     std::thread::park();
                 }
                 // The first reading would be an average of the whole pause.
-                s.sample();
+                s.sample(detail.load(Relaxed));
                 std::thread::sleep(Duration::from_millis(300));
             }
-            if tx.send(Msg::Sample(Box::new(s.sample()))).is_err() {
+            if tx.send(Msg::Sample(Box::new(s.sample(detail.load(Relaxed))))).is_err() {
                 return;
             }
             std::thread::sleep(Duration::from_millis(every.load(Relaxed) as u64));
@@ -378,16 +378,21 @@ fn tabs(ui: &mut Ui, area: Rect) {
     let app = ui.app;
     let bar = Rect { y: 1, height: 1, ..area };
     ui.fill(bar, t.strip);
-    let long = area.width >= 112;
-    let gap = if long { 2 } else { 1 };
+    // The roomiest way that fits: long names, the space after a name, the gap between two.
+    let ways = [(true, 4, 2), (true, 4, 1), (true, 3, 1), (false, 3, 1)];
+    let fits = |w: &(bool, u16, u16)| {
+        let names: u16 = TABS.iter().map(|n| if w.0 { n.0 } else { n.1 }.len() as u16 + w.1 + w.2).sum();
+        area.width >= names && (!w.0 || area.width >= 100)
+    };
+    let (long, pad, gap) = ways.into_iter().find(fits).unwrap_or(ways[3]);
     let mut at = Vec::new();
     let mut x = 1;
     for (i, name) in TABS.iter().enumerate() {
         let name = if long { name.0 } else { name.1 };
-        let r = Rect::new(x, 1, name.len() as u16 + 4, 1);
+        let r = Rect::new(x, 1, name.len() as u16 + pad, 1);
         let on = i == app.tab;
         let hover = app.hover == Some(Hit::Tab(i));
-        ui.text(x + 1, 1, (i + 1).to_string(), if on { bold(t.accent) } else { fg(t.faint) });
+        ui.text(x + 1, 1, app::tab_key(i).to_string(), if on { bold(t.accent) } else { fg(t.faint) });
         ui.text(x + 3, 1, name, if on { bold(t.bright) } else { fg(if hover { t.text } else { t.dim }) });
         ui.hit(r, Hit::Tab(i));
         at.push(r);

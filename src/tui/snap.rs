@@ -13,7 +13,7 @@ use crate::core::fix::Outcome;
 use crate::core::model::{Area, Finding, Severity};
 use crate::core::paths::append_line;
 use crate::core::sample::{self, NOW};
-use crate::core::sampler::{ProcRow, Sample};
+use crate::core::sampler::{Board, Power, ProcRow, Sample};
 use crate::core::scan::{Control, Scan, ScanLine};
 use crate::core::settings::{Setting, Value};
 use crate::core::snapshot::{GB, MB, SysSample};
@@ -66,9 +66,14 @@ fn procs() -> Vec<ProcRow> {
                 mem: (gb * part * GB as f32) as u64,
                 gpu: gpu * part,
                 gpu_3d: 0.0,
-                gpu_luid: 0,
+                gpu_luid: sample::typical().gpus[0].luid,
+                engine: if app == "Browser" { "VideoDecode" } else { "3D" }.into(),
                 disk_bps: disk * part * 1e6,
-                net_bps: 0.0,
+                write_bps: if app == "Browser" { disk * part * 1e6 } else { 0.0 },
+                net_bps: if app == "Browser" { 1.2e6 * part } else { 0.0 },
+                conns: matches!(app, "Browser" | "Chat" | "Cloud Drive") as u32 * 2,
+                vram: ((gpu * part * 1.2e8) as u64, 0),
+                cores: if cpu * part >= 0.2 { vec![(pid as usize / 4 % 22, cpu * part * 22.0)] } else { vec![] },
                 eco: false,
                 title,
             });
@@ -95,6 +100,26 @@ fn reading(i: i32, ram: f32) -> SysSample {
         gpu_power: Some(18.0),
         vram_used: 2 * GB,
         ..Default::default()
+    }
+}
+
+/// Chip 1 of the made-up PC is its graphics card.
+fn board() -> Board {
+    let kinds = [("3D", 21.0), ("VideoDecode", 38.0), ("VideoEncode", 0.0), ("Copy", 4.0), ("Compute", 2.0)];
+    let luid = sample::typical().gpus[0].luid;
+    Board {
+        limits: vec![100.0; 22],
+        flags: vec![0; 22],
+        mhz: vec![4800.0; 22],
+        cpu_w: Some(38.0),
+        rails: [("RAPL_Package0_PKG", 38.0), ("RAPL_Package0_PP0", 29.0), ("_Total", 67.0)].map(|r| (r.0.to_string(), r.1)).into(),
+        free: Some(2 * GB),
+        cache: Some(7 * GB),
+        engines: kinds.map(|(n, v)| (luid, n.to_string(), v)).into(),
+        vram: vec![(luid, 2 * GB, GB / 5)],
+        fan_rpm: None,
+        zone: (false, false),
+        battery: Some(Power { pct: 87, plugged: true, rate_mw: Some(41_000) }),
     }
 }
 
@@ -228,6 +253,7 @@ fn app(t: &TempDir) -> App {
             free: 287 * GB,
             uptime_s: 3 * 86_400 + 5 * 3600,
             procs: procs(),
+            board: Some(board()),
         });
     }
     a.set_found(found());
@@ -396,6 +422,79 @@ fn press(a: &mut App, keys: &str) {
     }
 }
 
+#[test]
+fn xray() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "2");
+    settle(&mut a);
+    assert_eq!((a.tab, a.message.text.contains("CPU at 61")), (XRAY, true), "{}", a.message.text);
+    check("xray", &a);
+    // Too small for the board: the same parts as a list, and a hint.
+    let small = text(&draw(&a, (109, 40)));
+    assert!(small.contains("Widen the window for the board view") && !small.contains("FINS"));
+    assert!(text(&draw(&a, (110, 32))).contains("FINS"));
+    // A selected app lights the parts it uses, and the picture settles.
+    press(&mut a, "↓");
+    a.now += 400;
+    let accent = a.theme.accent;
+    let lit = |a: &App| draw(a, (120, 36)).content.iter().filter(|c| c.fg == accent && matches!(c.symbol(), "┌" | "┐")).count();
+    a.sel[XRAY] = a.xray.order.iter().position(|n| n == "Browser").unwrap();
+    assert!(lit(&a) >= 6, "{}", lit(&a));
+    a.touched = false;
+    assert_eq!(lit(&a), 0);
+    // Tab walks over the parts, enter zooms each one, esc goes back.
+    press(&mut a, "⇥");
+    for p in super::screens::xray::parts(&a) {
+        assert_eq!(a.xray.part, Some(p));
+        press(&mut a, "\n");
+        settle(&mut a);
+        check(&format!("xray-{p:?}").to_lowercase(), &a);
+        press(&mut a, "\x1b⇥");
+        assert!(!a.xray.zoom);
+    }
+    // k asks before it ends an app, and changes nothing else.
+    press(&mut a, "k");
+    assert!(matches!(&a.modal, Some(Modal::Confirm(c)) if matches!(c.then, Then::EndApp(..))), "{}", a.message.text);
+    press(&mut a, "\x1b");
+}
+
+#[test]
+fn xray_moves_only_while_it_should() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "2");
+    settle(&mut a);
+    a.tick();
+    assert!(a.sampling.load(Relaxed) && a.detail.load(Relaxed));
+    let wake = |a: &App| frame(a, &mut Buffer::empty(Rect::new(0, 0, 120, 36))).1;
+    let next = wake(&a).unwrap();
+    assert!(next > a.now && next <= a.now + 90, "{next} {}", a.now);
+    // Not before the next step does anything look different.
+    let before = draw(&a, (120, 36));
+    a.now = next - 1;
+    assert!(draw(&a, (120, 36)) == before);
+    a.now = next + 83;
+    assert!(draw(&a, (120, 36)) != before);
+    // Paused: no readings, no movement.
+    press(&mut a, "p");
+    a.tick();
+    assert!(!a.sampling.load(Relaxed));
+    a.now += 3_000;
+    a.tick();
+    a.now += 1_000;
+    let still = draw(&a, (120, 36));
+    assert_eq!(wake(&a), None);
+    a.now += 5_000;
+    assert!(draw(&a, (120, 36)) == still);
+    press(&mut a, "p1");
+    a.tick();
+    assert!(a.sampling.load(Relaxed) && !a.detail.load(Relaxed), "the Dashboard needs no details");
+    press(&mut a, "3");
+    a.tick();
+    assert!(!a.sampling.load(Relaxed));
+}
+
 fn start(a: &mut App, kind: JobKind, part: f32, stage: &str) {
     a.job = Some(Job {
         kind,
@@ -448,7 +547,7 @@ fn scanning() {
 fn report_card() {
     let t = TempDir::new();
     let mut a = app(&t);
-    press(&mut a, "2");
+    press(&mut a, "3");
     settle(&mut a);
     a.sel[DOCTOR] = 2;
     a.tick();
@@ -466,7 +565,7 @@ fn report_card() {
 fn findings() {
     let t = TempDir::new();
     let mut a = app(&t);
-    press(&mut a, "2");
+    press(&mut a, "3");
     a.sel[DOCTOR] = 2;
     press(&mut a, "\n");
     settle(&mut a);
@@ -490,7 +589,7 @@ fn findings() {
 fn fix_preview() {
     let t = TempDir::new();
     let mut a = app(&t);
-    press(&mut a, "2");
+    press(&mut a, "3");
     let mut s = Scan { quick: false, snapshot: sample::troubled(), findings: vec![] };
     s.recheck(&a.cfg);
     let list: Vec<Finding> = s.findings.iter().filter(|f| f.to_fix()).cloned().collect();
@@ -525,7 +624,7 @@ fn windows() {
 fn cleaner_screen() {
     let t = TempDir::new();
     let mut a = app(&t);
-    press(&mut a, "3↓↓↓↓↓↓");
+    press(&mut a, "4↓↓↓↓↓↓");
     settle(&mut a);
     check("cleaner", &a);
     start(&mut a, JobKind::Clean, 0.43, "Rust target\\");
@@ -575,7 +674,7 @@ fn empty_states_and_small_windows() {
     let t = TempDir::new();
     let paths = Paths { config: t.path().join("config"), data: t.path().join("data") };
     let mut a = App::new(paths, config::Config::default(), None);
-    for tab in 0..9 {
+    for tab in 0..TABS.len() {
         a.go(tab);
         for (w, h) in SIZES.into_iter().chain([(99, 29), (100, 30), (120, 24), (80, 60), (400, 100)]) {
             draw(&a, (w, h));
@@ -935,18 +1034,18 @@ fn esc_and_space_mean_what_the_screen_shows() {
     let mut a = app(&t);
     start(&mut a, JobKind::Bench, 0.1, "x");
     let stopped = |a: &App| a.job.as_ref().unwrap().ctl.cancelled();
-    press(&mut a, "2\n\x1b");
+    press(&mut a, "3\n\x1b");
     assert!(a.area.is_none() && !stopped(&a));
     press(&mut a, "\x1b");
     assert!(!stopped(&a));
-    press(&mut a, "3 ");
+    press(&mut a, "4 ");
     assert!(!a.job.as_ref().unwrap().ctl.pause.load(std::sync::atomic::Ordering::Relaxed));
     press(&mut a, "7 ");
     assert!(text(&draw(&a, (120, 36))).contains("PAUSED"));
     press(&mut a, " \x1b");
     assert!(stopped(&a));
     start(&mut a, JobKind::Clean, 0.1, "x");
-    press(&mut a, "3\x1b");
+    press(&mut a, "4\x1b");
     assert!(!stopped(&a) && matches!(a.modal, Some(Modal::Confirm(_))));
     a.now += 1000;
     press(&mut a, "\n");
@@ -975,13 +1074,13 @@ fn mouse_works() {
         a.update(Msg::Input(Event::Mouse(MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE })));
     };
     let down = MouseEventKind::Down(MouseButton::Left);
-    click(&mut a, 26, 1, down);
+    click(&mut a, 36, 1, down);
     assert_eq!(a.tab, CLEAN);
     click(&mut a, 20, 6, down);
     assert_eq!(a.sel[CLEAN], 1);
     click(&mut a, 20, 6, MouseEventKind::ScrollDown);
     assert_eq!(a.sel[CLEAN], 4);
-    click(&mut a, 14, 1, MouseEventKind::Moved);
+    click(&mut a, 24, 1, MouseEventKind::Moved);
     assert_eq!(a.hover, Some(Hit::Tab(DOCTOR)));
 }
 
@@ -1038,7 +1137,7 @@ fn a_check_is_offered_and_needs_a_yes() {
 fn the_disk_tab_opens_kinds_and_folders() {
     let t = TempDir::new();
     let mut a = app(&t);
-    press(&mut a, "4");
+    press(&mut a, "0");
     assert_eq!(a.disk_rows()[0].name, "Games");
     press(&mut a, "\n");
     assert_eq!((a.place.clone(), a.disk_rows()[0].name.as_str()), (Place::In(Kind::Games), r"Steam\Star Farm"));
@@ -1080,7 +1179,7 @@ fn every_look_draws() {
         (a.cfg.look.borders, a.cfg.look.graph, a.cfg.look.bars) = (borders.into(), graph.into(), bars.into());
         for theme in a.themes.clone() {
             a.try_theme(&theme);
-            for tab in 0..9 {
+            for tab in 0..TABS.len() {
                 a.go(tab);
                 draw(&a, SIZES[tab % 4]);
             }
@@ -1094,7 +1193,7 @@ fn still_screens_do_not_wake_up() {
     let t = TempDir::new();
     let mut a = app(&t);
     a.cfg.look.reduce_motion = true;
-    for tab in 0..9 {
+    for tab in 0..TABS.len() {
         a.go(tab);
         a.tick();
         let mut b = Buffer::empty(Rect::new(0, 0, 120, 36));

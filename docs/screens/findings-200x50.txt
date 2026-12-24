@@ -1,5 +1,5 @@
   2 TO FIX  ▸ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. Often the faster profile (XMP/EXPO) is off in the BIOS. It can also be the limit of your processor or…    EXAMPLE-PC · 2:14 PM
-  1 DASH   ▌2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
   DOCTOR › MEMORY                                                                                                                                                          7 findings · 1 worth fixing
  ┌─ FINDINGS ────────────────────────────────────────────────────────────────────┐ ┌─ RAM BELOW ITS RATED SPEED ────────────────────────────────────────────────────────────────────────── guided fix ┐

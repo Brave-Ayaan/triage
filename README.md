@@ -38,13 +38,15 @@ An empty file named `portable` next to the exe keeps settings and data in that f
 
 ## Use
 
-Run `triage`. Press `s` to scan, `1` to `9` to switch screens, `?` for every key. The mouse works too.
+Run `triage`. Press `s` to scan, `1` to `9` and `0` to switch screens, `?` for every key. The mouse works too.
 
 When it opens, Triage asks Windows for administrator rights once, so nothing interrupts you later. You can say no, or
 switch the question off in Settings. When the last check is a week old, it offers a new one. It never starts one itself.
 
 - **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
-- **Disk:** every folder on the drive, sorted into games, photos, work, developer files and more
+- **X-RAY:** the PC as an x-ray of an open laptop. Every part shows what it does right now, dots on the traces follow the
+  real data and watts, and a selected app lights the parts it uses. Needs a window of 110 × 32; smaller ones get a list
+- **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
 - **Top line:** click it or press `w` to see what Triage is doing and what it did
 - **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
   Your own themes go into the `themes` folder next to the settings file

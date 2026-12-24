@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C                                 EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ SSD ────────────────────────────────────────────────────── read 11 · write 3.8 MB/s · 287 GB free · esc goes back ┐
+ │                                                                                                                    │
+ │ HOW BUSY THE DRIVE IS                                           Reading            11 MB/s                         │
+ │                                                                 Writing            3.8 MB/s                        │
+ │                                                                 Free on this drive 287 GB                          │
+ │                                                                                                                    │
+ │                                                                 WHO USES IT                                        │
+ │                                                                 Microsoft Defender     reads 3.2 · writes 0.0 MB/s │
+ │                                                                 Browser                reads 0.0 · writes 1.0 MB/s │
+ │                                                                 Search Indexer         reads 0.5 · writes 0.0 MB/s │
+ │                                                                 Code Editor            reads 0.2 · writes 0.0 MB/s │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                  ▃▃               ▃▃               ▃▃                                                              │
+ │                  ██               ██               ██                                                              │
+ │                  ██               ██               ██                                                              │
+ │ ▁▁▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃██▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃██▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃██▃▃▃▃▃▃▃▃▃                                                     │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  tab  next part   esc  back   k  end app   p  pause   g  other GPU   ?  help                              triage 0.1.0

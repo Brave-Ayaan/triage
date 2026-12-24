@@ -1,13 +1,13 @@
-  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them
- ▌1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
 ┌─ C┌─ KEYS ───────────────────────────────────────────────────────────────┐───┐
 │   │                                                                      │▓B │
 │   │  MOVING                                                              │▓  │
-│   │    1-9               Switch tabs                                     │▓▄ │
-│ ▆▄│    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓█ │
+│   │    1-9, 0            Switch tabs (0 is the Disk tab)                 │▓▄ │
+│ ▆▄│    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓█ │
 │ 4.│    page up/down      Move a page, or scroll a long text              │▓  │
 └───│    home, end         First or last line                              │▓──┘
- COR│    tab               Next area, drive or view (tabs 2 to 4)          │▓ h
+ COR│    tab               Next part, area, drive or view (tabs 2 to 4…    │▓ h
 ┌─ A│    enter             Open                                            │▓M ┐
 │  A│    esc               Back, or cancel                                 │▓  │
 │▶ B│    space             Tick, switch or pause                           │▓  │

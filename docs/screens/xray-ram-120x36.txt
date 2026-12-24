@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C                                 EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ RAM ─────────────────────────────────────────────────────────── 22.6 GB in use · 9.4 GB available · esc goes back ┐
+ │                                                                                                                    │
+ │ Browser              █████▏                             5.3 GB  In use             22.6 of 32.0 GB                 │
+ │                                                                 Really available   9.4 GB                          │
+ │ Code Editor          █▏                                 1.1 GB  Promised to apps   41.0 GB                         │
+ │                                                                 Cache is given back the moment an app needs it.    │
+ │ other apps           █▉                                 1.9 GB  Windows includes drivers and memory that apps…     │
+ │                                                                                                                    │
+ │ Windows              ████████████▋                     13.0 GB  LARGEST APPS                                       │
+ │                                                                 Browser                                     5.3 GB │
+ │ compressed           █▏                                 1.2 GB  Memory compression                          1.2 GB │
+ │                                                                 Code Editor                                 1.1 GB │
+ │ cache                ███████▎                           7.4 GB  Chat                                        0.9 GB │
+ │                                                                 Microsoft Defender                          0.3 GB │
+ │ free                 ██                                 2.0 GB  Terminal                                    0.3 GB │
+ │                                                                 Desktop Window Manager                      0.3 GB │
+ │                                                                 Windows Explorer                            0.1 GB │
+ │                                                                 Cloud Drive                                 0.1 GB │
+ │                                                                 Music                                       0.1 GB │
+ │                                                                 Search Indexer                              0.1 GB │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  tab  next part   esc  back   k  end app   p  pause   g  other GPU   ?  help                              triage 0.1.0

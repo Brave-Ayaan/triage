@@ -106,6 +106,9 @@ pub struct Cpu {
     /// For each logical processor, whether it belongs to a fast core.
     #[serde(default)]
     pub fast: Vec<bool>,
+    /// For each logical processor, the number of its physical core.
+    #[serde(default)]
+    pub core: Vec<u16>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

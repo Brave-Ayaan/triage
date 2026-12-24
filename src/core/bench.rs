@@ -444,7 +444,7 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
 }
 
 fn start_temperature() -> Option<f32> {
-    let s = super::sampler::Sampler::new(false).sample().sys;
+    let s = super::sampler::Sampler::new(false).sample(false).sys;
     s.temp_c.or(s.gpu_temp)
 }
 

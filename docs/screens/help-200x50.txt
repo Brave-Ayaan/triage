@@ -1,15 +1,15 @@
-  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
- ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
  ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ RAM ───────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ──────────────────────────────┐
  │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                  ┌─ KEYS ───────────────────────────────────────────────────────────────┐             R 11 MB/s │ │ ▄▄      ▄▄                         │
  │ ▄▄█ █▄█                        61°C │ │ █▄█                  │                                                                      │▓           W 3.8 MB/s │ │  █       █                         │
  │ █▄▄   █ %                22 threads │ │ █▄█ %                │  MOVING                                                              │▓                      │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
- │                                     │ │                      │    1-9               Switch tabs                                     │▓                      │ │  █      █      █      █      █     │
- │                                     │ │                      │    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓                      │ │ ██     ██     ██     ██     ██     │
+ │                                     │ │                      │    1-9, 0            Switch tabs (0 is the Disk tab)                 │▓                      │ │  █      █      █      █      █     │
+ │                                     │ │                      │    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓                      │ │ ██     ██     ██     ██     ██     │
  │       ▁          ▁          ▁       │ │                      │    page up/down      Move a page, or scroll a long text              │▓                      │ │ ██    ███    ███    ███    ███     │
  │      ▅█         ▅█         ▅█       │ │                      │    home, end         First or last line                              │▓                      │ │ ██   ████   ████   ████   ████   █ │
- │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    tab               Next area, drive or view (tabs 2 to 4)          │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
+ │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    tab               Next part, area, drive or view (tabs 2 to 4…    │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
  │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│    enter             Open                                            │▓▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
  │                 Example Core 9 185X │ │                     R│    esc               Back, or cancel                                 │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────────────────────┘ └──────────────────────│    space             Tick, switch or pause                           │▓──────────────────────┘ └────────────────────────────────────┘
@@ -25,7 +25,7 @@
  │   APP                                                        │    ?                 All keys                                        │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                              │    q                 Quit                                            │▓  │ │ ! RAM below its rated speed                            │
  │▶▸   Browser                                                  │  DASHBOARD                                                           │▓  │ │ ✓ 52 checks look fine                                  │
- │ ▸   Memory compression                                       │    k                 End the selected app                            │▓  │ │ 2  open in Doctor                                      │
+ │ ▸   Memory compression                                       │    k                 End the selected app (also on X-RAY)            │▓  │ │ 2  open in Doctor                                      │
  │ ▸   Code Editor                                              │    i                 What is this?                                   │▓  │ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                     │    <                 Sort by the column to the left                  │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
  │ ▸   Microsoft Defender                                       │    >                 Sort by the column to the right                 │▓  │ │ Nothing yet                                            │

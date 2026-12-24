@@ -1,5 +1,5 @@
   2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes…
-  1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST  ▌9 SET
+  1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST ▌9 SET  0 DISK
 ┌─ SETTINGS ────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────┐
 │  LOOK                                          │ │                           │
 │▌  Theme                              ‹ zinc ›  │ │  Theme                    │

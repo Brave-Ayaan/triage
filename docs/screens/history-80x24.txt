@@ -1,5 +1,5 @@
   2 TO FIX  ▸ How this PC did over time. Everything here stays on this PC
-  1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH  ▌8 HIST   9 SET
+  1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH ▌8 HIST  9 SET  0 DISK
 ┌─ HEALTH ─────────┐┌─ BOOT TIME ──────┐┌─ FREE SPACE ─────┐┌─ BENCHMARK ──────┐
 │ 84          ▲ 15 ││ 11.1 s   ▼ 2.3 s ││ 287 GB ▲ 77.0 GB ││ 1684        ▲ 84 │
 │                  ││                  ││                  ││                  │

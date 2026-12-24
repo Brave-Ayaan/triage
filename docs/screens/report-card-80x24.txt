@@ -1,5 +1,5 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked
-  1 DASH  ▌2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
+  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
 ┌─ SCAN COMPLETE ────────────────────────────────── 2:09 PM · scan · 54 checks ┐
 │ 2 things worth fixing                        ████████████████▊     HEALTH 84 │
 │ 0 problems · 52 checks fine                                                  │

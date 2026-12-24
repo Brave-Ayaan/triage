@@ -4,7 +4,7 @@ use super::power::parse_guid;
 use super::{aligned, from_pwstr, reg, system_dll, wide};
 use crate::core::settings::Hive;
 use crate::core::snapshot::Adapter;
-use std::collections::HashSet;
+use std::collections::HashMap;
 use windows::Win32::NetworkManagement::IpHelper::*;
 use windows::Win32::Networking::WinSock::*;
 use windows::Win32::System::LibraryLoader::GetProcAddress;
@@ -38,10 +38,10 @@ fn each_physical<T>(f: impl Fn(&MIB_IF_ROW2) -> T) -> Vec<T> {
     }
 }
 
-/// Processes with an open connection to another machine: TCP over IPv4 and IPv6, and UDP sockets
+/// How many connections to other machines each process has open: TCP over IPv4 and IPv6, and UDP sockets
 /// that are not limited to this PC. UDP has no connections, so for those it is only a sign.
-pub fn connected_pids() -> HashSet<u32> {
-    let mut out = HashSet::new();
+pub fn connections() -> HashMap<u32, u32> {
+    let mut out: Vec<u32> = Vec::new();
     let (v4, v6) = (AF_INET.0 as u32, AF_INET6.0 as u32);
     // SAFETY: every row type matches the table class and address family it is read from.
     unsafe {
@@ -59,7 +59,9 @@ pub fn connected_pids() -> HashSet<u32> {
         let rows = table::<MIB_UDP6ROW_OWNER_PID>(udp(v6));
         out.extend(rows.iter().filter(|r| !here6(&r.ucLocalAddr)).map(|r| r.dwOwningPid));
     }
-    out
+    let mut count = HashMap::new();
+    out.into_iter().for_each(|p| *count.entry(p).or_default() += 1);
+    count
 }
 
 /// A table that starts with its number of rows.

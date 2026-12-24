@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C                                 EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ FAN ───────────────────────────────────────────────────────────────── rpm n/a · hottest: CPU 61°C · esc goes back ┐
+ │                                                                                                                    │
+ │ CPU   █████████████████████████████▎                      61°C  Fan speed          n/a                             │
+ │                                                                 Cooling            nothing is slowed down          │
+ │ GPU   ██████████████████████▌                             47°C                                                     │
+ │                                                                 The picture turns faster when parts are hotter.    │
+ │                                                                 Laptops do not tell Windows its real speed.        │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  tab  next part   esc  back   k  end app   p  pause   g  other GPU   ?  help                              triage 0.1.0

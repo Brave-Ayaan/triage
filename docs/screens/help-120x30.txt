@@ -1,13 +1,13 @@
-  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
- ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
                         ┌─ KEYS ───────────────────────────────────────────────────────────────┐
  ┌─ CPU ───────────────┐│                                                                      │▓┌─ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz ││  MOVING                                                              │▓│ ▄▄      ▄▄         │
- │ ▄▄█ █▄█        61°C ││    1-9               Switch tabs                                     │▓│  █       █         │
- │ █▄▄   █ %    22 thr ││    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓│ ▄█▄  ▄  ▄█▄ MB/s   │
+ │ ▄▄█ █▄█        61°C ││    1-9, 0            Switch tabs (0 is the Disk tab)                 │▓│  █       █         │
+ │ █▄▄   █ %    22 thr ││    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓│ ▄█▄  ▄  ▄█▄ MB/s   │
  │                     ││    page up/down      Move a page, or scroll a long text              │▓│      ▃█     ▃█     │
  │  ▁          ▁       ││    home, end         First or last line                              │▓│     ▅██    ▅██     │
- │ ▆█    ▂    ▆█    ▂  ││    tab               Next area, drive or view (tabs 2 to 4)          │▓│   ▃████  ▃████  ▃█ │
+ │ ▆█    ▂    ▆█    ▂  ││    tab               Next part, area, drive or view (tabs 2 to 4…    │▓│   ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ ││    enter             Open                                            │▓│ ▁▅█████▁▅█████▁▅██ │
  │ Example Core 9 185X ││    esc               Back, or cancel                                 │▓│  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────┘│    space             Tick, switch or pause                           │▓└────────────────────┘
@@ -23,7 +23,7 @@
  │                      │    ?                 All keys                                        │▓ at 60 Hz of its…    │
  │▶▸   Browser          │    q                 Quit                                            │▓s rated speed        │
  │ ▸   Memory compressio│  DASHBOARD                                                           │▓ok fine              │
- │ ▸   Code Editor      │    k                 End the selected app                            │▓tor                  │
+ │ ▸   Code Editor      │    k                 End the selected app (also on X-RAY)            │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

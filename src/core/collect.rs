@@ -117,7 +117,7 @@ fn cpu() -> Cpu {
         ..Default::default()
     };
     let mut classes = Vec::new();
-    // (group, number, speed class) of every logical processor.
+    // (group, number, speed class, physical core) of every logical processor.
     let mut logical = Vec::new();
     // SAFETY: the buffer is aligned and sized by the first call; entries are walked by their own
     // Size field and only inside the returned length.
@@ -137,7 +137,7 @@ fn cpu() -> Cpu {
                     // A core always belongs to exactly one group.
                     let m = (*core).GroupMask[0];
                     let class = (*core).EfficiencyClass;
-                    logical.extend((0..64).filter(|b| m.Mask as u64 >> b & 1 == 1).map(|b| (m.Group, b, class)));
+                    logical.extend((0..64).filter(|b| m.Mask as u64 >> b & 1 == 1).map(|b| (m.Group, b, class, classes.len() as u16 - 1)));
                 } else if (*e).Relationship == RelationCache && (*e).Anonymous.Cache.Level == 3 {
                     c.cache_mb += (*e).Anonymous.Cache.CacheSize / MB as u32;
                 }
@@ -148,6 +148,7 @@ fn cpu() -> Cpu {
     c.cores = classes.len() as u32;
     let top = classes.iter().max().copied().unwrap_or(0);
     logical.sort();
+    c.core = logical.iter().map(|l| l.3).collect();
     c.fast = logical.iter().map(|l| l.2 == top).collect();
     c.fast_cores = classes.iter().filter(|x| **x == top).count() as u32;
     c
@@ -374,7 +375,7 @@ pub fn all_apps() -> Vec<InstalledApp> {
 
 /// Program files of everything that runs now, starts with Windows, or is a service or task.
 pub fn programs_in_use() -> Vec<std::path::PathBuf> {
-    let running = win::procs::list().into_iter().filter_map(|p| win::procs::path(p.pid));
+    let running = win::procs::list(false).into_iter().filter_map(|p| win::procs::path(p.pid));
     let starting = startup().into_iter().map(|i| exe_of(&i.command));
     let services = win::services::list().into_iter().map(|s| exe_of(&s.exe));
     let mut v: Vec<_> = running.chain(starting).chain(services).filter(|p| Path::new(p).is_absolute()).map(Into::into).collect();

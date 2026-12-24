@@ -1,5 +1,5 @@
   CLEANING 43%    ▸ Moving Rust target\ to the undo area
-  1 DASH   2 DOC  ▌3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
+  1 DASH  2 XRAY  3 DOC ▌4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
 ┌─ WHAT CAN GO ──────────────────────────────────────── sizes measured 2:14 PM ┐
 │      [■] Delivery Optimization files                        safe     1.2 GB  │
 │      [■] Thumbnail and icon caches                          safe     600 MB  │

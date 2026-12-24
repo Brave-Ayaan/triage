@@ -117,6 +117,17 @@ impl Sensor {
 
     /// Degrees Celsius and percent of the card's power limit. Not every driver reports both.
     pub fn read(&self) -> (Option<f32>, Option<f32>) {
+        let Some(d) = self.perf() else { return (None, None) };
+        let tenths = |v: u32, max: f32| Some(v as f32 / 10.0).filter(|v| *v > 0.0 && *v < max);
+        (tenths(d.Temperature, 130.0), tenths(d.Power, 300.0))
+    }
+
+    /// Revolutions a minute. Laptops do not report their fans here.
+    pub fn fan(&self) -> Option<u32> {
+        self.perf().map(|d| d.FanRPM).filter(|n| (1..20_000).contains(n))
+    }
+
+    fn perf(&self) -> Option<D3DKMT_ADAPTER_PERFDATA> {
         let mut d = D3DKMT_ADAPTER_PERFDATA::default();
         let mut q = D3DKMT_QUERYADAPTERINFO {
             hAdapter: self.0,
@@ -125,11 +136,7 @@ impl Sensor {
             PrivateDriverDataSize: size_of_val(&d) as u32,
         };
         // SAFETY: the buffer and its size match the query type.
-        if unsafe { D3DKMTQueryAdapterInfo(&mut q) }.is_err() {
-            return (None, None);
-        }
-        let tenths = |v: u32, max: f32| Some(v as f32 / 10.0).filter(|v| *v > 0.0 && *v < max);
-        (tenths(d.Temperature, 130.0), tenths(d.Power, 300.0))
+        unsafe { D3DKMTQueryAdapterInfo(&mut q) }.is_ok().then_some(d)
     }
 }
 

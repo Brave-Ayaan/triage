@@ -3,9 +3,9 @@
 <path fill="#343641" shape-rendering="crispEdges" d="M0 0h10v20h-10z"/>
 <path fill="#F1C97B" shape-rendering="crispEdges" d="M10 0h100v20h-100z"/>
 <path fill="#343641" shape-rendering="crispEdges" d="M110 0h1090v20h-1090z"/>
-<path fill="#343641" shape-rendering="crispEdges" d="M0 20h950v20h-950z"/>
-<path fill="#454750" shape-rendering="crispEdges" d="M950 20h120v20h-120z"/>
-<path fill="#343641" shape-rendering="crispEdges" d="M1070 20h130v20h-130z"/>
+<path fill="#343641" shape-rendering="crispEdges" d="M0 20h960v20h-960z"/>
+<path fill="#454750" shape-rendering="crispEdges" d="M960 20h120v20h-120z"/>
+<path fill="#343641" shape-rendering="crispEdges" d="M1080 20h120v20h-120z"/>
 <path fill="#282A36" shape-rendering="crispEdges" d="M0 40h310v20h-310z"/>
 <path fill="#343641" shape-rendering="crispEdges" d="M310 40h580v20h-580z"/>
 <path fill="#282A36" shape-rendering="crispEdges" d="M890 40h310v20h-310z"/>
@@ -240,22 +240,24 @@
 <text x="20" y="35" fill="#848589" textLength="10">1</text>
 <text x="40" y="35" fill="#A5A6A7" textLength="40">DASH</text>
 <text x="120" y="35" fill="#848589" textLength="10">2</text>
-<text x="140" y="35" fill="#A5A6A7" textLength="60">DOCTOR</text>
-<text x="240" y="35" fill="#848589" textLength="10">3</text>
-<text x="260" y="35" fill="#A5A6A7" textLength="50">CLEAN</text>
+<text x="140" y="35" fill="#A5A6A7" textLength="50">X-RAY</text>
+<text x="230" y="35" fill="#848589" textLength="10">3</text>
+<text x="250" y="35" fill="#A5A6A7" textLength="60">DOCTOR</text>
 <text x="350" y="35" fill="#848589" textLength="10">4</text>
-<text x="370" y="35" fill="#A5A6A7" textLength="40">DISK</text>
-<text x="450" y="35" fill="#848589" textLength="10">5</text>
-<text x="470" y="35" fill="#A5A6A7" textLength="70">STARTUP</text>
-<text x="580" y="35" fill="#848589" textLength="10">6</text>
-<text x="600" y="35" fill="#A5A6A7" textLength="80">HARDWARE</text>
-<text x="720" y="35" fill="#848589" textLength="10">7</text>
-<text x="740" y="35" fill="#A5A6A7" textLength="50">BENCH</text>
-<text x="830" y="35" fill="#848589" textLength="10">8</text>
-<text x="850" y="35" fill="#A5A6A7" textLength="70">HISTORY</text>
-<text x="950" y="35" fill="#BD93F9" textLength="10">▌</text>
-<text x="960" y="35" fill="#BD93F9" textLength="10" font-weight="bold">9</text>
-<text x="980" y="35" fill="#FCFCFA" textLength="80" font-weight="bold">SETTINGS</text>
+<text x="370" y="35" fill="#A5A6A7" textLength="50">CLEAN</text>
+<text x="460" y="35" fill="#848589" textLength="10">5</text>
+<text x="480" y="35" fill="#A5A6A7" textLength="70">STARTUP</text>
+<text x="590" y="35" fill="#848589" textLength="10">6</text>
+<text x="610" y="35" fill="#A5A6A7" textLength="80">HARDWARE</text>
+<text x="730" y="35" fill="#848589" textLength="10">7</text>
+<text x="750" y="35" fill="#A5A6A7" textLength="50">BENCH</text>
+<text x="840" y="35" fill="#848589" textLength="10">8</text>
+<text x="860" y="35" fill="#A5A6A7" textLength="70">HISTORY</text>
+<text x="960" y="35" fill="#BD93F9" textLength="10">▌</text>
+<text x="970" y="35" fill="#BD93F9" textLength="10" font-weight="bold">9</text>
+<text x="990" y="35" fill="#FCFCFA" textLength="80" font-weight="bold">SETTINGS</text>
+<text x="1110" y="35" fill="#848589" textLength="10">0</text>
+<text x="1130" y="35" fill="#A5A6A7" textLength="40">DISK</text>
 <text x="310" y="55" fill="#BD93F9" textLength="20">┌─</text>
 <text x="340" y="55" fill="#FCFCFA" textLength="60" font-weight="bold">THEMES</text>
 <text x="410" y="55" fill="#BD93F9" textLength="280">────────────────────────────</text>

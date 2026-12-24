@@ -23,6 +23,7 @@ use crate::core::scan::{self, Control, Scan};
 use crate::core::settings::{RealSystem, Setting};
 use crate::core::snapshot::{Snapshot, StartupItem, SysSample};
 use crate::core::{collect, elevate};
+use crate::tui::screens::xray;
 use crate::win::{self, locale, shell};
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
@@ -32,26 +33,34 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::mpsc::Sender;
 
-pub const TABS: [(&str, &str); 9] = [
+/// Long and short names, in the order of the keys 1 to 9 and 0.
+pub const TABS: [(&str, &str); 10] = [
     ("DASH", "DASH"),
+    ("X-RAY", "XRAY"),
     ("DOCTOR", "DOC"),
     ("CLEAN", "CLEAN"),
-    ("DISK", "DISK"),
     ("STARTUP", "BOOT"),
     ("HARDWARE", "HW"),
-    ("BENCH", "BENCH"),
+    ("BENCH", "BNCH"),
     ("HISTORY", "HIST"),
     ("SETTINGS", "SET"),
+    ("DISK", "DISK"),
 ];
 pub const DASH: usize = 0;
-pub const DOCTOR: usize = 1;
-pub const CLEAN: usize = 2;
-pub const DISK: usize = 3;
+pub const XRAY: usize = 1;
+pub const DOCTOR: usize = 2;
+pub const CLEAN: usize = 3;
 pub const STARTUP: usize = 4;
 pub const HARDWARE: usize = 5;
 pub const BENCH: usize = 6;
 pub const HISTORY: usize = 7;
 pub const SETTINGS: usize = 8;
+pub const DISK: usize = 9;
+
+/// The key that opens a tab.
+pub fn tab_key(tab: usize) -> usize {
+    (tab + 1) % 10
+}
 
 /// How long an event stays on the message line before tips return.
 const EVENT_MS: u64 = 6000;
@@ -261,7 +270,7 @@ pub struct App {
     pub tab_at: u64,
     /// The tab before this one, for the gliding highlight.
     pub tab_from: usize,
-    pub sel: [usize; 9],
+    pub sel: [usize; 10],
     /// The user moved the selection on this tab, so its explanation goes on the message line.
     pub touched: bool,
     pub hover: Option<Hit>,
@@ -298,6 +307,7 @@ pub struct App {
     /// How far the text on the screen can scroll. Only drawing knows it.
     pub most: std::cell::Cell<usize>,
     pub apps: Vec<AppRow>,
+    pub xray: xray::State,
     pub procs: usize,
     /// The use of each logical processor.
     pub cores: Vec<Smooth>,
@@ -378,6 +388,8 @@ pub struct App {
     pub tx: Option<Sender<Msg>>,
     /// Tells the sampler thread whether anyone is looking.
     pub sampling: Arc<AtomicBool>,
+    /// Whether it should also read what X-RAY shows.
+    pub detail: Arc<AtomicBool>,
     /// Milliseconds between two samples.
     pub interval: Arc<AtomicU32>,
 }
@@ -399,7 +411,7 @@ impl App {
             tab: 0,
             tab_at: 0,
             tab_from: 0,
-            sel: [0; 9],
+            sel: [0; 10],
             touched: false,
             hover: None,
             hover_at: 0,
@@ -424,6 +436,7 @@ impl App {
             live_at: 0,
             most: Default::default(),
             apps: vec![],
+            xray: Default::default(),
             procs: 0,
             cores: vec![],
             down_bps: 0.0,
@@ -480,6 +493,7 @@ impl App {
             themes: Theme::names(&paths.themes()),
             tx,
             sampling: Arc::new(AtomicBool::new(true)),
+            detail: Arc::new(AtomicBool::new(false)),
             interval: Arc::new(AtomicU32::new(cfg.dash.refresh_ms)),
             paths,
             cfg,
@@ -1097,15 +1111,21 @@ impl App {
         // Triage reads nothing while another tab is open. Old readings would look like recent ones.
         if self.now.saturating_sub(self.live_at) > self.cfg.dash.refresh_ms as u64 * 2 + 2_000 {
             self.live.clear();
+            self.xray.clear();
         }
         self.live_at = self.now;
-        self.live.push_back(s.sys);
+        self.live.push_back(s.sys.clone());
         if self.live.len() > 240 {
             self.live.pop_front();
         }
         let key = self.dash_key();
         self.procs = s.procs.len();
         self.apps = group(&s.procs);
+        let on = self.xray.order.get(self.sel[XRAY]).cloned();
+        self.xray.sample(&s, &self.apps, total, self.now);
+        // The selection stays on the app. Without a choice of the user's it stays at the top.
+        let at = self.xray.order.iter().position(|n| Some(n) == on.as_ref()).filter(|_| self.touched);
+        self.sel[XRAY] = at.unwrap_or(0);
         self.sort_apps();
         self.select_dash(key);
     }
@@ -1329,8 +1349,9 @@ impl App {
         if new != self.message.text && ready {
             self.message = Message { text: new, at: self.now };
         }
-        let looking = self.tab == DASH && self.splash.is_none();
-        self.sampling.store(looking, Relaxed);
+        let xray = self.tab == XRAY && self.xray.paused.is_none();
+        self.detail.store(xray, Relaxed);
+        self.sampling.store((self.tab == DASH || xray) && self.splash.is_none(), Relaxed);
     }
 
     /// When the message line next has something else to say by itself.
@@ -1411,6 +1432,9 @@ impl App {
         if let Some(t) = self.hover.filter(|_| self.now >= self.hover_at + REST_MS).and_then(|h| self.hover_tip(h)) {
             return t;
         }
+        if self.tab == XRAY {
+            return xray::message(self);
+        }
         let worst = self.scan.iter().flat_map(|s| &s.findings).find(|f| f.severity == Severity::Problem);
         if let Some(p) = worst.filter(|_| !self.touched && self.tab <= DOCTOR && self.area.is_none()) {
             return format!("{} · {}", p.title, p.impact);
@@ -1427,8 +1451,8 @@ impl App {
         let at = self.when(s.snapshot.taken);
         match n {
             0 => format!("Last scan {at} · nothing to fix"),
-            1 => format!("Last scan {at} · 1 thing worth fixing · press 2 to see it"),
-            _ => format!("Last scan {at} · {n} things worth fixing · press 2 to see them"),
+            1 => format!("Last scan {at} · 1 thing worth fixing · press 3 to see it"),
+            _ => format!("Last scan {at} · {n} things worth fixing · press 3 to see them"),
         }
     }
 
@@ -1703,6 +1727,7 @@ impl App {
 
     fn rows(&self) -> usize {
         match self.tab {
+            XRAY => self.xray.order.len(),
             DASH => self.dash_rows().len(),
             DOCTOR if self.area.is_some() => self.area_findings().len(),
             DOCTOR if self.scan.is_some() => Area::ALL.len(),
@@ -1735,7 +1760,10 @@ impl App {
             self.filter.clear();
             self.typing_filter = false;
         }
-        if matches!(tab, CLEAN | DISK | STARTUP | HARDWARE) {
+        if tab == XRAY && self.xray.gpu == 0 {
+            self.xray.gpu = xray::first_gpu(self);
+        }
+        if matches!(tab, XRAY | CLEAN | DISK | STARTUP | HARDWARE) {
             self.need_facts();
         }
         if tab == CLEAN && self.found.is_none() {
@@ -1794,14 +1822,14 @@ impl App {
             return;
         }
         let action = self.keys.find(&k);
-        let dash = self.tab == DASH;
+        let dash = matches!(self.tab, DASH | XRAY);
         match (k.code, action) {
-            // On the Dashboard k ends an app; on the other tabs it moves up.
+            // On the Dashboard and X-RAY k ends an app; on the other tabs it moves up.
             (KeyCode::Char('k'), Some(Action::EndApp)) if !dash => self.move_by(-1),
             (KeyCode::Char('h'), None) if self.tab == BENCH => self.go(HISTORY),
             (_, Some(a)) => self.act(a),
-            (KeyCode::Char(c @ '1'..='9'), _) => {
-                let n = c as usize - '1' as usize;
+            (KeyCode::Char(c @ '0'..='9'), _) => {
+                let n = (c as usize - '0' as usize + 9) % 10;
                 if n == DOCTOR && self.tab == DOCTOR {
                     self.area = None;
                 }
@@ -1834,6 +1862,7 @@ impl App {
             self.sel[self.tab] = i
         }
         self.touched = true;
+        self.xray.glow_at = self.now;
         self.scroll = 0;
         self.event = None;
     }
@@ -1860,15 +1889,23 @@ impl App {
             DOCTOR => self.pane(d),
             SETTINGS => super::screens::settings::change(self, d),
             DASH | CLEAN => self.expand(d > 0),
+            XRAY => self.pane(d),
             DISK if d > 0 => self.enter(),
             DISK => self.disk_up(),
             _ => {}
         }
     }
 
-    /// Tab key: the other drive in the Cleaner, the next area in the Doctor.
+    /// Tab key: the next part on X-RAY, the next area in the Doctor, the other drive in the Cleaner.
     fn pane(&mut self, d: i32) {
         match (self.tab, self.area) {
+            (XRAY, _) => {
+                let list = xray::parts(self);
+                let at = self.xray.part.and_then(|p| list.iter().position(|x| *x == p));
+                let n = list.len() as i32;
+                let to = at.map_or(if d > 0 { 0 } else { n - 1 }, |i| (i as i32 + d).rem_euclid(n));
+                self.xray.part = Some(list[to as usize]);
+            }
             (DOCTOR, Some(a)) => {
                 self.area = Some((a as i32 + d).rem_euclid(8) as usize);
                 self.finding = 0;
@@ -1936,6 +1973,10 @@ impl App {
                 Some(DashRow::Child(..)) => self.what_is_this(),
                 None => {}
             },
+            XRAY => {
+                self.xray.part.get_or_insert(xray::Part::Cpu);
+                self.xray.zoom = !self.xray.zoom;
+            }
             DOCTOR if self.scanning() => {}
             DOCTOR if self.scan.is_none() => self.start_scan(false),
             DOCTOR if self.area.is_none() => {
@@ -1985,16 +2026,21 @@ impl App {
             self.toggle_panel();
         } else if !self.filter.is_empty() {
             self.filter.clear();
+        } else if self.tab == XRAY && self.xray.zoom {
+            self.xray.zoom = false;
         } else if self.tab == DISK && self.place != Place::Kinds {
             self.disk_up();
         } else if self.tab == DOCTOR && self.area.is_some() && !self.scanning() {
             self.area = None;
             self.touched = false;
+        } else if self.tab == XRAY && self.job.is_none() {
+            // Nothing is chosen any more: no bright outline, and no lit parts.
+            (self.xray.part, self.touched) = (None, false);
         } else if let Some(kind) = self.job.as_ref().map(|j| j.kind) {
             match kind {
                 _ if kind.home().is_some_and(|t| t != self.tab) => {
                     let tab = kind.home().unwrap_or(DASH);
-                    self.say(format!("The {} goes on. To stop it, press {} and then esc", kind.name(), tab + 1));
+                    self.say(format!("The {} goes on. To stop it, press {} and then esc", kind.name(), tab_key(tab)));
                 }
                 JobKind::Clean | JobKind::Apply => self.open(Modal::Confirm(Confirm {
                     title: "STOP HERE?".into(),
@@ -2110,6 +2156,13 @@ impl App {
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),
             Action::WhatIsThis => self.what_is_this(),
+            Action::Pause if self.tab == XRAY => {
+                self.xray.paused = if self.xray.paused.is_some() { None } else { Some(self.now) };
+            }
+            Action::NextGpu if self.tab == XRAY => {
+                let n = self.facts.as_ref().map_or(0, |f| f.gpus.len());
+                self.xray.gpu = (self.xray.gpu + 1) % n.max(1);
+            }
             Action::SortLeft | Action::SortRight if self.tab == DASH => {
                 let key = self.dash_key();
                 self.sort = (self.sort + if a == Action::SortRight { 1 } else { 4 }) % 5;
@@ -2189,6 +2242,10 @@ impl App {
     /// Name, path, and (process id, start time) of every selected process.
     #[allow(clippy::type_complexity)]
     fn selected_procs(&self) -> Option<(String, String, Vec<(u32, i64)>)> {
+        if self.tab == XRAY {
+            let a = xray::selected(self)?;
+            return Some((a.name.clone(), a.path.clone(), a.procs.iter().map(|p| (p.pid, p.created)).collect()));
+        }
         let r = *self.dash_rows().get(self.sel[DASH]).filter(|_| self.tab == DASH)?;
         let (DashRow::App(a) | DashRow::Child(a, _) | DashRow::More(a, _)) = r;
         let app = &self.apps[a];
@@ -2394,9 +2451,15 @@ impl App {
                         // A second click opens, like a double click. In the area view it would start a fix.
                         if same && self.tab == CLEAN {
                             self.space();
-                        } else if same && !self.inside() && self.tab != STARTUP {
+                        } else if same && !self.inside() && !matches!(self.tab, STARTUP | XRAY) {
                             self.enter();
                         }
+                    }
+                    Some(Hit::Part(i)) => {
+                        let p = xray::Part::ALL.get(i).copied();
+                        // A second click zooms in.
+                        self.xray.zoom = self.xray.part == p;
+                        self.xray.part = p;
                     }
                     Some(Hit::Item(i)) => super::modal::click(self, i),
                     Some(Hit::Yes) => self.key(key(KeyCode::Char('y'))),
@@ -2412,11 +2475,12 @@ impl App {
     }
 }
 
-pub const START_TABS: [&str; 6] = ["dash", "doctor", "clean", "disk", "startup", "hardware"];
+pub const START_TABS: [&str; 7] = ["dash", "xray", "doctor", "clean", "disk", "startup", "hardware"];
 
 /// The tab to open first, from its name in the settings file.
 pub fn start_tab(name: &str) -> usize {
     match name {
+        "xray" => XRAY,
         "doctor" => DOCTOR,
         "clean" => CLEAN,
         "disk" => DISK,
