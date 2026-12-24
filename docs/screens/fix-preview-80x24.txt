@@ -1,24 +1,24 @@
-  2 TO FIX  ▶ CPU: press enter to see what was checked
-  1 DASH   ▌2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
-┌─┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐░┐
-│░│                                                                          │▓│
+  2 TO FIX  ▸ CPU: press enter to see what was checked
+  1 DASH  ▌2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
+┌─┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐ ┐
+│ │                                                                          │▓│
 │ │  CPU                                                                     │▓│
-│░│  ▶ ~ Power plan                   Power saver → Balanced                 │▓│
+│ │  ▶ ~ Power plan                   Power saver → Balanced                 │▓│
 └─│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓┘
 ┌─│                                                                          │▓┐
 │ │  ALSO                                                                    │▓│
-│░│    + Create a System Restore point first                                 │▓│
+│ │    + Create a System Restore point first                                 │▓│
 │ │    + Benchmark before and after (about 2 min)                            │▓│
-▶░│                                                                          │▓│
+▶ │                                                                          │▓│
 │ │  UNDO                                                                    │▓│
-│░│  Settings: one click in Changes (U).                                     │▓│
+│ │  Settings: one click in Changes (U).                                     │▓│
 └─│  Windows will ask for administrator approval.                            │▓┘
 ┌─│  Good to know: Slightly more power use and fan noise while the PC is     │▓┐
 │ │  busy.                                                                   │▓│
-│░│                                                                          │▓│
 │ │                                                                          │▓│
-│░│     enter  APPLY         esc  cancel      space toggle item              │▓│
 │ │                                                                          │▓│
-│░└──────────────────────────────────────────────────────────────────────────┘▓│
+│ │     enter  APPLY         esc  cancel      space toggle item              │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
 └──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
   enter  apply   esc  close   j/k  move                            triage 0.1.0

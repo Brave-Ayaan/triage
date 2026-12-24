@@ -1,36 +1,36 @@
-  2 TO FIX  ▶ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
- ▌1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
- ┌─ CPU ─────────────────────┐ ┌─ GPU ─────────────────────┐ ┌─ RAM ───────────── ▲ high ┐ ┌─ DISK ───────────────────┐
- │ ▄▄▄ ▄ ▄           4.8 GHz │ │ ▄▄▄         VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄       22.6/32.0 GB │ │ ▄▄▄            R 12 MB/s │
- │ ▄▄█ █▄█              61°C │ │ █▄█                  47°C │ │  ▄▀  █        comp 1.2 GB │ │ ▄▄█           W 4.0 MB/s │
- │ █▄▄   █ %      24 threads │ │ █▄█ %           18% power │ │  █  ▄█▄ %    commit 41 GB │ │ ▄▄█ %     C: 312 GB free │
- │                           │ │                           │ │                           │ │                          │
- │                           │ │                           │ │                           │ │                          │
- │ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ │ │ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ │ │ █████████████████████████ │ │ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄  │
- │       ██         ██       │ │                           │ │ █████████████████████████ │ │                          │
- │ ███▄▄▄███▄▄███▄▄▄███▄▄███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ │ █████████████████████████ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄██▄▄▄▄▄▄▄▄▄ │
- │       Example Core 9 185X │ │           RTX 4060 Laptop │ │     DDR5 5600 · 2 × 16 GB │ │        NVMe · health 98% │
- └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
- ┌─ APPS & PROCESSES ─────────────────────────── 58 processes · grouped by app ┐ ┌─ SHORTCUTS ────────────────────────┐
- │   APP                         #      CPU          RAM ▼       GPU    DISK   │ │  s  Full scan                2 min │
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 12 MB/s │ │ ▄▄      ▄▄▄        │
+ │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 4.0 MB/s │ │  █      ▄▄█        │
+ │ █▄▄   █ %    24 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  █▄▄ MB/s   │
+ │                     │ │                     │ │                     │ │                     │ │      ▃█     ▃█     │
+ │  ▁          ▁       │ │                     │ │ ▇▇▇▇▆▆▆▇▇▇▇▇▇▆▆▆▇▇▇ │ │                     │ │     ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂  │ │                     │ │ ███████████████████ │ │                     │ │   ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ │ │ ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃ │ │ ███████████████████ │ │ ▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X │ │     RTX 4060 Laptop │ │ DDR5 5600 · 2 × 16… │ │   312 GB free · 98% │ │  ↓ 1.1  ↑ 0.1 MB/s │
+ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └────────────────────┘
+ ┌─ PROCESSOR CORES ──────────────────────────────────────── PC on for 3 d 5 h ┐ ┌─ SHORTCUTS ────────────────────────┐
+ │ performance 32%   efficiency 30%   busiest: core 18 at 59%                  │ │  s  Full scan                2 min │
  │                                                                             │ │  S  Quick scan                 5 s │
- │▶▾   Browser                  31    14.2% ▪▪▪▪▪·   6.2G ▪▪▪▪▪·  3%     1.1   │ │  c  Quick clean            33.6 GB │
- │   │ Weather – Browser         1     5.7% ▪▪····   2.5G ▪▪····  1%     0.4   │ │  b  Benchmark                1 min │
- │   │ A long video about old…   1     2.8% ▪·····   1.2G ▪·····  1%     0.2   │ │  u  Undo last change               │
- │   │ browser.exe               1     2.1% ▪·····   0.9G ▪·····  0%     0.2   │ │  e  Export report                  │
- │   │ 28 more                  28     3.6% ▪▪····   1.6G ▪▪····  1%     0.3   │ └────────────────────────────────────┘
- │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │ ┌─ TOP FINDINGS ──────────── 2:09 PM ┐
- │ ▸   Code Editor               4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │ │ ! Display runs at 60 Hz of its 16… │
- │ ▸   Chat                      7     0.8% ▪·····   0.9G ▪·····  1%     0.0   │ │ ! RAM below its rated speed        │
- │ ▸   Microsoft Defender        1     2.9% ▪·····   0.3G ▪·····  0%     3.4   │ │ ✓ 40 checks look fine              │
- │ ▸   Terminal                  3     0.2% ······   0.3G ▪·····  0%     0.0   │ │ 2  open in Doctor                  │
- │ ▸   Desktop Window Manager    1     1.7% ▪·····   0.3G ▪·····  4%     0.0   │ └────────────────────────────────────┘
- │ ▸   Windows Explorer          2     0.2% ······   0.1G ······  0%     0.0   │                             ▄
- │ ▸   Cloud Drive               1     0.0% ······   0.1G ······  0%     0.0   │                        ▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Music                     5     0.1% ······   0.1G ······  0%     0.0   │╭──────────────────╮    ████████████
- │ ▸   Search Indexer            2     0.1% ······   0.1G ······  0%     0.5   ││ all good! 2 tips │    ████▄▄▄▄████
- │                                                                             │╰────────────────┬─╯     ▀█▄▄▄▄▄▄█▀
- │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     █▀██▄██▄██▀█
- └─────────────────────────────────────────────────────────────────────────────┘                          ▄▄▀▀▀▀▄▄
-  1-8  tabs   s  scan   c  clean   k  end app   /  filter   ?  help   q  quit                              triage 0.1.0
+ │ ▅▅       ▃▃    ▆▆         ▄▄       ▂▂    ▅▅       ▃▃    ▆▆ ▁▁    ▄▄         │ │  c  Quick clean            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃   ██ ▆▆ ▁▁ ██ ▄▄ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃ ██ ▆▆ ▁▁   │ │  b  Benchmark                1 min │
+ │ 0  1  2  3  4  5  6  7    8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23   │ │  u  Undo last change               │
+ └─────────────────────────────────────────────────────────────────────────────┘ │  e  Export report                  │
+ ┌─ APPS & PROCESSES ─────────────────────────── 58 processes · grouped by app ┐ └────────────────────────────────────┘
+ │   APP                         #      CPU          RAM ▼       GPU    DISK   │ ┌─ TOP FINDINGS ──────────── 2:09 PM ┐
+ │                                                                             │ │ ! Display runs at 60 Hz of its 16… │
+ │▶▾   Browser                  31    14.2% ▪▪▪▪▪·   6.2G ▪▪▪▪▪·  3%     1.1   │ │ ! RAM below its rated speed        │
+ │   │ Weather – Browser         1     5.7% ▪▪····   2.5G ▪▪····  1%     0.4   │ │ ✓ 40 checks look fine              │
+ │   │ A long video about old…   1     2.8% ▪·····   1.2G ▪·····  1%     0.2   │ │ 2  open in Doctor                  │
+ │   │ browser.exe               1     2.1% ▪·····   0.9G ▪·····  0%     0.2   │ └────────────────────────────────────┘
+ │   │ 28 more                  28     3.6% ▪▪····   1.6G ▪▪····  1%     0.3   │
+ │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │                             ▄▄
+ │ ▸   Code Editor               4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │                        ▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Chat                      7     0.8% ▪·····   0.9G ▪·····  1%     0.0   │╭──────────────────╮    ███▄███▄████
+ │ ▸   Microsoft Defender        1     2.9% ▪·····   0.3G ▪·····  0%     3.4   ││ all good! 2 tips │    ████▄▄▄▄████
+ │                                                                             │╰────────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     ▄ ██▄██▄██ █
+ └─────────────────────────────────────────────────────────────────────────────┘                        ▀ ▀▀▀▀▀▀▀▀ ▀
+  1-9  tabs   s  scan   c  clean   k  end app   /  filter   ?  help   q  quit                              triage 0.1.0

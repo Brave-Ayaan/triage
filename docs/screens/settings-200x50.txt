@@ -1,50 +1,50 @@
-  2 TO FIX  ▶ Colours. Your own theme files in the themes folder show up here too                                                                                                              2:14 PM
-  1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY   ▌8 SETTINGS
+  2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes folder show up too                                                                                                   2:14 PM
+  1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY   ▌9 SETTINGS
 
  ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
  │                                                                                                              │ │                                                                                   │
  │  LOOK                                                                                                        │ │  Theme                                                                            │
- │▌  Theme                                                                                            ‹ zinc ›  │ │  Colours. Your own theme files in the themes folder show up here too              │
+ │▌  Theme                                                                                            ‹ zinc ›  │ │  Enter shows all of them. Your own theme files in the themes folder show up too   │
+ │   Accent colour                                                                                       theme  │ │                                                                                   │
+ │   Borders                                                                                              thin  │ │  THEME                                                                            │
+ │   Graphs                                                                                               bars  │ │  ████████████████████████████████████████████                                     │
+ │   Meters                                                                                              solid  │ │  ████████████████████████████████████████████                                     │
  │   Icons                                                                                                auto  │ │                                                                                   │
- │   Clock                                                                                                  12  │ │  THEME                                                                            │
- │   Transparent background                                                                                OFF  │ │  ████████████████████████████████████████                                         │
- │   Rounded corners                                                                                       OFF  │ │  ████████████████████████████████████████                                         │
+ │   Clock                                                                                                  12  │ │  undo area  1.8 GB                                                                │
+ │   Temperatures                                                                                            c  │ │  protected  0 of your own                                                         │
+ │   Transparent background                                                                                OFF  │ │  network    off, except [online] checks                                           │
+ │   CRT mode                                                                                              OFF  │ │  file       config.toml                                                           │
+ │   Screenshot mode                                                                                       ON   │ │  o  opens it: keys, games, protected                                              │
  │   Medi the robot medic                                                                                  ON   │ │                                                                                   │
- │   Reduce motion                                                                                         OFF  │ │  undo area  1.8 GB                                                                │
- │   Splash screen                                                                                         OFF  │ │  protected  0 of your own                                                         │
- │   CRT mode                                                                                              OFF  │ │  network    off, except [online] checks                                           │
- │   Screenshot mode                                                                                       ON   │ │  file       config.toml                                                           │
- │   Mouse                                                                                                 ON   │ │  o  opens it: keys, games, protected                                              │
+ │   Medi's shell                                                                                        steel  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  MOTION & INPUT                                                                                              │ │                                                                                   │
+ │   Smoothness                                                                           60 pictures a second  │ │                                                                                   │
+ │   Reduce motion                                                                                         OFF  │ │                                                                                   │
+ │   Splash screen                                                                                         OFF  │ │                                                                                   │
+ │   Mouse                                                                                                 ON   │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  DASHBOARD                                                                                                   │ │                                                                                   │
+ │   Time between readings                                                                             1000 ms  │ │                                                                                   │
+ │   Processor cores                                                                                       ON   │ │                                                                                   │
+ │   Shortcuts                                                                                             ON   │ │                                                                                   │
+ │   Top findings                                                                                          ON   │ │                                                                                   │
+ │   Activity                                                                                              ON   │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  WHEN TRIAGE OPENS                                                                                           │ │                                                                                   │
+ │   First tab                                                                                            dash  │ │                                                                                   │
+ │   Ask for administrator rights                                                                          ON   │ │                                                                                   │
+ │   Offer a check after                                                                      7 days (0 never)  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
  │  SCAN & CLEANER                                                                                              │ │                                                                                   │
  │   Watch time                                                                                     60 seconds  │ │                                                                                   │
  │   Keep cleaned files                                                                                 7 days  │ │                                                                                   │
- │   Developer junk older than                                                                         30 days  │ │                                                                                   │
- │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │  YOUR DATA                                                                                                   │ │                                                                                   │
- │   Free the undo area now                                                                              enter  │ │                                                                                   │
- │   Remove everything                                                                                   enter  │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │                                                                                                              │ │                                                                        ▄          │
- │                                                                                                              │ │                                                                   ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │                                                                                                              │ │                                              ╭───────────────╮    ████████████    │
- │                                                                                                              │ │                                              │ make it yours │    ████▄▄▄▄████    │
- │                                                                                                              │ │                                              ╰─────────────┬─╯     ▀█▄▄▄▄▄▄█▀     │
- │                                                                                                              │ │                                                            ╰─     █▀██▄██▄██▀█    │
- │                                                                                                              │ │                                                                     ▄▄▀▀▀▀▄▄      │
+ │   Developer junk older than                                                                         30 days  │ │                                                                        ▄▄         │
+ │   Monthly reminder                                                                                      OFF  │ │                                                                   ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │                                                                                                              │ │                                              ╭───────────────╮    ███▄███▄████    │
+ │  YOUR DATA                                                                                                   │ │                                              │ make it yours │    ████▄▄▄▄████    │
+ │   Free the undo area now                                                                              enter  │ │                                              ╰─────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │   Remove everything                                                                                   enter  │ │                                                            ╰─     ▄ ██▄██▄██ █    │
+ │                                                                                                              │ │                                                                   ▀ ▀▀▀▀▀▀▀▀ ▀    │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.1.0

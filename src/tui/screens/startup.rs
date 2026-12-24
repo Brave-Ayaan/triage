@@ -127,7 +127,7 @@ fn items(ui: &mut Ui, r: Rect, wide: bool) {
         ui.hit(line, Hit::Row(i));
         if i == sel {
             ui.tint(line, t.surface);
-            ui.text(inner.x, y, "▌", fg(t.pink));
+            ui.text(inner.x, y, "▌", fg(t.accent));
         }
         let pill = if x.on { bold(t.ink).bg(t.green) } else { fg(t.dim).bg(t.surface) };
         ui.text(inner.x + 1, y, if x.on { " ON " } else { " OFF" }, pill);

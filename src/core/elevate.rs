@@ -14,6 +14,7 @@
 use super::collect::{self, AdminReadings};
 use super::config::Config;
 use super::delete::{self, Guard, UndoArea};
+use super::diskmap::{self, Sizes, Start};
 use super::fix;
 use super::paths::{admin_root, env_dir};
 use super::scan::Control;
@@ -52,13 +53,15 @@ pub enum Action {
     Measure {
         rules: Vec<String>,
     },
+    /// How much is in these folders. Reads names and sizes only.
+    Sizes(Vec<Start>),
     /// Part of "remove everything": deletes the elevated folder.
     RemoveAll,
 }
 
 impl Action {
     fn changes(&self) -> bool {
-        !matches!(self, Action::Read | Action::Measure { .. })
+        !matches!(self, Action::Read | Action::Measure { .. } | Action::Sizes(_))
     }
 }
 
@@ -95,6 +98,7 @@ pub enum Reply {
     Done(Done),
     Readings(Box<AdminReadings>),
     Found(HashMap<String, Vec<Item>>),
+    Sizes(Vec<Sizes>),
     /// An expired undo batch was emptied.
     Purged(String),
     End,
@@ -105,6 +109,7 @@ pub struct Results {
     pub done: Vec<Done>,
     pub readings: Option<AdminReadings>,
     pub found: HashMap<String, Vec<Item>>,
+    pub sizes: Vec<Sizes>,
     pub purged: Vec<String>,
     /// Why the steps without a result have none.
     pub lost: Option<String>,
@@ -116,6 +121,7 @@ impl Results {
             Reply::Done(d) => self.done.push(d),
             Reply::Readings(a) => self.readings = Some(*a),
             Reply::Found(f) => self.found = f,
+            Reply::Sizes(s) => self.sizes = s,
             Reply::Purged(b) => self.purged.push(b),
             Reply::Now(_) | Reply::Bytes(_) | Reply::End => {}
         }
@@ -239,6 +245,12 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
             go(Some(Reply::Found(ids.iter().filter_map(find).collect())));
             ok("read")
         }
+        Action::Sizes(list) if !list.iter().all(|s| diskmap::local(&s.path)) => done(Err("only folders on this PC can be measured".into())),
+        Action::Sizes(list) => {
+            let all = diskmap::sizes(list.clone(), &mut || go(None));
+            go(Some(Reply::Sizes(all)));
+            ok("read")
+        }
         Action::RemoveAll => done(delete::remove_own(&[admin_root()], &admin_root())),
     }
 }
@@ -298,7 +310,7 @@ pub fn helper(token: &str, parent: u32) -> Result<(), String> {
         return Err("not a valid request".into());
     }
     let (mut wire, pid) = Wire::connect(token)?;
-    security::enable_debug();
+    security::enable_reading();
     let me = std::env::current_exe().ok().and_then(|p| delete::real_path(&p).ok());
     let other = win::procs::path(pid).and_then(|p| delete::real_path(Path::new(&p)).ok());
     if pid != parent || other.is_none() || other != me {

@@ -1,5 +1,5 @@
-  2 TO FIX  ▶ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. The fa
-  1 DASH   ▌2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+  2 TO FIX  ▸ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. The f…
+  1 DASH  ▌2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
  DOCTOR › MEMORY                                    7 findings · 1 worth fixing
 ┌─ FINDINGS ──────────────────┐ ┌─ RAM BELOW ITS RATED SPEED ────── guided fix ┐
 │▌ ! RAM below its rated spe… │ │  Your memory is rated for 5600 MT/s but      │
@@ -16,7 +16,7 @@
 │                             │ │  rated speed (SPD)   5600 MT/s               │
 │  ✓ No memory pressure       │ │  modules             2 x 16 GB DDR5, DIMM…   │
 │                             │ │                                              │
-│                             │ │  speed  ███████████████████░░░ 86% of rated  │
+│                             │ │  speed  ██████████████████▉    86% of rated  │
 │                             │ │                                              │
 │                             │ │  HOW TO FIX  (only you can do this)          │
 │                             │ │  source  learn.microsoft.com ·… ↓ page down  │

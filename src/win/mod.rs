@@ -2,6 +2,7 @@
 //! `core::delete` (file handles). Each wrapper returns plain data and never keeps raw pointers.
 
 pub mod battery;
+pub mod dirs;
 pub mod disks;
 pub mod display;
 pub mod events;

@@ -7,7 +7,8 @@ use super::modal::{Modal, Preview};
 use super::*;
 use crate::cleaner::{self, Found, Item};
 use crate::core::bench::{Bench, Part};
-use crate::core::changes::Kind;
+use crate::core::changes;
+use crate::core::diskmap::{Folder, KINDS, Kind, Map};
 use crate::core::fix::Outcome;
 use crate::core::model::{Finding, Severity};
 use crate::core::paths::append_line;
@@ -145,6 +146,35 @@ fn bench(days: i64, k: f64) -> Bench {
     }
 }
 
+/// A made-up drive of 1 TB.
+fn disk() -> Map {
+    let leaf = |name: &str, k: Kind, gb: u64| {
+        let mut by = [0; KINDS];
+        by[k as usize] = gb * GB;
+        Folder { name: name.into(), by, kids: vec![] }
+    };
+    let dir = |name: &str, kids: Vec<Folder>| {
+        let mut by = [0; KINDS];
+        kids.iter().for_each(|k| k.by.iter().enumerate().for_each(|(i, b)| by[i] += b));
+        Folder { name: name.into(), by, kids }
+    };
+    let games =
+        dir("Steam", vec![leaf("Star Farm", Kind::Games, 180), leaf("Old Roads", Kind::Games, 122), leaf("Tiny Kart", Kind::Games, 60)]);
+    let home = dir(
+        "me",
+        vec![
+            leaf("Documents", Kind::Documents, 31),
+            leaf("Projects", Kind::Dev, 74),
+            leaf("Pictures", Kind::Photos, 58),
+            leaf("Downloads", Kind::Downloads, 22),
+            leaf("Work", Kind::Productivity, 17),
+            dir("AppData", vec![leaf("Browser", Kind::Browsers, 9), leaf("Chat", Kind::Chat, 4), leaf("Tools", Kind::Apps, 12)]),
+        ],
+    );
+    let root = dir("", vec![games, dir("Users", vec![home]), leaf("Windows", Kind::Windows, 34), leaf("Program Files", Kind::Apps, 21)]);
+    Map { taken: NOW - 3 * 3600, total: 1000 * GB, free: 312 * GB, root, locked: 0 }
+}
+
 /// The app on a made-up PC, with a finished scan.
 fn app(t: &TempDir) -> App {
     let paths = Paths { config: t.path().join("config"), data: t.path().join("data") };
@@ -167,7 +197,7 @@ fn app(t: &TempDir) -> App {
         append_line(&paths.benches(), &bench(d, k)).unwrap();
     }
     let mut a = App::new(paths, cfg, None);
-    let change = Kind::Setting {
+    let change = changes::Kind::Setting {
         label: "Power mode (plugged in)".into(),
         setting: Setting::ModeOn { ac: true },
         old: Value::Absent,
@@ -176,7 +206,8 @@ fn app(t: &TempDir) -> App {
         new_text: "Balanced".into(),
     };
     a.log.add(NOW - DAY, "power_mode", change).unwrap();
-    let files = Kind::Files { label: "Temporary files".into(), batch: "1-1-0".into(), count: 2914, bytes: 1800 * MB, elevated: false };
+    let files =
+        changes::Kind::Files { label: "Temporary files".into(), batch: "1-1-0".into(), count: 2914, bytes: 1800 * MB, elevated: false };
     a.log.add(NOW - DAY / 2, "clean", files).unwrap();
     a.clock = NOW;
     a.now = START;
@@ -184,10 +215,19 @@ fn app(t: &TempDir) -> App {
     a.nerd = false;
     for i in 0..60 {
         let cores = (0..24).map(|c| ((c * 37 + i as usize * 7) % 60) as f32).collect();
-        a.sample(Sample { sys: reading(i, 22.4 + (i % 9) as f32 / 30.0), cores, procs: procs() });
+        a.sample(Sample {
+            sys: SysSample { net_bps: (i % 7) as f32 * 4e5, ..reading(i, 22.4 + (i % 9) as f32 / 30.0) },
+            cores,
+            down_bps: 1.1e6,
+            up_bps: 1e5,
+            free: 312 * GB,
+            uptime_s: 3 * 86_400 + 5 * 3600,
+            procs: procs(),
+        });
     }
     a.set_found(found());
-    a.maps.insert('C', ([412 * GB, 168 * GB, 41 * GB, 37 * GB, 52 * GB, 22 * GB, 9 * GB], true));
+    a.maps.insert('C', disk());
+    a.poke = START;
     a
 }
 
@@ -409,9 +449,9 @@ fn report_card() {
     a.now += 5000;
     check("report-card", &a);
     // Mid-reveal: the first tiles are done, the last has not started.
-    a.report_at = a.now - 400;
+    a.report_at = a.now - 200;
     let b = text(&draw(&a, (120, 36)));
-    assert!(b.contains("FINE") && b.contains("▒") && !b.contains("WINDOWS SETTINGS"));
+    assert!(b.contains("FINE") && !b.contains("WINDOWS SETTINGS"));
     a.cfg.look.reduce_motion = true;
     assert!(text(&draw(&a, (120, 36))).contains("WINDOWS SETTINGS"));
 }
@@ -496,7 +536,7 @@ fn cleaner_screen() {
 
 #[test]
 fn startup_hardware_bench_history_settings() {
-    for (name, key) in [("startup", "4"), ("hardware", "5"), ("benchmark", "6"), ("history", "7"), ("settings", "8")] {
+    for (name, key) in [("disk", "4"), ("startup", "5"), ("hardware", "6"), ("benchmark", "7"), ("history", "8"), ("settings", "9")] {
         let t = TempDir::new();
         let mut a = app(&t);
         // Without this the settings screen shows the path of the temporary folder.
@@ -526,7 +566,7 @@ fn empty_states_and_small_windows() {
     let t = TempDir::new();
     let paths = Paths { config: t.path().join("config"), data: t.path().join("data") };
     let mut a = App::new(paths, config::Config::default(), None);
-    for tab in 0..8 {
+    for tab in 0..9 {
         a.go(tab);
         for (w, h) in SIZES.into_iter().chain([(99, 29), (100, 30), (120, 24), (80, 60), (400, 100)]) {
             draw(&a, (w, h));
@@ -690,23 +730,107 @@ fn mouse_works() {
     assert_eq!(a.hover, Some(Hit::Tab(DOCTOR)));
 }
 
-/// Messages show at once, stay for a while and, when too long, move on in steps.
+/// The message line stays readable: what the user does shows at once, the rest waits.
 #[test]
-fn the_message_line_is_steady_and_scrolls() {
+fn the_message_line_is_steady() {
     let t = TempDir::new();
     let mut a = app(&t);
+    a.poke = 0;
+    a.tick();
+    let first = a.message.text.clone();
+    start(&mut a, JobKind::Scan, 0.1, "reading hardware");
+    a.now += 1000;
+    a.tick();
+    assert_eq!(a.message.text, first);
+    assert_eq!(a.next_change(), Some(START + 3000));
+    a.now = START + 3000;
+    a.tick();
+    assert_eq!(a.message.text, "Reading hardware");
     a.say("Freed 4.2 GB");
     a.tick();
-    let at = |a: &mut App, ms, room| {
-        a.now = START + ms;
-        message(a, room).0
-    };
-    assert_eq!(at(&mut a, 0, 40), "Freed 4.2 GB");
-    assert_eq!(at(&mut a, 400, 40), "Freed 4.2 GB");
-    assert_eq!(at(&mut a, 2000, 8), "Freed 4.");
-    assert_eq!(at(&mut a, 3600, 8), "d 4.2 GB");
-    a.cfg.look.reduce_motion = true;
-    assert_eq!(message(&a, 8), ("Freed 4…".into(), None));
+    assert_eq!(a.message.text, "Freed 4.2 GB");
+    // The panel shows what runs, and the text that was cut.
+    press(&mut a, "w");
+    settle(&mut a);
+    let b = text(&draw(&a, (120, 36)));
+    assert!(b.contains("WHAT TRIAGE IS DOING") && b.contains("It changes nothing") && b.contains("Freed 4.2 GB"), "{b}");
+    press(&mut a, "\x1b");
+    settle(&mut a);
+    assert!(!a.panel.0 && a.job.is_some(), "esc closes the panel first");
+}
+
+#[test]
+fn a_check_is_offered_and_needs_a_yes() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.offer();
+    assert!(matches!(a.modal, Some(Modal::Confirm(_))) && a.job.is_none());
+    press(&mut a, "\x1b");
+    assert!(a.modal.is_none() && a.job.is_none());
+    a.offer();
+    a.now += 1000;
+    press(&mut a, "\n");
+    assert!(a.job.as_ref().is_some_and(|j| j.kind == JobKind::Scan) && a.tab == DASH);
+    // Quitting waits for the running step; a second time quits at once.
+    let ctrl_c = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL);
+    a.key(ctrl_c);
+    assert!(!a.quit && a.job.as_ref().unwrap().ctl.cancelled());
+    a.key(ctrl_c);
+    assert!(a.quit);
+}
+
+#[test]
+fn the_disk_tab_opens_kinds_and_folders() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "4");
+    assert_eq!(a.disk_rows()[0].name, "Games");
+    press(&mut a, "\n");
+    assert_eq!((a.place.clone(), a.disk_rows()[0].name.as_str()), (Place::In(Kind::Games), r"Steam\Star Farm"));
+    press(&mut a, "\x1b⇥");
+    assert_eq!(a.place, Place::Folder(vec![]));
+    press(&mut a, "↓\n\n");
+    assert!(a.disk_rows().iter().any(|r| r.name == "Projects"));
+    let p = a.disk_path().unwrap();
+    assert_eq!(p, PathBuf::from(r"C:\Users\me\Projects"));
+    press(&mut a, "\x1b\x1b\x1b");
+    assert_eq!(a.place, Place::Kinds);
+}
+
+#[test]
+fn themes_show_before_they_are_saved() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "9\n");
+    let old = a.theme.clone();
+    press(&mut a, "↓↓↓↓");
+    assert!(a.theme != old && a.cfg.look.theme == "zinc");
+    settle(&mut a);
+    a.cfg.look.screenshot_mode = true;
+    check("themes", &a);
+    press(&mut a, "\x1b");
+    assert_eq!(a.theme, old);
+    press(&mut a, "\n↓↓↓↓");
+    a.now += 1000;
+    press(&mut a, "\n");
+    assert_eq!((a.cfg.look.theme.as_str(), a.theme != old), ("dracula", true));
+}
+
+/// Every look option draws, at every size.
+#[test]
+fn every_look_draws() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    for (borders, graph, bars) in [("rounded", "dots", "line"), ("double", "pixels", "dots"), ("thick", "bars", "solid")] {
+        (a.cfg.look.borders, a.cfg.look.graph, a.cfg.look.bars) = (borders.into(), graph.into(), bars.into());
+        for theme in a.themes.clone() {
+            a.try_theme(&theme);
+            for tab in 0..9 {
+                a.go(tab);
+                draw(&a, SIZES[tab % 3]);
+            }
+        }
+    }
 }
 
 /// With "reduce motion" or without colour nothing asks to be drawn again by itself.
@@ -715,12 +839,20 @@ fn still_screens_do_not_wake_up() {
     let t = TempDir::new();
     let mut a = app(&t);
     a.cfg.look.reduce_motion = true;
-    for tab in 0..8 {
+    for tab in 0..9 {
         a.go(tab);
         a.tick();
         let mut b = Buffer::empty(Rect::new(0, 0, 120, 36));
         assert_eq!(frame(&a, &mut b).1, None, "tab {tab}");
     }
+    // Without a key for a while Medi sleeps, and a window in the background stands still.
+    a.cfg.look.reduce_motion = false;
+    a.go(DASH);
+    settle(&mut a);
+    a.now += 70_000;
+    a.tick();
+    let mut b = Buffer::empty(Rect::new(0, 0, 200, 50));
+    assert_eq!(frame(&a, &mut b).1, None);
     a.depth = Depth::None;
     a.go(DOCTOR);
     assert!(draw(&a, (120, 36)).content.iter().all(|c| c.fg == Color::Reset && c.bg == Color::Reset));

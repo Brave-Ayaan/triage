@@ -4,11 +4,11 @@ use super::split;
 use crate::core::config::Config;
 use crate::core::fmt::size;
 use crate::core::ops;
-use crate::tui::app::{App, SETTINGS};
+use crate::tui::app::{App, SETTINGS, START_TABS};
 use crate::tui::keys::Action;
 use crate::tui::modal::{Confirm, Modal, Then, free_undo};
 use crate::tui::pixel::{self, Mood};
-use crate::tui::theme::Theme;
+use crate::tui::theme::{ACCENTS, SHELLS, Theme};
 use crate::tui::ui::{Hit, Ui, bold, fg, window, wrap};
 use ratatui::layout::Rect;
 
@@ -43,10 +43,21 @@ macro_rules! switch {
         Opt { group: $group, name: $name, key: (stringify!($s), stringify!($k)), help: $help, kind: Kind::Switch(|c| c.$s.$k) }
     };
 }
-macro_rules! steps {
-    ($name:expr, $s:ident . $k:ident, $unit:expr, $steps:expr, $help:expr) => {
+macro_rules! pick {
+    ($group:expr, $name:expr, $s:ident . $k:ident, $list:expr, $help:expr) => {
         Opt {
-            group: "SCAN & CLEANER",
+            group: $group,
+            name: $name,
+            key: (stringify!($s), stringify!($k)),
+            help: $help,
+            kind: Kind::Choice(|c| c.$s.$k.clone(), |a, d| next(&$list, &a.cfg.$s.$k, d)),
+        }
+    };
+}
+macro_rules! steps {
+    ($group:expr, $name:expr, $s:ident . $k:ident, $unit:expr, $steps:expr, $help:expr) => {
+        Opt {
+            group: $group,
             name: $name,
             key: (stringify!($s), stringify!($k)),
             help: $help,
@@ -57,40 +68,91 @@ macro_rules! steps {
 
 pub fn options() -> &'static [Opt] {
     const LOOK: &str = "LOOK";
+    const MOTION: &str = "MOTION & INPUT";
+    const DASH: &str = "DASHBOARD";
+    const START: &str = "WHEN TRIAGE OPENS";
+    const FILES: &str = "SCAN & CLEANER";
     const LIST: &[Opt] = &[
         Opt {
             group: LOOK,
             name: "Theme",
             key: ("look", "theme"),
-            help: "Colours. Your own theme files in the themes folder show up here too",
+            help: "Enter shows all of them. Your own theme files in the themes folder show up too",
             kind: Kind::Choice(
                 |c| c.look.theme.clone(),
                 |a, d| next(&a.themes.iter().map(String::as_str).collect::<Vec<_>>(), &a.cfg.look.theme, d),
             ),
         },
-        Opt {
-            group: LOOK,
-            name: "Icons",
-            key: ("look", "icons"),
-            help: "Nerd needs a Nerd Font in your terminal. If you see boxes, choose plain",
-            kind: Kind::Choice(|c| c.look.icons.clone(), |a, d| next(&["auto", "nerd", "plain"], &a.cfg.look.icons, d)),
-        },
-        Opt {
-            group: LOOK,
-            name: "Clock",
-            key: ("look", "clock"),
-            help: "Auto follows your Windows region",
-            kind: Kind::Choice(|c| c.look.clock.clone(), |a, d| next(&["auto", "12", "24"], &a.cfg.look.clock, d)),
-        },
+        pick!(
+            LOOK,
+            "Accent colour",
+            look.accent,
+            ACCENTS,
+            "The colour of the selection and buttons. The settings file also takes your own, like \"#FF8800\""
+        ),
+        pick!(LOOK, "Borders", look.borders, ["thin", "rounded", "double", "thick"], "The lines around panels"),
+        pick!(
+            LOOK,
+            "Graphs",
+            look.graph,
+            ["bars", "dots", "pixels"],
+            "Bars are smooth, dots draw a fine line, pixels look like the old days"
+        ),
+        pick!(LOOK, "Meters", look.bars, ["solid", "line", "dots"], "The bars that show a share or progress"),
+        pick!(
+            LOOK,
+            "Icons",
+            look.icons,
+            ["auto", "nerd", "plain"],
+            "Nerd needs a Nerd Font in your terminal. If you see boxes, choose plain"
+        ),
+        pick!(LOOK, "Clock", look.clock, ["auto", "12", "24"], "Auto follows your Windows region"),
+        pick!(LOOK, "Temperatures", look.temperature, ["c", "f"], "Celsius or Fahrenheit on the Dashboard"),
         switch!(LOOK, "Transparent background", look.transparent, "Uses your terminal's own background"),
-        switch!(LOOK, "Rounded corners", look.rounded, "Rounds the corners of panels"),
-        switch!(LOOK, "Medi the robot medic", look.mascot, "Shows the mascot on wide terminals"),
-        switch!(LOOK, "Reduce motion", look.reduce_motion, "Every change is instant and nothing moves by itself"),
-        switch!(LOOK, "Splash screen", look.splash, "Shows the start screen every time, not only the first"),
         switch!(LOOK, "CRT mode", look.crt, "Faint scanlines, like an old monitor"),
         switch!(LOOK, "Screenshot mode", look.screenshot_mode, "Hides the computer name in the top line"),
-        switch!(LOOK, "Mouse", look.mouse, "Click, scroll and hover. Takes effect at the next start"),
+        switch!(LOOK, "Medi the robot medic", look.mascot, "Shows the mascot on wide terminals"),
+        pick!(LOOK, "Medi's shell", look.robot, SHELLS, "What the robot is made of"),
         steps!(
+            MOTION,
+            "Smoothness",
+            look.fps,
+            "pictures a second",
+            [15, 30, 60, 120],
+            "While something moves. Less saves battery. Nothing is drawn while nothing moves"
+        ),
+        switch!(MOTION, "Reduce motion", look.reduce_motion, "Every change is instant and nothing moves by itself"),
+        switch!(MOTION, "Splash screen", look.splash, "Shows the start screen every time, not only the first"),
+        switch!(MOTION, "Mouse", look.mouse, "Click, scroll and hover. Takes effect at the next start"),
+        steps!(
+            DASH,
+            "Time between readings",
+            dash.refresh_ms,
+            "ms",
+            [500, 1000, 2000, 5000],
+            "Shorter is livelier and uses a little more processor time"
+        ),
+        switch!(DASH, "Processor cores", dash.cores, "One column for every core"),
+        switch!(DASH, "Shortcuts", dash.shortcuts, "The panel with the main keys"),
+        switch!(DASH, "Top findings", dash.findings, "What the last scan found"),
+        switch!(DASH, "Activity", dash.activity, "What Triage did lately. Needs a tall window"),
+        pick!(START, "First tab", start.tab, START_TABS, "What you see when Triage opens"),
+        switch!(
+            START,
+            "Ask for administrator rights",
+            start.admin,
+            "Windows asks once when Triage opens, instead of in the middle of something"
+        ),
+        steps!(
+            START,
+            "Offer a check after",
+            start.check_days,
+            "days (0 never)",
+            [0, 1, 3, 7, 14, 30],
+            "Triage asks first and runs nothing without a yes"
+        ),
+        steps!(
+            FILES,
             "Watch time",
             scan.watch_seconds,
             "seconds",
@@ -98,6 +160,7 @@ pub fn options() -> &'static [Opt] {
             "How long a full scan watches the PC. Longer finds more"
         ),
         steps!(
+            FILES,
             "Keep cleaned files",
             cleaner.undo_days,
             "days",
@@ -105,6 +168,7 @@ pub fn options() -> &'static [Opt] {
             "How long you can undo a clean. The space is free after that"
         ),
         steps!(
+            FILES,
             "Developer junk older than",
             cleaner.older_than_days,
             "days",
@@ -112,7 +176,7 @@ pub fn options() -> &'static [Opt] {
             "Only offers build folders you have not touched for this long"
         ),
         Opt {
-            group: "SCAN & CLEANER",
+            group: FILES,
             name: "Monthly reminder",
             key: ("reminder", "monthly"),
             help: "Windows Task Scheduler asks once a month if you want a scan. Nothing runs in between",
@@ -147,6 +211,15 @@ pub fn options() -> &'static [Opt] {
         },
     ];
     LIST
+}
+
+/// Enter: the list of themes, or one step.
+pub fn press(app: &mut App) {
+    if options().get(app.sel[SETTINGS]).is_some_and(|o| o.key == ("look", "theme")) {
+        let at = app.themes.iter().position(|t| *t == app.cfg.look.theme).unwrap_or(0);
+        return app.open(Modal::Themes(at));
+    }
+    change(app, 1);
 }
 
 /// Changes the selected option by one step.
@@ -199,7 +272,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         let on = *i == sel;
         if on {
             ui.tint(line, t.surface);
-            ui.text(inner.x, y, "▌", fg(t.pink));
+            ui.text(inner.x, y, "▌", fg(t.accent));
         }
         ui.text_in(inner.x + 3, y, inner.width - 20, o.name, if on { bold(t.bright) } else { fg(t.text) });
         let end = inner.right() - 2;
@@ -211,9 +284,9 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
             }
             Kind::Choice(get, _) => {
                 let s = get(&app.cfg);
-                ui.right(end, y, if on { format!("‹ {s} ›") } else { s }, fg(if on { t.pink } else { t.soft }));
+                ui.right(end, y, if on { format!("‹ {s} ›") } else { s }, fg(if on { t.accent } else { t.soft }));
             }
-            Kind::Button(_) => ui.right(end, y, "enter", fg(if on { t.pink } else { t.faint })),
+            Kind::Button(_) => ui.right(end, y, "enter", fg(if on { t.accent } else { t.faint })),
         }
     }
     let inner = ui.panel(right, "WHAT IT DOES", "");
@@ -261,7 +334,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
 /// The colours of the theme as pixels.
 fn palette(ui: &mut Ui, x: u16, y: u16, w: u16, t: &Theme) {
     ui.text(x, y, "THEME", bold(t.dim));
-    let c = [t.border, t.faint, t.dim, t.soft, t.text, t.pink, t.amber, t.green, t.violet, t.blue];
+    let c = [t.border, t.faint, t.dim, t.soft, t.text, t.accent, t.pink, t.amber, t.green, t.violet, t.blue];
     let each = (w / c.len() as u16).clamp(1, 4);
     for (i, c) in c.into_iter().enumerate() {
         for (dx, dy) in (0..each * 4).map(|k| (k % each, k / each)) {

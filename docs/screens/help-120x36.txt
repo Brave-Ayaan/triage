@@ -1,36 +1,36 @@
-  2 TO FIX  ▶ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
- ▌1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
-░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ┌─ KEYS ───────────────────────────────────────────────────────────────┐░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░
- ┌─░CPU░────────────────│                                                                      │▓K ───────────────────┐░
-░│░▄▄▄░▄░▄░ ░ ░ ░ ░ ░4.8│  MOVING                                                              │▓ ░ ░ ░ ░ ░ R 12░MB/s │
- │ ▄▄█ █▄█ ░ ░ ░ ░ ░ ░ ░│    1-8               Switch tabs                                     │▓░ ░ ░ ░ ░ W 4.0 MB/s░│░
-░│░█▄▄░ ░█░%░ ░ ░ 24░thr│    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓%░ ░ ░C: 312 GB░free │
- │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    tab               Switch between panes                            │▓░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    enter             Open                                            │▓ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄│    esc               Back, or cancel                                 │▓▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ░│░
-░│░ ░ ░ ░██ ░ ░ ░ ░ ██░ │    space             Tick, switch or pause                           │▓ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ███▄▄▄███▄▄███▄▄▄███▄│  EVERYWHERE                                                          │▓▄▄▄▄▄▄▄▄▄██▄▄▄▄▄▄▄▄▄░│░
-░│░ ░ ░ ░Example░Core 9 │    b                 Run the benchmark                               │▓ ░ NVMe░·░health 98% │
- └──────────────────────│    u                 Undo the last change                            │▓─────────────────────┘░
-░┌─ APPS░&░PROCESSES░───│    U                 Changes and undo                                │▓─────────────────────┐
- │ ░ APP ░ ░ ░ ░ ░ ░ ░ ░│    /                 Filter the list                                 │▓░ ░ ░ ░ ░ ░ ░ ░2░min░│░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    ?                 All keys                                        │▓ ░ ░ ░ ░ ░ ░ ░ ░ 5 s │
- │▶▸ ░ Browser ░ ░ ░ ░ ░│    q                 Quit                                            │▓n ░ ░ ░ ░ ░ ░33.6 GB░│░
-░│░▸░ ░Memory compressio│  DASHBOARD                                                           │▓ ░ ░ ░ ░ ░ ░ ░ 1 min │
- │ ▸ ░ Code░Editor ░ ░ ░│    k                 End the selected app                            │▓change░ ░ ░ ░ ░ ░ ░ ░│░
-░│░▸░ ░Chat ░ ░ ░ ░ ░ ░ │    i                 What is this?                                   │▓ort░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▸ ░ Microsoft Defende│    <                 Sort by the column to the left                  │▓─────────────────────┘░
-░│░▸░ ░Terminal ░ ░ ░ ░ │    >                 Sort by the column to the right                 │▓──────────── 2:09░PM ┐
- │ ▸ ░ Desktop Window░Ma│  DOCTOR                                                              │▓░at 60░Hz of░its░16…░│░
-░│░▸░ ░Windows░Explorer │    s                 Full scan                                       │▓s░rated░speed░ ░ ░ ░ │
- │ ▸ ░ Cloud Drive ░ ░ ░│    S                 Quick scan, without the 60-second watch         │▓ok░fine ░ ░ ░ ░ ░ ░ ░│░
-░│░▸░ ░Music░ ░ ░ ░ ░ ░ │    f                 Fix the selected finding, or all safe ones      │▓tor░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▸ ░ Search░Indexer░ ░│    t                 Run the [online] network checks                 │▓─────────────────────┘░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    A                 Rerun checks that need administrator rights     │▓ ░ ░ ░ ░ ░ ░▄░ ░ ░ ░ ░
- │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    o                 Open the link of a finding                      │▓░ ░ ░ ░▄▄▄▄▄▄▄▄▄▄▄▄ ░ ░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │    d                 Show or hide technical details                  │▓──╮░ ░ ████████████░ ░
- │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│    e                 Export the report                               │▓s │ ░ ░████▄▄▄▄████ ░ ░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │                                                              ↓ more  │▓┬─╯░ ░ ░▀█▄▄▄▄▄▄█▀ ░ ░
- │ enter expand░ ░k░end░└──────────────────────────────────────────────────────────────────────┘▓╰─░ ░ ░█▀██▄██▄██▀█ ░ ░
-░└───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ░ ░ ░ ░ ▄▄▀▀▀▀▄▄░ ░ ░
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
+                        ┌─ KEYS ───────────────────────────────────────────────────────────────┐
+ ┌─ CPU ───────────────┐│                                                                      │▓┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz ││  MOVING                                                              │▓│ ▄▄      ▄▄▄        │
+ │ ▄▄█ █▄█        61°C ││    1-9               Switch tabs                                     │▓│  █      ▄▄█        │
+ │ █▄▄   █ %    24 thr ││    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓│ ▄█▄  ▄  █▄▄ MB/s   │
+ │                     ││    tab               Switch between panes                            │▓│      ▃█     ▃█     │
+ │  ▁          ▁       ││    enter             Open                                            │▓│     ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂  ││    esc               Back, or cancel                                 │▓│   ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ ││    space             Tick, switch or pause                           │▓│ ▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X ││  EVERYWHERE                                                          │▓│  ↓ 1.1  ↑ 0.1 MB/s │
+ └─────────────────────┘│    w                 What Triage is doing, opened or closed          │▓└────────────────────┘
+ ┌─ PROCESSOR CORES ────│    b                 Run the benchmark                               │▓─────────────────────┐
+ │ performance 32%   eff│    u                 Undo the last change                            │▓               2 min │
+ │                      │    U                 Changes and undo                                │▓                 5 s │
+ │ ▅▅       ▃▃    ▆▆    │    /                 Filter the list                                 │▓n            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    ?                 All keys                                        │▓               1 min │
+ │ 0  1  2  3  4  5  6  │    q                 Quit                                            │▓change               │
+ └──────────────────────│  DASHBOARD                                                           │▓ort                  │
+ ┌─ APPS & PROCESSES ───│    k                 End the selected app                            │▓─────────────────────┘
+ │   APP                │    i                 What is this?                                   │▓──────────── 2:09 PM ┐
+ │                      │    <                 Sort by the column to the left                  │▓ at 60 Hz of its 16… │
+ │▶▸   Browser          │    >                 Sort by the column to the right                 │▓s rated speed        │
+ │ ▸   Memory compressio│  DOCTOR                                                              │▓ok fine              │
+ │ ▸   Code Editor      │    s                 Full scan                                       │▓tor                  │
+ │ ▸   Chat             │    S                 Quick scan, without the 60-second watch         │▓─────────────────────┘
+ │ ▸   Microsoft Defende│    f                 Fix the selected finding, or all safe ones      │▓
+ │ ▸   Terminal         │    t                 Run the [online] network checks                 │▓            ▄▄
+ │ ▸   Desktop Window Ma│    A                 Rerun checks that need administrator rights     │▓       ▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer │    o                 Open the link of a finding                      │▓──╮    ███▄███▄████
+ │ ▸   Cloud Drive      │    d                 Show or hide technical details                  │▓s │    ████▄▄▄▄████
+ │                      │                                                              ↓ more  │▓┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄
+ │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▄ ██▄██▄██ █
+ └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓       ▀ ▀▀▀▀▀▀▀▀ ▀
   esc  close   j/k  move                                                                                   triage 0.1.0

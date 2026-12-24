@@ -37,7 +37,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     }
     vec![f.impact("time you wait at every start (measured)").guided(
         &[
-            "Press 4 for the Startup tab.",
+            "Press 5 for the Startup tab.",
             "Turn off the items with the longest bars that you do not need.",
             "Restart twice and scan again: the first start after a change is slower.",
         ],

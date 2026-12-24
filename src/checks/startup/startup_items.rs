@@ -50,7 +50,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if changes.is_empty() {
         if on.len() > 12 {
             f.severity = Severity::Info;
-            f = f.impact("worth a look on the Startup tab (press 4)");
+            f = f.impact("worth a look on the Startup tab (press 5)");
         }
         return vec![f];
     }

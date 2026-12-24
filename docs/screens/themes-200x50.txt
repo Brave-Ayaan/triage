@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes folder show up too                                                                                                   2:14 PM
+  1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY   ▌9 SETTINGS
+
+ ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
+ │                                                                                                              │ │                                                                                   │
+ │  LOOK                                                                                                        │ │  Theme                                                                            │
+ │▌  Theme                                                                                            ‹ zinc ›  │ │  Enter shows all of them. Your own theme files in the themes folder show up too   │
+ │   Accent colour                                                                                       theme  │ │                                                                                   │
+ │   Borders                                                           ┌─ THEMES ──────────────────────────── shown as you move ┐                                                                     │
+ │   Graphs                                                            │   zinc                  ■  ■  ■  ■  ■  ■  ■  ■         │▓███████████████████████████████                                     │
+ │   Meters                                                            │   light                 ■  ■  ■  ■  ■  ■  ■  ■         │▓███████████████████████████████                                     │
+ │   Icons                                                             │   terminal              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Clock                                                             │   midnight              ■  ■  ■  ■  ■  ■  ■  ■         │▓8 GB                                                                │
+ │   Temperatures                                                      │ ▌ dracula               ■  ■  ■  ■  ■  ■  ■  ■         │▓of your own                                                         │
+ │   Transparent background                                            │   nord                  ■  ■  ■  ■  ■  ■  ■  ■         │▓f, except [online] checks                                           │
+ │   CRT mode                                                          │   gruvbox               ■  ■  ■  ■  ■  ■  ■  ■         │▓nfig.toml                                                           │
+ │   Screenshot mode                                                   │   gruvbox-light         ■  ■  ■  ■  ■  ■  ■  ■         │▓keys, games, protected                                              │
+ │   Medi the robot medic                                              │   catppuccin            ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Medi's shell                                                      │   latte                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │   tokyo-night           ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │  MOTION & INPUT                                                     │   one-dark              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Smoothness                                                        │   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Reduce motion                                                     │   solarized-light       ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Splash screen                                                     │   monokai               ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Mouse                                                             │   rose-pine             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │   everforest            ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │  DASHBOARD                                                          │   kanagawa              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Time between readings                                             │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Processor cores                                                   │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Shortcuts                                                         │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Top findings                                                      │   sunset                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Activity                                                          │   sakura                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │   coffee                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │  WHEN TRIAGE OPENS                                                  │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   First tab                                                         │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Ask for administrator rights                                      │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Offer a check after                                               │   matrix                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │   amber                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │  SCAN & CLEANER                                                     │   contrast              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Watch time                                                        │                                                        │▓                                                                    │
+ │   Keep cleaned files                                                │     enter  USE IT         esc  keep the old one        │▓                                                                    │
+ │   Developer junk older than                                         │                                                        │▓                                                         ▄▄         │
+ │   Monthly reminder                                                  └────────────────────────────────────────────────────────┘▓                                                    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │                                                                      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                               ╭───────────────╮    ███▄███▄████    │
+ │  YOUR DATA                                                                                                   │ │                                              │ make it yours │    ████▄▄▄▄████    │
+ │   Free the undo area now                                                                              enter  │ │                                              ╰─────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │   Remove everything                                                                                   enter  │ │                                                            ╰─     ▄ ██▄██▄██ █    │
+ │                                                                                                              │ │                                                                   ▀ ▀▀▀▀▀▀▀▀ ▀    │
+ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
+  enter  use it   esc  close   j/k  move                                                                                                                                                   triage 0.1.0

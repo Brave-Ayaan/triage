@@ -1,5 +1,5 @@
-  2 TO FIX  ▶ How this PC did over time. Everything here stays on this PC                         EXAMPLE-PC · 2:14 PM
-  1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH   ▌7 HISTORY    8 SETTINGS
+  2 TO FIX  ▸ How this PC did over time. Everything here stays on this PC                         EXAMPLE-PC · 2:14 PM
+  1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH   ▌8 HISTORY    9 SETTINGS
 
  ┌─ HEALTH ────────────────────────────┐ ┌─ BOOT TIME ─────────────────────────┐ ┌─ FREE SPACE ───────────────────────┐
  │  ▄▄▄ ▄ ▄                      ▲ 15  │ │  ▄▄  ▄▄      ▄▄            ▼ 2.3 s  │ │  ▄▄▄ ▄▄  ▄▄▄             ▲ 102 GB  │

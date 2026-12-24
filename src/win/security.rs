@@ -53,9 +53,9 @@ pub fn display_name() -> String {
     if ok != 0 { super::unwide(&buf) } else { String::new() }
 }
 
-/// Lets an administrator look at other people's processes. Needed when somebody without admin
-/// rights starts Triage and an administrator types their password.
-pub fn enable_debug() {
+/// Lets an administrator look at other people's processes, needed when somebody without admin
+/// rights starts Triage and an administrator types their password, and read every folder.
+pub fn enable_reading() {
     // SAFETY: the token handle is closed by `Owned`; the structure holds exactly one privilege.
     unsafe {
         let mut t = HANDLE::default();
@@ -63,10 +63,12 @@ pub fn enable_debug() {
             return;
         }
         let t = Owned(t);
-        let mut p = TOKEN_PRIVILEGES { PrivilegeCount: 1, ..Default::default() };
-        if LookupPrivilegeValueW(None, SE_DEBUG_NAME, &mut p.Privileges[0].Luid).is_ok() {
-            p.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
-            let _ = AdjustTokenPrivileges(t.0, false, Some(&p), 0, None, None);
+        for name in [SE_DEBUG_NAME, SE_BACKUP_NAME] {
+            let mut p = TOKEN_PRIVILEGES { PrivilegeCount: 1, ..Default::default() };
+            if LookupPrivilegeValueW(None, name, &mut p.Privileges[0].Luid).is_ok() {
+                p.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+                let _ = AdjustTokenPrivileges(t.0, false, Some(&p), 0, None, None);
+            }
         }
     }
 }

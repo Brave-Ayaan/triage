@@ -12,6 +12,8 @@ pub const TEMPLATE: &str = include_str!("config.toml");
 #[serde(default)]
 pub struct Config {
     pub look: Look,
+    pub dash: Dash,
+    pub start: Start,
     pub scan: Scan,
     pub cleaner: Cleaner,
     pub checks: Checks,
@@ -29,10 +31,16 @@ pub struct Config {
 #[serde(default)]
 pub struct Look {
     pub theme: String,
+    pub accent: String,
+    pub robot: String,
+    pub borders: String,
+    pub graph: String,
+    pub bars: String,
+    pub temperature: String,
+    pub fps: u32,
     pub icons: String,
     pub clock: String,
     pub transparent: bool,
-    pub rounded: bool,
     pub mascot: bool,
     pub reduce_motion: bool,
     pub splash: bool,
@@ -45,10 +53,16 @@ impl Default for Look {
     fn default() -> Self {
         Look {
             theme: "zinc".into(),
+            accent: "theme".into(),
+            robot: "steel".into(),
+            borders: "thin".into(),
+            graph: "bars".into(),
+            bars: "solid".into(),
+            temperature: "c".into(),
+            fps: 60,
             icons: "auto".into(),
             clock: "auto".into(),
             transparent: false,
-            rounded: false,
             mascot: true,
             reduce_motion: false,
             splash: false,
@@ -56,6 +70,37 @@ impl Default for Look {
             screenshot_mode: false,
             mouse: true,
         }
+    }
+}
+
+/// What the Dashboard shows besides the tiles and the app list.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Dash {
+    pub cores: bool,
+    pub shortcuts: bool,
+    pub findings: bool,
+    pub activity: bool,
+    pub refresh_ms: u32,
+}
+impl Default for Dash {
+    fn default() -> Self {
+        Dash { cores: true, shortcuts: true, findings: true, activity: true, refresh_ms: 1000 }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Start {
+    pub tab: String,
+    /// Show the Windows prompt once when the app opens.
+    pub admin: bool,
+    /// Offer a quick check when the last one is this many days old. 0 never asks.
+    pub check_days: u32,
+}
+impl Default for Start {
+    fn default() -> Self {
+        Start { tab: "dash".into(), admin: true, check_days: 7 }
     }
 }
 
@@ -151,6 +196,8 @@ pub fn load(paths: &Paths) -> (Config, Option<String>) {
         (h.0)(&mut cfg);
     }
     cfg.scan.watch_seconds = cfg.scan.watch_seconds.clamp(5, 600);
+    cfg.look.fps = cfg.look.fps.clamp(10, 144);
+    cfg.dash.refresh_ms = cfg.dash.refresh_ms.clamp(250, 10_000);
     (cfg, problem)
 }
 
@@ -277,7 +324,7 @@ mod tests {
     #[test]
     fn saving_keeps_comments() {
         let t = set_in(TEMPLATE, "look", "theme", "\"light\"");
-        assert!(t.contains("\ntheme = \"light\"  # zinc, light"));
+        assert!(t.contains("\ntheme = \"light\"  # one of"));
         assert_eq!(t.lines().count(), TEMPLATE.lines().count());
         let t = set_in(&t, "look", "theme", "\"zinc\"");
         assert_eq!(layered(&[&t]).unwrap(), Config::default());

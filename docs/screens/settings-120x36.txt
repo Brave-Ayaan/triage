@@ -1,36 +1,36 @@
-  2 TO FIX  ▶ Colours. Your own theme files in the themes folder show up here too                              2:14 PM
-  1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY   ▌8 SETTINGS
+  2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes folder show up too                   2:14 PM
+  1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY   ▌9 SETTINGS
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
  │  LOOK                                                           │ │  Theme                                         │
- │▌  Theme                                               ‹ zinc ›  │ │  Colours. Your own theme files in the themes   │
- │   Icons                                                   auto  │ │  folder show up here too                       │
+ │▌  Theme                                               ‹ zinc ›  │ │  Enter shows all of them. Your own theme       │
+ │   Accent colour                                          theme  │ │  files in the themes folder show up too        │
+ │   Borders                                                 thin  │ │                                                │
+ │   Graphs                                                  bars  │ │  THEME                                         │
+ │   Meters                                                 solid  │ │  ████████████████████████████████████████████  │
+ │   Icons                                                   auto  │ │  ████████████████████████████████████████████  │
  │   Clock                                                     12  │ │                                                │
- │   Transparent background                                   OFF  │ │  THEME                                         │
- │   Rounded corners                                          OFF  │ │  ████████████████████████████████████████      │
- │   Medi the robot medic                                     ON   │ │  ████████████████████████████████████████      │
- │   Reduce motion                                            OFF  │ │                                                │
- │   Splash screen                                            OFF  │ │  undo area  1.8 GB                             │
- │   CRT mode                                                 OFF  │ │  protected  0 of your own                      │
- │   Screenshot mode                                          ON   │ │  network    off, except [online] checks        │
- │   Mouse                                                    ON   │ │  file       config.toml                        │
- │                                                                 │ │  o  opens it: keys, games, protected           │
- │  SCAN & CLEANER                                                 │ │                                                │
- │   Watch time                                        60 seconds  │ │                                                │
- │   Keep cleaned files                                    7 days  │ │                                                │
- │   Developer junk older than                            30 days  │ │                                                │
- │   Monthly reminder                                         OFF  │ │                                                │
+ │   Temperatures                                               c  │ │  undo area  1.8 GB                             │
+ │   Transparent background                                   OFF  │ │  protected  0 of your own                      │
+ │   CRT mode                                                 OFF  │ │  network    off, except [online] checks        │
+ │   Screenshot mode                                          ON   │ │  file       config.toml                        │
+ │   Medi the robot medic                                     ON   │ │  o  opens it: keys, games, protected           │
+ │   Medi's shell                                           steel  │ │                                                │
  │                                                                 │ │                                                │
- │  YOUR DATA                                                      │ │                                                │
- │   Free the undo area now                                 enter  │ │                                                │
- │   Remove everything                                      enter  │ │                                                │
- │                                                                 │ │                                     ▄          │
- │                                                                 │ │                                ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │                                                                 │ │           ╭───────────────╮    ████████████    │
- │                                                                 │ │           │ make it yours │    ████▄▄▄▄████    │
- │                                                                 │ │           ╰─────────────┬─╯     ▀█▄▄▄▄▄▄█▀     │
- │                                                                 │ │                         ╰─     █▀██▄██▄██▀█    │
- │                                                                 │ │                                  ▄▄▀▀▀▀▄▄      │
+ │  MOTION & INPUT                                                 │ │                                                │
+ │   Smoothness                              60 pictures a second  │ │                                                │
+ │   Reduce motion                                            OFF  │ │                                                │
+ │   Splash screen                                            OFF  │ │                                                │
+ │   Mouse                                                    ON   │ │                                                │
+ │                                                                 │ │                                                │
+ │  DASHBOARD                                                      │ │                                                │
+ │   Time between readings                                1000 ms  │ │                                     ▄▄         │
+ │   Processor cores                                          ON   │ │                                ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │   Shortcuts                                                ON   │ │           ╭───────────────╮    ███▄███▄████    │
+ │   Top findings                                             ON   │ │           │ make it yours │    ████▄▄▄▄████    │
+ │   Activity                                                 ON   │ │           ╰─────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │                                                                 │ │                         ╰─     ▄ ██▄██▄██ █    │
+ │  WHEN TRIAGE OPENS                                              │ │                                ▀ ▀▀▀▀▀▀▀▀ ▀    │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                   triage 0.1.0

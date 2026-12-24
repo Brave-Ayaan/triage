@@ -65,7 +65,8 @@ fn running(ui: &mut Ui, r: Rect) {
     let t = ui.t();
     let Some(j) = &ui.app.job else { return };
     let (x, w) = (r.x + 2, r.width.saturating_sub(4));
-    ui.progress(x, r.y, w, j.part, t.amber);
+    let part = ui.glide(ui.app.part);
+    ui.progress(x, r.y, w, part, t.amber);
     ui.text_in(x, r.y + 1, w, &format!("{:.0}%  ·  {}", j.part * 100.0, j.stage), fg(t.soft));
     if r.height > 6 {
         ui.text_in(x, r.y + 3, w, "Leave the PC alone for a fair result.", fg(t.dim));

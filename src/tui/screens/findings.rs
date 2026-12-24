@@ -62,8 +62,8 @@ fn list(ui: &mut Ui, r: Rect, list: &[&Finding], wide: bool) {
         let on = i == app.finding;
         if on {
             ui.tint(both, t.surface);
-            ui.text(r.x, y, "▌", fg(t.pink));
-            ui.text(r.x, y + 1, "▌", fg(t.pink));
+            ui.text(r.x, y, "▌", fg(t.accent));
+            ui.text(r.x, y + 1, "▌", fg(t.accent));
         }
         let (icon, c) = ui.icon(f.severity);
         ui.text(r.x + 2, y, icon, bold(c));

@@ -3,6 +3,7 @@
 mod bench;
 mod cleaner;
 mod dashboard;
+mod disk;
 mod doctor;
 mod findings;
 mod hardware;
@@ -23,6 +24,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         app::DOCTOR if ui.app.area.is_some() && ui.app.scan.is_some() => findings::draw(ui, r, wide),
         app::DOCTOR => doctor::draw(ui, r, wide),
         app::CLEAN => cleaner::draw(ui, r, wide),
+        app::DISK => disk::draw(ui, r, wide),
         app::STARTUP => startup::draw(ui, r, wide),
         app::HARDWARE => hardware::draw(ui, r, wide),
         app::BENCH => bench::draw(ui, r, wide),
@@ -44,6 +46,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             Modal::Export { .. } => "save",
             Modal::Confirm(c) => c.yes,
             Modal::Changes(_) => "undo",
+            Modal::Themes(_) => "use it",
             _ => "close",
         };
         let mut v = vec![fixed("enter", ok, Some(Hit::Enter)), fixed("esc", "close", Some(Hit::Esc)), fixed("j/k", "move", None)];
@@ -101,6 +104,16 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             cap(a, Action::Changes, "undo"),
             help,
         ],
+        app::DISK => vec![
+            fixed("enter", "open", Some(Hit::Enter)),
+            fixed("esc", "back", Some(Hit::Esc)),
+            fixed("tab", if a.place == app::Place::Kinds { "folders" } else { "kinds" }, None),
+            cap(a, Action::AllSafe, "read again"),
+            cap(a, Action::OpenSource, "show in Explorer"),
+            cap(a, Action::SortRight, "next drive"),
+            cap(a, Action::Filter, "filter"),
+            help,
+        ],
         app::STARTUP => vec![
             fixed("j/k", "move", None),
             fixed("space", "on/off", Some(Hit::Space)),
@@ -124,7 +137,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
         }
     };
     if a.tab == app::DASH && wide {
-        v.insert(0, fixed("1-8", "tabs", None));
+        v.insert(0, fixed("1-9", "tabs", None));
     }
     v
 }

@@ -125,6 +125,13 @@ pub fn enabled(cfg: &Config) -> Vec<&'static dyn Check> {
 pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit: &mut dyn FnMut(Event)) -> Option<Scan> {
     emit(Event::Stage("reading hardware and settings".into(), 0.0));
     let mut snap = collect::snapshot();
+    // Only when the user already allowed it. A scan never shows the Windows prompt.
+    if super::elevate::active()
+        && let Ok(r) = super::elevate::run(cfg, vec![super::elevate::Action::Read], ctl, &mut |_| ())
+        && let Some(a) = r.readings
+    {
+        a.merge(&mut snap);
+    }
     ctl.go().then_some(())?;
     // Quick scans jump from here to the checks.
     let (cleaned, watched) = if quick { (0.6, 0.6) } else { (0.3, 0.95) };

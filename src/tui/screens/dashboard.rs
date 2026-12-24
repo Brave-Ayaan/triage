@@ -1,30 +1,61 @@
 //! Live tiles, the grouped app list, shortcuts and the top findings.
 
 use super::{columns, facts, rows, split};
-use crate::core::fmt::{dec, size, whole};
+use crate::core::fmt::{dec, size, span, whole};
 use crate::core::model::Severity;
 use crate::core::prelude::short_name;
 use crate::core::snapshot::{GB, SysSample};
-use crate::tui::app::{App, DashRow};
+use crate::tui::app::{App, DashRow, JobKind};
+use crate::tui::fx::mix;
 use crate::tui::keys::Action;
 use crate::tui::pixel::{self, Mood};
-use crate::tui::ui::{Hit, Ui, bold, cut, fg, window};
+use crate::tui::ui::{Hit, UP, Ui, bold, cut, fg, width, window};
 use ratatui::layout::Rect;
+use ratatui::style::Color;
 
 pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
-    let (top, rest) = rows(r, if wide { 11 } else { 7 }, 0);
-    for (i, c) in columns(top, 4, wide as u16).into_iter().enumerate() {
+    let show = &ui.app.cfg.dash;
+    let height = match r.height {
+        _ if !wide => 7,
+        ..36 => 10,
+        _ => 12,
+    };
+    let (top, mut rest) = rows(r, height, 0);
+    for (i, c) in columns(top, 5, wide as u16).into_iter().enumerate() {
         tile(ui, i, c, wide);
     }
     if !wide {
+        if show.cores {
+            let (line, below) = rows(rest, 1, 0);
+            core_line(ui, line);
+            rest = below;
+        }
         return apps(ui, rest, false);
     }
-    let (left, right) = split(rest, rest.width - 39 - rest.width.saturating_sub(118).min(80) / 4);
-    apps(ui, left, true);
-    let (a, right) = rows(right, 8, 0);
-    shortcuts(ui, a);
-    let (b, right) = rows(right, 6, 0);
-    findings(ui, b);
+    let side = 39 + rest.width.saturating_sub(118).min(80) / 4;
+    let any = show.shortcuts || show.findings || show.activity;
+    let (left, mut right) = if any { split(rest, rest.width - side) } else { (rest, Rect::ZERO) };
+    let (a, b) = rows(left, if show.cores { (rest.height / 4).clamp(7, 9) } else { 0 }, 0);
+    if show.cores {
+        cores(ui, a);
+    }
+    apps(ui, b, true);
+    type Panel = fn(&mut Ui, Rect);
+    let list: [(bool, u16, Panel); 2] = [(show.shortcuts, 8, shortcuts), (show.findings, 6, findings)];
+    for (_, h, f) in list.into_iter().filter(|p| p.0) {
+        if right.height >= h {
+            let (a, b) = rows(right, h, 0);
+            f(ui, a);
+            right = b;
+        }
+    }
+    let robot = if ui.app.cfg.look.mascot { 8 } else { 0 };
+    if show.activity && right.height >= robot + 5 {
+        let (a, b) = rows(right, right.height - robot, 0);
+        let inner = ui.panel(a, "ACTIVITY", &format!("{} shows more", ui.app.keys.label(Action::Activity)));
+        crate::tui::activity::log(ui, Rect { x: inner.x + 1, width: inner.width.saturating_sub(2), ..inner }, false);
+        right = b;
+    }
     if right.height >= 7 {
         medi(ui, right);
     }
@@ -39,49 +70,64 @@ fn speed(b: f32) -> String {
     dec(m, if m >= 10.0 { 0 } else { 1 })
 }
 
+/// A small line, in full and for narrow tiles.
+type Fact = (String, String);
+
 /// The three small lines and the device name of a tile.
-fn facts_of(a: &App, i: usize, s: &SysSample) -> ([String; 3], String) {
-    let none = String::new;
+fn facts_of(a: &App, i: usize, s: &SysSample) -> ([Fact; 3], String) {
+    let same = |s: String| (s.clone(), s);
+    let none = || same(String::new());
     let Some(f) = facts(a) else { return Default::default() };
     match i {
         0 => {
-            let temp = s.temp_c.map_or(none(), |t| format!("{t:.0}°C"));
+            let temp = s.temp_c.map_or(none(), |t| same(a.degrees(t)));
             let ghz = format!("{} GHz", dec(s.mhz as f64 / 1000.0, 1));
-            ([ghz, temp, format!("{} threads", f.cpu.threads)], short_name(&f.cpu.name))
+            ([same(ghz), temp, (format!("{} threads", f.cpu.threads), format!("{} thr", f.cpu.threads))], short_name(&f.cpu.name))
         }
         1 => {
             let g = f.dedicated_gpu().or(f.gpus.first());
             let (used, all) = (s.vram_used, g.map_or(0, |g| g.vram));
-            let vram = if all > 0 { format!("VRAM {}/{} GB", gb(used), dec(all as f64 / GB as f64, 0)) } else { none() };
-            let temp = s.gpu_temp.map_or(none(), |v| format!("{v:.0}°C"));
-            let power = s.gpu_power.map_or(none(), |v| format!("{v:.0}% power"));
-            ([vram, temp, power], g.map_or(none(), |g| short_name(&g.name)))
+            let short = format!("{}/{} GB", gb(used), dec(all as f64 / GB as f64, 0));
+            let vram = if all > 0 { (format!("VRAM {short}"), short) } else { none() };
+            let temp = s.gpu_temp.map_or(none(), |v| same(a.degrees(v)));
+            let power = s.gpu_power.map_or(none(), |v| (format!("{v:.0}% power"), format!("{v:.0}% pwr")));
+            ([vram, temp, power], g.map_or(String::new(), |g| short_name(&g.name)))
         }
         2 => {
             let m = &f.ram.modules;
-            let comp = if a.compressed > 0 { format!("comp {} GB", gb(a.compressed)) } else { none() };
-            let kind = m.first().map_or(none(), |x| format!("{} {} · {} × {}", x.kind, x.rated, m.len(), whole(x.size)));
-            ([format!("{}/{} GB", gb(s.mem_used), gb(f.ram.total)), comp, format!("commit {:.0} GB", s.commit as f64 / GB as f64)], kind)
+            let comp = if a.compressed > 0 { same(format!("{} comp", gb(a.compressed))) } else { none() };
+            let kind = m.first().map_or(String::new(), |x| format!("{} {} · {} × {}", x.kind, x.rated, m.len(), whole(x.size)));
+            let all = format!("of {} GB", dec(f.ram.total as f64 / GB as f64, 0));
+            ([same(format!("{} GB", gb(s.mem_used))), same(all), comp], kind)
         }
-        _ => {
-            let free = f.system_volume().map_or(none(), |v| format!("{}: {} free", v.letter, size(v.free)));
-            let name = f.system_disk().map_or(none(), |d| match &d.health {
-                Some(h) => format!("{} · health {}%", d.bus, 100u32.saturating_sub(h.used_pct)),
-                None => format!("{} {}", d.bus, if d.ssd == Some(true) { "SSD" } else { "" }),
-            });
-            ([format!("R {} MB/s", speed(s.read_bps)), format!("W {} MB/s", speed(s.write_bps)), free], name)
+        3 => {
+            let free = if a.free > 0 { a.free } else { f.system_volume().map_or(0, |v| v.free) };
+            let health = f.system_disk().and_then(|d| d.health.as_ref()).map(|h| 100u32.saturating_sub(h.used_pct));
+            let name = format!("{} free{}", size(free), health.map_or(String::new(), |h| format!(" · {h}%")));
+            let line = |c, v| (format!("{c} {} MB/s", speed(v)), format!("{c} {}", speed(v)));
+            ([line("R", s.read_bps), line("W", s.write_bps), (String::new(), "MB/s".into())], name)
         }
+        _ => Default::default(),
+    }
+}
+
+/// From calm to busy.
+fn heat(ui: &Ui, v: f32) -> Color {
+    let t = ui.t();
+    match v {
+        ..55.0 => mix(t.blue, t.green, v / 55.0),
+        55.0..80.0 => mix(t.green, t.amber, (v - 55.0) / 25.0),
+        _ => mix(t.amber, t.pink, (v - 80.0) / 15.0),
     }
 }
 
 fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
     let t = ui.t();
     let app = ui.app;
-    let (v, next) = if app.still() { (app.values[i].get(u64::MAX).0, None) } else { app.values[i].get(app.now) };
-    next.into_iter().for_each(|n| ui.wake(n));
-    // A busy GPU is normal in games, so it has the highest limit.
-    let high = v >= [80.0, 95.0, 70.0, 80.0][i];
-    let title = ["CPU", "GPU", "RAM", "DISK"][i];
+    let v = ui.glide(app.values[i]);
+    // A busy GPU is normal in games, so it has the highest limit. The network has none.
+    let high = v >= [80.0, 95.0, 80.0, 90.0, f32::MAX][i];
+    let title = ["CPU", "GPU", "RAM", "DISK", "NET"][i];
     let (border, name) = if high { (t.amber, bold(t.amber)) } else { (t.border, bold(t.bright)) };
     let inner = ui.panel_in(r, title, "", border, name, t.panel);
     if high && wide {
@@ -89,47 +135,134 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
     }
     let (x, end) = (inner.x + 1, inner.right() - 1);
     let Some(s) = app.live.back() else {
-        for y in inner.y + 1..inner.bottom() - 1 {
-            ui.text(x, y, "░".repeat((end - x) as usize), fg(t.surface));
-        }
-        return;
+        return ui.center(inner, inner.y + inner.height / 2, "reading…", fg(t.dim));
     };
     let (lines, device) = facts_of(app, i, s);
-    let series: Vec<f32> = app
+    let total = facts(app).map_or(1, |f| f.ram.total).max(1) as f32;
+    let most = app.live.iter().map(|s| s.net_bps).fold(1e6, f32::max);
+    let mut series: Vec<f32> = app
         .live
         .iter()
         .map(|s| match i {
             0 => s.cpu,
             1 => s.gpu,
-            2 => s.mem_used as f32 * 100.0 / facts(app).map_or(1, |f| f.ram.total).max(1) as f32,
-            _ => s.disk,
+            2 => s.mem_used as f32 * 100.0 / total,
+            3 => s.disk,
+            _ => s.net_bps * 100.0 / most,
         })
         .collect();
-    let ink = |v: f32| match i {
-        0 if v > 80.0 => t.pink,
-        2 if high => t.amber,
-        _ => t.soft,
-    };
-    let number = format!("{v:.0}");
+    // The newest column grows together with the number.
+    if let Some(l) = series.last_mut() {
+        *l = if i == 4 { v * 100.0 / most } else { v };
+    }
+    let colors: Vec<Color> = (0..=20).map(|k| if i == 4 { t.blue } else { heat(ui, k as f32 * 5.0) }).collect();
+    let ink = |v: f32| colors[((v / 5.0) as usize).min(20)];
+    let number = if i == 4 { speed(v) } else { format!("{v:.0}") };
+    let updown = format!("↓ {}  ↑ {} MB/s", speed(app.down_bps), speed(app.up_bps));
     if wide {
-        let after = ui.big(x, inner.y, &number, t.bright);
-        ui.text(after + 1, inner.y + 2, "%", bold(t.soft));
-        for (k, l) in lines.iter().enumerate() {
-            let room = end.saturating_sub(after + 3);
-            ui.right(end, inner.y + k as u16, cut(l, room), fg(if k == 0 { t.soft } else { t.dim }));
+        let after = ui.big(x, inner.y, &number, if high { t.amber } else { t.bright });
+        ui.text_in(after + 1, inner.y + 2, end.saturating_sub(after + 1), if i == 4 { "MB/s" } else { "%" }, bold(t.soft));
+        let room = end.saturating_sub(after + 3);
+        for (k, (long, short)) in lines.iter().enumerate() {
+            let l = if width(long) <= room { long } else { short };
+            if width(l) <= room {
+                ui.right(end, inner.y + k as u16, l, fg(if k == 0 { t.soft } else { t.dim }));
+            }
         }
-        ui.graph(Rect::new(x, inner.y + 4, end - x, 4), &series, 0, &ink);
-        ui.right(end, inner.bottom() - 1, cut(&device, end - x), fg(t.dim));
+        let graph = Rect::new(x, inner.y + 3, end - x, inner.height.saturating_sub(4));
+        ui.graph(graph, &series, 0, &ink);
+        let device = if i == 4 { &updown } else { &device };
+        ui.right(end, inner.bottom() - 1, cut(device, end - x), fg(t.dim));
     } else {
-        ui.right(end, inner.y, format!("{number}%"), bold(if high { t.amber } else { t.bright }));
+        ui.right(
+            end,
+            inner.y,
+            if i == 4 { format!("{number} MB") } else { format!("{number}%") },
+            bold(if high { t.amber } else { t.bright }),
+        );
         ui.graph(Rect::new(x, inner.y + 1, end - x, 3), &series, 0, &ink);
         let l = match i {
-            0 => format!("{} {}", lines[0], lines[1]),
-            1 => lines[0].replace("VRAM ", ""),
-            2 => lines[0].clone(),
-            _ => lines[2].split_once(' ').map_or("", |l| l.1).to_string(),
+            0 => format!("{} {}", lines[0].1, lines[1].1),
+            1 => lines[0].1.clone(),
+            2 => format!("{} {}", lines[0].1, lines[1].1),
+            3 => device,
+            _ => format!("↓{} ↑{}", speed(app.down_bps), speed(app.up_bps)),
         };
         ui.text_in(x, inner.bottom() - 1, end - x, l.trim(), fg(t.dim));
+    }
+}
+
+/// The logical processors in drawing order, fast ones first, and how many of them are fast.
+/// 0 when they are all alike.
+fn order(app: &App) -> (Vec<usize>, usize) {
+    let fast = facts(app).map(|f| f.cpu.fast.as_slice()).unwrap_or_default();
+    let is = |i: usize| fast.get(i).copied().unwrap_or(false);
+    let mut v: Vec<usize> = (0..app.cores.len()).collect();
+    v.sort_by_key(|i| !is(*i));
+    let n = v.iter().filter(|i| is(**i)).count();
+    (v, if n == app.cores.len() { 0 } else { n })
+}
+
+/// One column per logical processor.
+fn cores(ui: &mut Ui, r: Rect) {
+    let (app, t) = (ui.app, ui.t());
+    let up = if app.uptime_s > 0 { format!("PC on for {}", span(app.uptime_s)) } else { String::new() };
+    let inner = ui.panel(r, "PROCESSOR CORES", &up);
+    let (x, w) = (inner.x + 1, inner.width.saturating_sub(2));
+    let (order, fast) = order(app);
+    let n = order.len() as u16;
+    if n == 0 || inner.height < 4 {
+        return ui.center(inner, inner.y + inner.height / 2, "reading…", fg(t.dim));
+    }
+    let now: Vec<f32> = order.iter().map(|i| ui.glide(app.cores[*i])).collect();
+    let gap = if fast > 0 { 2 } else { 0 };
+    let each = (w.saturating_sub(gap) / n).clamp(1, 6);
+    let bar = if each > 2 { each - 1 } else { each };
+    let h = inner.height - 2;
+    let place = |k: u16| x + k * each + if fast > 0 && k >= fast as u16 { gap } else { 0 };
+    let average = |v: &[f32]| v.iter().sum::<f32>() / v.len().max(1) as f32;
+    let busiest = now.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1)).map_or((0, 0.0), |b| (order[b.0], *b.1));
+    let text = if fast > 0 {
+        let (p, e) = now.split_at(fast);
+        format!("performance {:.0}%   efficiency {:.0}%   busiest: core {} at {:.0}%", average(p), average(e), busiest.0, busiest.1)
+    } else {
+        format!("average {:.0}%   busiest: core {} at {:.0}%", average(&now), busiest.0, busiest.1)
+    };
+    ui.text_in(x, inner.y, w, &text, fg(t.soft));
+    for (k, v) in now.iter().enumerate() {
+        let at = place(k as u16);
+        if at + bar > inner.right() {
+            break;
+        }
+        let c = heat(ui, *v);
+        for dx in 0..bar {
+            for y in 0..h {
+                ui.buf[(at + dx, inner.y + 1 + y)].set_bg(t.strip);
+            }
+            ui.column(at + dx, inner.y + h, h, v / 100.0, c);
+        }
+        let hot = order[k] == busiest.0;
+        if each >= 3 || k % 4 == 0 {
+            ui.text_in(at, inner.bottom() - 1, each.max(2), &order[k].to_string(), fg(if hot { t.bright } else { t.faint }));
+        }
+    }
+}
+
+/// All cores in one row, for small windows.
+fn core_line(ui: &mut Ui, r: Rect) {
+    let (app, t) = (ui.app, ui.t());
+    ui.fill(r, t.bg);
+    let mut x = ui.text(r.x + 1, r.y, "CORES ", bold(t.dim));
+    for i in order(app).0 {
+        if x + 12 > r.right() {
+            break;
+        }
+        let v = ui.glide(app.cores[i]);
+        let c = heat(ui, v);
+        x = ui.text(x, r.y, UP[((v / 100.0 * 8.0).round() as usize).clamp(1, 8)], fg(c));
+    }
+    if app.uptime_s > 0 {
+        ui.right(r.right() - 1, r.y, format!("on for {}", span(app.uptime_s)), fg(t.faint));
     }
 }
 
@@ -177,7 +310,7 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
     for (i, n) in names.iter().enumerate().take(if wide { 5 } else { 3 }) {
         if i == app.sort {
             ui.right(ends[i] - 1, inner.y, n, bold(t.soft));
-            ui.text(ends[i], inner.y, "▼", fg(t.pink));
+            ui.text(ends[i], inner.y, "▼", fg(t.accent));
         } else {
             ui.right(ends[i], inner.y, n, bold(t.dim));
         }
@@ -202,7 +335,7 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
         let on = k == app.sel[0];
         if on {
             ui.tint(line, t.surface);
-            ui.text(inner.x, y, "▶", fg(t.pink));
+            ui.text(inner.x, y, "▶", fg(t.accent));
         }
         let (label, n, c, m, g, d, child) = match *row {
             DashRow::App(a) => {
@@ -284,7 +417,7 @@ fn shortcuts(ui: &mut Ui, r: Rect) {
     for (i, (a, name, info, c)) in list.into_iter().enumerate() {
         let y = inner.y + i as u16;
         ui.hit(Rect { y, height: 1, ..inner }, Hit::Do(a));
-        let x = ui.key(inner.x + 1, y, app.keys.label(a), if i == 0 { t.pink } else { t.soft });
+        let x = ui.key(inner.x + 1, y, app.keys.label(a), if i == 0 { t.accent } else { t.soft });
         ui.text(x + 1, y, name, fg(if ui.app.hover == Some(Hit::Do(a)) { t.bright } else { t.text }));
         ui.right(inner.right() - 1, y, info, fg(c));
     }
@@ -298,7 +431,7 @@ fn findings(ui: &mut Ui, r: Rect) {
     let Some(s) = &app.scan else {
         ui.text(inner.x + 1, inner.y, "Nothing yet.", fg(t.soft));
         let x = ui.text(inner.x + 1, inner.y + 1, "Press ", fg(t.dim));
-        let x = ui.text(x, inner.y + 1, app.keys.label(Action::Scan), bold(t.pink));
+        let x = ui.text(x, inner.y + 1, app.keys.label(Action::Scan), bold(t.accent));
         ui.text(x, inner.y + 1, " to scan this PC.", fg(t.dim));
         return;
     };
@@ -323,12 +456,17 @@ fn findings(ui: &mut Ui, r: Rect) {
 }
 
 fn medi(ui: &mut Ui, r: Rect) {
-    let (bad, warn) = ui.app.scan.as_ref().map_or((0, 0), |s| (s.count(Severity::Problem), s.count(Severity::Warn)));
-    let (mood, say) = match (&ui.app.scan, bad, warn) {
-        (None, ..) => (Mood::Idle, "hi! press s".to_string()),
-        (_, 0, 0) => (Mood::Idle, "all good!".into()),
-        (_, 0, 1) => (Mood::Idle, "all good! 1 tip".into()),
-        (_, 0, n) => (Mood::Idle, format!("all good! {n} tips")),
+    let app = ui.app;
+    let (bad, warn) = app.scan.as_ref().map_or((0, 0), |s| (s.count(Severity::Problem), s.count(Severity::Warn)));
+    let busy = app.live.back().is_some_and(|s| s.cpu >= 85.0);
+    let (mood, say) = match (app.job.as_ref().map(|j| j.kind), &app.scan, bad, warn) {
+        (Some(JobKind::Clean | JobKind::Free), ..) => (Mood::Clean, "tidying up".to_string()),
+        (Some(_), ..) => (Mood::Scan, "on it…".into()),
+        _ if busy => (Mood::Hot, "phew, hard work".into()),
+        (_, None, ..) => (Mood::Idle, format!("hi! press {}", app.keys.label(Action::Scan))),
+        (_, _, 0, 0) => (Mood::Idle, "all good!".into()),
+        (_, _, 0, 1) => (Mood::Idle, "all good! 1 tip".into()),
+        (_, _, 0, n) => (Mood::Idle, format!("all good! {n} tips")),
         _ => (Mood::Worried, "please have a look".into()),
     };
     ui.medi(r.right() - 17, r.bottom() - 7, mood, &[&say]);

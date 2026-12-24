@@ -38,7 +38,7 @@ fn welcome(ui: &mut Ui, r: Rect) {
     {
         let y = y + 3 + i as u16;
         let x = inner.x + inner.width.saturating_sub(44) / 2;
-        let end = ui.key(x, y, key, if i == 0 { t.pink } else { t.soft });
+        let end = ui.key(x, y, key, if i == 0 { t.accent } else { t.soft });
         let end = ui.text(end + 1, y, what, fg(t.text));
         ui.hit(Rect::new(x, y, end - x, 1), Hit::Do(a));
     }
@@ -173,7 +173,8 @@ fn progress(ui: &mut Ui, r: Rect, wide: bool) {
     let inner = ui.panel(r, "PROGRESS", "");
     let y = inner.y + wide as u16;
     let (x, w) = (inner.x + 1, inner.width - 2);
-    ui.progress(x, y, w, j.part, t.amber);
+    let part = ui.glide(app.part);
+    ui.progress(x, y, w, part, t.amber);
     let spent = (app.now - j.started) as f32 / 1000.0;
     let left = if j.part > 0.08 { spent / j.part - spent } else { app.cfg.scan.watch_seconds as f32 + 15.0 };
     let left = if left > 90.0 {
@@ -208,12 +209,12 @@ fn report(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     let (a, b) = rows(rest, rest.height / 2, 0);
     for (i, c) in columns(a, 4, wide as u16).into_iter().chain(columns(b, 4, wide as u16)).enumerate() {
         tile(ui, i, c, wide, s);
-        // Tiles dither in one after another.
+        // Tiles appear one after another.
         if ui.app.report_at > 0 && !ui.app.still() {
             let age = ui.app.now - ui.app.report_at;
             let t = ui.t();
             if !fx::reveal(ui.buf, t, c, age.checked_sub(i as u64 * fx::RIPPLE)) {
-                ui.wake(ui.app.now + fx::TICK / 2);
+                ui.animate();
             }
         }
     }
@@ -369,6 +370,6 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool, s: &Scan) {
     }
     ui.text_in(x, last, w, end, fg(if sev >= Severity::Warn { c } else { t.dim }));
     if on {
-        ui.text(r.x, r.y + r.height / 2, "▶", fg(t.pink));
+        ui.text(r.x, r.y + r.height / 2, "▶", fg(t.accent));
     }
 }

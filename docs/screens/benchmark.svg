@@ -2,9 +2,9 @@
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 0h10v20h-10z"/>
 <path fill="#D6B26E" shape-rendering="crispEdges" d="M10 0h100v20h-100z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M110 0h1090v20h-1090z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M0 20h610v20h-610z"/>
-<path fill="#27272A" shape-rendering="crispEdges" d="M610 20h90v20h-90z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M700 20h500v20h-500z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M0 20h710v20h-710z"/>
+<path fill="#27272A" shape-rendering="crispEdges" d="M710 20h90v20h-90z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M800 20h400v20h-400z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 40h1200v20h-1200z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 60h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 60h760v20h-760z"/>
@@ -300,7 +300,7 @@
 <text x="20" y="15" fill="#0E0E10" textLength="10" font-weight="bold">2</text>
 <text x="40" y="15" fill="#0E0E10" textLength="20" font-weight="bold">TO</text>
 <text x="70" y="15" fill="#0E0E10" textLength="30" font-weight="bold">FIX</text>
-<text x="120" y="15" fill="#D6B26E" textLength="10">▶</text>
+<text x="120" y="15" fill="#D6B26E" textLength="10">▸</text>
 <text x="140" y="15" fill="#E5E7EB" textLength="90">Benchmark</text>
 <text x="240" y="15" fill="#E5E7EB" textLength="40">done</text>
 <text x="290" y="15" fill="#E5E7EB" textLength="10">·</text>
@@ -324,16 +324,18 @@
 <text x="240" y="35" fill="#52525B" textLength="10">3</text>
 <text x="260" y="35" fill="#71717A" textLength="50">CLEAN</text>
 <text x="350" y="35" fill="#52525B" textLength="10">4</text>
-<text x="370" y="35" fill="#71717A" textLength="70">STARTUP</text>
-<text x="480" y="35" fill="#52525B" textLength="10">5</text>
-<text x="500" y="35" fill="#71717A" textLength="80">HARDWARE</text>
-<text x="610" y="35" fill="#DF8CA3" textLength="10">▌</text>
-<text x="620" y="35" fill="#DF8CA3" textLength="10" font-weight="bold">6</text>
-<text x="640" y="35" fill="#FAFAFA" textLength="50" font-weight="bold">BENCH</text>
-<text x="730" y="35" fill="#52525B" textLength="10">7</text>
-<text x="750" y="35" fill="#71717A" textLength="70">HISTORY</text>
-<text x="860" y="35" fill="#52525B" textLength="10">8</text>
-<text x="880" y="35" fill="#71717A" textLength="80">SETTINGS</text>
+<text x="370" y="35" fill="#71717A" textLength="40">DISK</text>
+<text x="450" y="35" fill="#52525B" textLength="10">5</text>
+<text x="470" y="35" fill="#71717A" textLength="70">STARTUP</text>
+<text x="580" y="35" fill="#52525B" textLength="10">6</text>
+<text x="600" y="35" fill="#71717A" textLength="80">HARDWARE</text>
+<text x="710" y="35" fill="#DF8CA3" textLength="10">▌</text>
+<text x="720" y="35" fill="#DF8CA3" textLength="10" font-weight="bold">7</text>
+<text x="740" y="35" fill="#FAFAFA" textLength="50" font-weight="bold">BENCH</text>
+<text x="830" y="35" fill="#52525B" textLength="10">8</text>
+<text x="850" y="35" fill="#71717A" textLength="70">HISTORY</text>
+<text x="960" y="35" fill="#52525B" textLength="10">9</text>
+<text x="980" y="35" fill="#71717A" textLength="80">SETTINGS</text>
 <text x="10" y="75" fill="#3F3F46" textLength="20">┌─</text>
 <text x="40" y="75" fill="#FAFAFA" textLength="60" font-weight="bold">BEFORE</text>
 <text x="110" y="75" fill="#FAFAFA" textLength="10" font-weight="bold">→</text>

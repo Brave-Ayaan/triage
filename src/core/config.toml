@@ -2,17 +2,35 @@
 # Triage's Settings screen edits this file for you and keeps your comments.
 
 [look]
-# theme = "zinc"            # zinc, light, terminal, or a file name from the themes folder
+# theme = "zinc"            # one of the built-in themes, or a file name from the themes folder
+# accent = "theme"          # theme, pink, amber, green, violet, blue, white or "#RRGGBB"
+# robot = "steel"           # steel, white, rose, gold, mint, violet, sky or "#RRGGBB"
+# borders = "thin"          # thin, rounded, double or thick
+# graph = "bars"            # bars, dots or pixels
+# bars = "solid"            # solid, line or dots
+# temperature = "c"         # c or f
+# fps = 60                  # most pictures per second while something moves
 # icons = "auto"            # auto, nerd (Nerd Font icons) or plain
 # clock = "auto"            # auto (Windows format), 12 or 24
 # transparent = false       # use the terminal's own background
-# rounded = false           # rounded panel corners
 # mascot = true             # show Medi, the robot medic
 # reduce_motion = false     # no animations
 # splash = false            # show the splash screen at every start, not only the first
 # crt = false               # faint scanlines and a power-on flicker
 # screenshot_mode = false   # hide the computer name
 # mouse = true              # click, scroll and hover
+
+[dash]
+# cores = true              # use of every processor core
+# shortcuts = true
+# findings = true
+# activity = true           # what Triage does and did
+# refresh_ms = 1000         # time between two readings
+
+[start]
+# tab = "dash"              # dash, doctor, clean, disk, startup or hardware
+# admin = true              # ask for administrator rights once, when Triage opens
+# check_days = 7            # offer a quick check when the last one is this old. 0 never asks
 
 [scan]
 # watch_seconds = 60        # how long a full scan watches the system

@@ -52,6 +52,11 @@ pub struct Sample {
     pub sys: SysSample,
     /// Use of each logical processor in percent.
     pub cores: Vec<f32>,
+    pub down_bps: f32,
+    pub up_bps: f32,
+    /// Free bytes on the Windows drive.
+    pub free: u64,
+    pub uptime_s: u64,
     pub procs: Vec<ProcRow>,
 }
 
@@ -70,7 +75,7 @@ pub struct Sampler {
     known: HashMap<(u32, i64), Known>,
     names: HashMap<String, String>,
     last: Instant,
-    last_net: u64,
+    last_net: (u64, u64),
     cores: f32,
     ticks: u32,
     /// Bytes compressed by Windows at the last sample.
@@ -117,7 +122,10 @@ impl Sampler {
             known: HashMap::new(),
             names: HashMap::new(),
             last: Instant::now(),
-            last_net: net::totals().0,
+            last_net: {
+                let n = net::totals();
+                (n.0, n.1)
+            },
             cores: std::thread::available_parallelism().map_or(1, |n| n.get()) as f32,
             ticks: 0,
             compressed: 0,
@@ -184,9 +192,11 @@ impl Sampler {
             let hottest = q.array(12).iter().map(|x| x.1 as f32 - 273.15).fold(0.0f32, f32::max);
             s.temp_c = (30.0..115.0).contains(&hottest).then_some(hottest);
         }
-        let (bytes, link) = net::totals();
-        s.net_bps = bytes.saturating_sub(self.last_net) as f32 / dt;
-        self.last_net = bytes;
+        let (down, up, link) = net::totals();
+        let down_bps = down.saturating_sub(self.last_net.0) as f32 / dt;
+        let up_bps = up.saturating_sub(self.last_net.1) as f32 / dt;
+        s.net_bps = down_bps + up_bps;
+        self.last_net = (down, up);
         s.net = if link > 0 { (s.net_bps * 8.0 / link as f32 * 100.0).min(100.0) } else { 0.0 };
         self.card(&mut s);
         (s.mem_used, s.commit) = memory();
@@ -239,7 +249,11 @@ impl Sampler {
         }
         self.known.retain(|k, _| prev.contains_key(k));
         self.prev = prev;
-        Sample { sys: s, cores, procs: out }
+        let system = std::env::var("SystemDrive").unwrap_or("C:".into()) + "\\";
+        let free = crate::win::disks::space(&system).map_or(0, |x| x.0);
+        // SAFETY: no arguments.
+        let uptime_s = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() } / 1000;
+        Sample { sys: s, cores, down_bps, up_bps, free, uptime_s, procs: out }
     }
 }
 

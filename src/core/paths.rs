@@ -35,6 +35,10 @@ impl Paths {
     pub fn last_scan(&self) -> PathBuf {
         self.data.join("last-scan.json")
     }
+    /// When Triage last offered a check, as unix time.
+    pub fn offered(&self) -> PathBuf {
+        self.data.join("last-offer")
+    }
     pub fn undo(&self) -> PathBuf {
         self.data.join("undo")
     }
@@ -84,12 +88,12 @@ pub fn append_line(file: &Path, v: &impl serde::Serialize) -> Result<(), String>
         }
         let mut f = std::fs::OpenOptions::new().create(true).read(true).append(true).open(file)?;
         // After a crash in the middle of a write, the new line must not be glued to the torn one.
-        let mut last = [b'\n'];
+        let mut last = *b"\n";
         if f.metadata()?.len() > 0 {
             f.seek(SeekFrom::End(-1))?;
             f.read_exact(&mut last)?;
         }
-        let gap = if last == [b'\n'] { "" } else { "\n" };
+        let gap = if last == *b"\n" { "" } else { "\n" };
         // One write call, so two running copies cannot mix their lines.
         f.write_all(format!("{gap}{}\n", serde_json::to_string(v)?).as_bytes())?;
         f.sync_data()

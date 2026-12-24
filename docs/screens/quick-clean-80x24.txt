@@ -1,24 +1,24 @@
-  2 TO FIX  ▶ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them
- ▌1 DASH    2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them
+ ▌1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
 ┌─┌─ QUICK CLEAN ───────────────────────── nothing changes until you confirm ┐─┐
-│░│                                                                          │▓│
+│ │                                                                          │▓│
 │ │  CLEAN · WINDOWS                                                         │▓│
-│░│  ▶ - Temp files                           300 files              1.8 GB  │▓│
+│ │  ▶ - Temp files                           300 files              1.8 GB  │▓│
 │ │    - Delivery Optimization files          300 files              1.2 GB  │▓│
-│░│    - Thumbnail and icon caches            300 files              600 MB  │▓│
+│ │    - Thumbnail and icon caches            300 files              600 MB  │▓│
 └─│    - Crash dumps                          300 files              500 MB  │▓┘
-┌─│                                                                          │▓┐
-│ │      ──────────────────────────────────────────────────────────────────  │▓│
-│▶│      total                                                      33.6 GB  │▓│
-│ │                                                                          │▓│
-│░│  UNDO                                                                    │▓│
+ C│                                                                          │▓
+┌─│      ──────────────────────────────────────────────────────────────────  │▓┐
+│ │      total                                                      33.6 GB  │▓│
+│▶│                                                                          │▓│
+│ │  UNDO                                                                    │▓│
 │ │  Files: kept in the undo area for 7 days, then removed. The space comes  │▓│
-│░│  back then, or when you empty it.                                        │▓│
+│ │  back then, or when you empty it.                                        │▓│
 │ │  Delivery Optimization files: cannot be undone.                          │▓│
-│░│  Windows will ask for administrator approval.                            │▓│
+│ │  Windows will ask for administrator approval.                            │▓│
 │ │                                                                          │▓│
-│░│     enter  APPLY         esc  cancel      space toggle item              │▓│
+│ │     enter  APPLY         esc  cancel      space toggle item              │▓│
 │ │                                                                          │▓│
-│░└──────────────────────────────────────────────────────────────────────────┘▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
 └──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
   enter  apply   esc  close   j/k  move                            triage 0.1.0

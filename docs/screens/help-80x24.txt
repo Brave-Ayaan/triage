@@ -1,24 +1,24 @@
-  2 TO FIX  ▶ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them
- ▌1 DASH    2 DOC    3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
-┌─░C┌─ KEYS ───────────────────────────────────────────────────────────────┐───┐
-│░ ░│                                                                      │▓% │
-│ ░ │  MOVING                                                              │▓ ░│
-│░▀░│    1-8               Switch tabs                                     │▓░ │
-│ ▄▄│    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓▄░│
-│░4.│    tab               Switch between panes                            │▓░ │
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them
+ ▌1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
+┌─ C┌─ KEYS ───────────────────────────────────────────────────────────────┐───┐
+│   │                                                                      │▓B │
+│   │  MOVING                                                              │▓  │
+│   │    1-9               Switch tabs                                     │▓▄ │
+│ ▆▄│    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓█ │
+│ 4.│    tab               Switch between panes                            │▓  │
 └───│    enter             Open                                            │▓──┘
-┌─ A│    esc               Back, or cancel                                 │▓M ┐
-│ ░A│    space             Tick, switch or pause                           │▓ ░│
-│▶ B│  EVERYWHERE                                                          │▓░ │
-│ ░M│    b                 Run the benchmark                               │▓ ░│
-│░ C│    u                 Undo the last change                            │▓░ │
-│ ░C│    U                 Changes and undo                                │▓ ░│
-│░ M│    /                 Filter the list                                 │▓░ │
-│ ░T│    ?                 All keys                                        │▓ ░│
-│░ D│    q                 Quit                                            │▓░ │
-│ ░W│  DASHBOARD                                                           │▓ ░│
-│░ C│    k                 End the selected app                            │▓░ │
-│ ░M│                                                              ↓ more  │▓ ░│
-│░en└──────────────────────────────────────────────────────────────────────┘▓░ │
+ COR│    esc               Back, or cancel                                 │▓ h
+┌─ A│    space             Tick, switch or pause                           │▓M ┐
+│  A│  EVERYWHERE                                                          │▓  │
+│▶ B│    w                 What Triage is doing, opened or closed          │▓  │
+│  M│    b                 Run the benchmark                               │▓  │
+│  C│    u                 Undo the last change                            │▓  │
+│  C│    U                 Changes and undo                                │▓  │
+│  M│    /                 Filter the list                                 │▓  │
+│  T│    ?                 All keys                                        │▓  │
+│  D│    q                 Quit                                            │▓  │
+│  W│  DASHBOARD                                                           │▓  │
+│  C│                                                              ↓ more  │▓  │
+│ en└──────────────────────────────────────────────────────────────────────┘▓  │
 └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘
   esc  close   j/k  move                                           triage 0.1.0

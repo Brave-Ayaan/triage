@@ -1,5 +1,5 @@
-  CLEANING 43%  ▶ Moving Rust target\ to the undo area · 11.6 GB of 27.3 GB
-  1 DASH    2 DOC   ▌3 CLEAN    4 BOOT    5 HW    6 BENCH    7 HIST    8 SET
+  CLEANING 43%    ▸ Moving Rust target\ to the undo area
+  1 DASH   2 DOC  ▌3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
 ┌─ WHAT CAN GO ──────────────────────────────────────── sizes measured 2:14 PM ┐
 │      [■] Delivery Optimization files                        safe     1.2 GB  │
 │      [■] Thumbnail and icon caches                          safe     600 MB  │
@@ -14,7 +14,7 @@
 │ TICKED 33.6 GB of 40.4 GB · undo for 7 days                                  │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ CLEANING ───────────────────────────────────────────────── c again to pause ┐
-│  █████████████████████████████▓▒░··········································  │
+│                                                                              │
 │  43%  ·  2 of 6 items  ·  11.6 GB so far                                     │
 │                                                                              │
 │  ✓ Temporary files                                                   1.8 GB  │

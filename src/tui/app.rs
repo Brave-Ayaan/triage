@@ -1,7 +1,7 @@
 //! The state of the app and everything that changes it. No drawing, no terminal, so it can be
 //! tested on its own. Long work runs on other threads and reports back as `Msg`.
 
-use super::fx::{OPEN, Stepped};
+use super::fx::{OPEN, Smooth};
 use super::keys::{Action, Keys};
 use super::modal::{Confirm, Modal, Preview, Then};
 use super::pixel::Mood;
@@ -11,7 +11,7 @@ use crate::cleaner::{self, Category, Found, Method};
 use crate::core::bench::{self, Bench, Part};
 use crate::core::changes::Log;
 use crate::core::config::{self, Config};
-use crate::core::diskmap;
+use crate::core::diskmap::{self, Kind, Map, Sizes};
 use crate::core::fix::Outcome;
 use crate::core::fmt::{count, size};
 use crate::core::history::{History, percent};
@@ -29,13 +29,14 @@ use ratatui::layout::Rect;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::mpsc::Sender;
 
-pub const TABS: [(&str, &str); 8] = [
+pub const TABS: [(&str, &str); 9] = [
     ("DASH", "DASH"),
     ("DOCTOR", "DOC"),
     ("CLEAN", "CLEAN"),
+    ("DISK", "DISK"),
     ("STARTUP", "BOOT"),
     ("HARDWARE", "HW"),
     ("BENCH", "BENCH"),
@@ -45,21 +46,27 @@ pub const TABS: [(&str, &str); 8] = [
 pub const DASH: usize = 0;
 pub const DOCTOR: usize = 1;
 pub const CLEAN: usize = 2;
-pub const STARTUP: usize = 3;
-pub const HARDWARE: usize = 4;
-pub const BENCH: usize = 5;
-pub const HISTORY: usize = 6;
-pub const SETTINGS: usize = 7;
+pub const DISK: usize = 3;
+pub const STARTUP: usize = 4;
+pub const HARDWARE: usize = 5;
+pub const BENCH: usize = 6;
+pub const HISTORY: usize = 7;
+pub const SETTINGS: usize = 8;
 
 /// How long an event stays on the message line before tips return.
 const EVENT_MS: u64 = 6000;
 /// The shortest time between two messages that the user did not cause.
 const HOLD_MS: u64 = 3000;
+/// The mouse must rest this long on something before it is explained.
+const REST_MS: u64 = 600;
+/// Medi falls asleep after this long without a key or click.
+const NAP_MS: u64 = 60_000;
+const DAY: i64 = 86_400;
 
 pub enum Msg {
     Input(Event),
-    /// Something the user should read on the message line.
-    Note(String),
+    /// The answer to the Windows prompt.
+    Admin(Result<(), String>),
     Sample(Box<Sample>),
     /// Hardware and settings, read once at the start and after changes.
     Facts(Box<Snapshot>),
@@ -71,7 +78,9 @@ pub enum Msg {
     Step(Progress),
     Done(Box<Finished>),
     Measured(Vec<Found>),
-    Map(char, diskmap::Sizes, bool),
+    Map(char, Option<Box<Map>>),
+    /// The sizes of a drive so far.
+    Mapping(char, Sizes),
 }
 
 /// The end of a job other than a scan.
@@ -96,6 +105,37 @@ pub enum JobKind {
     Free,
     /// Removing everything Triage keeps.
     Remove,
+}
+
+impl JobKind {
+    pub fn name(self) -> &'static str {
+        match self {
+            JobKind::Scan => "scan",
+            JobKind::Clean => "cleaning",
+            JobKind::Apply => "applying a change",
+            JobKind::Undo => "undoing a change",
+            JobKind::Bench => "benchmark",
+            JobKind::Admin => "administrator checks",
+            JobKind::Online => "network checks",
+            JobKind::Free => "emptying the undo area",
+            JobKind::Remove => "removing Triage's data",
+        }
+    }
+
+    /// What it is for, and what it touches.
+    pub fn aim(self) -> &'static str {
+        match self {
+            JobKind::Scan => "Reads settings, hardware and running programs to find what slows this PC down. It changes nothing.",
+            JobKind::Clean => "Moves the files you ticked to the undo area. Windows' own tools remove the rest.",
+            JobKind::Apply => "Writes the settings you approved. Each old value is saved first, so you can undo it.",
+            JobKind::Undo => "Puts the old settings and files back.",
+            JobKind::Bench => "Measures processor, memory, disk and graphics speed. It writes one test file and deletes it again.",
+            JobKind::Admin => "Reads boot times and other logs that only administrators can see. It changes nothing.",
+            JobKind::Online => "Asks a few DNS servers how fast they answer. Nothing about this PC is sent.",
+            JobKind::Free => "Deletes cleaned files for good, so their space is free.",
+            JobKind::Remove => "Deletes Triage's settings, history and undo area.",
+        }
+    }
 }
 
 pub struct Job {
@@ -127,8 +167,7 @@ pub struct ScanView {
 
 #[derive(Default)]
 pub struct Message {
-    pub old: String,
-    pub new: String,
+    pub text: String,
     pub at: u64,
 }
 
@@ -144,6 +183,24 @@ pub enum CleanRow {
     Category(Category),
     Rule(usize),
     Item(usize, usize),
+}
+
+/// Where the Disk tab is.
+#[derive(Clone, PartialEq, Debug)]
+pub enum Place {
+    Kinds,
+    /// The largest folders of one kind.
+    In(Kind),
+    /// Inside a folder, as positions in the tree.
+    Folder(Vec<usize>),
+}
+
+pub struct DiskRow {
+    pub name: String,
+    pub bytes: u64,
+    /// `None` is space nobody can explain, or that is free.
+    pub kind: Option<Kind>,
+    pub to: Option<Place>,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -167,10 +224,13 @@ pub struct App {
     pub clock: i64,
     pub tab: usize,
     pub tab_at: u64,
-    pub sel: [usize; 8],
+    /// The tab before this one, for the gliding highlight.
+    pub tab_from: usize,
+    pub sel: [usize; 9],
     /// The user moved the selection on this tab, so its explanation goes on the message line.
     pub touched: bool,
     pub hover: Option<Hit>,
+    hover_at: u64,
     pub hits: Vec<(Rect, Hit)>,
     pub page: usize,
     pub details: bool,
@@ -178,7 +238,23 @@ pub struct App {
     pub typing_filter: bool,
     pub message: Message,
     pub event: Option<(String, u64)>,
+    /// A new text waits until the one on the message line was there long enough.
+    pending: bool,
+    /// What happened, with its unix time, newest last.
+    pub activity: VecDeque<(i64, String)>,
+    /// Whether the panel under the message line is open, and since when.
+    pub panel: (bool, u64),
+    /// Something changed, so the screen has to be drawn again.
+    pub dirty: bool,
     pub quit: bool,
+    /// The user wants to quit as soon as the running step has ended.
+    quitting: bool,
+    /// Administrator steps need no further prompt.
+    pub admin: bool,
+    /// The Windows prompt is open.
+    pub asking: bool,
+    /// When Triage last offered a check.
+    offered: i64,
     pub splash: Option<u64>,
 
     pub live: VecDeque<SysSample>,
@@ -186,9 +262,16 @@ pub struct App {
     pub procs: usize,
     /// Memory Windows compressed instead of writing it to disk.
     pub compressed: u64,
-    pub focused: bool,
-    /// When the user last pressed or moved something.
-    poke: u64,
+    /// The use of each logical processor.
+    pub cores: Vec<Smooth>,
+    pub down_bps: f32,
+    pub up_bps: f32,
+    pub free: u64,
+    pub uptime_s: u64,
+    /// When the window lost the focus.
+    pub away: Option<u64>,
+    /// When the user last pressed or clicked something.
+    pub poke: u64,
     /// The key that is down, and when it was pressed or last repeated.
     down: Option<(KeyCode, u64)>,
     /// The key press being handled is only a repeat of a held key.
@@ -197,12 +280,17 @@ pub struct App {
     stale: bool,
     /// First line shown of a finding's details.
     pub scroll: usize,
-    pub values: [Stepped; 4],
+    /// CPU, GPU, memory, disk in percent, and the network in bytes per second.
+    pub values: [Smooth; 5],
+    /// Progress of the running job.
+    pub part: Smooth,
     pub sort: usize,
     pub open_apps: HashSet<String>,
     pub all_children: HashSet<String>,
 
     pub facts: Option<Snapshot>,
+    /// The facts were read since the start, not taken from the last scan.
+    fresh: bool,
     pub scan: Option<Scan>,
     pub view: ScanView,
     pub report_at: u64,
@@ -218,7 +306,11 @@ pub struct App {
     pub ticked: HashSet<(&'static str, PathBuf)>,
     pub closed: HashSet<Category>,
     pub opened: HashSet<&'static str>,
-    pub maps: HashMap<char, (diskmap::Sizes, bool)>,
+    pub maps: HashMap<char, Map>,
+    /// The drive that is being added up, and its sizes so far.
+    pub mapping: Option<(char, Sizes)>,
+    /// What the Disk tab lists.
+    pub place: Place,
     pub drive: usize,
     /// Result lines of the last clean, and its freed bytes for the ticking number.
     pub cleaned: Option<(Vec<Outcome>, u64, u64)>,
@@ -233,6 +325,8 @@ pub struct App {
     pub tx: Option<Sender<Msg>>,
     /// Tells the sampler thread whether anyone is looking.
     pub sampling: Arc<AtomicBool>,
+    /// Milliseconds between two samples.
+    pub interval: Arc<AtomicU32>,
 }
 
 impl App {
@@ -251,9 +345,11 @@ impl App {
             clock: win::now(),
             tab: 0,
             tab_at: 0,
-            sel: [0; 8],
+            tab_from: 0,
+            sel: [0; 9],
             touched: false,
             hover: None,
+            hover_at: 0,
             hits: vec![],
             page: 10,
             details: false,
@@ -261,22 +357,37 @@ impl App {
             typing_filter: false,
             message: Message::default(),
             event: None,
+            pending: false,
+            activity: VecDeque::new(),
+            panel: (false, 0),
+            dirty: true,
             quit: false,
+            quitting: false,
+            admin: false,
+            asking: false,
+            offered: std::fs::read_to_string(paths.offered()).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0),
             splash: None,
             live: VecDeque::new(),
             apps: vec![],
             procs: 0,
             compressed: 0,
-            focused: true,
+            cores: vec![],
+            down_bps: 0.0,
+            up_bps: 0.0,
+            free: 0,
+            uptime_s: 0,
+            away: None,
             poke: 0,
             down: None,
             held: false,
             stale: false,
             scroll: 0,
-            values: [Stepped::default(); 4],
+            values: [Smooth::default(); 5],
+            part: Smooth::default(),
             sort: 2,
             open_apps: HashSet::new(),
             all_children: HashSet::new(),
+            fresh: false,
             facts: scan.as_ref().map(|s| s.snapshot.clone()),
             scan,
             view: ScanView::default(),
@@ -293,6 +404,8 @@ impl App {
             closed: HashSet::new(),
             opened: HashSet::new(),
             maps: HashMap::new(),
+            mapping: None,
+            place: Place::Kinds,
             drive: 0,
             cleaned: None,
             history: History::load(&paths),
@@ -303,6 +416,7 @@ impl App {
             themes: Theme::names(&paths.themes()),
             tx,
             sampling: Arc::new(AtomicBool::new(true)),
+            interval: Arc::new(AtomicU32::new(cfg.dash.refresh_ms)),
             paths,
             cfg,
         };
@@ -314,14 +428,9 @@ impl App {
     }
 
     /// Applies the look settings after they changed.
-    fn apply_look(&mut self) {
-        match Theme::load(&self.cfg.look.theme, &self.paths.themes()) {
-            Ok(t) => self.theme = if self.cfg.look.transparent { t.transparent() } else { t },
-            Err(e) => {
-                self.theme = Theme::default();
-                self.say(e);
-            }
-        }
+    pub fn apply_look(&mut self) {
+        self.try_theme(&self.cfg.look.theme.clone());
+        self.interval.store(self.cfg.dash.refresh_ms, Relaxed);
         self.nerd = match self.cfg.look.icons.as_str() {
             "nerd" => true,
             "plain" => false,
@@ -330,34 +439,37 @@ impl App {
         };
     }
 
+    /// Shows a theme without saving it.
+    pub fn try_theme(&mut self, name: &str) {
+        match Theme::load(name, &self.paths.themes()) {
+            Ok(t) => {
+                let t = t.personal(&self.cfg.look.accent, &self.cfg.look.robot);
+                self.theme = if self.cfg.look.transparent { t.transparent() } else { t };
+            }
+            Err(e) => {
+                self.theme = Theme::default();
+                self.say(e);
+            }
+        }
+    }
+
     pub fn still(&self) -> bool {
         self.cfg.look.reduce_motion || self.depth == Depth::None
     }
 
-    /// Frame `0..n` of a loop, and when it changes.
-    pub fn frame(&self, each: u64, n: u64) -> (usize, Option<u64>) {
+    /// What Medi does, how far in its movement, and when to draw it again.
+    pub fn robot(&self, m: Mood) -> (Mood, u64, Option<u64>) {
+        const EACH: u64 = 33;
         if self.still() {
-            return (0, None);
+            return (m, 0, None);
         }
-        ((self.now / each % n) as usize, Some((self.now / each + 1) * each))
-    }
-
-    pub fn mascot_frame(&self, m: Mood) -> (usize, Option<u64>) {
-        if m != Mood::Idle {
-            return self.frame(250, 2);
+        if let Some(at) = self.away {
+            return (m, at, None);
         }
-        // Medi only blinks for someone who is looking.
-        if self.still() || !self.focused {
-            return (0, None);
+        if m == Mood::Idle && self.now.saturating_sub(self.poke) > NAP_MS {
+            return (Mood::Asleep, 0, None);
         }
-        // A blink of 150 ms every 3 to 6 seconds.
-        let (round, at) = (self.now / 6000, self.now % 6000);
-        let blink = 3000 + round * 1871 % 2850;
-        match at {
-            a if a < blink => (0, Some(round * 6000 + blink)),
-            a if a < blink + 150 => (1, Some(round * 6000 + blink + 150)),
-            _ => (0, Some((round + 1) * 6000)),
-        }
+        (m, self.now, Some(self.now + EACH))
     }
 
     pub fn show_mascot(&self, screen: Rect) -> bool {
@@ -370,7 +482,21 @@ impl App {
 
     /// Shows an event on the message line.
     pub fn say(&mut self, s: impl Into<String>) {
-        self.event = Some((s.into(), self.now));
+        let s = s.into();
+        self.note(s.clone());
+        self.event = Some((s, self.now));
+    }
+
+    /// Adds a line to the activity list.
+    pub fn note(&mut self, s: impl Into<String>) {
+        let s = s.into();
+        if self.activity.back().is_some_and(|l| l.1 == s) {
+            return;
+        }
+        self.activity.push_back((self.clock, s));
+        if self.activity.len() > 200 {
+            self.activity.pop_front();
+        }
     }
 
     // ---------------------------------------------------------------- background work
@@ -387,8 +513,49 @@ impl App {
             return None;
         }
         let ctl = Control::new();
+        self.note(format!("Started: {}", kind.name()));
+        self.part = Smooth::default();
         self.job = Some(Job { kind, ctl, started: self.now, part: 0.0, stage: stage.into(), done: vec![], steps: 0, bytes: (0, 0, 0) });
         Some(ctl)
+    }
+
+    /// Shows the Windows prompt. Everything after it uses the same helper until Triage closes.
+    pub fn ask_admin(&mut self) {
+        self.admin = elevate::active();
+        if self.admin || self.asking {
+            return;
+        }
+        self.asking = true;
+        self.say("Windows asks for administrator rights once. Without them, some checks stay locked");
+        self.spawn(|tx| {
+            let _ = tx.send(Msg::Admin(elevate::connect()));
+        });
+    }
+
+    fn admin_answer(&mut self, r: Result<(), String>) {
+        self.asking = false;
+        match r {
+            Ok(()) => {
+                self.admin = true;
+                self.say("Administrator rights are on until you close Triage");
+                // Sizes that were locked can be read now. Never under the user's ticks.
+                if self.found.as_ref().is_some_and(|f| f.iter().any(|f| f.locked)) && !self.touched && self.modal.is_none() {
+                    self.measure();
+                }
+            }
+            Err(e) => {
+                let key = self.keys.label(Action::Admin).to_string();
+                self.say(format!("{} · press {key} to ask Windows again", sentence(&e)));
+            }
+        }
+    }
+
+    /// Reads the PC when a screen needs more than the last scan knows.
+    fn need_facts(&mut self) {
+        if !self.fresh && !self.stale && self.tx.is_some() {
+            self.stale = true;
+            self.load_facts();
+        }
     }
 
     pub fn load_facts(&self) {
@@ -398,11 +565,17 @@ impl App {
     }
 
     pub fn start_scan(&mut self, quick: bool) {
+        self.scan_in_background(quick);
+        if self.scanning() {
+            self.area = None;
+            self.go(DOCTOR);
+        }
+    }
+
+    fn scan_in_background(&mut self, quick: bool) {
         let Some(ctl) = self.start(JobKind::Scan, "starting") else { return };
         self.view = ScanView::default();
         self.found_new.clear();
-        self.area = None;
-        self.go(DOCTOR);
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
             let s = scan::run(&cfg, &paths, quick, ctl, &mut |e| {
@@ -500,8 +673,8 @@ impl App {
     }
 
     fn start_admin(&mut self) {
-        let Some(mut s) = self.scan.clone() else { return self.say("Scan first: press s") };
-        let Some(ctl) = self.start(JobKind::Admin, "waiting for Windows to ask you") else { return };
+        let Some(mut s) = self.scan.clone().filter(|_| elevate::active()) else { return self.ask_admin() };
+        let Some(ctl) = self.start(JobKind::Admin, "reading what only administrators can see") else { return };
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
             let mut end = Finished::default();
@@ -543,19 +716,123 @@ impl App {
         });
     }
 
-    fn map_drive(&mut self) {
-        let Some(v) = self.drives().get(self.drive).copied() else { return };
-        if self.maps.contains_key(&v) {
+    /// Shows the saved map of a drive, or adds it up. `again` always adds it up.
+    fn map_drive(&mut self, again: bool) {
+        let Some(v) = self.drive_letter() else { return };
+        if !again
+            && !self.maps.contains_key(&v)
+            && self.tx.is_some()
+            && let Some(m) = Map::load(&self.paths, v)
+        {
+            self.maps.insert(v, m);
+        }
+        if self.mapping.is_some() || (self.maps.contains_key(&v) && !again) {
             return;
         }
-        self.maps.insert(v, ([0; 7], false));
+        self.mapping = Some((v, Default::default()));
+        self.note(format!("Started: adding up the folders on {v}:"));
+        let paths = self.paths.clone();
         self.spawn(move |tx| {
             let root = PathBuf::from(format!(r"{v}:\"));
-            let done = diskmap::measure(&root, Control::new(), &mut |s| {
-                let _ = tx.send(Msg::Map(v, *s, false));
+            let mut last = std::time::Instant::now();
+            let map = diskmap::measure(&root, Control::new(), &mut |s| {
+                if last.elapsed().as_millis() > 400 {
+                    last = std::time::Instant::now();
+                    let _ = tx.send(Msg::Mapping(v, *s));
+                }
             });
-            let _ = tx.send(Msg::Map(v, done.unwrap_or_default(), true));
+            if let Some(m) = &map {
+                let _ = m.save(&paths, v);
+            }
+            let _ = tx.send(Msg::Map(v, map.map(Box::new)));
         });
+    }
+
+    pub fn drive_letter(&self) -> Option<char> {
+        self.drives().get(self.drive).copied()
+    }
+
+    pub fn map(&self) -> Option<&Map> {
+        self.maps.get(&self.drive_letter()?)
+    }
+
+    pub fn disk_rows(&self) -> Vec<DiskRow> {
+        let Some(m) = self.map() else { return vec![] };
+        let mut v: Vec<DiskRow> = match &self.place {
+            Place::Kinds => {
+                let row = |k: Kind| DiskRow { name: k.title().into(), bytes: m.root.by[k as usize], kind: Some(k), to: Some(Place::In(k)) };
+                let mut v: Vec<_> = Kind::ALL.into_iter().map(row).filter(|r| r.bytes > 0).collect();
+                if m.unknown() > 0 {
+                    v.push(DiskRow { name: "Hidden by Windows".into(), bytes: m.unknown(), kind: None, to: None });
+                }
+                v
+            }
+            Place::In(k) => m
+                .of(*k)
+                .into_iter()
+                .map(|(p, bytes)| DiskRow { name: m.names(&p).join(r"\"), bytes, kind: Some(*k), to: Some(Place::Folder(p)) })
+                .collect(),
+            Place::Folder(p) => {
+                let Some(f) = m.at(p) else { return vec![] };
+                let mut v: Vec<_> = f
+                    .kids
+                    .iter()
+                    .enumerate()
+                    .map(|(i, c)| DiskRow {
+                        name: c.name.clone(),
+                        bytes: c.bytes(),
+                        kind: Some(c.kind()),
+                        to: (!c.kids.is_empty()).then(|| Place::Folder([&p[..], &[i]].concat())),
+                    })
+                    .collect();
+                let rest = f.bytes().saturating_sub(v.iter().map(|r| r.bytes).sum());
+                if rest > 0 {
+                    v.push(DiskRow { name: "Files and small folders".into(), bytes: rest, kind: Some(Kind::Other), to: None });
+                }
+                v
+            }
+        };
+        v.sort_by_key(|r| std::cmp::Reverse(r.bytes));
+        v.retain(|r| self.matches(&r.name));
+        v
+    }
+
+    fn disk_go(&mut self, to: Place) {
+        self.place = to;
+        self.filter.clear();
+        self.sel[DISK] = 0;
+        self.touched = false;
+    }
+
+    fn disk_up(&mut self) {
+        let to = match &self.place {
+            Place::Folder(p) if !p.is_empty() => Place::Folder(p[..p.len() - 1].to_vec()),
+            _ => Place::Kinds,
+        };
+        self.disk_go(to);
+    }
+
+    fn next_drive(&mut self, d: i32) {
+        let n = self.drives().len().max(1) as i32;
+        self.drive = (self.drive as i32 + d).rem_euclid(n) as usize;
+        self.disk_go(Place::Kinds);
+        self.map_drive(false);
+    }
+
+    /// The path of the selected folder on the Disk tab, or of the folder that is open.
+    pub fn disk_path(&self) -> Option<PathBuf> {
+        let m = self.map()?;
+        let row = self.disk_rows().into_iter().nth(self.sel[DISK]);
+        let open = match &self.place {
+            Place::Folder(p) => m.names(p).join(r"\"),
+            _ => String::new(),
+        };
+        let part = match (row, &self.place) {
+            (Some(DiskRow { to: Some(Place::Folder(p)), .. }), _) => m.names(&p).join(r"\"),
+            (Some(DiskRow { kind: Some(_), name, .. }), Place::Folder(_)) if name != "Files and small folders" => format!(r"{open}\{name}"),
+            _ => open,
+        };
+        Some(PathBuf::from(format!(r"{}:\{}", self.drive_letter()?, part.trim_start_matches('\\'))))
     }
 
     pub fn drives(&self) -> Vec<char> {
@@ -566,7 +843,10 @@ impl App {
     fn set_facts(&mut self, f: Snapshot) {
         let at = self.startup_items().get(self.sel[STARTUP]).map(|x| x.setting.clone());
         self.facts = Some(f);
-        self.stale = false;
+        (self.fresh, self.stale) = (true, false);
+        if self.tab == CLEAN || self.tab == DISK {
+            self.map_drive(false);
+        }
         let new = self.startup_items().iter().position(|x| Some(&x.setting) == at.as_ref());
         let last = self.startup_items().len().saturating_sub(1);
         self.sel[STARTUP] = new.unwrap_or(self.sel[STARTUP]).min(last);
@@ -592,6 +872,11 @@ impl App {
     // ---------------------------------------------------------------- messages
 
     pub fn update(&mut self, m: Msg) {
+        // Moving the mouse and releasing a key change nothing by themselves, and the event loop waits
+        // for the final size of a window.
+        self.dirty |= !matches!(&m, Msg::Input(Event::Mouse(MouseEvent { kind: MouseEventKind::Moved, .. })))
+            && !matches!(&m, Msg::Input(Event::Key(k)) if k.kind == KeyEventKind::Release)
+            && !matches!(&m, Msg::Input(Event::Resize(..)));
         match m {
             Msg::Input(Event::Key(k)) if k.kind == KeyEventKind::Release => self.down = None,
             Msg::Input(Event::Key(k)) => {
@@ -602,13 +887,10 @@ impl App {
                 self.key(k);
                 self.held = false;
             }
-            Msg::Note(s) => self.say(s),
-            Msg::Input(Event::Mouse(e)) => {
-                self.poke = self.now;
-                self.mouse(e)
-            }
-            Msg::Input(Event::FocusLost) => (self.focused, self.down) = (false, None),
-            Msg::Input(Event::FocusGained) => self.focused = true,
+            Msg::Admin(r) => self.admin_answer(r),
+            Msg::Input(Event::Mouse(e)) => self.mouse(e),
+            Msg::Input(Event::FocusLost) => (self.away, self.down) = (Some(self.now), None),
+            Msg::Input(Event::FocusGained) => (self.away, self.poke) = (None, self.now),
             Msg::Input(_) => {}
             Msg::Sample(s) => self.sample(*s),
             Msg::Facts(f) => self.set_facts(*f),
@@ -630,15 +912,31 @@ impl App {
                     self.open_clean(false);
                 }
             }
-            Msg::Map(c, s, done) => {
-                self.maps.insert(c, (s, done));
+            Msg::Mapping(c, s) => self.mapping = Some((c, s)),
+            Msg::Map(c, m) => {
+                self.mapping = None;
+                if let Some(m) = m {
+                    self.note(format!("Added up {c}: {} in folders", size(m.root.bytes())));
+                    self.maps.insert(c, *m);
+                    self.sel[DISK] = 0;
+                    self.place = Place::Kinds;
+                }
+                // The user may have switched to another drive meanwhile.
+                if matches!(self.tab, CLEAN | DISK) {
+                    self.map_drive(false);
+                }
             }
         }
     }
 
     fn stage(&mut self, s: String, f: f32) {
-        if let Some(j) = &mut self.job {
-            (j.stage, j.part) = (s, f);
+        let Some(j) = &mut self.job else { return };
+        // The part before the dot names the stage, the rest its detail.
+        let new = s.split(" · ").next() != j.stage.split(" · ").next();
+        (j.stage, j.part) = (s.clone(), f);
+        self.part.set(f, self.now);
+        if new {
+            self.note(sentence(s.split(" · ").next().unwrap_or_default()));
         }
     }
 
@@ -648,6 +946,12 @@ impl App {
         for (st, v) in self.values.iter_mut().zip(v) {
             st.set(v.min(100.0).round(), self.now);
         }
+        self.values[4].set(s.sys.net_bps, self.now);
+        self.cores.resize(s.cores.len(), Smooth::default());
+        for (st, v) in self.cores.iter_mut().zip(&s.cores) {
+            st.set(*v, self.now);
+        }
+        (self.down_bps, self.up_bps, self.free, self.uptime_s) = (s.down_bps, s.up_bps, s.free, s.uptime_s);
         self.live.push_back(s.sys);
         if self.live.len() > 240 {
             self.live.pop_front();
@@ -670,6 +974,9 @@ impl App {
             scan::Event::Checked(id, f) => {
                 let worst = f.iter().map(|f| f.severity).max().unwrap_or(Severity::Skipped);
                 self.view.states.insert(id, CheckState::Done(worst));
+                for f in f.iter().filter(|f| f.to_fix()) {
+                    self.note(format!("Found: {}", f.title));
+                }
             }
             scan::Event::Found(f) => self.found_new.push(f),
             scan::Event::Sample(s) => {
@@ -686,11 +993,13 @@ impl App {
 
     fn scan_done(&mut self, s: Option<Scan>) {
         self.job = None;
+        self.quit |= self.quitting;
         let Some(s) = s else { return self.say("Scan cancelled. Nothing was changed") };
         if let Err(e) = scan::record(&s, &self.paths) {
             self.say(e);
         } else {
             self.event = None;
+            self.note("The scan is done");
         }
         self.set_facts(s.snapshot.clone());
         self.report_at = self.now;
@@ -699,6 +1008,9 @@ impl App {
         self.sel[DOCTOR] = Area::ALL.iter().position(|a| s.findings.iter().any(|f| f.area == *a && f.to_fix())).unwrap_or(0);
         self.scan = Some(s);
         self.history = History::load(&self.paths);
+        if self.tab != DOCTOR {
+            self.say(self.summary());
+        }
         if !self.found_new.is_empty() {
             let f = std::mem::take(&mut self.found_new);
             self.set_found(f);
@@ -713,6 +1025,11 @@ impl App {
 
     fn step(&mut self, p: Progress) {
         let Some(j) = &mut self.job else { return };
+        let line = match &p {
+            Progress::Done(o) if o.bytes > 0 => Some(format!("{}: {}", o.label, size(o.bytes))),
+            Progress::Done(o) => Some(format!("{}: {}", o.label, o.message)),
+            _ => None,
+        };
         match p {
             Progress::Now(s) => j.stage = s,
             Progress::Bytes(b) => j.bytes.1 = b,
@@ -723,11 +1040,16 @@ impl App {
         }
         j.part =
             if j.bytes.2 > 0 { (j.bytes.0 + j.bytes.1) as f32 / j.bytes.2 as f32 } else { j.done.len() as f32 / j.steps.max(1) as f32 };
+        self.part.set(j.part, self.now);
+        if let Some(l) = line {
+            self.note(l);
+        }
     }
 
     fn done(&mut self, d: Finished) {
         let Some(j) = self.job.take() else { return };
-        if j.kind == JobKind::Remove && d.error.is_none() {
+        self.admin |= elevate::active() && self.tx.is_some();
+        if self.quitting || (j.kind == JobKind::Remove && d.error.is_none()) {
             self.quit = true;
             return;
         }
@@ -807,20 +1129,78 @@ impl App {
         if self.flash.as_ref().is_some_and(|f| self.now - f.1 > 1000) {
             self.flash = None;
         }
+        if self.offer_due() {
+            self.offer();
+        }
         let new = self.wanted_message();
         // What the user does shows at once. Anything else stays long enough to be read.
-        let own = self.event.is_some() || self.now.saturating_sub(self.poke) < 300;
-        if new != self.message.new && (own || self.message.at == 0 || self.now.saturating_sub(self.message.at) >= HOLD_MS) {
-            let old = std::mem::replace(&mut self.message.new, new);
-            (self.message.old, self.message.at) = (old, self.now);
+        let own = self.event.as_ref().is_some_and(|e| self.now - e.1 < EVENT_MS) || self.now.saturating_sub(self.poke) < 300;
+        let ready = own || self.message.at == 0 || self.now.saturating_sub(self.message.at) >= HOLD_MS;
+        self.pending = new != self.message.text && !ready;
+        if new != self.message.text && ready {
+            self.message = Message { text: new, at: self.now };
         }
         let looking = self.tab == DASH && self.splash.is_none();
         self.sampling.store(looking, Relaxed);
     }
 
-    /// When the event on the message line gives way to a tip.
-    pub fn event_ends(&self) -> Option<u64> {
-        self.event.as_ref().map(|e| e.1 + EVENT_MS).filter(|t| *t > self.now)
+    /// When the message line next has something else to say by itself.
+    pub fn next_change(&self) -> Option<u64> {
+        let event = self.event.as_ref().map(|e| e.1 + EVENT_MS);
+        let hover = self.hover.map(|_| self.hover_at + REST_MS);
+        let held = self.pending.then_some(self.message.at + HOLD_MS);
+        [event, hover, held].into_iter().flatten().filter(|t| *t > self.now).min()
+    }
+
+    /// The last check is old, nothing is going on, and the user was not asked today.
+    fn offer_due(&self) -> bool {
+        let days = self.cfg.start.check_days as i64;
+        let last = self.scan.as_ref().map_or(0, |s| s.snapshot.taken);
+        self.tx.is_some()
+            && days > 0
+            && self.clock >= (last + days * DAY).max(self.offered + DAY)
+            && self.now.saturating_sub(self.poke) > 2_500
+            && self.job.is_none()
+            && self.modal.is_none()
+            && self.splash.is_none()
+            && !self.typing_filter
+            && !self.asking
+    }
+
+    /// Asks whether to run a check now. Nothing runs without a yes.
+    pub fn offer(&mut self) {
+        self.offered = self.clock;
+        let _ = std::fs::create_dir_all(&self.paths.data).and_then(|_| std::fs::write(self.paths.offered(), self.clock.to_string()));
+        let last = match &self.scan {
+            Some(s) => format!("The last check was {}.", crate::core::fmt::ago(s.snapshot.taken, self.clock)),
+            None => "This PC was never checked.".into(),
+        };
+        self.open(Modal::Confirm(Confirm {
+            title: "RUN A QUICK CHECK NOW?".into(),
+            lines: vec![
+                format!("{last} A quick check takes a few seconds, runs in the background and changes nothing."),
+                "Triage asks once a day at most. Settings has a switch for how often.".into(),
+            ],
+            yes: "check now",
+            then: Then::Check,
+        }));
+    }
+
+    /// Stops what is running and quits when it has ended. A second request quits at once.
+    fn stop_and_quit(&mut self) {
+        match &self.job {
+            Some(j) if !self.quitting => {
+                j.ctl.cancel.store(true, Relaxed);
+                j.ctl.pause.store(false, Relaxed);
+                self.quitting = true;
+                self.say("Stopping… Press ctrl+c again to quit at once");
+            }
+            _ => self.quit = true,
+        }
+    }
+
+    pub fn toggle_panel(&mut self) {
+        self.panel = (!self.panel.0, self.now);
     }
 
     fn wanted_message(&self) -> String {
@@ -830,22 +1210,14 @@ impl App {
             return e.clone();
         }
         if let Some(j) = &self.job {
-            let more = match j.kind {
-                JobKind::Scan => match self.view.running.and_then(|id| checks().into_iter().find(|c| c.info().id == id)) {
-                    Some(c) if self.view.samples.is_empty() => format!(" · {}", c.info().name.to_lowercase()),
-                    _ => String::new(),
-                },
-                JobKind::Clean => format!(" · {} of {}", size(j.bytes.0 + j.bytes.1), size(j.bytes.2)),
-                _ => String::new(),
-            };
             // While cleaning, the stage is the name of a rule.
             let moves = |r: &&dyn cleaner::CleanRule| r.info().name == j.stage && r.info().method == Method::Move;
             if j.kind == JobKind::Clean && cleaner::rules().iter().any(moves) {
-                return format!("Moving {} to the undo area{more}", j.stage);
+                return format!("Moving {} to the undo area", j.stage);
             }
-            return sentence(&j.stage) + &more;
+            return sentence(j.stage.split(" · ").next().unwrap_or_default());
         }
-        if let Some(t) = self.hover.and_then(|h| self.hover_tip(h)) {
+        if let Some(t) = self.hover.filter(|_| self.now >= self.hover_at + REST_MS).and_then(|h| self.hover_tip(h)) {
             return t;
         }
         let worst = self.scan.iter().flat_map(|s| &s.findings).find(|f| f.severity == Severity::Problem);
@@ -939,6 +1311,14 @@ impl App {
                     ),
                     (true, None) => format!("{} starts with Windows · press space to turn it off (undo with u)", x.name),
                     _ => format!("{} does not start with Windows · press space to turn it on", x.name),
+                })
+            }
+            DISK => {
+                let r = self.disk_rows().into_iter().nth(i)?;
+                Some(match (&self.place, r.kind) {
+                    (Place::Kinds, Some(k)) => format!("{}: {}", k.title(), k.about()),
+                    (_, None) => "Space no folder accounts for: places only administrators can read, and the drive's own tables".into(),
+                    _ => format!("{} · {}", r.name, size(r.bytes)),
                 })
             }
             HARDWARE => Some("This is a read-only spec sheet · c copies it as text for support requests".into()),
@@ -1115,6 +1495,7 @@ impl App {
             DOCTOR if self.scan.is_some() => Area::ALL.len(),
             CLEAN => self.clean_rows().len(),
             STARTUP => self.startup_items().len(),
+            DISK => self.disk_rows().len(),
             SETTINGS => super::screens::settings::options().len(),
             _ => 0,
         }
@@ -1128,7 +1509,7 @@ impl App {
 
     pub fn go(&mut self, tab: usize) {
         if tab != self.tab {
-            self.tab = tab;
+            (self.tab_from, self.tab) = (self.tab, tab);
             self.tab_at = self.now;
             self.touched = false;
             self.hover = None;
@@ -1136,11 +1517,14 @@ impl App {
             self.filter.clear();
             self.typing_filter = false;
         }
-        if tab == CLEAN {
-            if self.found.is_none() {
-                self.measure();
-            }
-            self.map_drive();
+        if matches!(tab, CLEAN | DISK | STARTUP | HARDWARE) {
+            self.need_facts();
+        }
+        if tab == CLEAN && self.found.is_none() {
+            self.measure();
+        }
+        if matches!(tab, CLEAN | DISK) {
+            self.map_drive(false);
         }
     }
 
@@ -1157,17 +1541,13 @@ impl App {
 
     pub fn key(&mut self, k: KeyEvent) {
         if k.modifiers == KeyModifiers::CONTROL && k.code == KeyCode::Char('c') {
-            self.quit = true;
-            return;
+            return self.stop_and_quit();
         }
         if self.splash.take().is_some() {
             return;
         }
         // Doing something else means the user no longer waits for the "quick clean" preview.
         self.clean_after = false;
-        // Any key ends the running effects.
-        self.tab_at = 0;
-        self.report_at = 0;
         if self.modal.is_some() {
             return super::modal::key(self, k);
         }
@@ -1194,7 +1574,7 @@ impl App {
             (KeyCode::Char('k'), Some(Action::EndApp)) if !dash => self.move_by(-1),
             (KeyCode::Char('h'), None) if self.tab == BENCH => self.go(HISTORY),
             (_, Some(a)) => self.act(a),
-            (KeyCode::Char(c @ '1'..='8'), _) => {
+            (KeyCode::Char(c @ '1'..='9'), _) => {
                 let n = c as usize - '1' as usize;
                 if n == DOCTOR && self.tab == DOCTOR {
                     self.area = None;
@@ -1254,6 +1634,8 @@ impl App {
             DOCTOR => self.pane(d),
             SETTINGS => super::screens::settings::change(self, d),
             DASH | CLEAN => self.expand(d > 0),
+            DISK if d > 0 => self.enter(),
+            DISK => self.disk_up(),
             _ => {}
         }
     }
@@ -1267,10 +1649,10 @@ impl App {
                 self.tab_at = self.now;
             }
             (DOCTOR, None) => self.move_by(d),
-            (CLEAN, _) => {
-                let n = self.drives().len().max(1) as i32;
-                self.drive = (self.drive as i32 + d).rem_euclid(n) as usize;
-                self.map_drive();
+            (CLEAN, _) => self.next_drive(d),
+            (DISK, _) => {
+                let to = if self.place == Place::Kinds { Place::Folder(vec![]) } else { Place::Kinds };
+                self.disk_go(to);
             }
             _ => {}
         }
@@ -1362,17 +1744,26 @@ impl App {
                 ];
                 self.open(Modal::Info(x.name.to_uppercase(), lines));
             }
-            SETTINGS => super::screens::settings::change(self, 1),
+            SETTINGS => super::screens::settings::press(self),
+            DISK => {
+                if let Some(to) = self.disk_rows().into_iter().nth(self.sel[DISK]).and_then(|r| r.to) {
+                    self.disk_go(to);
+                }
+            }
             _ => {}
         }
     }
 
     fn back(&mut self) {
-        if !self.filter.is_empty() {
+        if self.panel.0 {
+            self.toggle_panel();
+        } else if !self.filter.is_empty() {
             self.filter.clear();
         } else if let Some(j) = &self.job {
             j.ctl.cancel.store(true, Relaxed);
             self.say("Stopping…");
+        } else if self.tab == DISK {
+            self.disk_up();
         } else if self.tab == DOCTOR && self.area.is_some() {
             self.area = None;
             self.touched = false;
@@ -1390,8 +1781,8 @@ impl App {
                 }
             }
             STARTUP => self.toggle_startup(),
-            SETTINGS => super::screens::settings::change(self, 1),
-            DASH | DOCTOR => self.enter(),
+            SETTINGS => super::screens::settings::press(self),
+            DASH | DOCTOR | DISK => self.enter(),
             _ => {}
         }
     }
@@ -1468,9 +1859,13 @@ impl App {
                 self.sort_apps();
                 self.select_dash(key);
             }
-            Action::Filter if matches!(self.tab, DASH | CLEAN | STARTUP) || self.area.is_some() => self.typing_filter = true,
+            Action::Filter if matches!(self.tab, DASH | CLEAN | DISK | STARTUP) || self.area.is_some() => self.typing_filter = true,
+            Action::AllSafe if self.tab == DISK => self.map_drive(true),
+            Action::SortLeft if self.tab == DISK => self.next_drive(-1),
+            Action::SortRight if self.tab == DISK => self.next_drive(1),
             Action::AllSafe if self.tab == CLEAN => self.tick_safe(false),
             Action::None if self.tab == CLEAN => self.ticked.clear(),
+            Action::Activity => self.toggle_panel(),
             Action::Details => self.details = !self.details,
             Action::OpenSource => self.open_source(),
             Action::Online => self.start_online(),
@@ -1503,6 +1898,12 @@ impl App {
         if self.tab == SETTINGS {
             let _ = config::create_file(&self.paths);
             return win::power::open_link(&self.paths.config_file().display().to_string());
+        }
+        if self.tab == DISK {
+            return match self.disk_path().filter(|p| p.is_dir()) {
+                Some(p) => win::power::open_link(&p.display().to_string()),
+                None => self.say("This is no single folder. Press enter to look inside"),
+            };
         }
         if self.tab == CLEAN {
             let rule = match self.clean_rows().get(self.sel[CLEAN]) {
@@ -1626,12 +2027,8 @@ impl App {
     pub fn confirmed(&mut self, t: Then) {
         match t {
             Then::Startup(x) => self.switch_startup(*x),
-            Then::Quit => {
-                if let Some(j) = &self.job {
-                    j.ctl.cancel.store(true, Relaxed);
-                }
-                self.quit = true;
-            }
+            Then::Quit => self.stop_and_quit(),
+            Then::Check => self.scan_in_background(true),
             Then::EndApp(name, procs) => {
                 let bad = procs.iter().filter_map(|p| win::procs::end(p.0, p.1).err()).next();
                 self.say(match bad {
@@ -1642,6 +2039,11 @@ impl App {
             Then::FreeUndo => self.start_free(false),
             Then::RemoveAll => self.start_free(true),
         }
+    }
+
+    /// A temperature in the unit the user chose.
+    pub fn degrees(&self, c: f32) -> String {
+        if self.cfg.look.temperature == "f" { format!("{:.0}°F", c * 1.8 + 32.0) } else { format!("{c:.0}°C") }
     }
 
     /// Saves one setting and applies it at once.
@@ -1660,7 +2062,12 @@ impl App {
     fn mouse(&mut self, e: MouseEvent) {
         let at = |h: &[(Rect, Hit)]| h.iter().rev().find(|(r, _)| r.contains((e.column, e.row).into())).map(|h| h.1);
         match e.kind {
-            MouseEventKind::Moved => self.hover = at(&self.hits),
+            MouseEventKind::Moved => {
+                let new = at(&self.hits);
+                if new != self.hover {
+                    (self.hover, self.hover_at, self.dirty) = (new, self.now, true);
+                }
+            }
             MouseEventKind::ScrollDown | MouseEventKind::ScrollUp => {
                 let d = if e.kind == MouseEventKind::ScrollDown { 3 } else { -3 };
                 match self.modal {
@@ -1669,11 +2076,13 @@ impl App {
                 }
             }
             MouseEventKind::Down(MouseButton::Left) => {
+                self.poke = self.now;
                 if self.splash.take().is_some() {
                     return;
                 }
                 let key = |c| KeyEvent::new(c, KeyModifiers::NONE);
                 match at(&self.hits) {
+                    Some(Hit::Strip) => self.toggle_panel(),
                     Some(Hit::Tab(n)) => self.go(n),
                     Some(Hit::Do(a)) => self.act(a),
                     Some(Hit::Row(i)) => {
@@ -1697,6 +2106,20 @@ impl App {
             }
             _ => {}
         }
+    }
+}
+
+pub const START_TABS: [&str; 6] = ["dash", "doctor", "clean", "disk", "startup", "hardware"];
+
+/// The tab to open first, from its name in the settings file.
+pub fn start_tab(name: &str) -> usize {
+    match name {
+        "doctor" => DOCTOR,
+        "clean" => CLEAN,
+        "disk" => DISK,
+        "startup" => STARTUP,
+        "hardware" => HARDWARE,
+        _ => DASH,
     }
 }
 

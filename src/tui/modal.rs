@@ -27,6 +27,8 @@ pub enum Modal {
         redact: bool,
     },
     Welcome,
+    /// The selected theme, shown at once and saved with enter.
+    Themes(usize),
 }
 
 pub struct Confirm {
@@ -39,6 +41,8 @@ pub struct Confirm {
 
 pub enum Then {
     Quit,
+    /// A quick scan in the background.
+    Check,
     /// Turns off a program that starts with Windows.
     Startup(Box<crate::core::snapshot::StartupItem>),
     EndApp(String, Vec<(u32, i64)>),
@@ -123,14 +127,25 @@ fn rows(app: &App) -> usize {
         Some(Modal::Changes(_)) => app.log.changes().len(),
         Some(Modal::Help(_)) => help_lines(app).len(),
         Some(Modal::Export { .. }) => 3,
+        Some(Modal::Themes(_)) => app.themes.len(),
         _ => 0,
     }
 }
 
 pub fn scroll(app: &mut App, d: i32) {
     let last = rows(app).saturating_sub(1) as i32;
-    if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Help(sel)) = &mut app.modal {
+    if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Help(sel) | Modal::Themes(sel)) = &mut app.modal {
         *sel = (*sel as i32 + d).clamp(0, last.max(0)) as usize;
+    }
+    show_theme(app);
+}
+
+/// The selected theme colours the whole app while the list is open.
+fn show_theme(app: &mut App) {
+    if let Some(Modal::Themes(i)) = app.modal
+        && let Some(name) = app.themes.get(i).cloned()
+    {
+        app.try_theme(&name);
     }
 }
 
@@ -141,6 +156,10 @@ pub fn click(app: &mut App, i: usize) {
             p.rows[i].0 ^= true;
         }
         Some(Modal::Changes(sel)) => *sel = i,
+        Some(Modal::Themes(sel)) => {
+            *sel = i;
+            show_theme(app);
+        }
         Some(Modal::Export { html, redact }) => match i {
             2 => *redact = !*redact,
             _ => *html = i == 0,
@@ -159,7 +178,12 @@ pub fn key(app: &mut App, k: KeyEvent) {
         return;
     }
     match k.code {
-        KeyCode::Esc | KeyCode::Char('q') => return app.close(),
+        KeyCode::Esc | KeyCode::Char('q') => {
+            if matches!(app.modal, Some(Modal::Themes(_))) {
+                app.apply_look();
+            }
+            return app.close();
+        }
         KeyCode::Up | KeyCode::Char('k') => return scroll(app, -1),
         KeyCode::Down | KeyCode::Char('j') => return scroll(app, 1),
         KeyCode::PageUp => return scroll(app, -10),
@@ -224,6 +248,14 @@ pub fn key(app: &mut App, k: KeyEvent) {
             }
             _ => {}
         },
+        Modal::Themes(i) => {
+            if k.code == KeyCode::Enter
+                && let Some(name) = app.themes.get(*i).cloned()
+            {
+                app.close();
+                app.set_config("look", "theme", name);
+            }
+        }
         Modal::Help(_) if action == Some(Action::Help) => app.close(),
         Modal::Help(_) => {}
         Modal::Info(..) | Modal::Welcome => {
@@ -281,6 +313,7 @@ fn wanted(app: &App, m: &Modal) -> (u16, u16) {
         Modal::Info(_, l) => (76, lines(l, 76) + 6),
         Modal::Export { .. } => (62, 13),
         Modal::Welcome => (76, 23),
+        Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
     }
 }
 
@@ -326,8 +359,9 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Info(title, _) => (title.as_str(), ""),
         Modal::Export { .. } => ("EXPORT THE REPORT", "saved on this PC only"),
         Modal::Welcome => ("WELCOME TO TRIAGE", "the honest pc doctor"),
+        Modal::Themes(_) => ("THEMES", "shown as you move"),
     };
-    let area = ui.panel_in(r, title, info, t.pink, bold(t.bright), t.strip);
+    let area = ui.panel_in(r, title, info, t.accent, bold(t.bright), t.strip);
     let body = Rect { x: area.x + 2, width: area.width.saturating_sub(4), ..area };
     match m {
         Modal::Preview(p) => preview(ui, p, body),
@@ -345,7 +379,32 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         }
         Modal::Export { html, redact } => export_form(ui, *html, *redact, body),
         Modal::Welcome => welcome(ui, body),
+        Modal::Themes(sel) => themes(ui, *sel, body),
     }
+}
+
+fn themes(ui: &mut Ui, sel: usize, r: Rect) {
+    let (app, t) = (ui.app, ui.t());
+    let room = r.height.saturating_sub(3);
+    let top = window(app.themes.len(), sel, room as usize);
+    for (i, name) in app.themes.iter().enumerate().skip(top).take(room as usize) {
+        let y = r.y + (i - top) as u16;
+        let line = Rect { x: r.x - 1, y, width: r.width + 2, height: 1 };
+        ui.hit(line, Hit::Item(i));
+        if i == sel {
+            ui.tint(line, t.surface);
+            ui.text(r.x - 1, y, "▌", fg(t.accent));
+        }
+        ui.text_in(r.x + 1, y, 20, name, if i == sel { bold(t.bright) } else { fg(t.text) });
+        // Its colours on its own background.
+        let Ok(c) = super::theme::Theme::load(name, &app.paths.themes()) else { continue };
+        let mut x = r.x + 22;
+        for ink in [c.text, c.soft, c.accent, c.pink, c.amber, c.green, c.violet, c.blue] {
+            x = ui.text(x, y, " ■ ", fg(ink).bg(c.bg));
+        }
+    }
+    let x = ui.button(r.x, r.bottom() - 2, "enter  USE IT", true, Hit::Enter);
+    ui.button(x, r.bottom() - 2, "esc  keep the old one", false, Hit::Esc);
 }
 
 fn paragraphs(ui: &mut Ui, lines: &[String], r: Rect) {
@@ -421,7 +480,7 @@ fn preview_row(ui: &mut Ui, p: &Preview, i: usize, r: Rect) {
     ui.hit(line, Hit::Item(i));
     if i == p.sel {
         ui.tint(line, t.surface);
-        ui.text(r.x, r.y, "▶", fg(t.pink));
+        ui.text(r.x, r.y, "▶", fg(t.accent));
     }
     let ink = |c: Color| fg(if *on { c } else { t.faint });
     let (x, y) = (r.x + 4, r.y);
@@ -508,7 +567,7 @@ fn changes(ui: &mut Ui, sel: usize, r: Rect) {
         ui.hit(line, Hit::Item(i));
         if i == sel {
             ui.tint(line, t.surface);
-            ui.text(r.x - 1, y, "▌", fg(t.pink));
+            ui.text(r.x - 1, y, "▌", fg(t.accent));
         }
         let live = *state == State::Active;
         ui.text(r.x + 1, y, format!("{} {}", locale::day(rec.time), app.time(rec.time)), fg(t.dim));
@@ -566,13 +625,13 @@ fn export_form(ui: &mut Ui, html: bool, redact: bool, r: Rect) {
         [(html, "HTML page, opens in any browser"), (!html, "Markdown text, for forums and issue pages")].into_iter().enumerate()
     {
         ui.hit(Rect { y, height: 1, ..r }, Hit::Item(i));
-        ui.text(r.x, y, format!("({})", mark(on)), fg(if on { t.pink } else { t.dim }));
+        ui.text(r.x, y, format!("({})", mark(on)), fg(if on { t.accent } else { t.dim }));
         ui.text_in(r.x + 4, y, r.width - 4, s, fg(if on { t.bright } else { t.dim }));
         y += 1;
     }
     y += 1;
     ui.hit(Rect { y, height: 1, ..r }, Hit::Item(2));
-    ui.text(r.x, y, format!("[{}]", mark(redact)), fg(t.pink));
+    ui.text(r.x, y, format!("[{}]", mark(redact)), fg(t.accent));
     ui.text_in(r.x + 4, y, r.width - 4, "Remove identifying info", fg(t.bright));
     for l in wrap("Computer name, user name, serial numbers, IP and MAC addresses.", r.width - 4) {
         y += 1;
@@ -620,7 +679,7 @@ fn welcome(ui: &mut Ui, r: Rect) {
     ui.text(r.x, y, "THE MAIN KEYS", bold(t.dim));
     for (k, d) in [
         ("s", "scan this PC (reads only, changes nothing)"),
-        ("1-8", "switch tabs"),
+        ("1-9", "switch tabs"),
         ("arrows", "move, and enter to open"),
         ("?", "every key"),
     ] {
@@ -628,7 +687,7 @@ fn welcome(ui: &mut Ui, r: Rect) {
         if y + 2 >= r.bottom() {
             break;
         }
-        ui.key(r.x + 1, y, k, if k == "s" { t.pink } else { t.soft });
+        ui.key(r.x + 1, y, k, if k == "s" { t.accent } else { t.soft });
         ui.text_in(r.x + 12, y, r.width - 12, d, fg(t.text));
     }
     ui.button(r.x, r.bottom() - 2, "enter  start", true, Hit::Enter);

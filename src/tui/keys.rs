@@ -22,6 +22,7 @@ pub enum Action {
     AllSafe,
     None,
     Details,
+    Activity,
     OpenSource,
     Online,
     Admin,
@@ -30,7 +31,7 @@ pub enum Action {
 }
 
 /// (action, name in the settings file, default key, group, description)
-pub const KEYS: [(Action, &str, &str, &str, &str); 21] = [
+pub const KEYS: [(Action, &str, &str, &str, &str); 22] = [
     (Action::Scan, "scan", "s", "Doctor", "full scan"),
     (Action::QuickScan, "quick_scan", "S", "Doctor", "quick scan, without the 60-second watch"),
     (Action::Fix, "fix", "f", "Doctor", "fix the selected finding, or all safe ones"),
@@ -46,6 +47,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 21] = [
     (Action::WhatIsThis, "what_is_this", "i", "Dashboard", "what is this?"),
     (Action::SortLeft, "sort_left", "<", "Dashboard", "sort by the column to the left"),
     (Action::SortRight, "sort_right", ">", "Dashboard", "sort by the column to the right"),
+    (Action::Activity, "activity", "w", "Everywhere", "what Triage is doing, opened or closed"),
     (Action::Bench, "bench", "b", "Everywhere", "run the benchmark"),
     (Action::Undo, "undo", "u", "Everywhere", "undo the last change"),
     (Action::Changes, "changes", "U", "Everywhere", "changes and undo"),
@@ -56,7 +58,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 21] = [
 
 /// Keys that cannot be changed.
 pub const FIXED: [(&str, &str); 6] = [
-    ("1-8", "switch tabs"),
+    ("1-9", "switch tabs"),
     ("arrows, h j k l", "move (on the Dashboard, k ends an app)"),
     ("tab", "switch between panes"),
     ("enter", "open"),

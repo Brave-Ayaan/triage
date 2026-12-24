@@ -66,8 +66,8 @@ impl Query {
             }
             std::slice::from_raw_parts(p, n as usize)
                 .iter()
-                .filter(|i| i.FmtValue.CStatus <= 1)
-                .map(|i| (from_pwstr(i.szName), i.FmtValue.Anonymous.doubleValue))
+                // No valid value means nothing happened, for example on a core that slept all along.
+                .map(|i| (from_pwstr(i.szName), if i.FmtValue.CStatus <= 1 { i.FmtValue.Anonymous.doubleValue } else { 0.0 }))
                 .collect()
         }
     }

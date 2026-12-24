@@ -1,10 +1,12 @@
 //! The full-screen app: terminal setup, the event loop, and the frame every screen shares.
 
+mod activity;
 mod app;
 mod fx;
 mod keys;
 mod modal;
 mod pixel;
+mod screen;
 mod screens;
 #[cfg(test)]
 mod snap;
@@ -21,36 +23,60 @@ use crate::win;
 use app::{App, JobKind, Msg, TABS};
 use keys::Action;
 use modal::Modal;
-use ratatui::Terminal;
-use ratatui::backend::CrosstermBackend;
 use ratatui::buffer::Buffer;
-use ratatui::crossterm::event::{self, DisableFocusChange, DisableMouseCapture, EnableFocusChange, EnableMouseCapture};
+use ratatui::crossterm::event::{
+    self, DisableFocusChange, DisableMouseCapture, EnableFocusChange, EnableMouseCapture, Event, MouseEventKind,
+};
 use ratatui::crossterm::terminal::{
-    BeginSynchronizedUpdate, EndSynchronizedUpdate, EnterAlternateScreen, LeaveAlternateScreen, SetTitle, disable_raw_mode, enable_raw_mode,
+    self, DisableLineWrap, EnableLineWrap, EndSynchronizedUpdate, EnterAlternateScreen, LeaveAlternateScreen, SetTitle, disable_raw_mode,
+    enable_raw_mode,
 };
 use ratatui::crossterm::{cursor, execute};
 use ratatui::layout::Rect;
 use ratatui::style::Color;
-use std::io::{self, BufWriter, Write, stdout};
+use std::io::{self, stdout};
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
 use std::time::{Duration, Instant};
 use theme::Depth;
 use ui::{Hit, Ui, bold, fg, width};
 
-/// Nothing redraws more often than this.
-const FRAME: Duration = Duration::from_millis(33);
+/// While the window changes its size, wait for this long without a new size before drawing.
+const SETTLE: u64 = 45;
 
 fn restore() {
     // One by one and the important ones first: crossterm stops at the first command that fails, and
     // "stop capturing the mouse" fails when it was never captured.
     let mut o = stdout();
     let _ = execute!(o, EndSynchronizedUpdate);
+    let _ = execute!(o, EnableLineWrap);
     let _ = execute!(o, LeaveAlternateScreen);
     let _ = execute!(o, cursor::Show);
     let _ = execute!(o, DisableFocusChange);
     let _ = execute!(o, DisableMouseCapture);
     let _ = disable_raw_mode();
+}
+
+/// Windows' clock ticks every 16 ms, too coarse for smooth movement. While something moves it is
+/// asked for 1 ms, and given back afterwards, because that costs battery.
+#[derive(Default)]
+struct Clock(bool);
+
+impl Clock {
+    fn fine(&mut self, on: bool) {
+        use windows::Win32::Media::{timeBeginPeriod, timeEndPeriod};
+        if on != self.0 {
+            self.0 = on;
+            // SAFETY: plain numbers, and every begin has its end.
+            unsafe { if on { timeBeginPeriod(1) } else { timeEndPeriod(1) } };
+        }
+    }
+}
+
+impl Drop for Clock {
+    fn drop(&mut self) {
+        self.fine(false);
+    }
 }
 
 /// Puts the terminal back however the app ends.
@@ -89,10 +115,12 @@ fn open() -> io::Result<()> {
     enable_raw_mode()?;
     let _restore = Restore;
     execute!(stdout(), EnterAlternateScreen, SetTitle("Triage"), EnableFocusChange, cursor::Hide)?;
+    // A line that is too long for a moment, while the window shrinks, must not scroll the screen.
+    execute!(stdout(), DisableLineWrap)?;
     if cfg.look.mouse {
         execute!(stdout(), EnableMouseCapture)?;
     }
-    let mut term = Terminal::new(CrosstermBackend::new(BufWriter::with_capacity(1 << 16, stdout())))?;
+    let mut screen = screen::Screen::new();
 
     let (tx, rx) = channel();
     let mut app = App::new(paths, cfg, Some(tx.clone()));
@@ -109,26 +137,26 @@ fn open() -> io::Result<()> {
     if first {
         app.open(Modal::Welcome);
     }
-    app.load_facts();
+    // The last scan already knows this PC. What changed since is read when a screen needs it.
+    if app.facts.is_none() {
+        app.load_facts();
+    }
+    app.go(app::start_tab(&app.cfg.start.tab));
     let sampler = start_sampler(&app, tx.clone());
-    // Windows asks once, now. Every later step uses the same helper until Triage closes.
-    if !crate::core::elevate::active() {
-        let tx = tx.clone();
-        app.say("Windows asks for administrator rights once. Without them, some checks stay locked");
-        std::thread::spawn(move || {
-            let _ = tx.send(Msg::Note(match crate::core::elevate::connect() {
-                Ok(()) => "Administrator rights are on until you close Triage".into(),
-                Err(e) => format!("Working without administrator rights: {e}"),
-            }));
-        });
+    if app.cfg.start.admin {
+        app.ask_admin();
     }
     let input = tx;
     std::thread::spawn(move || while event::read().is_ok_and(|e| input.send(Msg::Input(e)).is_ok()) {});
     let (paths, cfg) = (app.paths.clone(), app.cfg.clone());
     std::thread::spawn(move || ops::tidy(&paths, &cfg));
 
+    let ms = || start.elapsed().as_millis() as u64 + 1;
+    let mut clock = Clock::default();
+    // A second full picture shortly after a resize: some terminals move text around on their own.
+    let mut again = None;
     while !app.quit {
-        app.now = start.elapsed().as_millis() as u64 + 1;
+        app.now = ms();
         app.clock = win::now();
         if app.splash.is_some_and(|s| app.now - s >= splash::LENGTH) {
             app.splash = None;
@@ -137,40 +165,55 @@ fn open() -> io::Result<()> {
         if app.sampling.load(Relaxed) {
             sampler.unpark();
         }
-        let mut wake = None;
-        execute!(term.backend_mut(), BeginSynchronizedUpdate)?;
-        term.draw(|f| {
-            let area = f.area();
-            app.page = area.height.saturating_sub(12).max(4) as usize;
-            let (hits, w) = frame(&app, f.buffer_mut());
-            (app.hits, wake) = (hits, w);
-        })?;
-        execute!(term.backend_mut(), EndSynchronizedUpdate)?;
-        term.backend_mut().flush()?;
+        let (w, h) = terminal::size()?;
+        if screen.fit(w, h) {
+            again = Some(app.now + 150);
+        } else if again.is_some_and(|at| app.now >= at) {
+            screen.repaint();
+            again = None;
+        }
+        app.page = h.saturating_sub(12).max(4) as usize;
+        let (hits, wake) = frame(&app, &mut screen.next);
+        app.hits = hits;
+        screen.show()?;
+        app.dirty = false;
 
         let minute = app.now + (60 - win::now().rem_euclid(60) as u64) * 1000;
-        let next = [wake, app.event_ends(), Some(minute)].into_iter().flatten().min().unwrap_or(minute);
-        let drawn = Instant::now();
-        let wait = Duration::from_millis(next.saturating_sub(start.elapsed().as_millis() as u64)).max(FRAME);
-        if let Ok(m) = rx.recv_timeout(wait) {
-            app.now = start.elapsed().as_millis() as u64 + 1;
-            // Collect what arrives within one frame. Keys show at once.
-            let mut hurry = matches!(m, Msg::Input(_));
+        let gap = 1000 / app.cfg.look.fps as u64;
+        clock.fine(wake.is_some_and(|w| w < app.now + 100));
+        let next = [wake, app.next_change(), again, Some(minute)].into_iter().flatten().min().unwrap_or(minute);
+        let soon = app.now + gap;
+        let mut due = next.max(soon);
+        while !app.quit {
+            let left = due.saturating_sub(ms());
+            let m = match rx.recv_timeout(Duration::from_millis(left)) {
+                Ok(m) => m,
+                Err(RecvTimeoutError::Timeout) => break,
+                Err(RecvTimeoutError::Disconnected) => return Ok(()),
+            };
+            app.now = ms();
+            due = match &m {
+                Msg::Input(Event::Resize(..)) => app.now + SETTLE,
+                // Keys and clicks show at once, everything else with the next picture.
+                Msg::Input(Event::Key(_)) => due.min(app.now),
+                Msg::Input(Event::Mouse(e)) if matches!(e.kind, MouseEventKind::Down(_)) => due.min(app.now),
+                _ => due,
+            };
             app.update(m);
-            loop {
-                let left = if hurry { Duration::ZERO } else { FRAME.saturating_sub(drawn.elapsed()) };
-                let Ok(m) = rx.recv_timeout(left) else { break };
-                hurry |= matches!(m, Msg::Input(_));
-                app.update(m);
+            if app.dirty {
+                due = due.min(soon.max(app.now));
+            }
+            if due <= app.now {
+                break;
             }
         }
     }
     Ok(())
 }
 
-/// One reading per second while the Dashboard is visible; asleep otherwise.
+/// Regular readings while the Dashboard is visible; asleep otherwise.
 fn start_sampler(app: &App, tx: Sender<Msg>) -> std::thread::Thread {
-    let on = app.sampling.clone();
+    let (on, every) = (app.sampling.clone(), app.interval.clone());
     let t = std::thread::spawn(move || {
         let mut s = Sampler::new(false);
         std::thread::sleep(Duration::from_millis(300));
@@ -181,7 +224,7 @@ fn start_sampler(app: &App, tx: Sender<Msg>) -> std::thread::Thread {
             if tx.send(Msg::Sample(Box::new(s.sample()))).is_err() {
                 return;
             }
-            std::thread::sleep(Duration::from_secs(1));
+            std::thread::sleep(Duration::from_millis(every.load(Relaxed) as u64));
         }
     });
     t.thread().clone()
@@ -209,32 +252,28 @@ fn whole(ui: &mut Ui, area: Rect) {
     let wide = area.width >= 100 && area.height >= 30;
     let body = if wide { Rect::new(1, 3, area.width - 2, area.height - 4) } else { Rect::new(0, 2, area.width, area.height - 3) };
     screens::draw(ui, body, wide);
-    // Switching tabs dithers the new screen in within 150 ms.
-    if !app.still() && app.tab_at > 0 && app.now - app.tab_at < fx::REVEAL / 2 {
-        fx::reveal(ui.buf, &app.theme, body, Some((app.now - app.tab_at) * 2));
-        ui.wake(app.now + fx::TICK / 2);
-    }
     let window = app.modal.as_ref().map(|m| (m, app.now - app.modal_at));
     let closing = app.closing.as_ref().map(|(m, at)| (m, fx::OPEN.saturating_sub(app.now - at)));
     if let Some((m, age)) = window.or(closing) {
         let behind = Rect { x: 0, y: 2, width: area.width, height: area.height - 3 };
-        let age = if app.still() { fx::OPEN } else { age };
+        let part = if app.still() { 1.0 } else { fx::part(age, fx::OPEN) };
         ui.hits.clear();
-        fx::dim(ui.buf, &app.theme, behind, age >= fx::DIM);
+        fx::dim(ui.buf, &app.theme, behind, part);
         let r = modal::rect(app, m, area);
-        let before = (age < fx::OPEN).then(|| ui.buf.clone());
+        let before = (part < 1.0).then(|| ui.buf.clone());
         modal::draw(ui, m, r);
         if let Some(b) = before {
-            // Column by column: the part not yet reached shows what was there.
-            let shown = r.width * (age.saturating_sub(fx::DIM) * 4 / (fx::OPEN - fx::DIM)) as u16 / 4;
-            for p in behind.positions().filter(|p| p.x >= r.x + shown) {
+            // The window opens from its middle row.
+            let hidden = (r.height as f32 / 2.0 * (1.0 - part)).round() as u16;
+            for p in behind.positions().filter(|p| p.y < r.y + hidden || p.y + hidden >= r.bottom()) {
                 ui.buf[p] = b[p].clone();
             }
-            ui.wake(app.now + 25);
+            ui.animate();
         }
     }
-    strip(ui, area);
     tabs(ui, area);
+    activity::draw(ui, area);
+    strip(ui, area);
     footer(ui, area);
 }
 
@@ -268,10 +307,14 @@ fn pill(app: &App) -> (String, Color) {
 fn strip(ui: &mut Ui, area: Rect) {
     let app = ui.app;
     let t = ui.t();
-    ui.fill(Rect { height: 1, ..area }, t.strip);
+    let line = Rect { height: 1, ..area };
+    ui.fill(line, t.strip);
+    ui.hit(line, Hit::Strip);
     let (label, color) = pill(app);
-    let x = ui.text(1, 0, format!(" {label} "), bold(t.ink).bg(color));
-    let x = ui.text(x + 1, 0, "▶", fg(color)) + 1;
+    // As wide as the longest state of a job, so the text next to it stands still.
+    let room = if app.job.is_some() { 14 } else { 0 };
+    let x = ui.text(1, 0, format!(" {label:<room$} "), bold(t.ink).bg(color));
+    let x = ui.text(x + 1, 0, if app.panel.0 { "▾" } else { "▸" }, fg(color)) + 1;
     let mut end = area.width - 1;
     if area.width >= 100 {
         let time = app.time(app.clock);
@@ -280,52 +323,49 @@ fn strip(ui: &mut Ui, area: Rect) {
         ui.right(end - 1, 0, &s, fg(t.dim));
         end -= width(&s) + 3;
     }
-    let (s, more) = message(app, end.saturating_sub(x + 1) as usize);
-    more.into_iter().for_each(|n| ui.wake(n));
-    ui.text(x, 0, s, fg(t.text));
-}
-
-/// The part of the message line to show right now.
-fn message(app: &App, room: usize) -> (String, Option<u64>) {
-    const HOLD: u64 = 3000;
-    let m = &app.message;
-    let new: Vec<char> = m.new.chars().collect();
-    let part = |from: usize, n: usize| new.iter().skip(from).take(n).collect::<String>();
-    if app.still() {
-        return (ui::cut(&m.new, room as u16), None);
+    let age = app.now.saturating_sub(app.message.at);
+    let seen = if app.still() { 1.0 } else { fx::part(age, fx::FADE) };
+    if seen < 1.0 {
+        ui.animate();
     }
-    let age = app.now.saturating_sub(m.at);
-    if new.len() <= room {
-        return (m.new.clone(), None);
-    }
-    // Too long: it moves on four characters at a time, like an LED sign.
-    let steps = (new.len() - room).div_ceil(4) as u64;
-    let round = HOLD * 2 + steps * 500;
-    let at = age % round;
-    let step = (at.saturating_sub(HOLD) / 500).min(steps);
-    let next = if at < HOLD { HOLD - at } else { 500 - (at - HOLD) % 500 };
-    (part(step as usize * 4, room), Some(app.now + next))
+    ui.text_in(x, 0, end.saturating_sub(x + 1), &app.message.text, fg(fx::mix(t.strip, t.text, 0.35 + 0.65 * seen)));
 }
 
 fn tabs(ui: &mut Ui, area: Rect) {
     let t = ui.t();
-    ui.fill(Rect { y: 1, height: 1, ..area }, t.strip);
+    let app = ui.app;
+    let bar = Rect { y: 1, height: 1, ..area };
+    ui.fill(bar, t.strip);
+    let long = area.width >= 112;
+    let gap = if long { 2 } else { 1 };
+    let mut at = Vec::new();
     let mut x = 1;
     for (i, name) in TABS.iter().enumerate() {
-        let name = if area.width >= 100 { name.0 } else { name.1 };
-        let w = name.len() as u16 + 4;
-        let r = Rect::new(x, 1, w, 1);
-        let on = i == ui.app.tab;
-        if on {
-            ui.tint(r, t.surface);
-            ui.text(x, 1, "▌", fg(t.pink));
-        }
-        let hover = ui.app.hover == Some(Hit::Tab(i));
-        ui.text(x + 1, 1, (i + 1).to_string(), if on { bold(t.pink) } else { fg(t.faint) });
+        let name = if long { name.0 } else { name.1 };
+        let r = Rect::new(x, 1, name.len() as u16 + 4, 1);
+        let on = i == app.tab;
+        let hover = app.hover == Some(Hit::Tab(i));
+        ui.text(x + 1, 1, (i + 1).to_string(), if on { bold(t.accent) } else { fg(t.faint) });
         ui.text(x + 3, 1, name, if on { bold(t.bright) } else { fg(if hover { t.text } else { t.dim }) });
         ui.hit(r, Hit::Tab(i));
-        x += w + 2;
+        at.push(r);
+        x = r.right() + gap;
     }
+    // The highlight glides from the last tab to this one, by parts of a cell.
+    let done = if app.still() || app.tab_at == 0 { 1.0 } else { fx::part(app.now.saturating_sub(app.tab_at), fx::GLIDE) };
+    if done < 1.0 {
+        ui.animate();
+    }
+    let between = |a: u16, b: u16| a as f32 + (b as f32 - a as f32) * done;
+    let (a, b) = (at[app.tab_from.min(at.len() - 1)], at[app.tab]);
+    let (left, right) = (between(a.x, b.x), between(a.right(), b.right()));
+    for p in bar.positions() {
+        let over = (right.min(p.x as f32 + 1.0) - left.max(p.x as f32)).clamp(0.0, 1.0);
+        if over > 0.0 {
+            ui.buf[p].bg = fx::mix(t.strip, t.surface, over);
+        }
+    }
+    ui.text(left.round() as u16, 1, "▌", fg(t.accent));
 }
 
 fn footer(ui: &mut Ui, area: Rect) {

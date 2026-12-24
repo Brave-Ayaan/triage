@@ -1,36 +1,36 @@
-  2 TO FIX  ▶ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
- ▌1 DASH    2 DOCTOR    3 CLEAN    4 STARTUP    5 HARDWARE    6 BENCH    7 HISTORY    8 SETTINGS
-░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░
- ┌─░CPU░─────────────────────┐ ┌─░GPU░─────────────────────┐ ┌─░RAM░─────────────░▲░high ┐ ┌─░DISK ───────────────────┐░
-░│░▄▄▄░▄░▄░ ░ ░ ░ ░ ░4.8░GHz░│░│░▄▄▄░ ░ ░ ░ ░VRAM 2.0/8 GB░│░│░▄▄▄░▄▄ ░ ░ ░ 22.6/32.0 GB░│░│░▄▄▄░ ░ ░ ░ ░ ░ R 12░MB/s │
- │ ▄▄█ █▄█ ░ ░ ░ ░ ░ ░ ░61°C │ │ █▄█ ░ ░ ░ ░ ░ ░ ░ ░ ░47°C │ │ ░▄▀ ░█░ ░ ░ ░ comp░1.2░GB │ │ ▄▄█ ░ ░ ░ ░ ░ W 4.0 MB/s░│░
-░│░█▄▄░ ░█░%░ ░ ░ 24░threads░│░│░█▄█░%░ ░ ░ ░ ░ ░18%░power░│░│░ █ ░▄█▄░%░ ░ commit░41 GB░│░│░▄▄█░%░ ░ ░C: 312 GB░free │
- │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░┌─ WELCOME TO TRIAGE ──────────────────────────────── the honest pc doctor ┐ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │                                                                          │▓ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄│  WHAT IT DOES                                                            │▓▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ░│░
-░│░ ░ ░ ░██ ░ ░ ░ ░ ██│   ✓  Finds what slows this PC down and explains it in plain words        │▓ ░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ███▄▄▄███▄▄███▄▄▄██│   ✓  Shows every change before it happens, and can undo it               │▓▄▄▄▄▄▄▄██▄▄▄▄▄▄▄▄▄░│░
-░│░ ░ ░ ░Example░Core │   ✓  Measures before and after, so you see what really helped            │▓ NVMe░·░health 98% │
- └────────────────────│                                                                          │▓───────────────────┘░
-░┌─ APPS░&░PROCESSES░─│  WHAT IT NEVER DOES                                                      │▓───────────────────┐
- │ ░ APP ░ ░ ░ ░ ░ ░ ░│   ✗  No registry cleaning, RAM boosters or other tricks                  │▓░ ░ ░ ░ ░ ░ ░2░min░│░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │   ✗  Never weakens Windows security, never installs drivers              │▓ ░ ░ ░ ░ ░ ░ ░ 5 s │
- │▶▸ ░ Browser ░ ░ ░ ░│   ✗  Sends nothing anywhere. Runs only while it is open                  │▓░ ░ ░ ░ ░ ░33.6 GB░│░
-░│░▸░ ░Memory compress│                                                                          │▓ ░ ░ ░ ░ ░ ░ 1 min │
- │ ▸ ░ Code░Editor ░ ░│  THE MAIN KEYS                                                           │▓ange░ ░ ░ ░ ░ ░ ░ ░│░
-░│░▸░ ░Chat ░ ░ ░ ░ ░ │    s         scan this PC (reads only, changes nothing)                  │▓t░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▸ ░ Microsoft Defen│    1-8       switch tabs                                                 │▓───────────────────┘░
-░│░▸░ ░Terminal ░ ░ ░ │    arrows    move, and enter to open                                     │▓────────── 2:09░PM ┐
- │ ▸ ░ Desktop Window░│    ?         every key                                                   │▓t 60░Hz of░its░16…░│░
-░│░▸░ ░Windows░Explore│                                                                          │▓rated░speed░ ░ ░ ░ │
- │ ▸ ░ Cloud Drive ░ ░│                                                                          │▓░fine ░ ░ ░ ░ ░ ░ ░│░
-░│░▸░ ░Music░ ░ ░ ░ ░ │                                                                          │▓r░ ░ ░ ░ ░ ░ ░ ░ ░ │
- │ ▸ ░ Search░Indexer░│     enter  start                                                         │▓───────────────────┘░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ │                                                                          │▓ ░ ░ ░ ░ ░▄░ ░ ░ ░ ░
- │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░└──────────────────────────────────────────────────────────────────────────┘▓░ ░ ░▄▄▄▄▄▄▄▄▄▄▄▄ ░ ░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓╮░ ░ ████████████░ ░
- │ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ││░all░good!░2░tips │ ░ ░████▄▄▄▄████ ░ ░
-░│░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░│╰────────────────┬─╯░ ░ ░▀█▄▄▄▄▄▄█▀ ░ ░
- │ enter expand░ ░k░end░app░ ░i░what is░this?░ ░<░>░sort ░ / filter░ ░ ░ ░ ░ ░ │ ░ ░ ░ ░ ░ ░ ░ ░ ╰─░ ░ ░█▀██▄██▄██▀█ ░ ░
-░└─────────────────────────────────────────────────────────────────────────────┘░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ░ ▄▄▀▀▀▀▄▄░ ░ ░
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 12 MB/s │ │ ▄▄      ▄▄▄        │
+ │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 4.0 MB/s │ │  █      ▄▄█        │
+ │ █▄▄   █ %    24 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  █▄▄ MB/s   │
+ │                    ┌─ WELCOME TO TRIAGE ──────────────────────────────── the honest pc doctor ┐      ▃█     ▃█     │
+ │  ▁          ▁      │                                                                          │▓    ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂ │  WHAT IT DOES                                                            │▓  ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│   ✓  Finds what slows this PC down and explains it in plain words        │▓▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X│   ✓  Shows every change before it happens, and can undo it               │▓ ↓ 1.1  ↑ 0.1 MB/s │
+ └────────────────────│   ✓  Measures before and after, so you see what really helped            │▓───────────────────┘
+ ┌─ PROCESSOR CORES ──│                                                                          │▓───────────────────┐
+ │ performance 32%   e│  WHAT IT NEVER DOES                                                      │▓             2 min │
+ │                    │   ✗  No registry cleaning, RAM boosters or other tricks                  │▓               5 s │
+ │ ▅▅       ▃▃    ▆▆  │   ✗  Never weakens Windows security, never installs drivers              │▓           33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│   ✗  Sends nothing anywhere. Runs only while it is open                  │▓             1 min │
+ │ 0  1  2  3  4  5  6│                                                                          │▓ange               │
+ └────────────────────│  THE MAIN KEYS                                                           │▓t                  │
+ ┌─ APPS & PROCESSES ─│    s         scan this PC (reads only, changes nothing)                  │▓───────────────────┘
+ │   APP              │    1-9       switch tabs                                                 │▓────────── 2:09 PM ┐
+ │                    │    arrows    move, and enter to open                                     │▓t 60 Hz of its 16… │
+ │▶▸   Browser        │    ?         every key                                                   │▓rated speed        │
+ │ ▸   Memory compress│                                                                          │▓ fine              │
+ │ ▸   Code Editor    │                                                                          │▓r                  │
+ │ ▸   Chat           │                                                                          │▓───────────────────┘
+ │ ▸   Microsoft Defen│     enter  start                                                         │▓
+ │ ▸   Terminal       │                                                                          │▓          ▄▄
+ │ ▸   Desktop Window └──────────────────────────────────────────────────────────────────────────┘▓     ▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓╮    ███▄███▄████
+ │ ▸   Cloud Drive               1     0.0% ······   0.1G ······  0%     0.0   ││ all good! 2 tips │    ████▄▄▄▄████
+ │                                                                             │╰────────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     ▄ ██▄██▄██ █
+ └─────────────────────────────────────────────────────────────────────────────┘                        ▀ ▀▀▀▀▀▀▀▀ ▀
   enter  close                                                                                             triage 0.1.0

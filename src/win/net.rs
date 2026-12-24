@@ -12,9 +12,12 @@ use windows::core::{PCSTR, PWSTR};
 
 const CLASS: &str = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
 
-/// (bytes moved since boot, fastest link in bits per second) over connected physical adapters.
-pub fn totals() -> (u64, u64) {
-    each_physical(|r| (r.InOctets + r.OutOctets, r.ReceiveLinkSpeed)).into_iter().fold((0, 0), |a, b| (a.0 + b.0, a.1.max(b.1)))
+/// (bytes received and sent since boot, fastest link in bits per second) over connected physical
+/// adapters.
+pub fn totals() -> (u64, u64, u64) {
+    each_physical(|r| (r.InOctets, r.OutOctets, r.ReceiveLinkSpeed))
+        .into_iter()
+        .fold((0, 0, 0), |a, b| (a.0 + b.0, a.1 + b.1, a.2.max(b.2)))
 }
 
 fn each_physical<T>(f: impl Fn(&MIB_IF_ROW2) -> T) -> Vec<T> {

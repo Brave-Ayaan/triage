@@ -246,7 +246,7 @@ impl Cli {
             if !a.has("--keep-names") {
                 Secrets::real(&s).remove_json(&mut v);
             }
-            out(&format!("{}", serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?));
+            out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?.to_string());
         } else {
             print_scan(&s);
         }
@@ -304,9 +304,9 @@ impl Cli {
             return Ok(OK);
         }
         if job.needs_admin() {
-            out(&format!("Windows will ask for administrator approval."));
+            out("Windows will ask for administrator approval.");
             if !job.restore_point {
-                out(&format!("Add --restore-point to make a System Restore point first."));
+                out("Add --restore-point to make a System Restore point first.");
             }
         }
         if !a.has("--yes") && !confirm("Apply? triage undo --last puts it back.") {
@@ -340,7 +340,7 @@ impl Cli {
             _ => return Ok(usage("undo needs a change id, --last or --session")),
         };
         if ids.is_empty() {
-            out(&format!("There is nothing to undo."));
+            out("There is nothing to undo.");
             return Ok(OK);
         }
         let o = ops::undo(&mut RealSystem, &self.paths, &self.cfg, &mut log, &ids, Control::new(), &mut print_progress);
@@ -353,11 +353,11 @@ impl Cli {
         let list = log.changes();
         if a.has("--json") {
             let v: Vec<_> = list.iter().map(|(r, s)| serde_json::json!({"change": r, "state": format!("{s:?}")})).collect();
-            out(&format!("{}", serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?));
+            out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?.to_string());
             return Ok(OK);
         }
         if list.is_empty() {
-            out(&format!("Triage has not changed anything on this PC."));
+            out("Triage has not changed anything on this PC.");
         }
         for (r, s) in list {
             let state = match s {
@@ -410,7 +410,7 @@ impl Cli {
             out(&format!("Only administrators can see: {}. Name one rule with --yes, or use the app.\n", locked.join(", ")));
         }
         if found.is_empty() {
-            out(&format!("Nothing to clean here."));
+            out("Nothing to clean here.");
             return Ok(OK);
         }
         for f in &found {
@@ -436,7 +436,7 @@ impl Cli {
             return Ok(OK);
         }
         if job.cleans.is_empty() {
-            out(&format!("Nothing was cleaned."));
+            out("Nothing was cleaned.");
             return Ok(NOT_CONFIRMED);
         }
         let permanent = |id: &str| cleaner::rule(id).is_some_and(|r| r.info().method != cleaner::Method::Move);
@@ -479,7 +479,7 @@ impl Cli {
         let b = self.run_bench()?;
         if a.has("--json") {
             let v = serde_json::json!({ "score": b.score(), "result": b });
-            out(&format!("{}", serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?));
+            out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?.to_string());
         } else {
             self.print_bench(&b);
         }
@@ -489,7 +489,7 @@ impl Cli {
     fn uninstall(&self, a: &Args) -> Exit {
         let mut log = self.log();
         let (files, bytes) = ops::waiting(&log).iter().fold((0, 0), |(n, b), w| (n + 1, b + w.2));
-        out(&format!("This deletes Triage's settings, history, reminder and undo area."));
+        out("This deletes Triage's settings, history, reminder and undo area.");
         if files > 0 {
             out(&format!(
                 "{} ({}) can still be restored. Run triage undo first if you want them back.",
@@ -497,7 +497,7 @@ impl Cli {
                 size(bytes)
             ));
         }
-        out(&format!("Settings you changed stay as they are, and can no longer be undone."));
+        out("Settings you changed stay as they are, and can no longer be undone.");
         if !a.has("--yes") && !confirm("Remove everything?") {
             return Ok(NOT_CONFIRMED);
         }
@@ -505,7 +505,7 @@ impl Cli {
         for d in ops::leftovers(&self.paths) {
             out(&format!("{} still holds files, maybe of another copy of Triage. Look inside, then delete it.", d.display()));
         }
-        out(&format!("Done. Delete triage.exe to finish."));
+        out("Done. Delete triage.exe to finish.");
         Ok(OK)
     }
 }
