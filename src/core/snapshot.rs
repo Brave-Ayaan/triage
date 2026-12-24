@@ -423,6 +423,9 @@ pub struct Nvidia {
     pub temp_c: u32,
     pub vram_used: u64,
     pub vram_total: u64,
+    /// What the card draws.
+    #[serde(default)]
+    pub watts: Option<f32>,
     /// NVML clocks-event-reasons bit mask. `None` when the driver did not say.
     pub reasons: Option<u64>,
     /// Performance state: 0 is the fastest, 15 the slowest.
@@ -513,6 +516,9 @@ pub struct SysSample {
     /// Watts of the whole processor.
     #[serde(default)]
     pub cpu_w: Option<f32>,
+    /// Watts of the whole PC, measured while it runs on battery.
+    #[serde(default)]
+    pub battery_w: Option<f32>,
     /// The busiest logical processor: percent, and its number.
     #[serde(default)]
     pub top_core: (f32, u16),

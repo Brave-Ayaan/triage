@@ -23,12 +23,12 @@ use crate::core::sampler::{AppRow, Sample, group};
 use crate::core::scan::{self, Control, Scan};
 use crate::core::settings::{RealSystem, Setting};
 use crate::core::snapshot::{Snapshot, StartupItem, SysSample};
-use crate::core::{collect, elevate};
+use crate::core::{collect, elevate, energy};
 use crate::tui::screens::xray;
 use crate::win::{self, locale, shell};
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
@@ -100,6 +100,8 @@ pub enum Msg {
     Mapping(char, Sizes),
     /// A page made in the background, with the number of the request.
     Page(u32, Box<Result<super::page::Page, String>>),
+    /// Seconds the PC was awake, by day.
+    Awake(BTreeMap<i64, i64>),
 }
 
 /// The end of a job other than a scan.
@@ -377,6 +379,8 @@ pub struct App {
     pub measured: i64,
     pub measuring: bool,
     pub measure_ctl: (u32, &'static Control),
+    pub meter: energy::Meter,
+    pub awake: BTreeMap<i64, i64>,
     /// What each app used in the last minute: (when, [cpu, disk, gpu]).
     pub past: HashMap<String, VecDeque<(u64, [f32; 3])>>,
     /// Counts pages made in the background. Only the newest one opens.
@@ -494,6 +498,8 @@ impl App {
             measured: 0,
             measuring: false,
             measure_ctl: (0, Control::new()),
+            meter: energy::Meter::load(&paths),
+            awake: BTreeMap::new(),
             past: HashMap::new(),
             page_no: 0,
             map_ctl: Control::new(),
@@ -1089,6 +1095,7 @@ impl App {
                 }
             }
             Msg::Page(n, p) => self.show_page(n, *p),
+            Msg::Awake(v) => self.awake = v,
             Msg::Mapping(c, s) => self.mapping = Some((c, s)),
             Msg::Map(c, m) => {
                 self.mapping = None;
@@ -1162,6 +1169,10 @@ impl App {
                 self.xray.clear();
             }
         }
+        if let Some(d) = energy::draw(std::iter::once(&s.sys), self.laptop()).filter(|_| self.facts.is_some()) {
+            self.meter.add(locale::day_number(self.clock), d.watts, self.now.saturating_sub(self.live_at) as f64 / 1000.0);
+            self.save_meter(false);
+        }
         self.live_at = self.now;
         self.live.push_back(s.sys.clone());
         if self.live.len() > 240 {
@@ -1187,6 +1198,31 @@ impl App {
         self.sel[XRAY] = at.unwrap_or(0);
         self.sort_apps();
         self.select_dash(key);
+    }
+
+    fn laptop(&self) -> bool {
+        self.facts.as_ref().is_some_and(|f| f.pc.laptop)
+    }
+
+    fn heat_map(&mut self) {
+        self.xray.hot ^= true;
+        self.dirty = true;
+        let none =
+            [xray::Part::Cpu, xray::Part::Gpu, xray::Part::Drive, xray::Part::Battery].iter().all(|p| xray::warm(self, *p).is_none());
+        if self.xray.hot && none {
+            self.say("This PC shows no temperatures to Windows, so every part stays grey");
+        }
+    }
+
+    /// What the PC drew in the last minute.
+    pub fn power_draw(&self) -> Option<energy::Draw> {
+        energy::draw(self.live.iter().skip(self.live.len().saturating_sub(60)), self.laptop())
+    }
+
+    pub fn save_meter(&mut self, now: bool) {
+        if let Err(e) = self.meter.save(&self.paths, now) {
+            self.say(e);
+        }
     }
 
     fn scan_event(&mut self, e: scan::Event) {
@@ -1856,6 +1892,11 @@ impl App {
         if tab == DISK {
             self.map_drive(false);
         }
+        if tab == HISTORY {
+            self.spawn(|tx| {
+                let _ = tx.send(Msg::Awake(energy::awake()));
+            });
+        }
     }
 
     pub fn open(&mut self, m: Modal) {
@@ -1911,6 +1952,7 @@ impl App {
             // On the Dashboard and X-RAY k ends an app; on the other tabs it moves up.
             (KeyCode::Char('k'), Some(Action::EndApp)) if !dash => self.move_by(-1),
             (KeyCode::Char('h'), None) if self.tab == BENCH => self.go(HISTORY),
+            (KeyCode::Char('h'), None) if self.tab == XRAY && !self.xray.zoom => self.heat_map(),
             (_, Some(a)) => self.act(a),
             (KeyCode::Char(c @ '0'..='9'), _) => {
                 let n = (c as usize - '0' as usize + 9) % 10;
@@ -2554,6 +2596,7 @@ impl App {
                     Some(Hit::Yes) => self.key(key(KeyCode::Char('y'))),
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
                     Some(Hit::Esc) => self.key(key(KeyCode::Esc)),
+                    Some(Hit::Heat) => self.key(key(KeyCode::Char('h'))),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),
                     Some(Hit::Key(i)) => {
                         if let Some(Modal::Page(p)) = &self.modal

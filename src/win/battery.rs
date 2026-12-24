@@ -53,7 +53,8 @@ fn add(all: &[(Battery, Option<i32>)]) -> Option<(Battery, Option<i32>)> {
     Some(sum)
 }
 
-fn one(path: String) -> Option<(Battery, Option<i32>)> {
+/// The battery's handle, and the number it has until it is taken out.
+fn connect(path: String) -> Option<(Owned, u32)> {
     let w = wide(path);
     // SAFETY: NUL-terminated path; the handle is closed by `Owned`.
     let h = unsafe {
@@ -70,9 +71,29 @@ fn one(path: String) -> Option<(Battery, Option<i32>)> {
             .ok()?,
         )
     };
-    let u = |b: &[u8], i: usize| Some(u32::from_le_bytes(b.get(i..i + 4)?.try_into().ok()?));
-    let tag = u(&ioctl(&h, IOCTL_BATTERY_QUERY_TAG, &0u32.to_le_bytes(), 4)?, 0)?;
-    // BATTERY_QUERY_INFORMATION { tag, level 0 = BatteryInformation, rate }.
+    let tag = u32_at(&ioctl(&h, IOCTL_BATTERY_QUERY_TAG, &0u32.to_le_bytes(), 4)?, 0)?;
+    Some((h, tag))
+}
+
+fn u32_at(b: &[u8], i: usize) -> Option<u32> {
+    Some(u32::from_le_bytes(b.get(i..i + 4)?.try_into().ok()?))
+}
+
+/// Degrees Celsius of the warmest battery. Few batteries tell it.
+pub fn temperature() -> Option<f32> {
+    let one = |path| {
+        let (h, tag) = connect(path)?;
+        // BATTERY_QUERY_INFORMATION with level 2 = BatteryTemperature, in tenths of a kelvin.
+        let ask = [tag, 2, 0].iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<_>>();
+        let c = u32_at(&ioctl(&h, IOCTL_BATTERY_QUERY_INFORMATION, &ask, 4)?, 0)? as f32 / 10.0 - 273.15;
+        (1.0..100.0).contains(&c).then_some(c)
+    };
+    (0..8).map_while(device_path).filter_map(one).reduce(f32::max)
+}
+
+fn one(path: String) -> Option<(Battery, Option<i32>)> {
+    let (h, tag) = connect(path)?;
+    let u = u32_at;
     let ask = [tag, 0, 0].iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<_>>();
     let info = ioctl(&h, IOCTL_BATTERY_QUERY_INFORMATION, &ask, 36)?;
     let ask = [tag, 0, 0, 0, 0].iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<_>>();

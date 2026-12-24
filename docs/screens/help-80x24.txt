@@ -11,7 +11,7 @@
 ┌─ A│    enter             Open                                            │▓M ┐
 │  A│    esc               Back, or cancel                                 │▓  │
 │▶ B│    space             Tick, switch or pause                           │▓  │
-│  M│    h                 History (on the Benchmark tab)                  │▓  │
+│  M│    h                 Heat map (on X-RAY), history (on the…           │▓  │
 │  C│    f, s, x           Changes list: undo fix, undo session, free…     │▓  │
 │  C│    ctrl+c            Stop what is running and quit                   │▓  │
 │  M│  EVERYWHERE                                                          │▓  │

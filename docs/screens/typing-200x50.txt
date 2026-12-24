@@ -1,0 +1,50 @@
+  2 TO FIX  ▸                                                                                                                                                                                  2:14 PM
+  1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY   ▌9 SETTINGS    0 DISK
+
+ ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
+ │                                                                                                              │ │                                                                                   │
+ │   Graphs                                                                                               bars  │ │  Currency                                                                         │
+ │   Meters                                                                                              solid  │ │  Auto follows your Windows region. Enter to type another sign                     │
+ │   Icons                                                                                                nerd  │ │                                                                                   │
+ │   Clock                                                                                                  12  │ │  THEME                                                                            │
+ │   Temperatures                                                                                            c  │ │  ████████████████████████████████████████████                                     │
+ │   Transparent background                                                                                OFF  │ │  ████████████████████████████████████████████                                     │
+ │   CRT mode                                                                                              OFF  │ │                                                                                   │
+ │   Screenshot mode                                                                                       ON   │ │  undo area  1.8 GB                                                                │
+ │   Medi the robot medic                                                                                  ON   │ │  protected  7 of your own                                                         │
+ │   Medi's shell                                                                                        steel  │ │  network    off, except [online] checks                                           │
+ │                                                                                                              │ │  file       config.toml                                                           │
+ │  MOTION & INPUT                                                                                              │ │  o  opens it: keys, games, protected                                              │
+ │   Smoothness                                                                           60 pictures a second  │ │                                                                                   │
+ │   Reduce motion                                                                                         OFF  │ │                                                                                   │
+ │   Splash screen                                                                                         OFF  │ │                                                                                   │
+ │   Mouse                                                           ┌─ CURRENCY ─────────────────────────────────────────────────┐                                                                   │
+ │                                                                   │                                                            │▓                                                                  │
+ │  DASHBOARD                                                        │  A sign or a short name, such as € or CHF. An empty line   │▓                                                                  │
+ │   Time between readings                                           │  follows your Windows region.                              │▓                                                                  │
+ │   Processor cores                                                 │                                                            │▓                                                                  │
+ │   Shortcuts                                                       │   qkj y█                                                   │▓                                                                  │
+ │   Top findings                                                    │                                                            │▓                                                                  │
+ │   Activity                                                        │     enter  save         esc  cancel                        │▓                                                                  │
+ │                                                                   │                                                            │▓                                                                  │
+ │  WHEN TRIAGE OPENS                                                └────────────────────────────────────────────────────────────┘▓                                                                  │
+ │   First tab                                                        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                  │
+ │   Ask for administrator rights                                                                          ON   │ │                                                                                   │
+ │   Offer a check after                                                                      7 days (0 never)  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  SCAN & CLEANER                                                                                              │ │                                                                                   │
+ │   Watch time                                                                                     60 seconds  │ │                                                                                   │
+ │   Keep cleaned files                                                                                 7 days  │ │                                                                                   │
+ │   Developer junk older than                                                                         30 days  │ │                                                                                   │
+ │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  ELECTRICITY                                                                                                 │ │                                                                                   │
+ │   Price of one kWh                                                                                  not set  │ │                                                                                   │
+ │▌  Currency                                                                                         ‹ auto ›  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  YOUR DATA                                                                                                   │ │                                                                                   │
+ │   Save as healthy baseline                                                                            enter  │ │                                                                                   │
+ │   Free the undo area now                                                                              enter  │ │                                                                                   │
+ │   Remove everything                                                                                   enter  │ │                                                                                   │
+ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
+  enter  close   esc  close   j/k  move                                                                                                                                                    triage 0.1.0

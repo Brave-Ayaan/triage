@@ -4,11 +4,12 @@ use super::split;
 use crate::core::changes;
 use crate::core::config::Config;
 use crate::core::delete::batch_time;
+use crate::core::energy;
 use crate::core::fmt::{count, size};
 use crate::core::ops;
 use crate::tui::app::{App, SETTINGS, START_TABS};
 use crate::tui::keys::Action;
-use crate::tui::modal::{Confirm, Modal, Then, free_undo};
+use crate::tui::modal::{Confirm, Modal, Then, Typing, free_undo};
 use crate::tui::pixel;
 use crate::tui::theme::{ACCENTS, SHELLS, Theme};
 use crate::tui::ui::{Hit, Ui, bold, fg, window, wrap};
@@ -25,7 +26,7 @@ pub struct Opt {
     group: &'static str,
     name: &'static str,
     /// Section and key in the settings file.
-    key: (&'static str, &'static str),
+    pub key: (&'static str, &'static str),
     pub help: &'static str,
     pub kind: Kind,
 }
@@ -185,6 +186,23 @@ pub fn options() -> &'static [Opt] {
             kind: Kind::Switch(|c| c.reminder.monthly),
         },
         Opt {
+            group: "ELECTRICITY",
+            name: "Price of one kWh",
+            key: ("power", "price"),
+            help: "It is on your electricity bill. Enter to type it. X-RAY's power part and History then show costs",
+            kind: Kind::Choice(
+                |c| if c.power.price > 0.0 { energy::cost(1.0, &c.power) } else { "not set".into() },
+                |a, d| (((a.cfg.power.price * 100.0).round() + d as f64).max(0.0) / 100.0).into(),
+            ),
+        },
+        Opt {
+            group: "ELECTRICITY",
+            name: "Currency",
+            key: ("power", "currency"),
+            help: "Auto follows your Windows region. Enter to type another sign",
+            kind: Kind::Choice(|c| c.power.currency.clone(), |a, d| next(&["auto", "€", "$", "£"], &a.cfg.power.currency, d)),
+        },
+        Opt {
             group: "YOUR DATA",
             name: "Save as healthy baseline",
             key: ("", ""),
@@ -239,6 +257,34 @@ pub fn press(app: &mut App) {
     if options().get(app.sel[SETTINGS]).is_some_and(|o| o.key == ("look", "theme")) {
         let at = app.themes.iter().position(|t| *t == app.cfg.look.theme).unwrap_or(0);
         return app.open(Modal::Themes(at));
+    }
+    let typing = match options().get(app.sel[SETTINGS]).map(|o| o.key) {
+        Some(("power", "price")) => Some(Typing {
+            title: "PRICE OF ONE KWH",
+            help: "In your currency, such as 0.31. An empty line removes it.".into(),
+            text: if app.cfg.power.price > 0.0 { app.cfg.power.price.to_string() } else { String::new() },
+            done: |a, s| {
+                let v = if s.is_empty() { 0.0 } else { energy::parse_price(s).ok_or("Type a number, such as 0.31")? };
+                a.set_config("power", "price", v);
+                Ok(())
+            },
+        }),
+        Some(("power", "currency")) => Some(Typing {
+            title: "CURRENCY",
+            help: "A sign or a short name, such as € or CHF. An empty line follows your Windows region.".into(),
+            text: String::new(),
+            done: |a, s| {
+                if s.chars().count() > 5 {
+                    return Err("Five letters at most".into());
+                }
+                a.set_config("power", "currency", if s.is_empty() { "auto" } else { s });
+                Ok(())
+            },
+        }),
+        _ => None,
+    };
+    if let Some(t) = typing {
+        return app.open(Modal::Type(t));
     }
     if let Some(Kind::Button(f)) = options().get(app.sel[SETTINGS]).map(|o| &o.kind) {
         return f(app);

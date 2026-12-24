@@ -2,20 +2,20 @@
   1 DASH ▌2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
 ┌─ POWER ───────────────────────────────────── 38 W to the CPU · esc goes back ┐
 │                                                                              │
-│ WATTS NOW                                  The voltage converters next to…   │
-│ whole processor          ██▎       38.0 W  charger's power into what the…    │
-│ cores                    █▊        29.0 W                                    │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
+│ WATTS NOW                                  WHO USES THE CPU AND GPU POWER…   │
+│ whole processor          ██▎       38.0 W  Browser         31.2 W · $0.23 a… │
+│ cores                    █▊        29.0 W  Desktop Window… 13.9 W · $0.10 a… │
+│                                            Microsoft…      5.8 W · $0.043 a… │
+│                                            Chat            4.2 W · $0.032 a… │
+│ WHAT IT COSTS (ESTIMATE)                   Code Editor     2.4 W · $0.018 a… │
+│ The PC draws       79 W                    Windows Explor… 0.5 W · $0.004 a… │
+│ An hour            $0.024                  Terminal        0.5 W · $0.003 a… │
+│ A day like this    $0.59                   Search Indexer  0.2 W · $0.002 a… │
+│ A month like this  $17.61                  Music           0.2 W · $0.001 a… │
+│ Estimate: processor and graphics card are                                    │
+│ measured, 20 W for everything else is a                                      │
+│ guess. A display with its own plug is not                                    │
+│ in it.                                                                       │
 │                                                                              │
 │                                                                              │
 │                                                                              │

@@ -1,0 +1,36 @@
+  2 TO FIX  ▸                                                                                                  2:14 PM
+  1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY   ▌9 SETTINGS    0 DISK
+
+ ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
+ │                                                                 │ │                                                │
+ │   Splash screen                                            OFF  │ │  Currency                                      │
+ │   Mouse                                                    ON   │ │  Auto follows your Windows region. Enter to    │
+ │                                                                 │ │  type another sign                             │
+ │  DASHBOARD                                                      │ │                                                │
+ │   Time between readings                                1000 ms  │ │  THEME                                         │
+ │   Processor cores                                          ON   │ │  ████████████████████████████████████████████  │
+ │   Shortcuts                                                ON   │ │  ████████████████████████████████████████████  │
+ │   Top findings                                             ON   │ │                                                │
+ │   Activity                ┌─ CURRENCY ─────────────────────────────────────────────────┐                           │
+ │                           │                                                            │▓ own                      │
+ │  WHEN TRIAGE OPENS        │  A sign or a short name, such as € or CHF. An empty line   │▓pt [online] checks        │
+ │   First tab               │  follows your Windows region.                              │▓ml                        │
+ │   Ask for administrator ri│                                                            │▓ames, protected           │
+ │   Offer a check after     │   qkj y█                                                   │▓                          │
+ │                           │                                                            │▓                          │
+ │  SCAN & CLEANER           │     enter  save         esc  cancel                        │▓                          │
+ │   Watch time              │                                                            │▓                          │
+ │   Keep cleaned files      └────────────────────────────────────────────────────────────┘▓                          │
+ │   Developer junk older than▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │   Monthly reminder                                         OFF  │ │                                                │
+ │                                                                 │ │                                                │
+ │  ELECTRICITY                                                    │ │                                                │
+ │   Price of one kWh                                     not set  │ │                                                │
+ │▌  Currency                                            ‹ auto ›  │ │                                                │
+ │                                                                 │ │                                                │
+ │  YOUR DATA                                                      │ │                                                │
+ │   Save as healthy baseline                               enter  │ │                                                │
+ │   Free the undo area now                                 enter  │ │                                                │
+ │   Remove everything                                      enter  │ │                                                │
+ └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
+  enter  close   esc  close   j/k  move                                                                    triage 0.1.0

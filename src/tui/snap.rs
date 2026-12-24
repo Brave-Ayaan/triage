@@ -102,6 +102,8 @@ fn reading(i: i32, ram: f32) -> SysSample {
         gpu_temp: Some(47.0),
         gpu_power: Some(18.0),
         vram_used: 2 * GB,
+        cpu_w: Some(38.0),
+        nvidia: Some(crate::core::snapshot::Nvidia { watts: Some(21.0), temp_c: 47, ..Default::default() }),
         ..Default::default()
     }
 }
@@ -124,6 +126,8 @@ fn board() -> Board {
         fan_rpm: None,
         zone: (false, false),
         battery: Some(Power { pct: 87, plugged: true, rate_mw: Some(41_000) }),
+        drive_c: Some(63.0),
+        battery_c: None,
     }
 }
 
@@ -267,6 +271,12 @@ fn app(t: &TempDir) -> App {
             procs: procs(),
             board: Some(board()),
         });
+    }
+    a.cfg.power = config::Power { price: 0.31, currency: "$".into() };
+    let today = crate::win::locale::day_number(NOW);
+    for d in 0..14 {
+        a.awake.insert(today - d, 3600 * (6 + d * 5 % 7));
+        a.meter.days.insert(today - d, crate::core::energy::Day { seconds: 3600.0, wh: 70.0 + (d * 11 % 40) as f64 });
     }
     a.set_found(found());
     a.maps.insert('C', disk());
@@ -760,6 +770,56 @@ fn since_the_baseline() {
     a.now += 1000;
     press(&mut a, "\n");
     assert!(a.tab == STARTUP && a.startup_items()[a.sel[STARTUP]].name == now.startup[0].name);
+}
+
+/// Hot parts glow, cool ones do not, and a part without a sensor says so.
+#[test]
+fn heat_map() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "2h");
+    let s = a.live.back_mut().unwrap();
+    (s.temp_c, s.gpu_temp) = (Some(88.0), Some(76.0));
+    settle(&mut a);
+    check("heatmap", &a);
+    let shown = text(&draw(&a, (120, 36)));
+    assert!(shown.contains("HEAT MAP") && shown.contains("88°C") && shown.contains("n/a"));
+    assert!(shown.contains('▒'));
+    let s = a.live.back_mut().unwrap();
+    (s.temp_c, s.gpu_temp) = (None, None);
+    a.xray.board.as_mut().unwrap().drive_c = None;
+    assert!(!text(&draw(&a, (120, 36))).contains('▒'), "nothing glows without a reading");
+    press(&mut a, "hh");
+    assert!(a.activity.back().unwrap().1.contains("no temperatures"));
+}
+
+/// The price is typed, not only stepped. Letters that are keys elsewhere belong to the text.
+#[test]
+fn price_is_typed() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(SETTINGS);
+    let row = |k| super::screens::settings::options().iter().position(|o| o.key == ("power", k)).unwrap();
+    a.sel[SETTINGS] = row("price");
+    for (typed, price) in [("0,42", 0.42), ("", 0.0)] {
+        a.key(KeyEvent::from(KeyCode::Enter));
+        a.now += 1000;
+        (0..9).for_each(|_| a.key(KeyEvent::from(KeyCode::Backspace)));
+        typed.chars().for_each(|c| a.key(KeyEvent::from(KeyCode::Char(c))));
+        a.key(KeyEvent::from(KeyCode::Enter));
+        assert!(a.modal.is_none() && a.cfg.power.price == price);
+    }
+    a.sel[SETTINGS] = row("currency");
+    a.key(KeyEvent::from(KeyCode::Enter));
+    a.now += 1000;
+    "qkj yz".chars().for_each(|c| a.key(KeyEvent::from(KeyCode::Char(c))));
+    a.key(KeyEvent::from(KeyCode::Enter));
+    assert!(a.modal.is_some(), "too long, so it asks again");
+    a.key(KeyEvent::from(KeyCode::Backspace));
+    a.cfg.look.screenshot_mode = true;
+    check("typing", &a);
+    a.key(KeyEvent::from(KeyCode::Enter));
+    assert_eq!(a.cfg.power.currency, "qkj y");
 }
 
 /// The full story of a program, with the way to stop it. What Windows needs is never offered to end.

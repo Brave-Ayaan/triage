@@ -33,6 +33,8 @@ pub enum Hit {
     Other,
     /// A key of the open page.
     Key(usize),
+    /// The heat map.
+    Heat,
 }
 
 pub struct Ui<'a> {

@@ -145,6 +145,19 @@ fn file_info(path: &std::path::Path) -> Option<BY_HANDLE_FILE_INFORMATION> {
     Some(i)
 }
 
+/// Degrees Celsius of the drive Windows is on.
+pub fn system_temp() -> Option<f32> {
+    let system = std::env::var("SystemDrive").unwrap_or("C:".into());
+    let number = ioctl(&open(&format!(r"\\.\{system}"))?, IOCTL_STORAGE_GET_DEVICE_NUMBER, &[], 12)?;
+    let h = open(&format!(r"\\.\PhysicalDrive{}", u32_at(&number, 4)?))?;
+    // STORAGE_TEMPERATURE_DATA_DESCRIPTOR: the first sensor's value is at 26.
+    let other = || {
+        let b = query(&h, StorageDeviceTemperatureProperty.0, &[], 256)?;
+        (*b.get(12)? > 0).then_some(i16::from_le_bytes(b.get(26..28)?.try_into().ok()?) as f32)
+    };
+    nvme_health(&h).map(|x| x.temp_c).or_else(other).filter(|c| (1.0..120.0).contains(c))
+}
+
 /// Free and total bytes of the volume holding `path`.
 pub fn space(path: &str) -> Option<(u64, u64)> {
     let (w, mut free, mut total) = (wide(path), 0, 0);

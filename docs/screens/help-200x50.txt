@@ -11,7 +11,7 @@
  │      ▅█         ▅█         ▅█       │ │                      │    enter             Open                                            │▓                      │ │ ██   ████   ████   ████   ████   █ │
  │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    esc               Back, or cancel                                 │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
  │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│    space             Tick, switch or pause                           │▓▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
- │                 Example Core 9 185X │ │                     R│    h                 History (on the Benchmark tab)                  │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ │                 Example Core 9 185X │ │                     R│    h                 Heat map (on X-RAY), history (on the…           │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────────────────────┘ └──────────────────────│    f, s, x           Changes list: undo fix, undo session, free…     │▓──────────────────────┘ └────────────────────────────────────┘
  ┌─ PROCESSOR CORES ────────────────────────────────────────────│    ctrl+c            Stop what is running and quit                   │▓h ┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
  │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │  EVERYWHERE                                                          │▓  │ │  s  Full scan                                    2 min │

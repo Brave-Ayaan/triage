@@ -5,6 +5,7 @@ use super::board;
 use super::dashboard::{gb, icon, speed};
 use super::{facts, split};
 use crate::checks::gpu::vram_pressure::spills;
+use crate::core::energy;
 use crate::core::fmt::{dec, size};
 use crate::core::prelude::short_name;
 use crate::core::sampler::{AppRow, Board, Sample, part_of_windows};
@@ -12,7 +13,7 @@ use crate::core::snapshot::{GB, Hold, MB, SysSample};
 use crate::tui::app::{App, XRAY};
 use crate::tui::pixel;
 use crate::tui::theme::Theme;
-use crate::tui::ui::{Hit, Ui, bold, cut, fg, squeeze, width, window};
+use crate::tui::ui::{Hit, Ui, bold, cut, fg, squeeze, width, window, wrap};
 use ratatui::layout::Rect;
 use ratatui::style::Color;
 use std::collections::{HashMap, VecDeque};
@@ -77,6 +78,8 @@ pub struct State {
     /// The part with the bright outline.
     pub part: Option<Part>,
     pub zoom: bool,
+    /// Every part in the colour of its temperature.
+    pub hot: bool,
     /// Which graphics chip is shown.
     pub gpu: usize,
     /// When the user paused.
@@ -270,6 +273,21 @@ pub fn heat(t: &Theme, pct: f32) -> Color {
         ..80.0 => t.amber,
         _ => t.pink,
     }
+}
+
+/// The temperature of a part, and how much of its usual range that is, from 0 to 100. Only four parts
+/// have a sensor Windows can read, and not on every PC.
+pub fn warm(a: &App, p: Part) -> Option<(f32, f32)> {
+    let (b, s) = (a.xray.board.as_ref()?, a.live.back()?);
+    // What is normal differs: a battery suffers at temperatures that a processor never notices.
+    let (c, low, high) = match p {
+        Part::Cpu => (s.temp_c?, 30.0, 95.0),
+        Part::Gpu => (sensors(a).0?, 30.0, 90.0),
+        Part::Drive => (b.drive_c?, 25.0, 80.0),
+        Part::Battery => (b.battery_c?, 20.0, 50.0),
+        _ => return None,
+    };
+    Some((c, ((c - low) / (high - low) * 100.0).clamp(0.0, 100.0)))
 }
 
 /// One core as it is drawn: its load, and its logical processors.
@@ -468,7 +486,7 @@ fn list(ui: &mut Ui, r: Rect, wide: bool) {
     let (a, t) = (ui.app, ui.t());
     let parts = parts(a);
     let (top, below) = super::rows(r, parts.len() as u16 + 3, 0);
-    let inner = ui.panel(top, "X-RAY", "live");
+    let inner = ui.panel(top, if a.xray.hot { "X-RAY · HEAT MAP" } else { "X-RAY" }, "live");
     let glow = chosen(a).map(lights).unwrap_or_default();
     for (i, p) in parts.iter().enumerate() {
         let y = inner.y + i as u16;
@@ -482,10 +500,18 @@ fn list(ui: &mut Ui, r: Rect, wide: bool) {
             ui.text(inner.x, y, "▌", fg(t.accent));
         }
         ui.text(inner.x + 2, y, name, bold(if on { t.bright } else { t.soft }));
-        if let Some(v) = load {
-            ui.mini(inner.x + 11, y, v);
+        if a.xray.hot {
+            let w = warm(a, *p);
+            let c = w.map_or(t.faint, |w| heat(t, w.1.max(12.0)));
+            ui.text(inner.x + 11, y, if w.is_some() { "██████" } else { "░░░░░░" }, fg(c));
+            let text = w.map_or("n/a".into(), |w| a.degrees(w.0));
+            ui.text(inner.x + 19, y, &text, fg(if w.is_some() { t.text } else { t.dim }));
+        } else {
+            if let Some(v) = load {
+                ui.mini(inner.x + 11, y, v);
+            }
+            ui.text_in(inner.x + 19, y, inner.width.saturating_sub(20), &text, fg(t.text));
         }
-        ui.text_in(inner.x + 19, y, inner.width.saturating_sub(20), &text, fg(t.text));
         ui.hit(row, Hit::Part(*p as usize));
     }
     ui.text_in(inner.x + 2, inner.bottom() - 1, inner.width - 3, "Make the window at least 110 × 32 for the board view", fg(t.dim));
@@ -737,10 +763,35 @@ fn zoom(ui: &mut Ui, r: Rect, p: Part) {
                 ui.bar(l.x + 25, y, l.width.saturating_sub(34), w / 120.0, t.amber);
                 ui.right(l.right(), y, format!("{} W", dec(*w as f64, 1)), fg(t.soft));
             }
-            let lines = ["The voltage converters next to the CPU turn the", "charger's power into what the chip needs."];
-            for (i, s) in lines.iter().enumerate() {
-                ui.text_in(right.x, right.y + i as u16, right.width, s, fg(t.dim));
+            let low = Rect { y: l.y + b.rails.len().max(1) as u16 + 2, ..l }.intersection(l);
+            let mut y = low.y;
+            let Some(d) = a.power_draw() else {
+                ui.text_in(low.x, low.y, low.width, "WHAT IT COSTS", bold(t.dim));
+                ui.text_in(low.x, low.y + 1, low.width, "n/a: the processor and the battery do not say what they draw", fg(t.dim));
+                return;
+            };
+            let c = &a.cfg.power;
+            let hour = |w: f32| w as f64 / 1000.0;
+            ui.text_in(low.x, y, low.width, if d.battery { "WHAT IT COSTS" } else { "WHAT IT COSTS (ESTIMATE)" }, bold(t.dim));
+            y += 1;
+            fact(ui, low, &mut y, "The PC draws", &format!("{} W", dec(d.watts as f64, 0)));
+            fact(ui, low, &mut y, "An hour", &energy::cost(hour(d.watts), c));
+            fact(ui, low, &mut y, "A day like this", &energy::cost(hour(d.watts) * 24.0, c));
+            fact(ui, low, &mut y, "A month like this", &energy::cost(hour(d.watts) * 24.0 * 30.0, c));
+            let mut notes = wrap(&d.source(), low.width);
+            if c.price <= 0.0 {
+                notes.extend(wrap("Settings takes your price per kWh.", low.width));
             }
+            for s in notes {
+                if y < low.bottom() {
+                    ui.text_in(low.x, y, low.width, &s, fg(t.dim));
+                    y += 1;
+                }
+            }
+            let all = a.apps.iter().fold((0.0, 0.0), |s, x| (s.0 + x.cpu, s.1 + x.gpu));
+            let of = |x: &AppRow| d.of((x.cpu, x.gpu), all);
+            let list = top(a, of, 0.05, |x| format!("{} W · {} a day", dec(of(x) as f64, 1), energy::cost(hour(of(x)) * 24.0, c)));
+            who(ui, right, right.y, "WHO USES THE CPU AND GPU POWER (ESTIMATE)", &list);
         }
         Part::Fan => {
             for (i, (n, v)) in [("CPU", s.temp_c), ("GPU", s.gpu_temp)].into_iter().enumerate() {

@@ -21,4 +21,4 @@
 │  Windows Explorer            0.2%                                            │
 │  Search Indexer              0.1% · disk 0.5M                                │
 └──────────────────────────────────────────────────────────────────────────────┘
-  tab  part   enter  zoom   k  end   p  pause   g  other GPU   ?  help
+  tab  part   enter  zoom   h  heat   k  end   p  pause   ?  help

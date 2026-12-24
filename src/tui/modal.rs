@@ -32,6 +32,16 @@ pub enum Modal {
     /// The selected theme, shown at once and saved with enter.
     Themes(usize),
     Page(Box<super::page::Page>),
+    Type(Typing),
+}
+
+/// One line the user types.
+pub struct Typing {
+    pub title: &'static str,
+    pub help: String,
+    pub text: String,
+    /// Takes the text, or says what is wrong with it.
+    pub done: fn(&mut App, &str) -> Result<(), String>,
 }
 
 pub struct Confirm {
@@ -206,6 +216,23 @@ const READ: u64 = 350;
 
 pub fn key(app: &mut App, k: KeyEvent) {
     let action = app.keys.find(&k);
+    // Every letter belongs to the text, so this comes before the other keys.
+    if let Some(Modal::Type(t)) = &mut app.modal {
+        match k.code {
+            KeyCode::Esc => app.close(),
+            KeyCode::Backspace => drop(t.text.pop()),
+            KeyCode::Char(c) if t.text.chars().count() < 40 && !c.is_control() => t.text.push(c),
+            KeyCode::Enter if !app.held && app.now >= app.modal_at + READ => {
+                let (text, done) = (t.text.trim().to_string(), t.done);
+                match done(app, &text) {
+                    Ok(()) => app.close(),
+                    Err(e) => app.say(e),
+                }
+            }
+            _ => {}
+        }
+        return;
+    }
     // A held enter, or one meant for the screen below, must not confirm anything.
     if matches!(k.code, KeyCode::Enter | KeyCode::Char('y' | ' ')) && (app.held || app.now < app.modal_at + READ) {
         return;
@@ -228,7 +255,7 @@ pub fn key(app: &mut App, k: KeyEvent) {
         _ => {}
     }
     match app.modal.as_mut().expect("only called with a window open") {
-        Modal::Files(..) => {}
+        Modal::Files(..) | Modal::Type(_) => {}
         Modal::Page(_) => super::page::key(app, k.code),
         Modal::Preview(p) => match k.code {
             KeyCode::Right | KeyCode::Char('l') if !files(p).is_empty() => {
@@ -372,6 +399,7 @@ fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
         Modal::Welcome => (76, 23),
         Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
         Modal::Page(p) => p.wanted(screen),
+        Modal::Type(t) => (62, lines(std::slice::from_ref(&t.help), 62) + 8),
     }
 }
 
@@ -420,6 +448,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Welcome => ("WELCOME TO TRIAGE", "the honest pc doctor"),
         Modal::Themes(_) => ("THEMES", "shown as you move"),
         Modal::Page(p) => (p.title.as_str(), p.info),
+        Modal::Type(t) => (t.title, ""),
     };
     let area = ui.panel_in(r, title, info, t.accent, bold(t.bright), t.strip);
     let body = Rect { x: area.x + 2, width: area.width.saturating_sub(4), ..area };
@@ -461,6 +490,15 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Welcome => welcome(ui, body),
         Modal::Themes(sel) => themes(ui, *sel, body),
         Modal::Page(p) => super::page::draw(ui, p, body),
+        Modal::Type(p) => {
+            paragraphs(ui, std::slice::from_ref(&p.help), body);
+            let line = Rect { y: body.bottom() - 4, height: 1, ..body };
+            ui.select(line);
+            let x = ui.text(line.x + 1, line.y, &p.text, bold(t.bright));
+            ui.text(x, line.y, "█", fg(t.accent));
+            let x = ui.button(body.x, body.bottom() - 2, "enter  save", true, Hit::Enter);
+            ui.button(x, body.bottom() - 2, "esc  cancel", false, Hit::Esc);
+        }
     }
 }
 

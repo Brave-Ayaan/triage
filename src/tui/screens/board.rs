@@ -167,7 +167,11 @@ pub fn draw(ui: &mut Ui, r: Rect) {
     memory(ui, &n, p.ram);
     drive(ui, &n, p.drive);
     network(ui, &n, p.net);
-    let live = if a.xray.paused.is_some() { " X-RAY · paused " } else { " X-RAY · live " };
+    if a.xray.hot {
+        heat_map(ui, &p, r, battery);
+    }
+    let what = if a.xray.hot { "HEAT MAP" } else { "X-RAY" };
+    let live = format!(" {what} · {} ", if a.xray.paused.is_some() { "paused" } else { "live" });
     ui.text(i.x, i.bottom() - 1, "◯", fg(t.faint));
     ui.right(i.right() - 2, r.bottom(), live, fg(t.faint));
     if !a.still()
@@ -175,6 +179,60 @@ pub fn draw(ui: &mut Ui, r: Rect) {
         && let Some(at) = a.xray.next_step(a.now)
     {
         ui.wake(at);
+    }
+}
+
+/// Paints every part in the colour of its temperature, with a dithered glow around the hot ones. Parts
+/// without a sensor turn grey.
+fn heat_map(ui: &mut Ui, p: &Places, area: Rect, battery: bool) {
+    let (a, t) = (ui.app, ui.t());
+    let ground = board_color(t);
+    let mut all = vec![
+        (Part::Cpu, p.cpu),
+        (Part::Gpu, p.gpu),
+        (Part::Gpu, p.vram),
+        (Part::Drive, p.drive),
+        (Part::Net, p.net),
+        (Part::Ram, p.ram),
+        (Part::Vrm, p.vrm),
+    ];
+    if battery {
+        all.push((Part::Battery, p.battery));
+    }
+    let taken: Vec<Rect> = all.iter().map(|x| x.1).chain([p.fan, p.fins, p.dc]).collect();
+    for (part, r) in all {
+        // The card's sensor sits in its chip. Its memory does not tell.
+        let warm = xray::warm(a, part).filter(|_| r != p.vram);
+        // The coolest step is as dark as the board, so a cool part starts at the second one.
+        let c = warm.map_or(mix(ground, t.faint, 0.6), |w| heat(t, w.1.max(12.0)));
+        let glow = warm.map_or(0.0, |w| ((w.1 - 60.0) / 40.0 + 0.2).min(if w.1 < 60.0 { 0.0 } else { 1.0 }).clamp(0.0, 1.0));
+        let near = |q: ratatui::layout::Position| {
+            let dx = r.x.saturating_sub(q.x).max((q.x + 1).saturating_sub(r.right()));
+            let dy = r.y.saturating_sub(q.y).max((q.y + 1).saturating_sub(r.bottom()));
+            // A cell is twice as high as it is wide.
+            dx.max(dy * 2)
+        };
+        let wide = Rect { x: r.x.saturating_sub(4), y: r.y.saturating_sub(2), width: r.width + 8, height: r.height + 4 }.intersection(area);
+        for q in wide.positions() {
+            let far = near(q);
+            let cell = &mut ui.buf[q];
+            if far == 0 {
+                match cell.symbol() {
+                    "░" | "·" => cell.set_fg(mix(ground, c, 0.55)),
+                    "█" | "██" | "▀" | "▄" | "▌" => cell.set_fg(mix(ground, c, 0.8)).set_bg(ground),
+                    "┌" | "┐" | "└" | "┘" | "─" | "│" | "▕" | "▏" | "╭" | "╮" | "╰" | "╯" | "╔" | "╗" | "╚" | "╝" | "═" | "║" | "┏"
+                    | "┓" | "┗" | "┛" | "━" | "┃" => cell.set_fg(c),
+                    _ => cell,
+                };
+            } else if glow > 0.0 && far <= 4 && matches!(cell.symbol(), " " | "·") && !taken.iter().any(|r| r.contains(q)) {
+                let sign = if far <= 2 { "▒" } else { "░" };
+                cell.set_symbol(sign).set_fg(mix(ground, c, glow * (0.7 - far as f32 * 0.12)));
+            }
+        }
+        let text = warm.map_or("n/a".into(), |w| a.degrees(w.0));
+        // The memory row holds a longer text, which has to go.
+        let text = if r == p.vram { format!("{text:>11}") } else { format!(" {text}") };
+        ui.right(r.right() - (part != Part::Ram && r != p.vram) as u16, r.y, text, bold(if warm.is_some() { t.bright } else { t.dim }));
     }
 }
 
@@ -674,6 +732,18 @@ pub fn side(ui: &mut Ui, r: Rect) {
     let t = ui.t();
     let (list, legend) = super::rows(r, r.height.saturating_sub(10), 0);
     busiest(ui, list, 2);
+    if ui.app.xray.hot {
+        let i = ui.panel(legend, "HEAT", "");
+        let steps = [("cool", 20.0), ("mild", 40.0), ("warm", 60.0), ("hot", 75.0), ("near its limit", 90.0)];
+        for (k, (text, v)) in steps.into_iter().enumerate() {
+            ui.text(i.x + 1, i.y + k as u16, "███", fg(heat(t, v)));
+            ui.text_in(i.x + 5, i.y + k as u16, i.width.saturating_sub(5), text, fg(t.soft));
+        }
+        ui.text(i.x + 1, i.y + 5, "░░░", fg(t.faint));
+        ui.text_in(i.x + 5, i.y + 5, i.width.saturating_sub(5), "n/a: no sensor", fg(t.dim));
+        ui.text_in(i.x + 1, i.bottom() - 1, i.width - 1, "h goes back", fg(t.dim));
+        return;
+    }
     let i = ui.panel(legend, "TRACES", "");
     let rows = [
         (t.green, "■ ─", "power · network"),

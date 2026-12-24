@@ -535,11 +535,13 @@
 <text x="200" y="275" fill="#3F3F46" textLength="40">────</text>
 <text x="240" y="275" fill="#DF8CA3" textLength="10">│</text>
 <text x="290" y="275" fill="#0E0E10" textLength="10" font-weight="bold">h</text>
-<text x="470" y="275" fill="#E5E7EB" textLength="70">History</text>
-<text x="550" y="275" fill="#E5E7EB" textLength="30">(on</text>
-<text x="590" y="275" fill="#E5E7EB" textLength="30">the</text>
-<text x="630" y="275" fill="#E5E7EB" textLength="90">Benchmark</text>
-<text x="730" y="275" fill="#E5E7EB" textLength="40">tab)</text>
+<text x="470" y="275" fill="#E5E7EB" textLength="40">Heat</text>
+<text x="520" y="275" fill="#E5E7EB" textLength="30">map</text>
+<text x="560" y="275" fill="#E5E7EB" textLength="30">(on</text>
+<text x="600" y="275" fill="#E5E7EB" textLength="70">X-RAY),</text>
+<text x="680" y="275" fill="#E5E7EB" textLength="70">history</text>
+<text x="760" y="275" fill="#E5E7EB" textLength="30">(on</text>
+<text x="800" y="275" fill="#E5E7EB" textLength="40">the…</text>
 <text x="950" y="275" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="275" fill="#3F3F46" textLength="220">─────────────────────┐</text>
 <text x="10" y="295" fill="#3F3F46" textLength="10">│</text>

@@ -3,19 +3,19 @@
 
  ┌─ POWER ─────────────────────────────────────────────────────────────────────────── 38 W to the CPU · esc goes back ┐
  │                                                                                                                    │
- │ WATTS NOW                                                       The voltage converters next to the CPU turn the    │
- │ whole processor          ████████▉                      38.0 W  charger's power into what the chip needs.          │
- │ cores                    ██████▊                        29.0 W                                                     │
- │                                                                                                                    │
- │                                                                                                                    │
- │                                                                                                                    │
- │                                                                                                                    │
- │                                                                                                                    │
- │                                                                                                                    │
- │                                                                                                                    │
- │                                                                                                                    │
- │                                                                                                                    │
- │                                                                                                                    │
+ │ WATTS NOW                                                       WHO USES THE CPU AND GPU POWER (ESTIMATE)          │
+ │ whole processor          ████████▉                      38.0 W  Browser                       31.2 W · $0.23 a day │
+ │ cores                    ██████▊                        29.0 W  Desktop Window Manager        13.9 W · $0.10 a day │
+ │                                                                 Microsoft Defender            5.8 W · $0.043 a day │
+ │                                                                 Chat                          4.2 W · $0.032 a day │
+ │ WHAT IT COSTS (ESTIMATE)                                        Code Editor                   2.4 W · $0.018 a day │
+ │ The PC draws       79 W                                         Windows Explorer              0.5 W · $0.004 a day │
+ │ An hour            $0.024                                       Terminal                      0.5 W · $0.003 a day │
+ │ A day like this    $0.59                                        Search Indexer                0.2 W · $0.002 a day │
+ │ A month like this  $17.61                                       Music                         0.2 W · $0.001 a day │
+ │ Estimate: processor and graphics card are measured, 20 W for                                                       │
+ │ everything else is a guess. A display with its own plug is not                                                     │
+ │ in it.                                                                                                             │
  │                                                                                                                    │
  │                                                                                                                    │
  │                                                                                                                    │

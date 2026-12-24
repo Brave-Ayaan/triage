@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ If the fan is loud, it is because the CPU is at 88°C · Browser is 61% of that…      EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ X-RAY · HEAT MAP ─────────────────────────────────────────────────────────────────────────────────────────── live ┐
+ │  CPU      ██████  88°C                                                                                             │
+ │  GPU      ██████  76°C                                                                                             │
+ │  RAM      ░░░░░░  n/a                                                                                              │
+ │  SSD      ██████  63°C                                                                                             │
+ │  WI-FI    ░░░░░░  n/a                                                                                              │
+ │  BATTERY  ░░░░░░  n/a                                                                                              │
+ │  POWER    ░░░░░░  n/a                                                                                              │
+ │  FAN      ░░░░░░  n/a                                                                                              │
+ │  Make the window at least 110 × 32 for the board view                                                              │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌─ BUSIEST NOW ─────────────────────────────────────────────────────────────────────────────────────────── by impact ┐
+ │▌ Browser                                                                                                           │
+ │▌ 12% · 5.3G · GPU 3% · disk 1.0M · net 1.1M                                                                        │
+ │  Microsoft Defender                                                                                                │
+ │  3% · 0.3G · disk 3.2M                                                                                             │
+ │  Desktop Window Manager                                                                                            │
+ │  2% · 0.3G · GPU 4%                                                                                                │
+ │  Code Editor                                                                                                       │
+ │  1% · 1.1G · disk 0.2M                                                                                             │
+ │  Chat                                                                                                              │
+ │  0.8% · 0.9G · GPU 1%                                                                                              │
+ │  Terminal                                                                                                          │
+ │  0.2% · 0.3G                                                                                                       │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  tab  next part   enter  zoom   h  heat   k  end app   p  pause   g  other GPU   ?  help                  triage 0.1.0

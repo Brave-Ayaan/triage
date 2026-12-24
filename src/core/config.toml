@@ -50,6 +50,10 @@
 # Program names that should run on the dedicated graphics card, such as "game.exe".
 # list = []
 
+[power]
+# price = 0.0               # what one kWh of electricity costs you, such as 0.31. 0 shows kWh instead
+# currency = "auto"         # auto (Windows region), or your own sign, such as "€"
+
 [reminder]
 # monthly = false           # a Task Scheduler reminder once a month; nothing runs in between
 

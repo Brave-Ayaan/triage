@@ -2,7 +2,7 @@
 
 use super::snapshot::{AppWatch, SysSample, Watch};
 use crate::win::{
-    battery,
+    battery, disks,
     gpu::{self, Nvml, Sensor},
     net,
     pdh::Query,
@@ -11,7 +11,7 @@ use crate::win::{
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
 
-const COUNTERS: [&str; 14] = [
+const COUNTERS: [&str; 15] = [
     r"\Processor Information(_Total)\% Processor Time",
     r"\Processor Information(_Total)\% Processor Performance",
     r"\Processor Information(_Total)\Processor Frequency",
@@ -26,6 +26,7 @@ const COUNTERS: [&str; 14] = [
     r"\GPU Adapter Memory(*)\Dedicated Usage",
     r"\Thermal Zone Information(*)\Temperature",
     r"\Processor Information(*)\% Processor Time",
+    r"\Energy Meter(*)\Power",
 ];
 
 /// Only read for X-RAY and scans. Each one can be missing.
@@ -72,6 +73,9 @@ pub struct Board {
     /// A thermal zone slows devices down: because of heat, and because of electrical current.
     pub zone: (bool, bool),
     pub battery: Option<Power>,
+    /// Degrees Celsius of the system drive and the battery, where they tell.
+    pub drive_c: Option<f32>,
+    pub battery_c: Option<f32>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -156,6 +160,10 @@ pub struct Sampler {
     threads: HashMap<u32, u64>,
     /// When they were read.
     threaded: Instant,
+    /// Degrees of the system drive and the battery, read every ten seconds.
+    slow: (Option<f32>, Option<f32>),
+    /// Watts out of the battery, while the PC runs on it.
+    drain: Option<f32>,
     battery: Option<Power>,
     prev: HashMap<(u32, i64), Work>,
     known: HashMap<(u32, i64), Known>,
@@ -220,6 +228,8 @@ impl Sampler {
             threads: HashMap::new(),
             threaded: Instant::now(),
             battery: None,
+            drain: None,
+            slow: (None, None),
             prev: HashMap::new(),
             known: HashMap::new(),
             names: HashMap::new(),
@@ -239,13 +249,17 @@ impl Sampler {
     /// The detailed readings, and graphics memory by process.
     #[allow(clippy::type_complexity)]
     fn board(&mut self, engines: &[(u64, String, f32)]) -> Option<(Board, HashMap<u32, (u64, u64)>)> {
-        if self.board.is_none() {
+        let fresh = self.board.is_none();
+        if fresh {
             // Speeds need two readings. Waiting a moment is better than a second without numbers.
             self.board = Query::new(&BOARD);
             self.board.as_ref()?.collect();
             self.threads = procs::list(true).into_iter().flat_map(|p| p.threads).collect();
             self.threaded = Instant::now();
             std::thread::sleep(std::time::Duration::from_millis(150));
+        }
+        if fresh || self.ticks.is_multiple_of(10) {
+            self.slow = (disks::system_temp(), battery::temperature());
         }
         if self.battery.is_none() || self.ticks.is_multiple_of(10) {
             let s = power::status();
@@ -302,6 +316,8 @@ impl Sampler {
             fan_rpm: self.sensor.as_ref().filter(|_| power::status().ACLineStatus != 0).and_then(Sensor::fan),
             zone: (reasons & 1 != 0, reasons & 2 != 0),
             battery: self.battery,
+            drive_c: self.slow.0,
+            battery_c: self.slow.1,
         };
         Some((b, by_pid))
     }
@@ -385,6 +401,8 @@ impl Sampler {
             s.vram_used = q.array(11).iter().filter(|x| parse_luid(&x.0) == Some(self.card)).map(|x| x.1 as u64).sum();
             // Thermal zones report whole kelvins; some firmware reports a fixed dummy value.
             let hottest = q.array(12).iter().map(|x| x.1 as f32 - 273.15).fold(0.0f32, f32::max);
+            let rails: Vec<(String, f32)> = q.array(14).into_iter().map(|(n, mw)| (n, mw as f32 / 1000.0)).collect();
+            s.cpu_w = package_watts(&rails);
             s.temp_c = (30.0..115.0).contains(&hottest).then_some(hottest);
         } else {
             s.blind = true;
@@ -402,6 +420,12 @@ impl Sampler {
         if self.deep && self.ticks.is_multiple_of(10) {
             s.rate_mw = battery::read().and_then(|b| b.1);
         }
+        if power::status().ACLineStatus != 0 {
+            self.drain = None;
+        } else if self.drain.is_none() || self.ticks.is_multiple_of(10) {
+            self.drain = battery::read().and_then(|b| b.1).filter(|r| *r < -500).map(|r| r.unsigned_abs() as f32 / 1000.0);
+        }
+        s.battery_w = self.drain;
         if !detail {
             (self.board, self.battery) = (None, None);
         }
@@ -413,7 +437,7 @@ impl Sampler {
             s.limit_low = low.reduce(f32::min);
             s.limit_flags = b.flags.iter().fold(0, |a, f| a | f);
             s.vram_shared = b.vram.iter().find(|v| v.0 == self.card).map_or(0, |v| v.2);
-            (s.zone, s.cpu_w, s.timer) = (b.zone, b.cpu_w, procs::timer());
+            (s.zone, s.timer) = (b.zone, procs::timer());
             let top = cores.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1));
             s.top_core = top.map_or((0.0, 0), |(i, v)| (*v, i as u16));
         }

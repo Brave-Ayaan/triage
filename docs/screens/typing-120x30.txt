@@ -1,0 +1,30 @@
+  2 TO FIX  ▸                                                                                                  2:14 PM
+  1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY   ▌9 SETTINGS    0 DISK
+
+ ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
+ │                                                                 │ │                                                │
+ │   Shortcuts                                                ON   │ │  Currency                                      │
+ │   Top findings                                             ON   │ │  Auto follows your Windows region. Enter to    │
+ │   Activity                                                 ON   │ │  type another sign                             │
+ │                                                                 │ │                                                │
+ │  WHEN TRIAGE OPENS                                              │ │  THEME                                         │
+ │   First tab               ┌─ CURRENCY ─────────────────────────────────────────────────┐█████████████████████████  │
+ │   Ask for administrator ri│                                                            │▓████████████████████████  │
+ │   Offer a check after     │  A sign or a short name, such as € or CHF. An empty line   │▓                          │
+ │                           │  follows your Windows region.                              │▓                          │
+ │  SCAN & CLEANER           │                                                            │▓ own                      │
+ │   Watch time              │   qkj y█                                                   │▓pt [online] checks        │
+ │   Keep cleaned files      │                                                            │▓ml                        │
+ │   Developer junk older tha│     enter  save         esc  cancel                        │▓ames, protected           │
+ │   Monthly reminder        │                                                            │▓                          │
+ │                           └────────────────────────────────────────────────────────────┘▓                          │
+ │  ELECTRICITY               ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │   Price of one kWh                                     not set  │ │                                                │
+ │▌  Currency                                            ‹ auto ›  │ │                                                │
+ │                                                                 │ │                                                │
+ │  YOUR DATA                                                      │ │                                                │
+ │   Save as healthy baseline                               enter  │ │                                                │
+ │   Free the undo area now                                 enter  │ │                                                │
+ │   Remove everything                                      enter  │ │                                                │
+ └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
+  enter  close   esc  close   j/k  move                                                                    triage 0.1.0

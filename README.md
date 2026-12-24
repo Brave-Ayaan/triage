@@ -46,6 +46,9 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
 - **X-RAY:** the PC as an x-ray of an open laptop. Every part shows what it does right now, dots on the traces follow the
   real data and watts, and a selected app lights the parts it uses. Needs a window of 110 × 32; smaller ones get a list
+- **Heat map (`h` on X-RAY):** every part in the colour of its temperature. Parts without a sensor stay grey
+- **Electricity cost:** what the PC and each app cost per hour, day and month on X-RAY's power part, and per day in
+  History. Measured at the battery, or from the processor's and card's own meters plus a labelled estimate
 - **Process detective (key `i` on an app):** who started a program and why it runs, its signature, command line, open
   files and connections, and the switch that keeps it from starting again
 - **Bottleneck finder (key `B`):** start it, switch to your game, and play for a minute. It says whether the graphics

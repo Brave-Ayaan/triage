@@ -243,6 +243,7 @@ fn open() -> io::Result<()> {
             }
         }
     }
+    app.save_meter(true);
     Ok(())
 }
 

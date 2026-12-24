@@ -103,6 +103,9 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             if facts(a).is_some_and(|f| f.gpus.len() > 1) {
                 v.insert(4, cap(a, Action::NextGpu, "other GPU"));
             }
+            if !a.xray.zoom {
+                v.insert(2, fixed("h", "heat", Some(Hit::Heat)));
+            }
             v
         }
         app::DOCTOR if running == Some(JobKind::Scan) => vec![

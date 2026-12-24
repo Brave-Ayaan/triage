@@ -9,16 +9,16 @@
 │ ██ ██ ██ ██  ││ ██ ██ ██ ██  ││ ██ ██ ██ ██  ││ ██ ██ ██ ██  ││ ██ ██ ██ ██  │
 │ Nov 23       ││ Nov 23       ││ Nov 23       ││ Dec 1        ││ Nov 23       │
 └──────────────┘└──────────────┘└──────────────┘└──────────────┘└──────────────┘
-┌─ WHAT TRIAGE CHANGED ────────────────────────────── U opens changes and undo ┐
-│  Dec 23     Cleaned Temporary files           1.8 GB in the undo area        │
-│  Dec 22     Power mode (plugged in): Balanced memory bandwidth +17.5%        │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-│                                                                              │
-└──────────────────────────────────────────────────────────────────────────────┘
+┌─ COST PER DAY ───────┐ ┌─ WHAT TRIAGE CHANGED ───── U opens changes and undo ┐
+│ 0.28 $     ▲ 0.046 $ │ │  Dec 23     Cleaned Temporary… 1.8 GB in the undo…  │
+│                      │ │  Dec 22     Power mode…        memory bandwidth…    │
+│          ▄▄       ▄▄ │ │                                                     │
+│    ▄▄ ██ ██    ██ ██ │ │                                                     │
+│ ▄▄ ██ ██ ██ ██ ██ ██ │ │                                                     │
+│ ██ ██ ██ ██ ██ ██ ██ │ │                                                     │
+│ ██ ██ ██ ██ ██ ██ ██ │ │                                                     │
+│ ██ ██ ██ ██ ██ ██ ██ │ │                                                     │
+│ ██ ██ ██ ██ ██ ██ ██ │ │                                                     │
+│ Dec 16        Dec 22 │ │                                                     │
+└──────────────────────┘ └─────────────────────────────────────────────────────┘
   v  since the baseline   U  changes and undo   b  benchmark   ?  help

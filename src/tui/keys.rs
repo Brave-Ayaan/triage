@@ -74,7 +74,7 @@ pub const FIXED: [(&str, &str); 11] = [
     ("enter", "open"),
     ("esc", "back, or cancel"),
     ("space", "tick, switch or pause"),
-    ("h", "history (on the Benchmark tab)"),
+    ("h", "heat map (on X-RAY), history (on the Benchmark tab)"),
     ("f, s, x", "changes list: undo fix, undo session, free space"),
     ("ctrl+c", "stop what is running and quit"),
 ];

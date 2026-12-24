@@ -19,6 +19,7 @@ pub struct Config {
     pub checks: Checks,
     pub games: Games,
     pub reminder: Reminder,
+    pub power: Power,
     /// Action name to key.
     pub keys: BTreeMap<String, String>,
     /// The user's file exists but could not be used. Their protected paths and undo time are
@@ -101,6 +102,19 @@ pub struct Start {
 impl Default for Start {
     fn default() -> Self {
         Start { tab: "dash".into(), admin: true, check_days: 7 }
+    }
+}
+
+/// What electricity costs here. A price of 0 means the user has not said.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Power {
+    pub price: f64,
+    pub currency: String,
+}
+impl Default for Power {
+    fn default() -> Self {
+        Power { price: 0.0, currency: "auto".into() }
     }
 }
 
@@ -240,6 +254,9 @@ pub fn load(paths: &Paths) -> (Config, Option<String>) {
         (h.0)(&mut cfg);
     }
     cfg.scan.watch_seconds = cfg.scan.watch_seconds.clamp(5, 600);
+    if !(0.0..=100_000.0).contains(&cfg.power.price) {
+        cfg.power.price = 0.0;
+    }
     cfg.look.fps = cfg.look.fps.clamp(10, 144);
     cfg.dash.refresh_ms = cfg.dash.refresh_ms.clamp(250, 10_000);
     (cfg, problem)

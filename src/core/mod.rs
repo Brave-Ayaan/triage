@@ -8,6 +8,7 @@ pub mod delete;
 pub mod detective;
 pub mod diskmap;
 pub mod elevate;
+pub mod energy;
 pub mod fix;
 pub mod fmt;
 pub mod history;

@@ -221,6 +221,8 @@ impl Nvml {
             temp_c: temp,
             vram_total: mem[0],
             vram_used: mem[2],
+            // Milliwatts. Laptop cards may refuse to say.
+            watts: self.get::<u32>(c"nvmlDeviceGetPowerUsage").map(|mw| mw as f32 / 1000.0).filter(|w| *w < 2000.0),
             reasons: self.get(c"nvmlDeviceGetCurrentClocksThrottleReasons"),
             // 32 stands for "unknown".
             state: self.get(c"nvmlDeviceGetPerformanceState").filter(|s| *s < 32),

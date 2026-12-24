@@ -82,8 +82,25 @@ pub fn thousands() -> &'static str {
     T.get_or_init(|| sign(LOCALE_STHOUSAND).unwrap_or(",".into()))
 }
 
+/// The user's currency sign, and whether it goes before the number and with a space. Read once.
+pub fn currency() -> &'static (String, bool, bool) {
+    static C: OnceLock<(String, bool, bool)> = OnceLock::new();
+    C.get_or_init(|| {
+        // LOCALE_ICURRENCY: 0 "$1", 1 "1$", 2 "$ 1", 3 "1 $".
+        let place = sign(LOCALE_ICURRENCY).and_then(|s| s.parse().ok()).unwrap_or(0);
+        (sign(LOCALE_SCURRENCY).unwrap_or("$".into()), place % 2 == 0, place >= 2)
+    })
+}
+
+/// A number with a currency sign, placed as the user's region does it.
+pub fn money(n: &str, unit: &str) -> String {
+    let (_, before, space) = currency();
+    let gap = if *space { " " } else { "" };
+    if *before { format!("{unit}{gap}{n}") } else { format!("{n}{gap}{unit}") }
+}
+
 fn sign(which: u32) -> Option<String> {
-    let mut buf = [0u16; 8];
+    let mut buf = [0u16; 16];
     // SAFETY: as above.
     let n = unsafe { GetLocaleInfoEx(REGION, which, Some(&mut buf)) };
     (n > 0).then(|| unwide(&buf))
