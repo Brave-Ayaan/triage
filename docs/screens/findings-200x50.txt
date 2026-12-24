@@ -1,20 +1,20 @@
-  2 TO FIX  ▸ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. The faster profile (XMP/EXPO) is switched off in the BIOS.                                                EXAMPLE-PC · 2:14 PM
+  2 TO FIX  ▸ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. Often the faster profile (XMP/EXPO) is off in the BIOS. It can also be the limit of your processor or…    EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
   DOCTOR › MEMORY                                                                                                                                                          7 findings · 1 worth fixing
  ┌─ FINDINGS ────────────────────────────────────────────────────────────────────┐ ┌─ RAM BELOW ITS RATED SPEED ────────────────────────────────────────────────────────────────────────── guided fix ┐
  │                                                                               │ │                                                                                                                  │
- │▌ ! RAM below its rated speed                                                  │ │  Your memory is rated for 5600 MT/s but runs at 4800 MT/s. The faster profile (XMP/EXPO) is switched off in the  │
- │▌   ~5-10% on memory work                                                      │ │  BIOS.                                                                                                           │
+ │▌ ! RAM below its rated speed                                                  │ │  Your memory is rated for 5600 MT/s but runs at 4800 MT/s. Often the faster profile (XMP/EXPO) is off in the     │
+ │▌   ~5-10% on memory work                                                      │ │  BIOS. It can also be the limit of your processor or laptop.                                                     │
  │                                                                               │ │                                                                                                                  │
  │  i Why RAM boosters don't help                                                │ │  WHY IT MATTERS                                                                                                  │
  │    good to know                                                               │ │  Memory-heavy work (compiling, games, big browsers) waits on RAM. Typical gain at the rated speed: 5-10%.        │
  │                                                                               │ │  (estimate)                                                                                                      │
  │  i Browser holds 6.2 GB (31 processes)                                        │ │                                                                                                                  │
  │    info                                                                       │ │  EVIDENCE                                                                                                        │
- │                                                                               │ │  configured speed    4800 MT/s                                                                                   │
- │  ✓ Dual channel (2 x 16 GB)                                                   │ │  rated speed (SPD)   5600 MT/s                                                                                   │
- │                                                                               │ │  modules             2 x 16 GB DDR5, DIMM A + DIMM B                                                             │
+ │                                                                               │ │  configured speed            4800 MT/s                                                                           │
+ │  ✓ Memory uses 2 channels (2 x 16 GB)                                         │ │  rated speed (from the PC)   5600 MT/s                                                                           │
+ │                                                                               │ │  modules                     2 x 16 GB DDR5, DIMM A + DIMM B                                                     │
  │                                                                               │ │                                                                                                                  │
  │  ✓ No leaks during the watch                                                  │ │  speed  ██████████████████████████████████▎      86% of rated                                                    │
  │                                                                               │ │                                                                                                                  │

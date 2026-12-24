@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Search indexing",
         explain: "How much of the PC Windows search keeps an index of.",
         why: "\"Enhanced\" indexes every file on the PC, which keeps the drive and processor busy after big changes.",
-        fix: "",
+        fix: "Guided: Windows search settings.",
         source: "https://support.microsoft.com/windows/search-indexing-in-windows-da061c83-af6b-095c-0f7a-4dfecda4d15a",
     },
     run,

@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "PC maker's performance modes",
         explain: "Many laptops have their own quiet, balanced and performance modes, besides the Windows one.",
         why: "The maker's mode decides how much power and fan speed the laptop allows, which can matter more than the Windows setting.",
-        fix: "",
+        fix: "Guided: the PC maker's own app.",
         source: "https://support.microsoft.com/windows/change-the-power-mode-for-your-windows-pc-c2aff038-22c9-f46d-5ca0-78696fdf2de8",
     },
     run,

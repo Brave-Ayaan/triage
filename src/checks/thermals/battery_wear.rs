@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Battery wear",
         explain: "How much charge the battery still holds compared with when it was new.",
         why: "A worn battery lasts less long, and some laptops slow down when it cannot deliver enough power.",
-        fix: "",
+        fix: "Guided: a replacement battery, and a charge limit that slows the wear.",
         source: "https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options",
     },
     run,
@@ -27,10 +27,13 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         x if x < 0.8 => Severity::Warn,
         _ => Severity::Fine,
     };
-    let mut f = Finding::new(i, sev, format!("Battery holds {:.0}% of its original charge", share * 100.0))
-        .ev("when new", wh(b.design_mwh))
-        .ev("now", wh(b.full_mwh))
-        .meter("health", share, format!("{:.0}%", share * 100.0));
+    let f = Finding::new(i, sev, format!("Battery holds {:.0}% of its original charge", share * 100.0)).meter(
+        "health",
+        share,
+        format!("{:.0}%", share * 100.0),
+    );
+    // Some batteries only report numbers without a unit.
+    let mut f = if b.relative { f } else { f.ev("when new", wh(b.design_mwh)).ev("now", wh(b.full_mwh)) };
     if b.cycles > 0 {
         f = f.ev("charge cycles", b.cycles.to_string());
     }

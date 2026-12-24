@@ -216,6 +216,7 @@ fn app(t: &TempDir) -> App {
     for i in 0..60 {
         let cores = (0..24).map(|c| ((c * 37 + i as usize * 7) % 60) as f32).collect();
         a.sample(Sample {
+            focus: 0,
             sys: SysSample { net_bps: (i % 7) as f32 * 4e5, ..reading(i, 22.4 + (i % 9) as f32 / 30.0) },
             cores,
             down_bps: 1.1e6,

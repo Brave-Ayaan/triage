@@ -54,6 +54,27 @@ fn entries(raw: &[u8]) -> Vec<Entry<'_>> {
     out
 }
 
+/// The memory channel named by a slot, such as "A" for "DIMM_A1" or "Controller0-ChannelA-DIMM0".
+/// Empty when the firmware uses other names.
+fn channel(slot: &str, bank: &str) -> String {
+    let t = format!("{slot} {bank}").to_uppercase();
+    let after = |word: &str| {
+        let rest = t[t.find(word)? + word.len()..].trim_start_matches([' ', '_', '-']);
+        rest.chars().next().filter(char::is_ascii_alphanumeric)
+    };
+    if let Some(c) = after("CHANNEL") {
+        return after("CONTROLLER").map(String::from).unwrap_or_default() + &c.to_string();
+    }
+    // "DIMM_A2": the letter is the channel, the number its slot. "DIMM 1" says nothing.
+    let slot = slot.to_uppercase();
+    let Some(i) = slot.rfind("DIMM") else { return String::new() };
+    let mut rest = slot[i + 4..].trim_start_matches([' ', '_', '-']).chars();
+    match (rest.next(), rest.next()) {
+        (Some(c @ 'A'..='P'), None | Some('0'..='9')) => c.to_string(),
+        _ => String::new(),
+    }
+}
+
 pub fn parse(raw: &[u8]) -> (Pc, Ram) {
     let (mut pc, mut ram) = (Pc::default(), Ram::default());
     for e in entries(raw) {
@@ -92,6 +113,7 @@ pub fn parse(raw: &[u8]) -> (Pc, Ram) {
                     rated: speed(21, 84),
                     configured: speed(32, 88),
                     slot: e.text(16),
+                    channel: channel(&e.text(16), &e.text(17)),
                     // Form factor 11 is "row of chips": soldered, so it cannot be changed.
                     soldered: e.u8(14) == 11 || matches!(e.u8(18), 27..=30 | 35),
                 });
@@ -105,6 +127,21 @@ pub fn parse(raw: &[u8]) -> (Pc, Ram) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn channels_from_slot_names() {
+        for (slot, bank, want) in [
+            ("Controller0-ChannelA-DIMM0", "BANK 0", "0A"),
+            ("Controller1-ChannelA-DIMM0", "BANK 1", "1A"),
+            ("DIMM_A2", "", "A"),
+            ("DIMM B", "", "B"),
+            ("DIMM 1", "P0 CHANNEL B", "B"),
+            ("DIMM 1", "BANK 1", ""),
+            ("DIMM", "BANK 1", ""),
+        ] {
+            assert_eq!(channel(slot, bank), want, "{slot} {bank}");
+        }
+    }
 
     fn entry(kind: u8, len: usize, set: &[(usize, &[u8])], strings: &[&str]) -> Vec<u8> {
         let mut e = vec![0u8; len];

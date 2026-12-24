@@ -15,6 +15,7 @@ fn app(name: &str, procs: u32, cpu: f32, gb: f32) -> AppWatch {
         cpu_peak: cpu * 2.0,
         mem: vec![(gb * GB as f32) as u64; 60],
         windowed: true,
+        focused: true,
         ..Default::default()
     }
 }
@@ -36,7 +37,15 @@ fn item(name: &str, publisher: &str, place: &str, on: bool, cost: Option<f32>) -
 }
 
 fn module(slot: &str, configured: u32) -> Module {
-    Module { size: 16 * GB, kind: "DDR5".into(), rated: 5600, configured, slot: slot.into(), soldered: false }
+    Module {
+        size: 16 * GB,
+        kind: "DDR5".into(),
+        rated: 5600,
+        configured,
+        slot: slot.into(),
+        soldered: false,
+        channel: slot[slot.len() - 1..].into(),
+    }
 }
 
 pub fn healthy() -> Snapshot {
@@ -44,6 +53,7 @@ pub fn healthy() -> Snapshot {
         .map(|i| SysSample {
             cpu: if (40..44).contains(&i) { 62.0 } else { 14.0 + (i % 7) as f32 },
             gpu: 8.0,
+            card: 8.0,
             disk: 3.0,
             net: 2.0,
             mhz: 4800.0,
@@ -55,7 +65,7 @@ pub fn healthy() -> Snapshot {
             temp_c: Some(61.0),
             mem_used: 14 * GB,
             commit: 20 * GB,
-            nvidia: Some(Nvidia { temp_c: 47, vram_used: GB, vram_total: 8 * GB, reasons: 1 }),
+            nvidia: Some(Nvidia { temp_c: 47, vram_used: GB, vram_total: 8 * GB, reasons: Some(1) }),
             ..Default::default()
         })
         .collect();
@@ -90,6 +100,7 @@ pub fn healthy() -> Snapshot {
                 driver: "32.0.15.9144".into(),
                 driver_date: NOW - 21 * DAY,
                 luid: 2,
+                scheduling: Some((true, true)),
             },
             Gpu {
                 name: "Intel(R) Graphics".into(),
@@ -125,7 +136,15 @@ pub fn healthy() -> Snapshot {
             bus: "NVMe".into(),
             ssd: Some(true),
             size: 1000 * GB,
-            health: Some(DiskHealth { temp_c: 41.0, used_pct: 2, written_tb: 31.0, spare_pct: 100, critical: false }),
+            health: Some(DiskHealth {
+                temp_c: 41.0,
+                used_pct: 2,
+                written_tb: 31.0,
+                spare_pct: 100,
+                critical: false,
+                hot: false,
+                spare_min: 10,
+            }),
         }],
         trim_on: Some(true),
         power: Power {
@@ -136,12 +155,12 @@ pub fn healthy() -> Snapshot {
             plan_name: "Balanced".into(),
             mode_ac: crate::win::power::MODE_BALANCED.into(),
             mode_dc: crate::win::power::MODE_BALANCED.into(),
-            rate_mw: 41_000,
+            rate_mw: Some(41_000),
         },
-        battery: Some(Battery { design_mwh: 83_000, full_mwh: 76_100, cycles: 214 }),
+        battery: Some(Battery { design_mwh: 83_000, full_mwh: 76_100, cycles: 214, relative: false }),
         boot: Reading::Ok(Boot {
             at: NOW - 19_980,
-            phases: vec![("firmware".into(), 3.1), ("Windows".into(), 4.3), ("sign-in".into(), 1.6), ("startup apps".into(), 5.2)],
+            phases: vec![("firmware".into(), 3.1), ("Windows".into(), 4.3), ("sign-in".into(), 1.6), (Boot::AFTER.into(), 5.2)],
             history: vec![(NOW - 30 * DAY, 13.4), (NOW - 14 * DAY, 12.0), (NOW - 19_980, 11.1)],
         }),
         startup: vec![
@@ -171,6 +190,7 @@ pub fn healthy() -> Snapshot {
             dns: vec!["192.168.1.1".into()],
             driver_key: r"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}\0002".into(),
             power_saving: Some(false),
+            power_caps: 24,
         }],
         temps: vec![("System drive".into(), 41.0)],
         settings: crate::core::model::checks().iter().flat_map(|c| c.reads()).map(|s| (s, Value::Absent)).collect(),
@@ -216,8 +236,8 @@ pub fn troubled() -> Snapshot {
     s.disks[0].health.as_mut().unwrap().critical = true;
     s.battery.as_mut().unwrap().full_mwh = 45_000;
     s.gpus[0].driver_date = NOW - 500 * DAY;
-    s.gpu_prefs = vec![(r"C:\Games\Demo\demo.exe".into(), 1)];
-    s.adapters[0].power_saving = Some(true);
+    s.gpu_choices = vec![(r"C:\Games\Demo\demo.exe".into(), "GpuPreference=1;".into())];
+    (s.adapters[0].power_saving, s.adapters[0].power_caps) = (Some(true), 0);
     s.online.as_mut().unwrap().dns[0].2 = Some(80.0);
     s.startup[0].cost = Some(4.0);
     let dvr = r"Software\Microsoft\Windows\CurrentVersion\GameDVR";
@@ -231,7 +251,7 @@ pub fn troubled() -> Snapshot {
     s.settings.retain(|(k, _)| *k != Setting::Animations);
     s.settings.push((Setting::Animations, Value::Dword(1)));
     let w = s.watch.as_mut().unwrap();
-    let hog = |name: &str| AppWatch { windowed: false, ..app(name, 1, 0.5, 0.3) };
+    let hog = |name: &str| AppWatch { windowed: false, focused: false, ..app(name, 1, 0.5, 0.3) };
     w.apps.push(AppWatch { cpu: 18.0, ..hog("Updater") });
     w.apps.push(AppWatch { disk_bps: 40e6, net_bps: 5e6, ..hog("Sync") });
     w.apps.push(AppWatch { gpu: 12.0, gpu_luid: 2, ..hog("Wallpaper") });

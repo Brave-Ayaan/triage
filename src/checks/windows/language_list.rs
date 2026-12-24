@@ -16,6 +16,7 @@ static CHECK: Toggle = Toggle {
     on: 0,
     off: 1,
     default_on: true,
+    needs: None,
     quiet_when: false,
     note: "Some sites may open in the wrong language.",
 };

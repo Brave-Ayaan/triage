@@ -12,7 +12,7 @@ static INFO: RuleInfo = RuleInfo {
     safe: false,
     explain: "Graphics code prepared by the NVIDIA, AMD and Windows drivers.",
     effect: "Games may stutter for a while until it is built again. Clearing it can fix graphics glitches after a driver update.",
-    source: "https://learn.microsoft.com/windows/win32/direct3d12/shader-cache",
+    source: "https://microsoft.github.io/DirectX-Specs/d3d/ShaderCache.html",
     admin: false,
     method: Method::Move,
 };

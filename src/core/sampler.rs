@@ -17,7 +17,7 @@ const COUNTERS: [&str; 14] = [
     r"\Processor Information(_Total)\% Performance Limit",
     r"\Processor Information(_Total)\% DPC Time",
     r"\Processor Information(_Total)\% Interrupt Time",
-    r"\PhysicalDisk(_Total)\% Idle Time",
+    r"\PhysicalDisk(*)\% Idle Time",
     r"\PhysicalDisk(_Total)\Disk Read Bytes/sec",
     r"\PhysicalDisk(_Total)\Disk Write Bytes/sec",
     r"\Memory\Pages Input/sec",
@@ -57,6 +57,8 @@ pub struct Sample {
     /// Free bytes on the Windows drive.
     pub free: u64,
     pub uptime_s: u64,
+    /// The process whose window has the keyboard.
+    pub focus: u32,
     pub procs: Vec<ProcRow>,
 }
 
@@ -75,7 +77,10 @@ pub struct Sampler {
     known: HashMap<(u32, i64), Known>,
     names: HashMap<String, String>,
     last: Instant,
-    last_net: (u64, u64),
+    last_net: Vec<(u64, u64, u64, u64)>,
+    /// The dedicated graphics card, or the only chip.
+    card: u64,
+    deep: bool,
     cores: f32,
     ticks: u32,
     /// Bytes compressed by Windows at the last sample.
@@ -122,10 +127,9 @@ impl Sampler {
             known: HashMap::new(),
             names: HashMap::new(),
             last: Instant::now(),
-            last_net: {
-                let n = net::totals();
-                (n.0, n.1)
-            },
+            last_net: net::totals(),
+            card: card.map_or(0, |g| g.luid),
+            deep,
             cores: std::thread::available_parallelism().map_or(1, |n| n.get()) as f32,
             ticks: 0,
             compressed: 0,
@@ -136,7 +140,7 @@ impl Sampler {
 
     /// Readings from the card itself. Skipped on battery while it is idle, because asking would wake it.
     fn card(&mut self, s: &mut SysSample) {
-        if power::status().ACLineStatus == 0 && s.gpu <= 2.0 {
+        if power::status().ACLineStatus == 0 && s.card <= 2.0 {
             return;
         }
         if let Some(x) = &self.sensor {
@@ -163,10 +167,13 @@ impl Sampler {
             s.perf_pct = q.value(1).map(|x| x as f32).filter(|x| *x > 0.0);
             s.mhz = v(2) * s.perf_pct.map_or(1.0, |p| p / 100.0);
             cores = core_loads(q.array(13));
+            s.blind = q.value(0).is_none();
             s.limit_pct = q.value(3).unwrap_or(100.0) as f32;
             s.dpc = v(4);
             s.interrupt = v(5);
-            s.disk = q.value(6).map_or(0.0, |i| (100.0 - i as f32).clamp(0.0, 100.0));
+            // The busiest drive. The average over all drives would hide one that is full of work.
+            let idle = q.array(6).iter().filter(|x| x.0 != "_Total").map(|x| x.1 as f32).fold(100.0f32, f32::min);
+            s.disk = (100.0 - idle).clamp(0.0, 100.0);
             (s.read_bps, s.write_bps) = (v(7), v(8));
             s.pages_in = v(9);
             let mut engines: HashMap<(u64, String), f32> = HashMap::new();
@@ -187,19 +194,30 @@ impl Sampler {
                 }
             }
             s.gpu = engines.values().fold(0.0f32, |a, b| a.max(*b)).min(100.0);
-            s.vram_used = q.array(11).iter().map(|x| x.1 as u64).max().unwrap_or(0);
+            let mine = engines.iter().filter(|e| e.0.0 == self.card);
+            s.card = mine.fold(0.0f32, |a, b| a.max(*b.1)).min(100.0);
+            // Instances are named "luid_0x00000000_0x0000ABCD_phys_0".
+            let id = format!("luid_0x{:08x}_0x{:08x}_", self.card >> 32, self.card as u32);
+            s.vram_used = q.array(11).iter().filter(|x| x.0.to_lowercase().starts_with(&id)).map(|x| x.1 as u64).sum();
             // Thermal zones report whole kelvins; some firmware reports a fixed dummy value.
             let hottest = q.array(12).iter().map(|x| x.1 as f32 - 273.15).fold(0.0f32, f32::max);
             s.temp_c = (30.0..115.0).contains(&hottest).then_some(hottest);
+        } else {
+            s.blind = true;
         }
-        let (down, up, link) = net::totals();
-        let down_bps = down.saturating_sub(self.last_net.0) as f32 / dt;
-        let up_bps = up.saturating_sub(self.last_net.1) as f32 / dt;
+        let now = net::totals();
+        let (down, up) = moved(&self.last_net, &now);
+        let (down_bps, up_bps) = (down as f32 / dt, up as f32 / dt);
+        let link = now.iter().map(|a| a.3).max().unwrap_or(0);
         s.net_bps = down_bps + up_bps;
-        self.last_net = (down, up);
+        self.last_net = now;
         s.net = if link > 0 { (s.net_bps * 8.0 / link as f32 * 100.0).min(100.0) } else { 0.0 };
         self.card(&mut s);
         (s.mem_used, s.commit) = memory();
+        // Opening the battery takes a moment, so a watch asks every ten seconds.
+        if self.deep && self.ticks.is_multiple_of(10) {
+            s.rate_mw = crate::win::battery::read().and_then(|b| b.1);
+        }
 
         let online = net::connected_pids();
         let titles = procs::window_titles();
@@ -211,7 +229,8 @@ impl Sampler {
         for p in list {
             let key = (p.pid, p.created);
             let now = (p.cpu_time, p.disk_bytes, p.other_bytes);
-            let old = self.prev.get(&key).copied().unwrap_or(now);
+            // A process that was not there last time did all its work since then.
+            let old = self.prev.get(&key).copied().unwrap_or_default();
             prev.insert(key, now);
             if p.name == "Memory Compression" {
                 self.compressed = p.mem;
@@ -235,7 +254,7 @@ impl Sampler {
                 created: p.created,
                 app: k.app.clone(),
                 path: k.path.clone(),
-                cpu: now.0.saturating_sub(old.0) as f32 / 1e5 / dt / self.cores,
+                cpu: (now.0.saturating_sub(old.0) as f32 / 1e5 / dt / self.cores).min(100.0),
                 mem: p.mem,
                 gpu: gpu.0.min(100.0),
                 gpu_3d: gpu.2.min(100.0),
@@ -253,7 +272,7 @@ impl Sampler {
         let free = crate::win::disks::space(&system).map_or(0, |x| x.0);
         // SAFETY: no arguments.
         let uptime_s = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() } / 1000;
-        Sample { sys: s, cores, down_bps, up_bps, free, uptime_s, procs: out }
+        Sample { focus: procs::focused(), sys: s, cores, down_bps, up_bps, free, uptime_s, procs: out }
     }
 }
 
@@ -340,6 +359,14 @@ pub fn group(procs: &[ProcRow]) -> Vec<AppRow> {
     v
 }
 
+/// Bytes received and sent since `old`, counting only adapters that were there both times: a new
+/// connection brings its whole history with it.
+fn moved(old: &[(u64, u64, u64, u64)], new: &[(u64, u64, u64, u64)]) -> (u64, u64) {
+    new.iter()
+        .filter_map(|n| old.iter().find(|o| o.0 == n.0).map(|o| (n.1.saturating_sub(o.1), n.2.saturating_sub(o.2))))
+        .fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1))
+}
+
 /// Builds the watch result from samples, one second at a time.
 #[derive(Default)]
 pub struct Watcher {
@@ -356,6 +383,8 @@ impl Watcher {
             let w = self.apps.entry(a.name.clone()).or_insert_with(|| AppWatch {
                 name: a.name.clone(),
                 path: a.path.clone(),
+                // One number per second of the watch: an app that came later had nothing before.
+                mem: vec![0; n as usize],
                 ..Default::default()
             });
             let avg = |old: f32, new: f32| (old * n + new) / (n + 1.0);
@@ -366,6 +395,7 @@ impl Watcher {
             w.mem.push(a.mem);
             w.eco |= a.procs.iter().any(|p| p.eco);
             w.windowed |= a.procs.iter().any(|p| p.title.is_some());
+            w.focused |= a.procs.iter().any(|p| p.pid == s.focus);
             if let Some(p) = a.procs.iter().max_by(|x, y| x.gpu.total_cmp(&y.gpu)).filter(|p| p.gpu > 0.5) {
                 w.gpu_luid = p.gpu_luid;
             }
@@ -375,6 +405,7 @@ impl Watcher {
             for v in [&mut w.cpu, &mut w.gpu, &mut w.gpu_3d, &mut w.disk_bps, &mut w.net_bps] {
                 *v = *v * n / (n + 1.0);
             }
+            w.mem.push(0);
         }
         self.watch.samples.push(s.sys.clone());
         self.watch.seconds += 1;
@@ -420,7 +451,15 @@ mod tests {
         let r = w.finish();
         let get = |n: &str| r.apps.iter().find(|a| a.name == n).unwrap().clone();
         assert_eq!((get("A").cpu, get("A").cpu_peak, get("B").cpu), (4.0, 10.0, 1.0));
-        assert_eq!((get("A").mem, r.seconds), (vec![5, 9], 3));
+        assert_eq!((get("A").mem, r.seconds), (vec![5, 0, 9], 3));
+        assert_eq!(get("B").mem, [0, 0, 1]);
+    }
+
+    #[test]
+    fn a_new_adapter_is_not_traffic() {
+        let old = [(1, 100, 10, 0)];
+        assert_eq!(moved(&old, &[(1, 150, 15, 0), (2, 9_000_000, 7_000_000, 0)]), (50, 5));
+        assert_eq!(moved(&old, &[]), (0, 0));
     }
 
     #[test]

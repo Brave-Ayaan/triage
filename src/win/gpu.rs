@@ -12,7 +12,7 @@ use windows::core::PCSTR;
 
 const CLASS: &str = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
 
-/// Dedicated or integrated, from the name and its own memory.
+/// Dedicated or integrated, from the name and its own memory. Used when Windows does not say.
 pub fn is_dedicated(name: &str, vram: u64) -> bool {
     let n = name.to_lowercase();
     if n.contains("nvidia") {
@@ -45,10 +45,15 @@ pub fn list() -> Vec<Gpu> {
             }
             let name = unwide(&d.Description);
             let vram = d.DedicatedVideoMemory as u64;
+            let luid = (d.AdapterLuid.HighPart as u64) << 32 | d.AdapterLuid.LowPart as u64;
+            let card = Sensor::open(luid);
+            // Bit 4 marks the dedicated chip of a PC with two, bit 5 the integrated one.
+            let kind = card.as_ref().and_then(|c| c.bits(KMTQAITYPE_ADAPTERTYPE)).map_or(0, |b| b >> 4 & 3);
             out.push(Gpu {
-                dedicated: is_dedicated(&name, vram),
+                dedicated: if kind == 0 { is_dedicated(&name, vram) } else { kind & 1 == 1 },
                 vram,
-                luid: (d.AdapterLuid.HighPart as u64) << 32 | d.AdapterLuid.LowPart as u64,
+                luid,
+                scheduling: card.and_then(|c| c.bits(KMTQAITYPE_WDDM_2_7_CAPS)).map(|b| (b & 1 != 0, b & 2 != 0)),
                 name,
                 ..Default::default()
             });
@@ -65,19 +70,26 @@ pub fn list() -> Vec<Gpu> {
     out
 }
 
-/// Per-app graphics preferences: (exe path, 0 auto / 1 power saving / 2 high performance).
-pub fn preferences() -> Vec<(String, u32)> {
+/// Per-app graphics preferences: exe path and the text Windows stores for it.
+pub fn preferences() -> Vec<(String, String)> {
     reg::values(Hive::User, PREFS)
         .into_iter()
         .filter(|(n, _)| n.contains('\\'))
         .filter_map(|(n, v)| match v {
-            Value::Text(s) => Some((n, parse_pref(&s))),
+            Value::Text(s) => Some((n, s)),
             _ => None,
         })
         .collect()
 }
 
 pub const PREFS: &str = r"Software\Microsoft\DirectX\UserGpuPreferences";
+
+/// The same text with "high performance" chosen. Other parts, such as the choices for windowed
+/// games, stay as they are.
+pub fn with_high_performance(old: &str) -> String {
+    let rest: String = old.split(';').filter(|p| !p.is_empty() && !p.starts_with("GpuPreference=")).map(|p| format!("{p};")).collect();
+    rest + "GpuPreference=2;"
+}
 
 pub fn parse_pref(s: &str) -> u32 {
     s.split(';').find_map(|p| p.strip_prefix("GpuPreference=")?.parse().ok()).unwrap_or(0)
@@ -92,6 +104,15 @@ impl Sensor {
         let mut a = D3DKMT_OPENADAPTERFROMLUID { AdapterLuid: luid, hAdapter: Default::default() };
         // SAFETY: a plain in/out structure.
         unsafe { D3DKMTOpenAdapterFromLuid(&mut a).is_ok().then_some(Sensor(a.hAdapter)) }
+    }
+
+    /// A question whose answer is one set of flags.
+    fn bits(&self, what: KMTQUERYADAPTERINFOTYPE) -> Option<u32> {
+        let mut v = 0u32;
+        let mut q =
+            D3DKMT_QUERYADAPTERINFO { hAdapter: self.0, Type: what, pPrivateDriverData: (&raw mut v).cast(), PrivateDriverDataSize: 4 };
+        // SAFETY: both callers ask for a type whose answer is a 32-bit union.
+        unsafe { D3DKMTQueryAdapterInfo(&mut q) }.is_ok().then_some(v)
     }
 
     /// Degrees Celsius and percent of the card's power limit. Not every driver reports both.
@@ -169,12 +190,7 @@ impl Nvml {
                 f(self.device, 0, &mut temp);
             }
         }
-        Nvidia {
-            temp_c: temp,
-            vram_total: mem[0],
-            vram_used: mem[2],
-            reasons: self.get::<u64>(c"nvmlDeviceGetCurrentClocksThrottleReasons").unwrap_or(0),
-        }
+        Nvidia { temp_c: temp, vram_total: mem[0], vram_used: mem[2], reasons: self.get(c"nvmlDeviceGetCurrentClocksThrottleReasons") }
     }
 }
 
@@ -206,6 +222,8 @@ mod tests {
         assert_eq!(parse_pref("GpuPreference=2;"), 2);
         assert_eq!(parse_pref("SwapEffectUpgradeEnable=1;GpuPreference=1;"), 1);
         assert_eq!(parse_pref(""), 0);
+        assert_eq!(with_high_performance(""), "GpuPreference=2;");
+        assert_eq!(with_high_performance("SwapEffectUpgradeEnable=1;GpuPreference=0;"), "SwapEffectUpgradeEnable=1;GpuPreference=2;");
         assert_eq!(driver_date("1-2-1970"), 86_400);
     }
 }

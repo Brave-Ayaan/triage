@@ -9,14 +9,14 @@ use windows::Win32::Storage::FileSystem::*;
 use windows::Win32::System::Power::*;
 use windows::core::{PCWSTR, PWSTR};
 
-fn device_path() -> Option<String> {
+fn device_path(index: u32) -> Option<String> {
     // SAFETY: the device list is destroyed on every path; the detail buffer is aligned, sized by
     // the first call, and its cbSize is set as SetupAPI requires.
     unsafe {
         let flags = DIGCF_PRESENT | DIGCF_DEVICEINTERFACE;
         let set = SetupDiGetClassDevsW(Some(&GUID_DEVICE_BATTERY), PCWSTR::null(), None, flags).ok()?;
         let mut i = SP_DEVICE_INTERFACE_DATA { cbSize: size_of::<SP_DEVICE_INTERFACE_DATA>() as u32, ..Default::default() };
-        let path = SetupDiEnumDeviceInterfaces(set, None, &GUID_DEVICE_BATTERY, 0, &mut i).ok().and_then(|_| {
+        let path = SetupDiEnumDeviceInterfaces(set, None, &GUID_DEVICE_BATTERY, index, &mut i).ok().and_then(|_| {
             let mut n = 0;
             let _ = SetupDiGetDeviceInterfaceDetailW(set, &i, None, 0, Some(&mut n), None);
             let mut buf = aligned(n as usize);
@@ -30,9 +30,28 @@ fn device_path() -> Option<String> {
     }
 }
 
-/// The battery and its charge rate in mW (negative while discharging).
-pub fn read() -> Option<(Battery, i32)> {
-    let w = wide(device_path()?);
+/// All batteries of the PC added up, and their charge rate in mW (negative while discharging).
+/// The rate is `None` when Windows does not know it.
+pub fn read() -> Option<(Battery, Option<i32>)> {
+    // An empty bay still has a path, so a gap does not end the list.
+    let all: Vec<_> = (0..8).map_while(device_path).filter_map(one).collect();
+    add(&all)
+}
+
+fn add(all: &[(Battery, Option<i32>)]) -> Option<(Battery, Option<i32>)> {
+    let mut sum = all.first()?.clone();
+    for (b, rate) in &all[1..] {
+        sum.0.design_mwh += b.design_mwh;
+        sum.0.full_mwh += b.full_mwh;
+        sum.0.cycles = sum.0.cycles.max(b.cycles);
+        sum.0.relative |= b.relative;
+        sum.1 = sum.1.zip(*rate).map(|(a, b)| a + b);
+    }
+    Some(sum)
+}
+
+fn one(path: String) -> Option<(Battery, Option<i32>)> {
+    let w = wide(path);
     // SAFETY: NUL-terminated path; the handle is closed by `Owned`.
     let h = unsafe {
         Owned(
@@ -55,10 +74,29 @@ pub fn read() -> Option<(Battery, i32)> {
     let info = ioctl(&h, IOCTL_BATTERY_QUERY_INFORMATION, &ask, 36)?;
     let ask = [tag, 0, 0, 0, 0].iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<_>>();
     let status = ioctl(&h, IOCTL_BATTERY_QUERY_STATUS, &ask, 16);
-    let rate = status.and_then(|s| u(&s, 12)).unwrap_or(0) as i32;
-    Some((
-        Battery { design_mwh: u(&info, 12)?, full_mwh: u(&info, 16)?, cycles: u(&info, 32)? },
-        // Windows reports an unknown rate as the smallest number.
-        if rate == i32::MIN { 0 } else { rate },
-    ))
+    let caps = u(&info, 0)?;
+    const RELATIVE: u32 = 0x4000_0000;
+    // An uninterruptible power supply on USB, not a laptop battery.
+    const SHORT_TERM: u32 = 0x2000_0000;
+    if caps & SHORT_TERM != 0 {
+        return None;
+    }
+    let relative = caps & RELATIVE != 0;
+    // Windows reports an unknown rate as the smallest number, and a relative one is not in milliwatts.
+    let rate = status.and_then(|s| u(&s, 12)).map(|r| r as i32).filter(|r| *r != i32::MIN && !relative);
+    Some((Battery { design_mwh: u(&info, 12)?, full_mwh: u(&info, 16)?, cycles: u(&info, 32)?, relative }, rate))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn two_batteries_add_up() {
+        let b = |full_mwh, cycles| Battery { design_mwh: 50_000, full_mwh, cycles, relative: false };
+        let (sum, rate) = add(&[(b(40_000, 90), Some(-3000)), (b(45_000, 20), Some(-2000))]).unwrap();
+        assert_eq!((sum.design_mwh, sum.full_mwh, sum.cycles, rate), (100_000, 85_000, 90, Some(-5000)));
+        assert_eq!(add(&[(b(1, 1), Some(5)), (b(1, 1), None)]).unwrap().1, None, "unknown stays unknown");
+        assert!(add(&[]).is_none());
+    }
 }

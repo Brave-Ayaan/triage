@@ -7,9 +7,9 @@ static CHECK: Simple = Simple::new(
         id: "disk_hogs",
         area: Area::Storage,
         name: "Background disk use",
-        explain: "Programs without a window that read or wrote a lot during the watch.",
+        explain: "Programs without a window that read or wrote a lot during the watch, and how busy the drive was.",
         why: "Everything else has to wait for the drive, most of all on hard drives.",
-        fix: "",
+        fix: "Guided: let it finish, restart it, or pause its sync.",
         source: "https://learn.microsoft.com/windows-server/administration/performance-tuning/",
     },
     run,
@@ -27,7 +27,15 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     hogs.sort_by(|a, b| b.disk_bps.total_cmp(&a.disk_bps));
     let Some(top) = hogs.first() else { return Finding::fine(i, "No background disk hogs") };
     let rate = |b: f32| format!("{}/s", size(b as u64));
-    let mut f = Finding::new(i, Severity::Warn, format!("{} keeps the drive busy", top.name))
+    // What a program reads can come from memory or the network, so the drive itself has the last word.
+    let busy = w.avg(|x| x.disk);
+    let (sev, title) = if busy >= 25.0 {
+        (Severity::Warn, format!("{} keeps the drive busy", top.name))
+    } else {
+        (Severity::Info, format!("{} read and wrote a lot", top.name))
+    };
+    let mut f = Finding::new(i, sev, title)
+        .ev("drive busy", format!("{busy:.0}% of the time"))
         .impact(format!("{} on average (measured)", rate(top.disk_bps)))
         .guided(
             &[
@@ -51,6 +59,10 @@ mod tests {
     #[test]
     fn sync_client() {
         assert_eq!(sample::run("disk_hogs", &sample::healthy())[0].severity, Severity::Fine);
-        assert!(sample::run("disk_hogs", &sample::troubled())[0].title.contains("Sync"));
+        let mut s = sample::troubled();
+        let f = &sample::run("disk_hogs", &s)[0];
+        assert!(f.title.contains("Sync") && f.severity == Severity::Info, "the drive had time to spare");
+        s.watch.as_mut().unwrap().samples.iter_mut().for_each(|x| x.disk = 60.0);
+        assert_eq!(sample::run("disk_hogs", &s)[0].severity, Severity::Warn);
     }
 }

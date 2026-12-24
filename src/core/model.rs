@@ -236,8 +236,14 @@ impl Check for Simple {
         self.online
     }
     fn run(&self, snap: &Snapshot, cfg: &Config) -> Vec<Finding> {
-        if self.watches && snap.watch.is_none() {
-            return Finding::skipped(&self.info, "This needs the 60-second watch. Press s for a full scan.");
+        if self.watches {
+            let Some(w) = &snap.watch else {
+                return Finding::skipped(&self.info, "This needs the 60-second watch. Press s for a full scan.");
+            };
+            if !w.samples.is_empty() && w.samples.iter().all(|s| s.blind) {
+                let text = "Not measured: Windows' performance counters do not answer on this PC. Running \"lodctr /R\" as administrator repairs them.";
+                return Finding::skipped(&self.info, text);
+            }
         }
         if self.online && snap.online.is_none() {
             let how = "[online] This check uses the network, so it only runs when you press t.";
@@ -255,6 +261,8 @@ pub struct Toggle {
     pub off: u32,
     /// What Windows does when the value is not set.
     pub default_on: bool,
+    /// Another setting without which this one does nothing: skipped with this text when it is 0.
+    pub needs: Option<(fn() -> Setting, &'static str)>,
     /// Which state Triage has nothing to say about.
     pub quiet_when: bool,
     /// What switching it changes for the user.
@@ -266,9 +274,14 @@ impl Check for Toggle {
         &self.info
     }
     fn reads(&self) -> Vec<Setting> {
-        (self.settings)()
+        (self.settings)().into_iter().chain(self.needs.map(|n| n.0())).collect()
     }
     fn run(&self, snap: &Snapshot, _: &Config) -> Vec<Finding> {
+        if let Some((base, text)) = self.needs
+            && snap.get(&base()).and_then(Value::num) == Some(0)
+        {
+            return Finding::skipped(&self.info, text);
+        }
         let default = if self.default_on { self.on } else { self.off };
         let settings = (self.settings)();
         let values: Option<Vec<u32>> = settings.iter().map(|s| snap.num(s, default)).collect();
@@ -328,6 +341,7 @@ pub fn health(findings: &[Finding]) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::core::sample;
 
     #[test]
     fn health_formula() {
@@ -350,6 +364,26 @@ mod tests {
             let i = c.info();
             assert!(i.source.starts_with("https://"), "{} needs a source", i.id);
             assert!(!i.explain.is_empty() && !i.why.is_empty(), "{} needs text", i.id);
+        }
+    }
+
+    /// CHECKS.md must not say "nothing to change" for a check that offers something.
+    #[test]
+    fn every_fix_is_described() {
+        for s in [sample::healthy(), sample::typical(), sample::troubled()] {
+            for c in checks() {
+                let offers = c.run(&s, &Config::default()).iter().any(|f| f.fix != Fix::None);
+                assert!(!offers || !c.info().fix.is_empty(), "{} has a fix but does not describe it", c.info().id);
+            }
+        }
+    }
+
+    #[test]
+    fn broken_counters_are_not_a_quiet_pc() {
+        let mut s = sample::troubled();
+        s.watch.as_mut().unwrap().samples.iter_mut().for_each(|x| x.blind = true);
+        for c in checks().iter().filter(|c| c.watches()) {
+            assert!(c.run(&s, &Config::default()).iter().all(|f| f.severity == Severity::Skipped), "{}", c.info().id);
         }
     }
 

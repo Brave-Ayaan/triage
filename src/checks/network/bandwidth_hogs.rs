@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Background downloads",
         explain: "Programs without a window that moved a lot of data over the network during the watch.",
         why: "They take bandwidth from calls, games and downloads.",
-        fix: "",
+        fix: "Guided: pause its sync, or let it finish.",
         source: "https://learn.microsoft.com/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable",
     },
     run,

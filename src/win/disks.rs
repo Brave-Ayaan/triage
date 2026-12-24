@@ -62,7 +62,10 @@ fn parse_nvme(log: &[u8]) -> Option<DiskHealth> {
         return None;
     }
     Some(DiskHealth {
-        critical: log[0] != 0,
+        // Bit 1 only means "too warm". The others are spare space, errors, read-only and backup power.
+        critical: log[0] & !2 != 0,
+        hot: log[0] & 2 != 0,
+        spare_min: log[4] as u32,
         temp_c: kelvin as f32 - 273.0,
         spare_pct: log[3] as u32,
         used_pct: log[5] as u32,
@@ -176,6 +179,9 @@ mod tests {
         let h = super::parse_nvme(&log).unwrap();
         assert_eq!((h.temp_c, h.spare_pct, h.used_pct, h.critical), (45.0, 100, 2, false));
         assert!((h.written_tb - 30.72).abs() < 0.01);
+        log[0] = 2;
+        let h = super::parse_nvme(&log).unwrap();
+        assert!(h.hot && !h.critical, "warm is not broken");
         assert!(super::parse_nvme(&[0; 512]).is_none(), "an empty log is not a healthy drive");
     }
 }

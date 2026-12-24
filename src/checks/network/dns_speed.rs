@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "DNS speed",
         explain: "How fast names such as example.com turn into addresses, with your DNS server and well-known public ones.",
         why: "Every new site starts with a DNS lookup. It affects how quickly pages begin to load, not download speed.",
-        fix: "One click: switches this adapter to the fastest server. Needs admin. Undo puts the old servers back.",
+        fix: "One click, optional: switches this adapter to the fastest server. Needs admin. Undo puts the old servers back.",
         source: "https://learn.microsoft.com/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings",
     },
     run,
@@ -19,14 +19,17 @@ inventory::submit!(CheckEntry(&CHECK));
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let Some(o) = &s.online else { return vec![] };
-    let Some((_, my_ip, mine)) = o.dns.first() else {
-        return Finding::skipped(i, "The DNS test got no answer. Check the internet connection.");
+    if o.dns.iter().all(|d| d.2.is_none()) {
+        return Finding::skipped(i, "No DNS server answered the test. Check the internet connection.");
+    }
+    let Some((_, my_ip, mine)) = o.dns.iter().find(|d| d.0 == Online::MINE) else {
+        return Finding::skipped(i, "Windows reports no IPv4 DNS server for this connection, so there is nothing to compare.");
     };
     let ms = |v: f32| format!("{v:.0} ms");
-    let best = o.dns.iter().skip(1).filter_map(|d| Some((&d.0, &d.1, d.2?))).min_by(|a, b| a.2.total_cmp(&b.2));
+    let best = o.dns.iter().filter(|d| d.0 != Online::MINE).filter_map(|d| Some((&d.0, &d.1, d.2?))).min_by(|a, b| a.2.total_cmp(&b.2));
     let evidence = |mut f: Finding| {
         for (n, ip, t) in &o.dns {
-            f = f.ev(format!("{n} ({ip})"), t.map_or("no answer".into(), ms));
+            f = f.ev(format!("{n} ({ip})"), t.map_or("no reliable answer".into(), ms));
         }
         f
     };
@@ -41,17 +44,18 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let (Some((name, ip, t)), Some(a)) = (best.filter(|b| b.2 * 2.0 < mine && b.2 + 15.0 < mine), adapter) else {
         return vec![f];
     };
-    f.severity = Severity::Warn;
+    f.severity = Severity::Info;
     f.title = format!("{name} answers DNS {}x faster", dec((mine / t).min(99.0) as f64, 0));
-    vec![f.impact(format!("{} less per new site (measured)", ms(mine - t))).one_click(
-        vec![Change {
+    vec![f.impact(format!("{} less per new site (measured)", ms(mine - t))).toggle(
+        Change {
             label: format!("DNS server of {}", a.name),
             setting: Setting::Dns { adapter: a.guid.clone() },
             new: Value::Text(servers(ip)),
             new_text: format!("{name} ({ip})"),
             old_text: my_ip.clone(),
-        }],
-        "That company then sees which sites you look up, instead of your internet provider.",
+        },
+        "That company then sees which sites you look up, instead of your internet provider. It counts for every network this adapter \
+         joins: names of devices at home, work or VPN sites, and a router's ad blocking or parental controls can stop working.",
     )]
 }
 
@@ -82,6 +86,10 @@ mod tests {
         let f = &sample::run("dns_speed", &s)[0];
         let Fix::OneClick { changes, .. } = &f.fix else { panic!() };
         assert_eq!(changes[0].new, Value::Text("1.1.1.1,1.0.0.1".into()));
+        s.online.as_mut().unwrap().dns.iter_mut().for_each(|d| d.2 = None);
+        assert_eq!(sample::run("dns_speed", &s)[0].severity, Severity::Skipped, "offline is not fine");
+        s.online.as_mut().unwrap().dns = vec![("Cloudflare".into(), "1.1.1.1".into(), Some(9.0))];
+        assert_eq!(sample::run("dns_speed", &s)[0].severity, Severity::Skipped, "that is not this PC's server");
         s.online = None;
         assert!(sample::run("dns_speed", &s)[0].what.contains("[online]"));
     }

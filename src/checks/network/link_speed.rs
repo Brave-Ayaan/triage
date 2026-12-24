@@ -9,8 +9,8 @@ static CHECK: Simple = Simple::new(
         name: "Link speed",
         explain: "The speed the network adapter agreed on with the router.",
         why: "A damaged or old cable makes a fast adapter fall back to 100 Mbit/s.",
-        fix: "",
-        source: "https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-choose-nic",
+        fix: "Guided: another cable or port.",
+        source: "https://learn.microsoft.com/windows/win32/api/netioapi/ns-netioapi-mib_if_row2",
     },
     run,
 );

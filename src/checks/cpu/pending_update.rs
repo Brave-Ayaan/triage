@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Pending restart",
         explain: "Whether Windows waits for a restart to finish an update.",
         why: "Half-installed updates keep retrying in the background, and long uptimes let small leaks add up.",
-        fix: "",
+        fix: "Guided: restart the PC.",
         source: "https://learn.microsoft.com/windows/deployment/update/how-windows-update-works",
     },
     run,

@@ -15,10 +15,10 @@ old and new value first, is written to the changes log, and can be undone with `
 
 `background_hogs` · full scan only
 
-Programs without a window that kept the processor busy during the watch.
+Programs that kept the processor busy during the watch while you were not using them.
 
 - **Why it matters:** Work you did not ask for takes processor time from what you are doing, and costs battery and fan noise.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: wait for it to finish, restart it, or stop it from starting with Windows.
 - **Source:** <https://learn.microsoft.com/windows-server/administration/performance-tuning/>
 
 ### Efficiency mode
@@ -28,7 +28,7 @@ Programs without a window that kept the processor busy during the watch.
 Programs Windows runs in efficiency mode (slower, on the small cores).
 
 - **Why it matters:** It saves power for background work, but makes a program you care about slow.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: untick Efficiency mode for the program in Task Manager.
 - **Source:** <https://learn.microsoft.com/windows/win32/procthread/quality-of-service>
 
 ### Driver interrupts
@@ -38,7 +38,7 @@ Programs Windows runs in efficiency mode (slower, on the small cores).
 How much processor time goes to hardware interrupts and drivers.
 
 - **Why it matters:** A misbehaving driver interrupts everything else, which shows up as stutter and crackling sound.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: newer drivers, unplugging devices, or a trace that names the driver.
 - **Source:** <https://learn.microsoft.com/windows-hardware/test/wpt/cpu-analysis>
 
 ### Pending restart
@@ -48,7 +48,7 @@ How much processor time goes to hardware interrupts and drivers.
 Whether Windows waits for a restart to finish an update.
 
 - **Why it matters:** Half-installed updates keep retrying in the background, and long uptimes let small leaks add up.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: restart the PC.
 - **Source:** <https://learn.microsoft.com/windows/deployment/update/how-windows-update-works>
 
 ### Power plan and mode
@@ -57,7 +57,7 @@ Whether Windows waits for a restart to finish an update.
 
 The Windows power plan and power mode for the current power source.
 
-- **Why it matters:** A power-saving mode keeps the processor at low clock speeds, even when the PC is plugged in.
+- **Why it matters:** In a power-saving mode the processor speeds up less readily, even when the PC is plugged in.
 - **Fix and undo:** One click: switches to Balanced. Undo puts the old plan or mode back.
 - **Source:** <https://support.microsoft.com/windows/change-the-power-mode-for-your-windows-pc-c2aff038-22c9-f46d-5ca0-78696fdf2de8>
 
@@ -68,7 +68,7 @@ The Windows power plan and power mode for the current power source.
 Whether the processor was held below its normal speed while it was working.
 
 - **Why it matters:** A chip that is too hot or short of power slows itself down, so heavy work takes longer.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: cooling, charger and dust.
 - **Source:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/static-configuration-options-for-the-performance-state-engine>
 
 ## GPU
@@ -90,7 +90,7 @@ Which graphics chip demanding programs use, on PCs that have two.
 Programs without a window that used the graphics card during the watch: overlays, wallpapers, recorders.
 
 - **Why it matters:** They take graphics power from games and keep a laptop's dedicated card awake.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: close the program or turn off its overlay.
 - **Source:** <https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/>
 
 ### Graphics driver age
@@ -100,7 +100,7 @@ Programs without a window that used the graphics card during the watch: overlays
 How old each graphics driver is.
 
 - **Why it matters:** New drivers fix crashes and often make new games faster. Old ones are rarely a problem for everything else.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: opens the maker's official download page.
 - **Source:** <https://learn.microsoft.com/windows-hardware/drivers/dashboard/understanding-windows-update-automatic-and-optional-rules-for-driver-distribution>
 
 ### Background game recording
@@ -121,13 +121,13 @@ Windows gives the game in front priority and holds back updates while you play.
 
 - **Why it matters:** With it off, background work can cause stutter during games.
 - **Fix and undo:** One click, optional. Undo puts the old value back.
-- **Source:** <https://support.microsoft.com/windows/use-game-mode-while-gaming-on-your-windows-device-95b7b0f7-f7f9-0c70-8dbe-3dc64cb41aa7>
+- **Source:** <https://support.xbox.com/help/games-apps/game-setup-and-play/use-game-mode-gaming-on-pc>
 
 ### GPU scheduling
 
 `gpu_scheduling`
 
-Hardware-accelerated GPU scheduling, a Windows option that lets the card manage its own memory.
+Hardware-accelerated GPU scheduling, a Windows option that lets a processor on the card plan its own work.
 
 - **Why it matters:** It can lower delay a little and is required for frame generation. Some older drivers are more stable without it.
 - **Fix and undo:** One click, optional. Needs admin and a restart. Undo restores the old value.
@@ -150,8 +150,8 @@ Whether each display runs at the highest refresh rate it supports.
 Why an NVIDIA card held its speed back while it was working, as reported by its driver.
 
 - **Why it matters:** Heat or a weak power supply makes the card run slower than it can.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://docs.nvidia.com/deploy/nvml-api/group__nvmlClocksEventReasons.html>
+- **Fix and undo:** Guided: cooling, charger and power cables.
+- **Source:** <https://github.com/NVIDIA/go-nvml/blob/main/gen/nvml/nvml.h>
 
 ## MEMORY
 
@@ -169,7 +169,7 @@ Apps that promise to "free" memory push programs' data out to the drive.
 
 `dual_channel`
 
-Whether the memory sticks work as a pair.
+Whether the memory sticks can work as a pair, from the slots they are in.
 
 - **Why it matters:** Two sticks move twice as much data at once as one. It matters most with built-in graphics.
 - **Fix and undo:** Guided: add or move a memory stick.
@@ -182,7 +182,7 @@ Whether the memory sticks work as a pair.
 Programs whose memory kept growing during the watch.
 
 - **Why it matters:** A program that never gives memory back (a leak) fills it up over hours, until everything slows down.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: restart the program and look for an update.
 - **Source:** <https://learn.microsoft.com/windows/win32/win7appqual/preventing-memory-leaks-in-windows-applications>
 
 ### Page file
@@ -192,7 +192,7 @@ Programs whose memory kept growing during the watch.
 The file Windows uses when memory is full: whether it exists, and which drive it is on.
 
 - **Why it matters:** Without one, programs crash when memory runs out. On a hard drive, it is very slow.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: the Windows setting that manages it automatically.
 - **Source:** <https://learn.microsoft.com/troubleshoot/windows-client/performance/introduction-to-the-page-file>
 
 ### Memory pressure
@@ -202,7 +202,7 @@ The file Windows uses when memory is full: whether it exists, and which drive it
 Whether programs ask for more memory than the PC has.
 
 - **Why it matters:** When memory runs out, Windows moves data to the drive and back, which is hundreds of times slower.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: close what is not needed, or add memory.
 - **Source:** <https://learn.microsoft.com/troubleshoot/windows-client/performance/introduction-to-the-page-file>
 
 ### RAM speed
@@ -234,17 +234,17 @@ The programs that hold the most memory.
 Temporary files, caches and leftovers the Cleaner found.
 
 - **Why it matters:** They do not slow a PC down by themselves, but on a full drive the space matters.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: opens the Cleaner, which shows everything first.
 - **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
 
 ### Background disk use
 
 `disk_hogs` · full scan only
 
-Programs without a window that read or wrote a lot during the watch.
+Programs without a window that read or wrote a lot during the watch, and how busy the drive was.
 
 - **Why it matters:** Everything else has to wait for the drive, most of all on hard drives.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: let it finish, restart it, or pause its sync.
 - **Source:** <https://learn.microsoft.com/windows-server/administration/performance-tuning/>
 
 ### Free space
@@ -254,7 +254,7 @@ Programs without a window that read or wrote a lot during the watch.
 How full each drive is.
 
 - **Why it matters:** SSDs need free space to write quickly, and Windows needs some for updates and the page file.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: clean up, move large files, uninstall what you no longer use.
 - **Source:** <https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32>
 
 ### Drive health
@@ -264,7 +264,7 @@ How full each drive is.
 Wear and warnings reported by the drive itself.
 
 - **Why it matters:** A worn drive gets slow, and a failing one loses your files.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: back up, then replace the drive.
 - **Source:** <https://nvmexpress.org/specifications/>
 
 ### TRIM
@@ -274,7 +274,7 @@ Wear and warnings reported by the drive itself.
 Whether Windows tells the SSD which blocks are free.
 
 - **Why it matters:** Without TRIM an SSD gets slower the more you write.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: the command that turns it back on.
 - **Source:** <https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior>
 
 ### Windows on a hard drive
@@ -284,8 +284,8 @@ Whether Windows tells the SSD which blocks are free.
 Whether Windows itself is on an SSD.
 
 - **Why it matters:** A hard drive has moving parts and is 10 to 100 times slower for the small reads Windows does all day.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://learn.microsoft.com/windows-hardware/design/minimum/minimum-hardware-requirements-overview>
+- **Fix and undo:** Guided: moving Windows to an SSD.
+- **Source:** <https://learn.microsoft.com/windows-server/storage/storage-spaces/understand-the-cache>
 
 ## THERMALS & POWER
 
@@ -306,7 +306,7 @@ The refresh rate while running on battery.
 How much charge the battery still holds compared with when it was new.
 
 - **Why it matters:** A worn battery lasts less long, and some laptops slow down when it cannot deliver enough power.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: a replacement battery, and a charge limit that slows the wear.
 - **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
 
 ### Charging
@@ -316,27 +316,27 @@ How much charge the battery still holds compared with when it was new.
 Whether the battery really charges while plugged in, and how fast.
 
 - **Why it matters:** A charger that is too weak drains the battery under load and makes the laptop slow itself down.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://learn.microsoft.com/windows-hardware/design/component-guidelines/battery-charging>
+- **Fix and undo:** Guided: the right charger.
+- **Source:** <https://learn.microsoft.com/windows/win32/power/battery-status-str>
 
 ### Sustained heat
 
 `sustained_heat` · full scan only
 
-Whether the PC stayed hot or limited itself for a good part of the watch.
+Whether the PC stayed hot for a good part of the watch. The CPU throttling check looks at speed limits.
 
-- **Why it matters:** Short peaks are normal. Staying at the limit means the cooling cannot keep up.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/static-configuration-options-for-the-performance-state-engine>
+- **Why it matters:** Short peaks are normal. Staying hot means the cooling cannot keep up.
+- **Fix and undo:** Guided: air vents, fans and dust.
+- **Source:** <https://learn.microsoft.com/windows-hardware/drivers/kernel/passive-and-active-cooling-modes>
 
 ### Temperatures
 
 `temperatures`
 
-The temperatures Windows and the drivers report.
+The temperatures that drives, the graphics card and the PC's own sensor report.
 
 - **Why it matters:** Hot parts slow themselves down and wear out sooner.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: air vents, fans and dust.
 - **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/design-guide>
 
 ### PC maker's performance modes
@@ -346,7 +346,7 @@ The temperatures Windows and the drivers report.
 Many laptops have their own quiet, balanced and performance modes, besides the Windows one.
 
 - **Why it matters:** The maker's mode decides how much power and fan speed the laptop allows, which can matter more than the Windows setting.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: the PC maker's own app.
 - **Source:** <https://support.microsoft.com/windows/change-the-power-mode-for-your-windows-pc-c2aff038-22c9-f46d-5ca0-78696fdf2de8>
 
 ## STARTUP & BOOT
@@ -355,11 +355,11 @@ Many laptops have their own quiet, balanced and performance modes, besides the W
 
 `boot_time`
 
-How long the last start took, from Windows' own boot log.
+How long the last start took until the desktop appeared, from Windows' own boot log.
 
-- **Why it matters:** Startup programs and slow drivers add up to the time you wait for a usable desktop.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://learn.microsoft.com/windows-hardware/test/wpt/boot-and-shutdown-scenario>
+- **Why it matters:** Slow drivers and services add to the time you wait for the desktop. Startup programs keep the PC busy after that.
+- **Fix and undo:** Guided: turn off startup programs you do not need.
+- **Source:** <https://learn.microsoft.com/archive/blogs/markrenoden/windows-enterprise-client-boot-and-logon-optimization-part-10-boot-phase-post>
 
 ### Fast Startup
 
@@ -375,10 +375,10 @@ Shut down saves part of Windows to the drive, so the next start is quicker.
 
 `preinstalled`
 
-Trials and extras that came with the PC.
+Trials and extras that often come with a new PC, found by their names.
 
 - **Why it matters:** Many start with Windows and show ads for paid versions.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: opens Windows' list of installed apps. Triage never uninstalls anything itself.
 - **Source:** <https://support.microsoft.com/windows/uninstall-or-remove-apps-and-programs-in-windows-4b55f974-2cc6-2d2b-d092-5905080eaf98>
 
 ### Startup programs
@@ -395,10 +395,10 @@ Programs that start with Windows, and what each one cost at the last start.
 
 `unused_apps`
 
-Large apps that have not been opened for half a year.
+Large apps that were not started from the Start menu, the taskbar or the desktop for half a year.
 
 - **Why it matters:** They take space, and some keep updaters running.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: opens Windows' list of installed apps. Triage never uninstalls anything itself.
 - **Source:** <https://support.microsoft.com/windows/uninstall-or-remove-apps-and-programs-in-windows-4b55f974-2cc6-2d2b-d092-5905080eaf98>
 
 ## NETWORK
@@ -420,7 +420,7 @@ Whether Windows may switch the network adapter off to save power.
 Programs without a window that moved a lot of data over the network during the watch.
 
 - **Why it matters:** They take bandwidth from calls, games and downloads.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: pause its sync, or let it finish.
 - **Source:** <https://learn.microsoft.com/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable>
 
 ### DNS speed
@@ -430,7 +430,7 @@ Programs without a window that moved a lot of data over the network during the w
 How fast names such as example.com turn into addresses, with your DNS server and well-known public ones.
 
 - **Why it matters:** Every new site starts with a DNS lookup. It affects how quickly pages begin to load, not download speed.
-- **Fix and undo:** One click: switches this adapter to the fastest server. Needs admin. Undo puts the old servers back.
+- **Fix and undo:** One click, optional: switches this adapter to the fastest server. Needs admin. Undo puts the old servers back.
 - **Source:** <https://learn.microsoft.com/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings>
 
 ### Connection delay
@@ -440,8 +440,8 @@ How fast names such as example.com turn into addresses, with your DNS server and
 How long a round trip to a well-known server takes, and how steady it is.
 
 - **Why it matters:** High or jumpy delay is what makes calls and games lag, even on a fast line.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://learn.microsoft.com/microsoftteams/prepare-network>
+- **Fix and undo:** Guided: how to tell whether it is the Wi-Fi, the router or the provider.
+- **Source:** <https://www.itu.int/rec/T-REC-G.114>
 
 ### Link speed
 
@@ -450,8 +450,8 @@ How long a round trip to a well-known server takes, and how steady it is.
 The speed the network adapter agreed on with the router.
 
 - **Why it matters:** A damaged or old cable makes a fast adapter fall back to 100 Mbit/s.
-- **Fix and undo:** nothing to change, for your information only
-- **Source:** <https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-choose-nic>
+- **Fix and undo:** Guided: another cable or port.
+- **Source:** <https://learn.microsoft.com/windows/win32/api/netioapi/ns-netioapi-mib_if_row2>
 
 ## WINDOWS SETTINGS
 
@@ -465,13 +465,13 @@ A number Windows gives you, so apps can show ads based on what you do.
 - **Fix and undo:** One click, optional. Undo puts the old value back.
 - **Source:** <https://support.microsoft.com/windows/general-privacy-settings-in-windows-7c7f6a09-cebd-5589-c376-7f505e5bf65a>
 
-### Window animations
+### Animation effects
 
 `animations`
 
-Windows fade and slide when they open, close and move.
+Fades and slides inside windows, menus and the Settings app.
 
-- **Why it matters:** They cost almost no speed on a normal PC, but without them everything feels more immediate.
+- **Why it matters:** They cost almost no speed on a normal PC, but without them things appear at once.
 - **Fix and undo:** One click, optional. Undo puts the old value back.
 - **Source:** <https://support.microsoft.com/windows/make-windows-easier-to-see-c97c2b0d-cadb-93f0-5fd1-59ccfe19345d>
 
@@ -512,14 +512,14 @@ Windows remembers which apps you open, to improve Start and search.
 How much of the PC Windows search keeps an index of.
 
 - **Why it matters:** "Enhanced" indexes every file on the PC, which keeps the drive and processor busy after big changes.
-- **Fix and undo:** nothing to change, for your information only
+- **Fix and undo:** Guided: Windows search settings.
 - **Source:** <https://support.microsoft.com/windows/search-indexing-in-windows-da061c83-af6b-095c-0f7a-4dfecda4d15a>
 
 ### Storage Sense
 
 `storage_sense`
 
-Windows' own cleaner: removes temporary files by itself when the drive gets full.
+Windows' own cleaner: removes temporary files, and after a while old Recycle Bin items, when the drive gets full.
 
 - **Why it matters:** It keeps the drive from filling up without you thinking about it.
 - **Fix and undo:** One click, optional. Undo puts the old value back.
@@ -529,9 +529,9 @@ Windows' own cleaner: removes temporary files by itself when the drive gets full
 
 `suggested_content`
 
-Suggested apps in Start, and tips and offers in Windows and its settings.
+Suggested apps in Start on Windows 10, and tips and offers in Windows and its settings.
 
-- **Why it matters:** Fewer interruptions. Windows also stops fetching this content in the background.
+- **Why it matters:** Fewer interruptions. It does not make the PC faster.
 - **Fix and undo:** One click, optional. Undo puts the old value back.
 - **Source:** <https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services>
 
@@ -672,7 +672,7 @@ Copies of web pages and pictures kept by Chrome, Edge and other Chromium browser
 
 - **What happens:** Sites load a little slower the first time. History, cookies, passwords and tabs are never touched. Close the browser first: while it is open, its cache is skipped.
 - **Undo:** moved to the undo area, so it can be put back
-- **Source:** <https://support.google.com/chrome/answer/2392709>
+- **Source:** <https://chromium.googlesource.com/chromium/src/+/HEAD/docs/user_data_dir.md>
 
 ### Firefox cache
 
@@ -712,7 +712,7 @@ Graphics code prepared by the NVIDIA, AMD and Windows drivers.
 
 - **What happens:** Games may stutter for a while until it is built again. Clearing it can fix graphics glitches after a driver update.
 - **Undo:** moved to the undo area, so it can be put back
-- **Source:** <https://learn.microsoft.com/windows/win32/direct3d12/shader-cache>
+- **Source:** <https://microsoft.github.io/DirectX-Specs/d3d/ShaderCache.html>
 
 ### Steam shader cache
 

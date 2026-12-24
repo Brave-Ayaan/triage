@@ -46,8 +46,10 @@ pub struct Snapshot {
     pub adapters: Vec<Adapter>,
     pub temps: Vec<(String, f32)>,
     pub pending_reboot: bool,
-    /// Per-app graphics choices: exe path and 0 auto, 1 power saving, 2 high performance.
-    pub gpu_prefs: Vec<(String, u32)>,
+    /// Names of installed Store packages.
+    pub store: Vec<String>,
+    /// Per-app graphics choices: exe path and the text Windows keeps, such as "GpuPreference=2;".
+    pub gpu_choices: Vec<(String, String)>,
     /// The dedicated card's temperature, and its power as a share of its limit in percent.
     pub gpu_temp: Option<f32>,
     pub gpu_power: Option<f32>,
@@ -119,6 +121,9 @@ pub struct Gpu {
     /// Unix seconds.
     pub driver_date: i64,
     pub luid: u64,
+    /// Hardware scheduling: whether the driver offers it, and whether it is on. `None` when unknown.
+    #[serde(default)]
+    pub scheduling: Option<(bool, bool)>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -151,6 +156,27 @@ pub struct Module {
     pub configured: u32,
     pub slot: String,
     pub soldered: bool,
+    /// The memory channel, when the firmware names it. Empty otherwise.
+    #[serde(default)]
+    pub channel: String,
+}
+
+impl Ram {
+    /// How many channels the memory uses. `None` when the PC does not name them all.
+    pub fn channels(&self) -> Option<usize> {
+        let mut v: Vec<_> = self.modules.iter().map(|m| m.channel.as_str()).collect();
+        v.sort();
+        v.dedup();
+        (!v.is_empty() && !v.contains(&"")).then_some(v.len())
+    }
+}
+
+impl Module {
+    /// The speed it runs at. Older firmware gives this one in MHz and the rated one in transfers,
+    /// which are twice as many.
+    pub fn speed(&self) -> u32 {
+        if (self.configured * 2).abs_diff(self.rated) * 100 <= self.rated * 3 { self.rated } else { self.configured }
+    }
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -182,8 +208,14 @@ pub struct DiskHealth {
     pub used_pct: u32,
     pub written_tb: f32,
     pub spare_pct: u32,
-    /// The drive itself raised a critical warning.
+    /// The drive itself reports a fault: too little spare space, errors, or read-only.
     pub critical: bool,
+    /// Above the temperature at which the drive warns.
+    #[serde(default)]
+    pub hot: bool,
+    /// The drive warns when its spare blocks fall below this percentage.
+    #[serde(default)]
+    pub spare_min: u32,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -196,8 +228,8 @@ pub struct Power {
     /// Overlay GUIDs for plugged in and battery. Empty when Windows has no power mode slider.
     pub mode_ac: String,
     pub mode_dc: String,
-    /// Positive while charging, negative while discharging.
-    pub rate_mw: i32,
+    /// Positive while charging, negative while discharging. `None` when Windows does not know.
+    pub rate_mw: Option<i32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -205,6 +237,9 @@ pub struct Battery {
     pub design_mwh: u32,
     pub full_mwh: u32,
     pub cycles: u32,
+    /// The capacities are only comparable with each other, not milliwatt-hours.
+    #[serde(default)]
+    pub relative: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -217,8 +252,12 @@ pub struct Boot {
 }
 
 impl Boot {
+    /// What Windows still does after the desktop is there, until the PC is idle.
+    pub const AFTER: &'static str = "background";
+
+    /// Seconds until the desktop appears.
     pub fn total(&self) -> f32 {
-        self.phases.iter().map(|p| p.1).sum()
+        self.phases.iter().filter(|p| p.0 != Self::AFTER).map(|p| p.1).sum()
     }
 }
 
@@ -312,6 +351,9 @@ pub struct Adapter {
     /// The driver's registry key under HKLM, and whether Windows may power the adapter down.
     pub driver_key: String,
     pub power_saving: Option<bool>,
+    /// The driver's PnPCapabilities value. The power setting is two bits of it.
+    #[serde(default)]
+    pub power_caps: u32,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -319,14 +361,21 @@ pub struct Nvidia {
     pub temp_c: u32,
     pub vram_used: u64,
     pub vram_total: u64,
-    /// NVML clocks-event-reasons bit mask.
-    pub reasons: u64,
+    /// NVML clocks-event-reasons bit mask. `None` when the driver did not say.
+    pub reasons: Option<u64>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct SysSample {
+    /// Windows' performance counters did not answer: the numbers below are not measurements.
+    #[serde(default)]
+    pub blind: bool,
     pub cpu: f32,
+    /// The busiest graphics chip.
     pub gpu: f32,
+    /// The dedicated card alone, or the only chip.
+    #[serde(default)]
+    pub card: f32,
     pub disk: f32,
     pub net: f32,
     pub mhz: f32,
@@ -348,6 +397,9 @@ pub struct SysSample {
     pub gpu_temp: Option<f32>,
     pub gpu_power: Option<f32>,
     pub nvidia: Option<Nvidia>,
+    /// Battery rate, read every few seconds of a watch.
+    #[serde(default)]
+    pub rate_mw: Option<i32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -366,6 +418,9 @@ pub struct AppWatch {
     pub mem: Vec<u64>,
     pub eco: bool,
     pub windowed: bool,
+    /// The user worked in it at some point during the watch.
+    #[serde(default)]
+    pub focused: bool,
     /// LUID of the graphics adapter it used most.
     pub gpu_luid: u64,
 }
@@ -391,4 +446,9 @@ pub struct Online {
     pub jitter_ms: f32,
     pub lost: u32,
     pub sent: u32,
+}
+
+impl Online {
+    /// The name of the entry for the server this PC uses. Missing when it has no IPv4 one.
+    pub const MINE: &'static str = "your DNS";
 }

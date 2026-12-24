@@ -1,7 +1,7 @@
 //! Known folders, the Recycle Bin, elevation, restore points, the clipboard and the console.
 
-use super::{Owned, from_pwstr, system_dll, wide};
-use std::path::PathBuf;
+use super::{Owned, from_pwstr, system_dll, unwide, wide};
+use std::path::{Path, PathBuf};
 use windows::Win32::System::LibraryLoader::*;
 use windows::Win32::System::Restore::*;
 use windows::Win32::UI::Shell::*;
@@ -100,6 +100,23 @@ pub fn message_box(title: &str, text: &str) -> bool {
 }
 
 /// Copies text by piping it to Windows' own `clip`.
+/// The program a shortcut file starts.
+pub fn shortcut_target(file: &Path) -> Option<String> {
+    use windows::Win32::System::Com::*;
+    use windows::Win32::UI::Shell::{IShellLinkW, ShellLink};
+    use windows::core::Interface;
+    let path = wide(file);
+    let mut buf = [0u16; 1024];
+    // SAFETY: plain COM calls; the path is NUL-terminated and the buffer passes its own size.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).ok()?;
+        link.cast::<IPersistFile>().ok()?.Load(PCWSTR(path.as_ptr()), STGM_READ).ok()?;
+        link.GetPath(&mut buf, std::ptr::null_mut(), 0).ok()?;
+    }
+    Some(unwide(&buf)).filter(|t| !t.is_empty())
+}
+
 pub fn copy_text(text: &str) -> Result<(), String> {
     use std::io::Write;
     use std::process::{Command, Stdio};

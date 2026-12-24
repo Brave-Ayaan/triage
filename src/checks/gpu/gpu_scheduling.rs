@@ -7,7 +7,7 @@ static CHECK: Simple = Simple::new(
         id: "gpu_scheduling",
         area: Area::Gpu,
         name: "GPU scheduling",
-        explain: "Hardware-accelerated GPU scheduling, a Windows option that lets the card manage its own memory.",
+        explain: "Hardware-accelerated GPU scheduling, a Windows option that lets a processor on the card plan its own work.",
         why: "It can lower delay a little and is required for frame generation. Some older drivers are more stable without it.",
         fix: "One click, optional. Needs admin and a restart. Undo restores the old value.",
         source: "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/",
@@ -22,11 +22,16 @@ fn setting() -> Setting {
 }
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
-    // 2 is on, 1 is off. Without a value the driver does not offer it.
+    let driver: Vec<(bool, bool)> = s.gpus.iter().filter_map(|g| g.scheduling).collect();
+    if !driver.is_empty() && driver.iter().all(|d| !d.0) {
+        return Finding::skipped(i, "Your graphics driver does not offer this option.");
+    }
+    // 2 is on, 1 is off. Nobody touched the switch when there is no value: then the driver decides.
     let on = match s.get(&setting()).and_then(Value::num) {
         Some(2) => true,
         Some(1) => false,
-        _ => return Finding::skipped(i, "Your graphics driver does not offer this option."),
+        _ if driver.is_empty() => return Finding::skipped(i, "Windows does not say whether this is on."),
+        _ => driver.iter().any(|d| d.1),
     };
     let word = |b| if b { "on" } else { "off" };
     let change = Change {
@@ -53,7 +58,11 @@ mod tests {
     #[test]
     fn states() {
         let mut s = sample::healthy();
+        assert_eq!(sample::run("gpu_scheduling", &s)[0].severity, Severity::Fine, "no value, but the driver has it on");
+        s.gpus[0].scheduling = Some((false, false));
         assert_eq!(sample::run("gpu_scheduling", &s)[0].severity, Severity::Skipped);
+        s.gpus[0].scheduling = None;
+        assert!(sample::run("gpu_scheduling", &s)[0].what.contains("does not say"));
         s.settings.retain(|(k, _)| *k != setting());
         s.settings.push((setting(), Value::Dword(1)));
         let f = &sample::run("gpu_scheduling", &s)[0];

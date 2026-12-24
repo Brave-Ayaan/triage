@@ -7,7 +7,7 @@ static CHECK: Simple = Simple::new(
         id: "dual_channel",
         area: Area::Memory,
         name: "Dual channel",
-        explain: "Whether the memory sticks work as a pair.",
+        explain: "Whether the memory sticks can work as a pair, from the slots they are in.",
         why: "Two sticks move twice as much data at once as one. It matters most with built-in graphics.",
         fix: "Guided: add or move a memory stick.",
         source: "https://learn.microsoft.com/windows/win32/cimwin32prov/win32-physicalmemory",
@@ -23,12 +23,52 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     };
     let gb = size(first.size).replace(".0", "");
     if m.len() > 1 {
-        let same = m.iter().all(|x| x.size == first.size);
-        let title = if same { format!("Dual channel ({} x {gb})", m.len()) } else { format!("{} memory sticks", m.len()) };
-        return Finding::fine(i, title);
+        let channels = s.ram.channels();
+        let slots: Vec<_> = m.iter().map(|x| x.slot.as_str()).collect();
+        if channels == Some(1) && !first.soldered {
+            return vec![
+                Finding::new(i, Severity::Warn, "All memory sticks share one channel")
+                    .impact("~5-20%, more with built-in graphics (estimate)")
+                    .what("The sticks are in slots of the same channel, so they take turns instead of working side by side.")
+                    .ev("slots used", slots.join(", "))
+                    .guided(
+                        &[
+                            "Turn the PC off and unplug it before opening it.",
+                            "Move one stick to a slot of the other channel. With four slots that is often 2 and 4; the manual names them.",
+                        ],
+                        "",
+                        None,
+                    ),
+            ];
+        }
+        let title = match channels {
+            Some(n @ 2..) => format!("Memory uses {n} channels ({} x {gb})", m.len()),
+            _ => format!("{} memory modules", m.len()),
+        };
+        let mut f = Finding::new(i, Severity::Fine, title).ev("slots used", slots.join(", "));
+        if channels.is_none() {
+            f = f.what("This PC does not say which channels they use. The manual names the right slots.");
+        }
+        return vec![f];
     }
-    if first.soldered || s.ram.slots < 2 {
-        return Finding::skipped(i, "The memory is built in, so there is nothing to change.");
+    if s.ram.slots < 2 {
+        return Finding::skipped(i, "This PC has one place for memory, so there is no second channel to use.");
+    }
+    if first.soldered {
+        return vec![
+            Finding::new(i, Severity::Info, "There may be a free memory slot")
+                .impact("~5-20%, more with built-in graphics (estimate)")
+                .what("Part of the memory is built in and runs alone. The PC reports another place for memory, which is empty.")
+                .ev("built in", format!("{gb} {}", first.kind))
+                .guided(
+                    &[
+                        "Look up the model on the maker's site: some report a slot that is not there.",
+                        &format!("If there is one, add a {gb} {} stick.", first.kind),
+                    ],
+                    "",
+                    None,
+                ),
+        ];
     }
     vec![
         Finding::new(i, Severity::Warn, format!("Only one memory stick ({gb})"))
@@ -56,9 +96,15 @@ mod tests {
     fn one_stick() {
         let mut s = sample::healthy();
         assert_eq!(sample::run("dual_channel", &s)[0].severity, Severity::Fine);
+        s.ram.modules[1].channel = "A".into();
+        assert_eq!(sample::run("dual_channel", &s)[0].severity, Severity::Warn, "both in the wrong slots");
+        s.ram.modules[1].channel.clear();
+        assert_eq!(sample::run("dual_channel", &s)[0].title, "2 memory modules", "no claim without knowing");
         s.ram.modules.pop();
         assert_eq!(sample::run("dual_channel", &s)[0].severity, Severity::Warn);
         s.ram.modules[0].soldered = true;
+        assert_eq!(sample::run("dual_channel", &s)[0].severity, Severity::Info);
+        s.ram.slots = 1;
         assert_eq!(sample::run("dual_channel", &s)[0].severity, Severity::Skipped);
     }
 }

@@ -9,8 +9,8 @@ static CHECK: Simple = Simple::new(
         name: "Connection delay",
         explain: "How long a round trip to a well-known server takes, and how steady it is.",
         why: "High or jumpy delay is what makes calls and games lag, even on a fast line.",
-        fix: "",
-        source: "https://learn.microsoft.com/microsoftteams/prepare-network",
+        fix: "Guided: how to tell whether it is the Wi-Fi, the router or the provider.",
+        source: "https://www.itu.int/rec/T-REC-G.114",
     },
     run,
 )

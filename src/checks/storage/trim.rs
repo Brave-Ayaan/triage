@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "TRIM",
         explain: "Whether Windows tells the SSD which blocks are free.",
         why: "Without TRIM an SSD gets slower the more you write.",
-        fix: "",
+        fix: "Guided: the command that turns it back on.",
         source: "https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior",
     },
     run,

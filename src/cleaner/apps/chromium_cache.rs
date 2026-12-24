@@ -12,7 +12,7 @@ static INFO: RuleInfo = RuleInfo {
     safe: true,
     explain: "Copies of web pages and pictures kept by Chrome, Edge and other Chromium browsers.",
     effect: "Sites load a little slower the first time. History, cookies, passwords and tabs are never touched. Close the browser first: while it is open, its cache is skipped.",
-    source: "https://support.google.com/chrome/answer/2392709",
+    source: "https://chromium.googlesource.com/chromium/src/+/HEAD/docs/user_data_dir.md",
     admin: false,
     method: Method::Move,
 };

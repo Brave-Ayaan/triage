@@ -65,8 +65,13 @@ pub fn filetime_to_unix(ft: u64) -> i64 {
     (ft / 10_000_000) as i64 - 11_644_473_600
 }
 
+/// Seconds since 1970.
+pub fn unix(t: std::time::SystemTime) -> i64 {
+    t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+}
+
 pub fn now() -> i64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+    unix(std::time::SystemTime::now())
 }
 
 /// Loads a DLL from System32 only, so a planted file next to the exe is never used.

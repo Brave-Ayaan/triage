@@ -177,6 +177,14 @@ pub fn describe(path: &str) -> (String, String) {
 }
 
 /// Titles of visible top-level windows, by process id.
+/// The process whose window has the keyboard, or 0.
+pub fn focused() -> u32 {
+    let mut pid = 0;
+    // SAFETY: a stale window handle only makes the call fail.
+    unsafe { GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut pid)) };
+    pid
+}
+
 pub fn window_titles() -> HashMap<u32, String> {
     unsafe extern "system" fn each(h: HWND, out: LPARAM) -> BOOL {
         // SAFETY: `out` is the map passed below, alive for the whole enumeration.

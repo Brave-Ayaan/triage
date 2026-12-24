@@ -16,8 +16,9 @@ static CHECK: Toggle = Toggle {
     on: 1,
     off: 0,
     default_on: true,
+    needs: None,
     quiet_when: false,
-    note: "The \"most used\" list in Start stops updating.",
+    note: "The \"most used\" list in Start stops updating, and Triage can no longer tell which apps you do not use.",
 };
 inventory::submit!(CheckEntry(&CHECK));
 

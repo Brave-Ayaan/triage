@@ -289,7 +289,7 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
             let ink = [t.faint, t.soft, t.dim, t.pink];
             let v: Vec<_> =
                 b.phases.iter().zip(ink).map(|((n, s), c)| (n.clone(), *s as f64, format!("{} s", dec(*s as f64, 1)), c)).collect();
-            stack(ui, r, &format!("WHERE {} SECONDS OF BOOT GO", dec(b.total() as f64, 1)), &v, None);
+            stack(ui, r, &format!("DESKTOP AFTER {} S, THEN BACKGROUND WORK", dec(b.total() as f64, 1)), &v, None);
         }
         Area::Network => {
             let mut v = Vec::new();

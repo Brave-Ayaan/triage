@@ -53,7 +53,7 @@ fn boot(ui: &mut Ui, r: Rect, wide: bool) {
     });
     if !wide {
         let x = ui.text(inner.x + 1, inner.y, format!("{} s", seconds(b.total())), bold(t.bright));
-        let x = ui.text(x, inner.y, " to a usable desktop  ", fg(t.dim));
+        let x = ui.text(x, inner.y, " until the desktop  ", fg(t.dim));
         if let Some((s, c)) = change {
             ui.text(x, inner.y, s, fg(c));
         }
@@ -62,13 +62,14 @@ fn boot(ui: &mut Ui, r: Rect, wide: bool) {
     let x = inner.x + 2;
     let end = ui.big(x, inner.y, &seconds(b.total()), t.bright);
     ui.text(end + 1, inner.y + 2, "s", bold(t.soft));
-    ui.text(x, inner.y + 4, "to a usable desktop", fg(t.soft));
+    ui.text(x, inner.y + 4, "until the desktop", fg(t.soft));
     if let Some((s, c)) = change {
         ui.text(x, inner.y + 5, s, fg(c));
     }
     let left = inner.x + 40;
     let w = inner.right().saturating_sub(left + 9);
-    let step = [1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 30.0, 60.0].into_iter().find(|s| s * 5.0 >= b.total()).unwrap_or(120.0);
+    let step =
+        [1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 30.0, 60.0].into_iter().find(|s| s * 5.0 >= b.phases.iter().map(|p| p.1).sum()).unwrap_or(120.0);
     let scale = w as f32 / (step * 5.0);
     let ink = [t.faint, t.soft, t.dim, t.pink];
     let mut at = 0.0;

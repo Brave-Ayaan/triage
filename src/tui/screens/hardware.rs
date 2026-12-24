@@ -128,16 +128,19 @@ fn card(ui: &Ui, i: usize, s: &Snapshot) -> Vec<Line> {
         2 => {
             let m = &s.ram.modules;
             let Some(first) = m.first() else { return vec![main(whole(s.ram.total))] };
-            let channels = match m.len() {
-                1 => ("one module", t.amber),
-                _ => ("dual channel", t.bright),
+            let channels = match (m.len(), s.ram.channels()) {
+                (1, _) => ("one module".to_string(), t.amber),
+                (_, Some(1)) => ("one channel".into(), t.amber),
+                (_, Some(2)) => ("dual channel".into(), t.bright),
+                (_, Some(n)) => (format!("{n} channels"), t.bright),
+                (n, None) => (format!("{n} modules"), t.bright),
             };
             let all: u64 = m.iter().map(|m| m.size).sum();
             let mut top = main(format!("{} {} · {} × {} · ", whole(all), first.kind, m.len(), whole(first.size)));
-            top.push((channels.0.into(), channels.1));
-            let slow = first.configured > 0 && first.configured < first.rated;
+            top.push(channels);
+            let slow = first.configured > 0 && first.speed() < first.rated;
             let mut speed = sub(format!("rated {} MT/s · ", first.rated));
-            speed.push((format!("running {} MT/s", first.configured), if slow { t.amber } else { t.soft }));
+            speed.push((format!("running {} MT/s", first.speed()), if slow { t.amber } else { t.soft }));
             let slots: Vec<_> = m.iter().map(|m| m.slot.as_str()).collect();
             let kind = if first.soldered { "soldered".to_string() } else { format!("slots {} of {}", slots.join(" + "), s.ram.slots) };
             vec![top, speed, sub(kind)]
@@ -186,13 +189,19 @@ fn card(ui: &Ui, i: usize, s: &Snapshot) -> Vec<Line> {
             };
             let wh = |m: u32| dec(m as f64 / 1000.0, if m.is_multiple_of(1000) { 0 } else { 1 });
             let left = (b.full_mwh * 100 + b.design_mwh / 2) / b.design_mwh.max(1);
-            let mut top = main(format!("{} Wh design · ", wh(b.design_mwh)));
-            top.push((format!("{} Wh now ({left}%)", wh(b.full_mwh)), if left < 80 { t.amber } else { t.bright }));
-            let watts = s.power.rate_mw.abs() / 1000;
+            let ink = if left < 80 { t.amber } else { t.bright };
+            // Some batteries report numbers without a unit.
+            let top = if b.relative {
+                vec![(format!("holds {left}% of its original charge"), ink)]
+            } else {
+                let mut top = main(format!("{} Wh design · ", wh(b.design_mwh)));
+                top.push((format!("{} Wh now ({left}%)", wh(b.full_mwh)), ink));
+                top
+            };
             let state = match s.power.rate_mw {
-                1.. => format!("charging at {watts} W"),
-                ..0 => format!("using {watts} W"),
-                0 => format!("{}% charged", s.power.percent),
+                Some(mw) if mw > 0 => format!("charging at {} W", mw / 1000),
+                Some(mw) if mw < 0 => format!("using {} W", -mw / 1000),
+                _ => format!("{}% charged", s.power.percent),
             };
             let cycles = if b.cycles > 0 { format!("{} cycles · ", b.cycles) } else { String::new() };
             vec![top, sub(format!("{cycles}{}", if s.power.on_ac { "plugged in" } else { "on battery" })), sub(state)]

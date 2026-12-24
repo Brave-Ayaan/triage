@@ -1,33 +1,33 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 51 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 52 checks ┐
  │  ▄▄▄                                                                                                   ▀▀▀         │
  │  ▄▄█  things worth fixing                                        HEALTH                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
- │  █▄▄  0 problems · 49 checks fine                                ████████████████████▏    84      ██▄█▄█▄█▄████    │
- │                                                                  last week 79  ▲ +5               █████▄▄▄▄███▄    │
- │  Display runs at 60┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐    ▀▄▄▄▄▄▄▄▄▄▄▀    │
- │  motion            │                                                                          │▓   ▀██▀▄█▄▄██ ▀    │
- │  1 can be fixed wit│  CPU                                                                     │▓    ▀▀▀▀▀▀▀▀▀      │
- └────────────────────│  ▶ ~ Power plan                   Power saver → Balanced                 │▓───────────────────┘
-                      │    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓
- ┌─ CPU ──────────────│                                                                          │▓GE ────────────────┐
- │      ▄█            │  ALSO                                                                    │▓█                  │
- │ █▄ ▄█▀   FINE      │    + Create a System Restore point first                                 │▓   FINE            │
- │  ▀█▀               │    + Benchmark before and after (about 2 min)                            │▓                   │
- │                    │                                                                          │▓                   │
- ▶ No background CPU h│  UNDO                                                                    │▓kground disk hogs. │
- │ No app is slowed do│  Settings: one click in Changes (U).                                     │▓ 312 GB free. SSD  │
- │ save power. Drivers│  Windows will ask for administrator approval.                            │▓ 98%. TRIM is on…  │
+ │  █▄▄  0 problems · 50 checks fine                                ████████████████████▏    84      ██▄█▄█▄█▄████    │
+ │                    ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐   █████▄▄▄▄███▄    │
+ │  Display runs at 60│                                                                          │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
+ │  motion            │  CPU                                                                     │▓   ▀██▀▄█▄▄██ ▀    │
+ │  1 can be fixed wit│  ▶ ~ Power plan                   Power saver → Balanced                 │▓    ▀▀▀▀▀▀▀▀▀      │
+ └────────────────────│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓───────────────────┘
+                      │                                                                          │▓
+ ┌─ CPU ──────────────│  STARTUP & BOOT                                                          │▓GE ────────────────┐
+ │      ▄█            │    ~ Start Chat with Windows      on → off                               │▓█                  │
+ │ █▄ ▄█▀   FINE      │                                                                          │▓   FINE            │
+ │  ▀█▀               │  ALSO                                                                    │▓                   │
+ │                    │    + Benchmark before and after (about 2 min)                            │▓                   │
+ ▶ No background CPU h│                                                                          │▓kground disk hogs. │
+ │ No app is slowed do│  UNDO                                                                    │▓ 312 GB free.      │
+ │ save power. Drivers│  Settings: one click in Changes (U).                                     │▓e NVMe 1TB: heal…  │
  │                    │  Good to know: Slightly more power use and fan noise while the PC is     │▓                   │
  │ 0 to fix           │  busy.                                                                   │▓ cleanable         │
  └────────────────────│                                                                          │▓───────────────────┘
  ┌─ THERMALS & POWER ─│                                                                          │▓WS SETTINGS ───────┐
- │      ▄█            │     enter  APPLY         esc  cancel      space toggle item              │▓█                  │
- │ █▄ ▄█▀   FINE      │                                                                          │▓   FINE            │
- │  ▀█▀               └──────────────────────────────────────────────────────────────────────────┘▓                   │
- │                     ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                   │
- │ Battery holds 92% of its  │ │ Boot takes 14.2 s. Fast   │ │ Wi-Fi is never switched   │ │ Window animations: on.   │
+ │      ▄█            │                                                                          │▓█                  │
+ │ █▄ ▄█▀   FINE      │     enter  APPLY         esc  cancel      space toggle item              │▓   FINE            │
+ │  ▀█▀               │                                                                          │▓                   │
+ │                    └──────────────────────────────────────────────────────────────────────────┘▓                   │
+ │ Battery holds 92% of▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ion effects: on.   │
  │ original charge. Charging │ │ Startup: on. No known     │ │ off. Nothing downloads in │ │ Search indexes your own  │
  │ at 41 W. No sustained…    │ │ preinstalled extras. 6…   │ │ the background (0 B/s in… │ │ folders only (Classic)…  │
  │                           │ │                           │ │                           │ │                          │

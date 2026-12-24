@@ -86,7 +86,7 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 | **THERMALS & POWER** | Display on battery · Battery wear · Charging · Sustained heat · Temperatures · PC maker's performance modes |
 | **STARTUP & BOOT** | Boot time · Fast Startup · Preinstalled apps · Startup programs · Unused apps |
 | **NETWORK** | Network adapter power saving · Background downloads · DNS speed · Connection delay · Link speed |
-| **WINDOWS SETTINGS** | Advertising ID · Window animations · Background apps · Websites see your languages · App launch tracking · Search indexing · Storage Sense · Suggestions and tips · Tailored experiences · Transparency effects |
+| **WINDOWS SETTINGS** | Advertising ID · Animation effects · Background apps · Websites see your languages · App launch tracking · Search indexing · Storage Sense · Suggestions and tips · Tailored experiences · Transparency effects |
 | **Cleaner** |  |
 | **WINDOWS** | Crash dumps · Delivery Optimization files · Error reports · System crash dumps · Temp files · Thumbnail and icon caches · Windows temp files · Old Windows Update files · Recycle Bin |
 | **APPS** | Chat app caches · Browser caches · Firefox cache · Spotify cache · Teams cache · Graphics shader caches · Steam shader cache |

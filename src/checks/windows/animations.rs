@@ -6,9 +6,9 @@ static CHECK: Toggle = Toggle {
     info: Info {
         id: "animations",
         area: Area::Windows,
-        name: "Window animations",
-        explain: "Windows fade and slide when they open, close and move.",
-        why: "They cost almost no speed on a normal PC, but without them everything feels more immediate.",
+        name: "Animation effects",
+        explain: "Fades and slides inside windows, menus and the Settings app.",
+        why: "They cost almost no speed on a normal PC, but without them things appear at once.",
         fix: "One click, optional. Undo puts the old value back.",
         source: "https://support.microsoft.com/windows/make-windows-easier-to-see-c97c2b0d-cadb-93f0-5fd1-59ccfe19345d",
     },
@@ -16,6 +16,7 @@ static CHECK: Toggle = Toggle {
     on: 1,
     off: 0,
     default_on: true,
+    needs: None,
     quiet_when: true,
     note: "A matter of taste. Turning them off helps most on old PCs and remote desktops.",
 };

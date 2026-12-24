@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Page file",
         explain: "The file Windows uses when memory is full: whether it exists, and which drive it is on.",
         why: "Without one, programs crash when memory runs out. On a hard drive, it is very slow.",
-        fix: "",
+        fix: "Guided: the Windows setting that manages it automatically.",
         source: "https://learn.microsoft.com/troubleshoot/windows-client/performance/introduction-to-the-page-file",
     },
     run,
@@ -38,15 +38,25 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         let d = s.disks.iter().find(|d| Some(d.index) == v.disk)?;
         (d.ssd == Some(false)).then_some(v.letter)
     };
-    if let Some(letter) = s.ram.page_files.iter().find_map(hdd).filter(|_| s.disks.iter().any(|d| d.ssd == Some(true))) {
+    let letter = s.ram.page_files.iter().find_map(hdd);
+    // Automatic management puts it on the Windows drive, so it only helps when that one is fast.
+    if let Some(letter) = letter.filter(|_| s.system_disk().is_some_and(|d| d.ssd == Some(true))) {
         return vec![
             Finding::new(i, Severity::Warn, format!("The page file is on a hard drive ({letter}:)"))
                 .impact("long pauses when memory is full")
-                .what("Your PC also has an SSD, which is far faster for this.")
+                .what("Windows itself is on an SSD, which is far faster for this.")
                 .guided(&steps, "Automatic management puts it on the Windows drive.", None),
         ];
     }
-    Finding::fine(i, "The page file is on and on a fast drive")
+    if letter.is_some() {
+        return vec![
+            Finding::new(i, Severity::Fine, "The page file is on, on a hard drive")
+                .what("That is slow when memory is full, but Windows itself is on a hard drive too. Moving Windows to an SSD solves both."),
+        ];
+    }
+    let drives = s.ram.page_files.iter().map(|p| s.volumes.iter().find(|v| p.starts_with(v.letter)).and_then(|v| v.disk));
+    let fast = drives.map(|n| s.disks.iter().find(|d| Some(d.index) == n)).all(|d| d.is_some_and(|d| d.ssd == Some(true)));
+    Finding::fine(i, if fast { "The page file is on and on a fast drive" } else { "The page file is on" })
 }
 
 #[cfg(test)]
@@ -62,6 +72,9 @@ mod tests {
         s.volumes.push(Volume { letter: 'D', disk: Some(1), ..Default::default() });
         s.ram.page_files = vec![r"D:\pagefile.sys".into()];
         assert!(sample::run("page_file", &s)[0].title.contains("D:"));
+        s.disks[0].ssd = Some(false);
+        let f = &sample::run("page_file", &s)[0];
+        assert!(f.severity == Severity::Fine && !f.title.contains("fast"), "no advice that would change nothing");
         s.ram.page_files.clear();
         assert_eq!(sample::run("page_file", &s)[0].severity, Severity::Warn);
     }

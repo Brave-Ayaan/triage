@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Driver interrupts",
         explain: "How much processor time goes to hardware interrupts and drivers.",
         why: "A misbehaving driver interrupts everything else, which shows up as stutter and crackling sound.",
-        fix: "",
+        fix: "Guided: newer drivers, unplugging devices, or a trace that names the driver.",
         source: "https://learn.microsoft.com/windows-hardware/test/wpt/cpu-analysis",
     },
     run,
@@ -21,9 +21,12 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let Some(w) = &s.watch else { return vec![] };
     let (dpc, int) = (w.avg(|x| x.dpc), w.avg(|x| x.interrupt));
     let total = dpc + int;
+    // One driver keeps one core busy. Three quarters of a core is a lot on any PC, however many
+    // cores share the total.
+    let limit = (75.0 / s.cpu.threads.max(1) as f32).min(5.0);
     let sev = match total {
-        t if t >= 15.0 => Severity::Problem,
-        t if t >= 5.0 => Severity::Warn,
+        t if t >= limit * 3.0 => Severity::Problem,
+        t if t >= limit => Severity::Warn,
         _ => return Finding::fine(i, format!("Drivers use {}% of the CPU", dec(total as f64, 1))),
     };
     vec![
@@ -52,7 +55,7 @@ mod tests {
     #[test]
     fn thresholds() {
         let mut s = sample::healthy();
-        for (dpc, sev) in [(0.5, Severity::Fine), (6.0, Severity::Warn), (20.0, Severity::Problem)] {
+        for (dpc, sev) in [(0.5, Severity::Fine), (4.0, Severity::Warn), (20.0, Severity::Problem)] {
             s.watch.as_mut().unwrap().samples.iter_mut().for_each(|x| x.dpc = dpc);
             assert_eq!(sample::run("interrupts", &s)[0].severity, sev);
         }

@@ -17,27 +17,30 @@ static CHECK: Simple = Simple::new(
 inventory::submit!(CheckEntry(&CHECK));
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
-    let Some(a) = s.adapters.iter().find(|a| a.up && a.power_saving.is_some()) else {
+    let all: Vec<_> = s.adapters.iter().filter(|a| a.up && a.power_saving.is_some()).collect();
+    if all.is_empty() {
         return Finding::skipped(i, "No connected adapter has this setting.");
-    };
-    let on = a.power_saving == Some(true);
-    if !on {
-        return Finding::fine(i, format!("{} is never switched off", a.name));
     }
-    let change = Change {
-        label: format!("Power saving of {}", a.name),
-        setting: Setting::machine(&a.driver_key, "PnPCapabilities"),
-        // 24 is the documented value for "do not let Windows turn this device off".
-        new: Value::Dword(24),
-        new_text: "off".into(),
-        old_text: "on".into(),
-    };
-    vec![
-        Finding::new(i, Severity::Info, format!("Windows may switch {} off to save power", a.name))
-            .impact("only worth changing if the connection drops")
-            .ev("adapter", a.desc.clone())
-            .toggle(change, "Takes effect after a restart. Uses slightly more battery."),
-    ]
+    all.into_iter()
+        .map(|a| {
+            if a.power_saving != Some(true) {
+                return Finding::new(i, Severity::Fine, format!("{} is never switched off", a.name));
+            }
+            let change = Change {
+                label: format!("Power saving of {}", a.name),
+                setting: Setting::machine(&a.driver_key, "PnPCapabilities"),
+                // These two bits forbid switching off and waking the PC. The driver's other bits stay.
+                new: Value::Dword(a.power_caps | 0x18),
+                new_text: "off".into(),
+                old_text: "on".into(),
+            };
+            Finding::new(i, Severity::Info, format!("Windows may switch {} off to save power", a.name))
+                .impact("only worth changing if the connection drops")
+                .what("Nothing forbids it. Whether it happens depends on the adapter's driver.")
+                .ev("adapter", a.desc.clone())
+                .toggle(change, "Takes effect after a restart. Uses slightly more battery, and this adapter can no longer wake the PC.")
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -50,6 +53,7 @@ mod tests {
         assert_eq!(sample::run("adapter_power", &sample::healthy())[0].severity, Severity::Fine);
         let f = &sample::run("adapter_power", &sample::troubled())[0];
         let Fix::OneClick { changes, optional: true, .. } = &f.fix else { panic!() };
+        assert_eq!(changes[0].new, Value::Dword(24));
         assert!(crate::core::elevate::allowed(&changes[0].setting, &changes[0].new));
     }
 }

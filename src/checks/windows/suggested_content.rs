@@ -7,8 +7,8 @@ static CHECK: Toggle = Toggle {
         id: "suggested_content",
         area: Area::Windows,
         name: "Suggestions and tips",
-        explain: "Suggested apps in Start, and tips and offers in Windows and its settings.",
-        why: "Fewer interruptions. Windows also stops fetching this content in the background.",
+        explain: "Suggested apps in Start on Windows 10, and tips and offers in Windows and its settings.",
+        why: "Fewer interruptions. It does not make the PC faster.",
         fix: "One click, optional. Undo puts the old value back.",
         source: "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
     },
@@ -16,8 +16,9 @@ static CHECK: Toggle = Toggle {
     on: 1,
     off: 0,
     default_on: true,
+    needs: None,
     quiet_when: false,
-    note: "Covers Start suggestions, Windows tips and suggestions in Settings.",
+    note: "Covers Windows tips and suggestions in Settings. Windows 11 has its own switch for Start: Settings, Personalisation, Start.",
 };
 inventory::submit!(CheckEntry(&CHECK));
 

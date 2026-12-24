@@ -1,7 +1,7 @@
 //! Graphics card per app.
 
 use crate::core::prelude::*;
-use crate::win::gpu::PREFS;
+use crate::win::gpu::{PREFS, parse_pref, with_high_performance};
 
 static CHECK: Simple = Simple::new(
     Info {
@@ -23,29 +23,45 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
     };
     let small: Vec<u64> = s.gpus.iter().filter(|g| !g.dedicated).map(|g| g.luid).collect();
     let game = |p: &str| game_folder(p) || cfg.games.list.iter().any(|g| same_exe(p, g));
-    let pref = |p: &str| s.gpu_prefs.iter().find(|(x, _)| x.eq_ignore_ascii_case(p)).map_or(0, |x| x.1);
+    let choice = |p: &str| s.gpu_choices.iter().find(|(x, _)| x.eq_ignore_ascii_case(p)).map_or("", |x| &x.1);
     let mut wrong: Vec<(String, String)> = Vec::new();
     // Other programs that draw a lot. The small chip may be just right for them.
     let mut maybe: Vec<(String, String)> = Vec::new();
+    // Set to the fast card, but seen on the small one.
+    let mut ignored = None;
+    let mut on_card = false;
     for a in s.watch.iter().flat_map(|w| &w.apps) {
-        // Whoever chose "power saving" for a program meant it.
-        if a.path.is_empty() || !a.windowed || pref(&a.path) != 0 || !small.contains(&a.gpu_luid) {
+        let demanding = game(&a.path) && a.gpu >= 1.0 || a.gpu_3d >= 25.0;
+        if a.path.is_empty() || !a.windowed || !demanding {
             continue;
         }
-        if game(&a.path) && a.gpu >= 1.0 {
+        if !small.contains(&a.gpu_luid) {
+            on_card = true;
+            continue;
+        }
+        // Whoever chose "power saving" for a program meant it.
+        match parse_pref(choice(&a.path)) {
+            0 => {}
+            2 => {
+                ignored = ignored.or(Some(a));
+                continue;
+            }
+            _ => continue,
+        }
+        if game(&a.path) {
             wrong.push((a.name.clone(), a.path.clone()));
-        } else if a.gpu_3d >= 25.0 {
+        } else {
             maybe.push((a.name.clone(), a.path.clone()));
         }
     }
-    let saving = s.gpu_prefs.iter().find(|(p, v)| *v == 1 && game(p));
+    let saving = s.gpu_choices.iter().find(|(p, v)| parse_pref(v) == 1 && game(p));
     let name = short_name(&card.name);
     let change = |list: &[(String, String)]| -> Vec<Change> {
         list.iter()
             .map(|(n, p)| Change {
                 label: format!("Graphics card for {n}"),
                 setting: Setting::user(PREFS, p),
-                new: Value::Text("GpuPreference=2;".into()),
+                new: Value::Text(with_high_performance(choice(p))),
                 new_text: "high performance".into(),
                 old_text: "Windows decides".into(),
             })
@@ -72,6 +88,22 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
         }
         return vec![f];
     }
+    if let Some(a) = ignored {
+        return vec![
+            Finding::new(i, Severity::Info, format!("{} still draws on the integrated graphics", a.name))
+                .impact("slower than it could be")
+                .what(format!("It is set to use the {name}, but did not do so during the watch."))
+                .ev("program", a.path.clone())
+                .guided(
+                    &[
+                        "Close the program completely and start it again: the choice only counts from the next start.",
+                        "Look for a graphics card choice in the program's own settings.",
+                    ],
+                    "",
+                    None,
+                ),
+        ];
+    }
     if let Some((p, _)) = saving {
         return vec![
             Finding::new(i, Severity::Info, format!("{} is set to the power-saving graphics", file_name(p)))
@@ -85,7 +117,7 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
                 ),
         ];
     }
-    let set: Vec<String> = s.gpu_prefs.iter().map(|x| file_name(&x.0).to_lowercase()).collect();
+    let set: Vec<String> = s.gpu_choices.iter().map(|x| file_name(&x.0).to_lowercase()).collect();
     let unknown: Vec<_> = cfg.games.list.iter().filter(|g| !set.iter().any(|x| same_exe(x, g))).cloned().collect();
     if !unknown.is_empty() && s.watch.is_some() {
         return vec![
@@ -100,7 +132,10 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
                 ),
         ];
     }
-    Finding::fine(i, format!("Demanding apps use the {name}"))
+    if s.watch.is_none() {
+        return Finding::skipped(i, "Triage has to see a demanding program run. Start one, then press s for a full scan.");
+    }
+    Finding::fine(i, if on_card { format!("Demanding apps use the {name}") } else { "No demanding app was running".into() })
 }
 
 #[cfg(test)]
@@ -121,7 +156,7 @@ mod tests {
     #[test]
     fn a_video_is_not_a_game() {
         let mut s = sample::troubled();
-        s.gpu_prefs.clear();
+        s.gpu_choices.clear();
         let a = s.watch.as_mut().unwrap().apps.iter_mut().find(|a| a.name == "Game").unwrap();
         a.path = r"C:\Apps\Browser\browser.exe".into();
         a.gpu_3d = 5.0;
@@ -130,18 +165,21 @@ mod tests {
         let f = &sample::run("app_preference", &s)[0];
         assert!(f.severity == Severity::Info && matches!(f.fix, Fix::OneClick { optional: true, .. }));
         // An explicit choice is respected.
-        s.gpu_prefs = vec![(r"C:\Apps\Browser\browser.exe".into(), 1)];
+        s.gpu_choices = vec![(r"C:\Apps\Browser\browser.exe".into(), "GpuPreference=1;".into())];
         assert_eq!(sample::run("app_preference", &s)[0].severity, Severity::Fine);
     }
 
     #[test]
     fn a_running_game_is_not_blamed_without_evidence() {
         let mut s = sample::troubled();
-        s.gpu_prefs.clear();
+        s.gpu_choices.clear();
         let mut cfg = Config::default();
         cfg.games.list = vec!["game".into()];
         assert_eq!(CHECK.run(&s, &cfg)[0].severity, Severity::Problem);
         let card = s.dedicated_gpu().unwrap().luid;
+        let path = s.watch.as_ref().unwrap().apps.iter().find(|a| a.name == "Game").unwrap().path.clone();
+        s.gpu_choices = vec![(path, "SwapEffectUpgradeEnable=1;GpuPreference=2;".into())];
+        assert!(CHECK.run(&s, &cfg)[0].title.contains("still draws"));
         s.watch.as_mut().unwrap().apps.iter_mut().for_each(|a| a.gpu_luid = card);
         assert_ne!(CHECK.run(&s, &cfg)[0].severity, Severity::Problem);
     }
@@ -154,8 +192,8 @@ mod tests {
         s.watch = None;
         let f = &CHECK.run(&s, &cfg)[0];
         assert_eq!((f.severity, f.title.starts_with("demo")), (Severity::Info, true));
-        s.gpu_prefs[0].1 = 2;
-        assert_eq!(CHECK.run(&s, &cfg)[0].severity, Severity::Fine);
+        s.gpu_choices[0].1 = "GpuPreference=2;".into();
+        assert_eq!(CHECK.run(&s, &cfg)[0].severity, Severity::Skipped, "nothing was watched, so nothing is claimed");
         s.gpus.remove(1);
         assert_eq!(CHECK.run(&s, &cfg)[0].severity, Severity::Skipped);
     }

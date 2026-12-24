@@ -10,7 +10,7 @@ static CHECK: Simple = Simple::new(
         name: "CPU throttling",
         explain: "Whether the processor was held below its normal speed while it was working.",
         why: "A chip that is too hot or short of power slows itself down, so heavy work takes longer.",
-        fix: "",
+        fix: "Guided: cooling, charger and dust.",
         source: "https://learn.microsoft.com/windows-hardware/customize/power-settings/static-configuration-options-for-the-performance-state-engine",
     },
     run,

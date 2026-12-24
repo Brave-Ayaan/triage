@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Background graphics use",
         explain: "Programs without a window that used the graphics card during the watch: overlays, wallpapers, recorders.",
         why: "They take graphics power from games and keep a laptop's dedicated card awake.",
-        fix: "",
+        fix: "Guided: close the program or turn off its overlay.",
         source: "https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/",
     },
     run,

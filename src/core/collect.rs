@@ -44,7 +44,8 @@ pub fn snapshot() -> Snapshot {
         apps: installed_apps(),
         adapters: win::net::adapters(),
         pending_reboot: pending_reboot(),
-        gpu_prefs: win::gpu::preferences(),
+        gpu_choices: win::gpu::preferences(),
+        store: store_apps(),
         settings: settings(),
         ..Default::default()
     };
@@ -218,7 +219,8 @@ fn startup() -> Vec<StartupItem> {
         for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
             let n = e.file_name().to_string_lossy().into_owned();
             if n != "desktop.ini" {
-                add(&n, e.path().display().to_string(), "Startup folder", hive, "StartupFolder");
+                let target = win::shell::shortcut_target(&e.path()).unwrap_or_else(|| e.path().display().to_string());
+                add(&n, format!("\"{target}\""), "Startup folder", hive, "StartupFolder");
             }
         }
     }
@@ -321,6 +323,15 @@ pub fn third_party(exe: &str, publisher: &str) -> bool {
 /// Programs in the list Windows shows under "Installed apps".
 pub fn installed_apps() -> Vec<InstalledApp> {
     uninstall_entries(false)
+}
+
+/// Names of installed Store packages, such as "Contoso.PhotoApp".
+fn store_apps() -> Vec<String> {
+    let path = r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
+    let mut v: Vec<String> = reg::subkeys(Hive::User, path).iter().filter_map(|k| k.split('_').next()).map(String::from).collect();
+    v.sort();
+    v.dedup();
+    v
 }
 
 /// Everything that may own a folder: installed programs, parts of programs that Windows hides
@@ -462,7 +473,7 @@ fn boot_phases(xml: &str, firmware: Option<f32>) -> Option<Boot> {
     }
     phases.push(("Windows".into(), main - signin));
     phases.push(("sign-in".into(), signin));
-    phases.push(("startup apps".into(), s("BootPostBootTime").unwrap_or(0.0)));
+    phases.push((Boot::AFTER.into(), s("BootPostBootTime").unwrap_or(0.0)));
     Some(Boot { at: win::events::time(xml)?, phases, history: vec![] })
 }
 
@@ -487,19 +498,24 @@ pub fn admin_readings() -> AdminReadings {
         b.history = boots.iter().rev().filter_map(|x| boot_phases(x, None)).map(|b| (b.at, b.total())).collect();
         r.boot = Some(b);
     }
+    // The event is written when the start is over, so the start began that much earlier.
+    let since = r.boot.as_ref().map(|b| b.at - b.phases.iter().map(|p| p.1).sum::<f32>() as i64 - 60);
     let dir = env_dir("SystemRoot").join(r"System32\WDI\LogFiles\StartupInfo");
     let newest = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
         .filter(|e| e.path().extension().is_some_and(|x| x.eq_ignore_ascii_case("xml")))
+        // A file from before the last start says nothing about it.
+        .filter(|e| since.is_none_or(|t| e.metadata().and_then(|m| m.modified()).is_ok_and(|m| win::unix(m) >= t)))
         .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok());
     if let Some(b) = newest.and_then(|e| std::fs::read(e.path()).ok()) {
         let wide: Vec<u16> = b.as_chunks().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
         r.costs = startup_info(&String::from_utf16_lossy(&wide));
     }
-    // Apps Windows itself flagged as slower than usual (id 101).
-    let since = r.boot.as_ref().map_or(0, |b| b.at - 600);
+    // Apps Windows itself flagged as slower than usual (id 101). Without a recorded start there is
+    // nothing to tell this start's events from older ones.
+    let Some(since) = since else { return r };
     for x in win::events::query(DIAG, "*[System[EventID=101]]", 40).unwrap_or_default() {
         if win::events::time(&x).unwrap_or(0) < since {
             break;
@@ -507,7 +523,8 @@ pub fn admin_readings() -> AdminReadings {
         if let (Some(n), Some(ms)) = (win::events::field(&x, "Name"), win::events::number(&x, "DegradationTime")) {
             let delay = Some(ms as f32 / 1000.0).filter(|s| *s > 0.0);
             match r.costs.iter_mut().find(|c| same_program(&c.program, n)) {
-                Some(c) => c.delay = delay,
+                // Newest first, so the first one found counts.
+                Some(c) => c.delay = c.delay.or(delay),
                 None => r.costs.push(Cost { program: n.into(), delay, ..Default::default() }),
             }
         }
@@ -519,18 +536,37 @@ fn file_name(p: &str) -> String {
     p.rsplit('\\').next().unwrap_or(p).to_lowercase()
 }
 
+/// Compares whole paths when both sides have one, and file names otherwise.
 fn same_program(a: &str, b: &str) -> bool {
+    if a.contains('\\') && b.contains('\\') {
+        return a.eq_ignore_ascii_case(b);
+    }
     let (a, b) = (file_name(a), file_name(b));
     !a.is_empty() && a == b
+}
+
+/// `C:\Program Files\WindowsApps\Maker.App_1.2_x64__abc\App.exe` belongs to package `Maker.App_abc`.
+fn package_of(path: &str) -> Option<String> {
+    let folder = path.to_lowercase().split_once(r"\windowsapps\")?.1.split('\\').next()?.to_string();
+    let (name, id) = (folder.split('_').next()?, folder.rsplit('_').next()?);
+    Some(format!("{name}_{id}"))
 }
 
 impl AdminReadings {
     pub fn merge(&self, s: &mut Snapshot) {
         s.boot = self.boot.clone().map_or(Reading::Unavailable, Reading::Ok);
+        let exes: Vec<String> = s.startup.iter().filter(|i| i.on).map(|i| exe_of(&i.command)).collect();
         for i in &mut s.startup {
             (i.cost, i.disk, i.delay) = (None, 0, None);
             let exe = exe_of(&i.command);
-            for c in self.costs.iter().filter(|c| i.on && same_program(&c.program, &exe)) {
+            // Several items that start through the same program (rundll32, for example): nobody can
+            // tell whose time it was, so none of them gets it.
+            if !i.on || exes.iter().filter(|e| same_program(e, &exe)).count() > 1 {
+                continue;
+            }
+            let mine =
+                |c: &&Cost| same_program(&c.program, &exe) || package_of(&c.program).is_some_and(|p| p.eq_ignore_ascii_case(&i.command));
+            for c in self.costs.iter().filter(mine) {
                 if c.cpu > 0.0 {
                     i.cost = Some(i.cost.unwrap_or(0.0) + c.cpu);
                 }
@@ -591,9 +627,9 @@ mod tests {
             d("BootExplorerInitTime", 1000)
         );
         let b = boot_phases(&xml, Some(3.1)).unwrap();
-        assert!((b.total() - 14.2).abs() < 0.01);
+        assert!((b.total() - 9.0).abs() < 0.01, "the desktop is there before the background work ends");
         let names: Vec<_> = b.phases.iter().map(|p| p.0.as_str()).collect();
-        assert_eq!(names, ["firmware", "Windows", "sign-in", "startup apps"]);
+        assert_eq!(names, ["firmware", "Windows", "sign-in", Boot::AFTER]);
         assert!((b.phases[1].1 - 4.3).abs() < 0.01);
     }
 
@@ -617,8 +653,19 @@ mod tests {
             on_value: Value::Absent,
             off_value: Value::Absent,
         });
-        AdminReadings { boot: None, costs }.merge(&mut s);
+        let r = AdminReadings { boot: None, costs };
+        r.merge(&mut s);
         assert_eq!(s.startup[0].cost, Some(1.4));
+        // The same file name in another folder is another program.
+        s.startup[0].command = r"C:\Other\chat.exe".into();
+        r.merge(&mut s);
+        assert_eq!(s.startup[0].cost, None);
+        // Two items behind one program: the time belongs to neither.
+        s.startup[0].command = r"C:\Apps\chat.exe".into();
+        s.startup.push(s.startup[0].clone());
+        r.merge(&mut s);
+        assert_eq!((s.startup[0].cost, s.startup[1].cost), (None, None));
+        assert_eq!(package_of(r"C:\Program Files\WindowsApps\Maker.App_1.2_x64__abc\App.exe").as_deref(), Some("maker.app_abc"));
         assert_eq!(s.boot, Reading::Unavailable);
     }
 

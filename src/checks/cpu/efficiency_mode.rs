@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Efficiency mode",
         explain: "Programs Windows runs in efficiency mode (slower, on the small cores).",
         why: "It saves power for background work, but makes a program you care about slow.",
-        fix: "",
+        fix: "Guided: untick Efficiency mode for the program in Task Manager.",
         source: "https://learn.microsoft.com/windows/win32/procthread/quality-of-service",
     },
     run,

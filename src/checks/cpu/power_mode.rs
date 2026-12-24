@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         area: Area::Cpu,
         name: "Power plan and mode",
         explain: "The Windows power plan and power mode for the current power source.",
-        why: "A power-saving mode keeps the processor at low clock speeds, even when the PC is plugged in.",
+        why: "In a power-saving mode the processor speeds up less readily, even when the PC is plugged in.",
         fix: "One click: switches to Balanced. Undo puts the old plan or mode back.",
         source: "https://support.microsoft.com/windows/change-the-power-mode-for-your-windows-pc-c2aff038-22c9-f46d-5ca0-78696fdf2de8",
     },
@@ -37,7 +37,9 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
             old_text: p.plan_name.clone(),
         });
     }
-    if mode == power::MODE_EFFICIENCY {
+    // Windows only follows the mode under Balanced. Under a plan it does not know, an old value may
+    // still be there. (Leaving Power saver would bring it back, so it counts there too.)
+    if mode == power::MODE_EFFICIENCY && [power::BALANCED, power::POWER_SAVER].contains(&p.plan.as_str()) {
         changes.push(Change {
             label: format!("Power mode ({source})"),
             setting: Setting::ModeOn { ac: p.on_ac },
@@ -49,8 +51,8 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if p.on_ac && !changes.is_empty() {
         return vec![
             base(Severity::Warn, "Power saving is on while plugged in".into())
-                .impact("~10-30% slower under load (estimate)")
-                .what("Windows is saving power although the PC is plugged in, so the processor never runs at full speed.")
+                .impact("speeds up less readily")
+                .what("Windows is saving power although the PC is plugged in, so the processor speeds up less readily.")
                 .one_click(changes, "Slightly more power use and fan noise while the PC is busy."),
         ];
     }
@@ -81,6 +83,9 @@ mod tests {
         s.power.mode_ac = power::MODE_EFFICIENCY.into();
         let f = &sample::run("power_mode", &s)[0];
         assert!(matches!(&f.fix, Fix::OneClick { changes, .. } if changes.len() == 1));
+        s.power.plan = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c".into();
+        assert_eq!(sample::run("power_mode", &s)[0].severity, Severity::Fine, "High performance ignores the mode");
+        s.power.plan = power::BALANCED.into();
         s.power.on_ac = false;
         s.power.mode_dc = power::MODE_EFFICIENCY.into();
         assert_eq!(sample::run("power_mode", &s)[0].severity, Severity::Fine, "fine on battery");

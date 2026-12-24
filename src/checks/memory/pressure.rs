@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Memory pressure",
         explain: "Whether programs ask for more memory than the PC has.",
         why: "When memory runs out, Windows moves data to the drive and back, which is hundreds of times slower.",
-        fix: "",
+        fix: "Guided: close what is not needed, or add memory.",
         source: "https://learn.microsoft.com/troubleshoot/windows-client/performance/introduction-to-the-page-file",
     },
     run,

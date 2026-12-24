@@ -16,6 +16,10 @@ static CHECK: Toggle = Toggle {
     on: 1,
     off: 0,
     default_on: true,
+    needs: Some((
+        || Setting::machine(r"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled"),
+        "Hibernation is off on this PC, and Fast Startup cannot work without it.",
+    )),
     quiet_when: true,
     note: "Needs admin. Turn it off if the PC misbehaves after shutting down but is fine after a restart.",
 };
@@ -44,5 +48,9 @@ mod tests {
             assert_eq!(changes.len(), settings().len());
             assert_ne!(changes[0].new, Value::Dword(value));
         }
+        let hibernate = CHECK.needs.unwrap().0();
+        s.settings.retain(|(k, _)| *k != hibernate);
+        s.settings.push((hibernate, Value::Dword(0)));
+        assert_eq!(sample::run("fast_startup", &s)[0].severity, Severity::Skipped);
     }
 }

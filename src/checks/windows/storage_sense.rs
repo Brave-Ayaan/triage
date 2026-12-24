@@ -7,7 +7,7 @@ static CHECK: Toggle = Toggle {
         id: "storage_sense",
         area: Area::Windows,
         name: "Storage Sense",
-        explain: "Windows' own cleaner: removes temporary files by itself when the drive gets full.",
+        explain: "Windows' own cleaner: removes temporary files, and after a while old Recycle Bin items, when the drive gets full.",
         why: "It keeps the drive from filling up without you thinking about it.",
         fix: "One click, optional. Undo puts the old value back.",
         source: "https://support.microsoft.com/windows/manage-drive-space-with-storage-sense-654f6ada-7bfc-45e5-966b-e24aded96ad5",
@@ -16,8 +16,9 @@ static CHECK: Toggle = Toggle {
     on: 1,
     off: 0,
     default_on: false,
+    needs: None,
     quiet_when: true,
-    note: "It deletes for good, without Triage's undo. Check its options in Settings, Storage.",
+    note: "It deletes for good, also from the Recycle Bin, without Triage's undo. Check its options in Settings, Storage.",
 };
 inventory::submit!(CheckEntry(&CHECK));
 

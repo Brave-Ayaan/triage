@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         name: "Files that can go",
         explain: "Temporary files, caches and leftovers the Cleaner found.",
         why: "They do not slow a PC down by themselves, but on a full drive the space matters.",
-        fix: "",
+        fix: "Guided: opens the Cleaner, which shows everything first.",
         source: "https://support.microsoft.com/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32",
     },
     run,
@@ -28,7 +28,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
             .ev("check first", size(all - safe))
             .guided(
                 &["Press 3 to open the Cleaner.", "Look through the ticked items, then press c."],
-                "Everything goes to an undo area first.",
+                "Most files go to an undo area first. The preview marks what is permanent.",
                 None,
             ),
     ]

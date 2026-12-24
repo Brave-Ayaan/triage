@@ -16,6 +16,7 @@ static CHECK: Toggle = Toggle {
     on: 1,
     off: 0,
     default_on: true,
+    needs: None,
     quiet_when: false,
     note: "Nothing else changes.",
 };

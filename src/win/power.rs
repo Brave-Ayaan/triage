@@ -64,10 +64,27 @@ pub fn status() -> SYSTEM_POWER_STATUS {
 
 const SCHEMES: &str = r"SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes";
 
+fn export(name: &std::ffi::CStr) -> Option<unsafe extern "system" fn() -> isize> {
+    // SAFETY: a loaded module and a NUL-terminated name.
+    unsafe { GetProcAddress(system_dll("powrprof.dll")?, PCSTR(name.as_ptr().cast())) }
+}
+
 /// Power modes for (plugged in, battery). Empty when this PC has no power mode slider.
+/// Windows 11 has documented functions for this. Windows 10 only keeps the choice in the registry.
 pub fn modes() -> (String, String) {
-    let get = |n| super::reg::text(Hive::Machine, SCHEMES, n).trim_matches(['{', '}']).to_lowercase();
-    (get("ActiveOverlayAcPowerScheme"), get("ActiveOverlayDcPowerScheme"))
+    let get = |f: &std::ffi::CStr, value: &str| {
+        let documented = export(f).and_then(|f| {
+            let mut g = GUID::zeroed();
+            // SAFETY: PowerGetUserConfigured..PowerMode(out GUID) returns a Win32 error code.
+            let f: unsafe extern "system" fn(*mut GUID) -> u32 = unsafe { std::mem::transmute(f) };
+            (unsafe { f(&mut g) } == 0).then(|| guid_text(&g))
+        });
+        documented.unwrap_or_else(|| super::reg::text(Hive::Machine, SCHEMES, value).trim_matches(['{', '}']).to_lowercase())
+    };
+    (
+        get(c"PowerGetUserConfiguredACPowerMode", "ActiveOverlayAcPowerScheme"),
+        get(c"PowerGetUserConfiguredDCPowerMode", "ActiveOverlayDcPowerScheme"),
+    )
 }
 
 /// The power mode while plugged in, or on battery.
@@ -77,41 +94,42 @@ pub fn mode(ac: bool) -> Result<String, String> {
     if m.is_empty() { Err("this PC has no power mode setting".into()) } else { Ok(m) }
 }
 
-/// Sets a power mode: the call behind the slider in Settings. It only works on the mode of the
-/// power source in use, so the other one is refused instead of changing the wrong mode.
-/// Windows exports it from powrprof.dll but has no header for it, so it is looked up by name.
+/// Sets a power mode. Windows 11 has a documented function for each power source. The Windows 10
+/// call behind the slider has no header and only works on the power source in use, so the other
+/// one is refused there instead of changing the wrong mode.
 pub fn set_mode(ac: bool, guid: &str) -> Result<(), String> {
+    let g = parse_guid(guid).ok_or("not a power mode id")?;
+    let done = |e: u32| if e == 0 { Ok(()) } else { Err(format!("Windows refused (error {e})")) };
+    if let Some(f) = export(if ac { c"PowerSetUserConfiguredACPowerMode" } else { c"PowerSetUserConfiguredDCPowerMode" }) {
+        // SAFETY: PowerSetUserConfigured..PowerMode(const GUID*) returns a Win32 error code.
+        let f: unsafe extern "system" fn(*const GUID) -> u32 = unsafe { std::mem::transmute(f) };
+        return done(unsafe { f(&g) });
+    }
     if (status().ACLineStatus != 0) != ac {
         let what = if ac { "Plug the PC in first" } else { "Unplug the charger first" };
         return Err(format!("{what}: Windows only changes the power mode of the power source in use"));
     }
-    let g = parse_guid(guid).ok_or("not a power mode id")?;
-    let dll = system_dll("powrprof.dll").ok_or("power management is not available")?;
+    let f = export(c"PowerSetActiveOverlayScheme").ok_or("this version of Windows has no power mode setting")?;
     // SAFETY: the export takes one GUID by value and returns a Win32 error code.
-    unsafe {
-        let f = GetProcAddress(dll, PCSTR(c"PowerSetActiveOverlayScheme".as_ptr().cast()))
-            .ok_or("this version of Windows has no power mode setting")?;
-        let f: unsafe extern "system" fn(GUID) -> u32 = std::mem::transmute(f);
-        match f(g) {
-            0 => Ok(()),
-            e => Err(format!("Windows refused (error {e})")),
-        }
-    }
+    let f: unsafe extern "system" fn(GUID) -> u32 = unsafe { std::mem::transmute(f) };
+    done(unsafe { f(g) })
 }
 
 pub fn read() -> Power {
     let s = status();
     let (plan, plan_name) = plan().unwrap_or_default();
     let (mode_ac, mode_dc) = modes();
+    let battery = s.BatteryFlag & 128 == 0 && s.BatteryFlag != 255;
     Power {
-        on_ac: s.ACLineStatus != 0,
-        battery: s.BatteryFlag & 128 == 0 && s.BatteryFlag != 255,
+        // 255 means Windows does not know. Without a battery there is only one answer.
+        on_ac: s.ACLineStatus == 1 || !battery,
+        battery,
         percent: s.BatteryLifePercent.min(100) as u32,
         plan,
         plan_name,
         mode_ac,
         mode_dc,
-        rate_mw: 0,
+        rate_mw: None,
     }
 }
 

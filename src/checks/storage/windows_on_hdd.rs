@@ -9,8 +9,8 @@ static CHECK: Simple = Simple::new(
         name: "Windows on a hard drive",
         explain: "Whether Windows itself is on an SSD.",
         why: "A hard drive has moving parts and is 10 to 100 times slower for the small reads Windows does all day.",
-        fix: "",
-        source: "https://learn.microsoft.com/windows-hardware/design/minimum/minimum-hardware-requirements-overview",
+        fix: "Guided: moving Windows to an SSD.",
+        source: "https://learn.microsoft.com/windows-server/storage/storage-spaces/understand-the-cache",
     },
     run,
 );

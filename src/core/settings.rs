@@ -96,6 +96,11 @@ pub enum Value {
     Dword(u32),
     Text(String),
     Bin(Vec<u8>),
+    /// Any other registry type, kept as it is so undo restores it exactly.
+    Raw {
+        kind: u32,
+        data: Vec<u8>,
+    },
 }
 
 impl Value {
@@ -120,7 +125,7 @@ impl fmt::Display for Value {
             Value::Dword(n) => write!(f, "{n}"),
             Value::Text(s) if s.is_empty() => write!(f, "automatic"),
             Value::Text(s) => write!(f, "{s}"),
-            Value::Bin(b) => b.iter().try_for_each(|x| write!(f, "{x:02x}")),
+            Value::Bin(b) | Value::Raw { data: b, .. } => b.iter().try_for_each(|x| write!(f, "{x:02x}")),
         }
     }
 }
@@ -137,7 +142,7 @@ impl System for RealSystem {
     fn read(&self, s: &Setting) -> Result<Value, String> {
         use crate::win;
         match s {
-            Setting::Reg { hive, path, name } => win::reg::read(*hive, path, name),
+            Setting::Reg { hive, path, name } => win::reg::read_exact(*hive, path, name),
             Setting::Service { name } => win::services::start_type(name).map(Value::Dword),
             Setting::Task { path } => win::tasks::enabled(path).map(|b| Value::Dword(b as u32)),
             Setting::Refresh { device } => win::display::refresh(device).map(Value::Dword),
@@ -145,12 +150,17 @@ impl System for RealSystem {
             Setting::PowerMode => win::power::mode(true).map(Value::Text),
             Setting::ModeOn { ac } => win::power::mode(*ac).map(Value::Text),
             Setting::Animations => win::display::animations().map(|b| Value::Dword(b as u32)),
-            Setting::Dns { adapter } => win::reg::read(
-                Hive::Machine,
-                &format!(r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter}"),
-                "NameServer",
-            )
-            .map(|v| Value::Text(v.text().unwrap_or("").into())),
+            Setting::Dns { adapter } => {
+                let key = format!(r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter}");
+                let get = |n| win::reg::read(Hive::Machine, &key, n).map(|v| v.text().unwrap_or("").to_string());
+                // A server chosen for one network in Settings wins over the adapter's own.
+                if !get("ProfileNameServer")?.is_empty() {
+                    return Err("a DNS server was chosen for this network in Settings. Change it there: Network & internet, \
+                                then the network, then DNS server assignment"
+                        .into());
+                }
+                get("NameServer").map(Value::Text)
+            }
         }
     }
 

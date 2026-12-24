@@ -17,8 +17,8 @@ static CHECK: Simple = Simple::new(
 inventory::submit!(CheckEntry(&CHECK));
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
-    let known: Vec<_> = s.ram.modules.iter().filter(|m| m.rated > 0 && m.configured > 0).collect();
-    let Some(m) = known.iter().min_by_key(|m| m.configured * 100 / m.rated) else {
+    let known = s.ram.modules.iter().filter(|m| m.rated > 0 && m.configured > 0);
+    let Some(m) = known.map(|m| Module { configured: m.speed(), ..m.clone() }).min_by_key(|m| m.configured * 100 / m.rated) else {
         return Finding::skipped(i, "This PC does not report its memory speed.");
     };
     // Within 3% is rounding (4800 and 4788, for example).
@@ -30,11 +30,11 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let f = Finding::new(i, Severity::Warn, "RAM below its rated speed")
         .impact("~5-10% on memory work")
         .what(format!(
-            "Your memory is rated for {} MT/s but runs at {} MT/s. The faster profile (XMP/EXPO) is switched off in the BIOS.",
+            "Your memory is rated for {} MT/s but runs at {} MT/s. Often the faster profile (XMP/EXPO) is off in the BIOS. It can also be the limit of your processor or laptop.",
             m.rated, m.configured
         ))
         .ev("configured speed", format!("{} MT/s", m.configured))
-        .ev("rated speed (SPD)", format!("{} MT/s", m.rated))
+        .ev("rated speed (from the PC)", format!("{} MT/s", m.rated))
         .ev("modules", format!("{} x {} {}, {}", slots.len(), size(m.size).replace(".0", ""), m.kind, slots.join(" + ")))
         .meter("speed", share, format!("{:.0}% of rated", share * 100.0));
     if m.soldered {
@@ -62,6 +62,9 @@ mod tests {
     #[test]
     fn slow_fine_and_soldered() {
         assert_eq!(sample::run("rated_speed", &sample::healthy())[0].severity, Severity::Fine);
+        let mut s = sample::healthy();
+        s.ram.modules.iter_mut().for_each(|m| (m.rated, m.configured) = (3200, 1600));
+        assert_eq!(sample::run("rated_speed", &s)[0].severity, Severity::Fine, "MHz against MT/s");
         let mut s = sample::typical();
         let f = &sample::run("rated_speed", &s)[0];
         assert_eq!((f.severity, f.meter.as_ref().unwrap().text.as_str()), (Severity::Warn, "86% of rated"));

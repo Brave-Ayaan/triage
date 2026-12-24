@@ -34,12 +34,17 @@ fn ask(server: IpAddr, id: u16, name: &str) -> Option<f32> {
     let mut buf = [0u8; 1500];
     while start.elapsed() < WAIT {
         let n = s.recv(&mut buf).ok()?;
-        // The id must match, and it must be an answer.
-        if n >= 12 && buf[..2] == id.to_be_bytes() && buf[2] & 0x80 != 0 {
-            return Some(start.elapsed().as_secs_f32() * 1000.0);
+        if let Some(good) = answer(&buf[..n], id) {
+            return good.then(|| start.elapsed().as_secs_f32() * 1000.0);
         }
     }
     None
+}
+
+/// Whether a packet answers question `id` with an address. `None` when it is not our answer at
+/// all. Some networks reply to every other server with an error, which must not look fast.
+fn answer(p: &[u8], id: u16) -> Option<bool> {
+    (p.len() >= 12 && p[..2] == id.to_be_bytes() && p[2] & 0x80 != 0).then(|| p[3] & 0x0f == 0 && p[6..8] != [0, 0])
 }
 
 fn median(mut v: Vec<f32>) -> Option<f32> {
@@ -49,7 +54,7 @@ fn median(mut v: Vec<f32>) -> Option<f32> {
 
 pub fn measure(adapters: &[Adapter], ctl: &Control) -> Option<Online> {
     let mine = adapters.iter().filter(|a| a.up).flat_map(|a| &a.dns).find(|d| d.parse::<IpAddr>().is_ok());
-    let mut servers: Vec<(String, String)> = mine.map(|m| ("your DNS".into(), m.clone())).into_iter().collect();
+    let mut servers: Vec<(String, String)> = mine.map(|m| (Online::MINE.into(), m.clone())).into_iter().collect();
     servers.extend(PUBLIC.iter().filter(|p| Some(&p.1.to_string()) != mine).map(|p| (p.0.into(), p.1.into())));
     let mut o = Online::default();
     let mut id = std::process::id() as u16;
@@ -63,8 +68,8 @@ pub fn measure(adapters: &[Adapter], ctl: &Control) -> Option<Online> {
             id = id.wrapping_add(7919);
             times.extend(ask(addr, id, n));
         }
-        // Lost questions make a server useless, however fast the rest was.
-        let ms = if times.len() >= NAMES.len() { median(times) } else { None };
+        // Lost questions make a server useless, however fast the rest was. One can be chance.
+        let ms = if times.len() + 1 >= NAMES.len() * 2 { median(times) } else { None };
         o.dns.push((name, ip, ms));
     }
     let target: SocketAddr = ([1, 1, 1, 1], 443).into();
@@ -96,6 +101,15 @@ mod tests {
         let q = question(0x1234, "ab.c");
         assert_eq!(&q[..2], [0x12, 0x34]);
         assert_eq!(&q[12..], [2, b'a', b'b', 1, b'c', 0, 0, 1, 0, 1]);
+    }
+
+    #[test]
+    fn only_real_answers_count() {
+        let packet = |flags: u8, answers: u8| [0, 9, 0x81, flags, 0, 1, 0, answers, 0, 0, 0, 0];
+        assert_eq!(answer(&packet(0x80, 1), 9), Some(true));
+        assert_eq!(answer(&packet(0x85, 0), 9), Some(false), "refused");
+        assert_eq!(answer(&packet(0x80, 0), 9), Some(false), "no address in it");
+        assert_eq!(answer(&packet(0x80, 1), 8), None, "somebody else's answer");
     }
 
     /// Against a local server, so tests never use the network.

@@ -36,15 +36,49 @@ fn decode(kind: u32, data: Vec<u8>) -> Value {
     }
 }
 
+/// A value in a readable form: lists and texts with variables become plain text.
 pub fn read(h: Hive, path: &str, name: &str) -> Result<Value, String> {
-    let Some(k) = open(h, path) else { return Ok(Value::Absent) };
+    Ok(match raw(h, path, name)? {
+        Some((kind, data)) => decode(kind, data),
+        None => Value::Absent,
+    })
+}
+
+/// A value that can be written back exactly, whatever its type.
+pub fn read_exact(h: Hive, path: &str, name: &str) -> Result<Value, String> {
+    Ok(match raw(h, path, name)? {
+        Some((kind, data)) => exact(kind, data),
+        None => Value::Absent,
+    })
+}
+
+fn exact(kind: u32, data: Vec<u8>) -> Value {
+    match kind {
+        1 | 3 | 4 => decode(kind, data),
+        _ => Value::Raw { kind, data },
+    }
+}
+
+/// Type and bytes of a value. `None` only when it really does not exist: "access denied" is an
+/// error, because undo deletes a value that was not there before.
+fn raw(h: Hive, path: &str, name: &str) -> Result<Option<(u32, Vec<u8>)>, String> {
+    use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, WIN32_ERROR};
+    let missing = |r: WIN32_ERROR| r == ERROR_FILE_NOT_FOUND || r == ERROR_PATH_NOT_FOUND;
+    let (p, mut key) = (wide(path), HKEY::default());
+    // SAFETY: `p` is NUL-terminated and `key` outlives the call.
+    let r = unsafe { RegOpenKeyExW(root(h), PCWSTR(p.as_ptr()), None, KEY_READ | KEY_WOW64_64KEY, &mut key) };
+    if r.is_err() {
+        return if missing(r) { Ok(None) } else { Err(r.to_hresult().message()) };
+    }
+    let k = Key(key);
     let n = wide(name);
     let (mut kind, mut len) = (REG_VALUE_TYPE(0), 0u32);
     // SAFETY: first call asks for the size, second fills a buffer of exactly that size.
     unsafe {
         let n = PCWSTR(n.as_ptr());
-        if RegQueryValueExW(k.0, n, None, Some(&mut kind), None, Some(&mut len)).is_err() {
-            return Ok(Value::Absent);
+        let r = RegQueryValueExW(k.0, n, None, Some(&mut kind), None, Some(&mut len));
+        if r.is_err() {
+            return if missing(r) { Ok(None) } else { Err(r.to_hresult().message()) };
         }
         let mut buf = vec![0u8; len as usize];
         let r = RegQueryValueExW(k.0, n, None, Some(&mut kind), Some(buf.as_mut_ptr()), Some(&mut len));
@@ -52,7 +86,7 @@ pub fn read(h: Hive, path: &str, name: &str) -> Result<Value, String> {
             return Err(r.to_hresult().message());
         }
         buf.truncate(len as usize);
-        Ok(decode(kind.0, buf))
+        Ok(Some((kind.0, buf)))
     }
 }
 
@@ -74,6 +108,7 @@ pub fn write(h: Hive, path: &str, name: &str, v: &Value) -> Result<(), String> {
         Value::Dword(d) => (REG_DWORD, d.to_le_bytes().to_vec()),
         Value::Text(s) => (REG_SZ, wide(s).iter().flat_map(|c| c.to_le_bytes()).collect()),
         Value::Bin(b) => (REG_BINARY, b.clone()),
+        Value::Raw { kind, data } => (REG_VALUE_TYPE(*kind), data.clone()),
     };
     // SAFETY: strings are NUL-terminated, the key handle is closed by `Key`.
     unsafe {
@@ -146,6 +181,14 @@ mod tests {
         assert_eq!(decode(3, vec![9]), Value::Bin(vec![9]));
         let multi: Vec<u8> = "a\0b\0\0".encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
         assert_eq!(decode(7, multi), Value::Text("a\nb".into()));
+    }
+
+    #[test]
+    fn other_types_survive_undo() {
+        // A text with variables must not come back as a plain one.
+        assert_eq!(exact(2, vec![65, 0, 0, 0]), Value::Raw { kind: 2, data: vec![65, 0, 0, 0] });
+        assert_eq!(exact(11, vec![1; 8]), Value::Raw { kind: 11, data: vec![1; 8] });
+        assert_eq!(exact(4, vec![1, 0, 0, 0]), Value::Dword(1));
     }
 
     #[test]
