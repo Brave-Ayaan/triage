@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C                                 EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ X-RAY ────────────────────────────────────────────────────────────────────────────────────────────────────── live ┐
+ │  CPU      ▪▪····  24% · 4.8 GHz · 61°C                                                                             │
+ │  GPU      ▪▪▪···  38% · 2.0 GB in use · 47°C                                                                       │
+ │  RAM      ▪▪▪▪▪·  22.6 GB in use · 9.4 GB available                                                                │
+ │  SSD      ▪·····  read 11 · write 3.8 MB/s · 287 GB free                                                           │
+ │  WI-FI            ▼ 1.0 · ▲ 0.1 MB/s · 68 connections                                                              │
+ │  BATTERY  ▪▪▪▪▪▪  87% · +41 W                                                                                      │
+ │  POWER    ▪▪····  38 W to the CPU                                                                                  │
+ │  FAN              rpm n/a · hottest: CPU 61°C                                                                      │
+ │  Make the window at least 110 × 32 for the board view                                                              │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌─ EXPLAIN MY PC ──────────────────────────────────────────────────────────────────────────────────────────── 1 of 9 ┐
+ │ YOUR PROCESSOR (CPU)                                                                                               │
+ │ This is the Example Core 9 185X, the part that thinks. It has 6 fast cores and 10 efficient ones. The fast ones do │
+ │ what you wait for, the efficient ones save power. Every square is a core, and it gets brighter the more it works.  │
+ │                                                                                                                    │
+ │ TRY THIS: Open an app, and watch the squares light up.                                                             │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │  ←→  next   esc  end                                                                                               │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  tab  next part   enter  zoom   h  heat   k  end app   p  pause   g  other GPU   L  learn   ?  help       triage 0.1.0

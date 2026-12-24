@@ -580,7 +580,9 @@
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M660 700h30v20h-30z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M690 700h120v20h-120z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M810 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M840 700h360v20h-360z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M840 700h80v20h-80z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M920 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M950 700h250v20h-250z"/>
 <path fill="url(#d0)" d="M40 100h10v20h-10z"/>
 <path fill="url(#d0)" d="M60 100h10v20h-10z"/>
 <path fill="url(#d0)" d="M80 100h10v20h-10z"/>
@@ -1455,8 +1457,10 @@
 <text x="670" y="715" fill="#0E0E10" textLength="10" font-weight="bold">g</text>
 <text x="700" y="715" fill="#71717A" textLength="50">other</text>
 <text x="760" y="715" fill="#71717A" textLength="30">GPU</text>
-<text x="820" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
-<text x="850" y="715" fill="#71717A" textLength="40">help</text>
+<text x="820" y="715" fill="#0E0E10" textLength="10" font-weight="bold">L</text>
+<text x="850" y="715" fill="#71717A" textLength="50">learn</text>
+<text x="930" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="960" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
 <text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
 </svg>

@@ -107,6 +107,10 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             }
             if !a.xray.zoom {
                 v.insert(2, fixed("h", "heat", Some(Hit::Heat)));
+                // Without room for it, the help screen still lists it.
+                if wide {
+                    v.insert(v.len() - 1, cap(a, Action::Learn, "learn"));
+                }
             }
             v
         }

@@ -772,6 +772,37 @@ fn since_the_baseline() {
     assert!(a.tab == STARTUP && a.startup_items()[a.sel[STARTUP]].name == now.startup[0].name);
 }
 
+/// Every stop of the tour has room, lights its part, and notices when the user tried something.
+#[test]
+fn tour() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "L");
+    settle(&mut a);
+    check("tour", &a);
+    for size in [(80, 24), (120, 30), (120, 36), (200, 50)] {
+        a.start_tour();
+        let mut n = 0;
+        while a.tour.is_some() {
+            let s = text(&draw(&a, size));
+            // The last word of each task, so nothing is cut off.
+            let end = ["up.", "up.", "3D.", "fill.", "grow.", "loads.", "evenly.", "vents.", "direction."][n];
+            assert!(s.contains("TRY THIS") && s.contains("esc  end") && s.contains(end), "stop {n} at {size:?}:\n{s}");
+            assert!(a.xray.part.is_some());
+            press(&mut a, "→");
+            n += 1;
+        }
+        assert_eq!((n, a.xray.part), (9, None));
+    }
+    press(&mut a, "L");
+    a.tour_sample(&reading(0, 20.0));
+    a.tour_sample(&SysSample { cpu: 90.0, ..reading(0, 20.0) });
+    settle(&mut a);
+    assert!(text(&draw(&a, (120, 36))).contains("There it is"));
+    press(&mut a, "3");
+    assert!(a.tour.is_none(), "another tab ends it");
+}
+
 /// The window, the live panel, and the result. Any key stops the test and does nothing else.
 #[test]
 fn stress_lab() {

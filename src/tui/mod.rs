@@ -21,6 +21,7 @@ mod screens;
 mod snap;
 mod splash;
 mod theme;
+mod tour;
 mod ui;
 
 use crate::core::config;

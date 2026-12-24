@@ -44,3 +44,6 @@ sensor Windows reads; everything else stays grey and says n/a.
 
 Stress lab (key `T`): loads the processor, memory, drive or graphics card for 1, 5 or 15 minutes, checks every result,
 and stops on any key, near a temperature limit, on a low battery or when Windows gets slow.
+
+Explain my PC (key `L`): a tour over the X-RAY board with your own parts and numbers. Every stop has something to try,
+and the board shows when it worked.

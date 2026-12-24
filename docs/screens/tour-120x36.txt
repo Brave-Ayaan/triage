@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C                                 EXAMPLE-PC · 2:14 PM
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌──────────────────────────────────────────────────────────────────────────────────┐ ┌─ EXPLAIN MY PC ─────── 1 of 9 ┐
+ │ ┌BATTERY────────────┐       VRM                          ▄▄▄▀▄▄▀▀▀▄▄▄      FINS  │ │ YOUR PROCESSOR (CPU)          │
+ │ │░█░█░█░█░87%░ +41 W│───■─  ██ ██ ██ ██ ██ ██   ──┐    ▄█▀▄██▀██▄▄██▄█▄     ┃┃┃  │ │ This is the Example Core 9    │
+ │ └───────────────────┘       38 W to the CPU       │  ▄█▀████▄██▄█▄▀▀▀▀▀█▄   ┃┃┃  │ │ 185X, the part that thinks.   │
+ │                          ┌CPU───────────────61°C┐ │  ██▄██▄█▄██▄▀█▄▄▄▄▄██   ┃┃┃  │ │ It has 6 fast cores and 10    │
+ │ ┌GPU · RTX 4060─47°C┐    │░████ ████ ████ ████  │ │ █▄██▄██▀▄▄▄▄▄▄▀▄▄███▄█· ┃┃┃  │ │ efficient ones. The fast ones │
+ │ │░3D ░ ░ ░▄··· ░ 21%│────│░████ ████ ████ ████  │ │ ██▀▄██▄▄██████▄▄██▀▄██  ┃┃┃  │ │ do what you wait for, the     │
+ │ │░DECODE ░▄▄·· ░ 38%│    │░ 53%  44%  58%  35%  │ ■ █████▀▀▀▀▄▄▄▄▀▀██▄██▀█  ┃┃┃  │ │ efficient ones save power.    │
+ │ │░ENCODE ░···· ░  0%│▀▀▀▀│░████ ████            │▀▀▀▀█▄▄▄▄▄▄█▄▀▀█▄▀▀██▄▀█▀▀▀┃┃┃  │ │ Every square is a core, and   │
+ │ │░COPY ░ ░▄··· ░  4%│    │░████ ████            │ │  ▀█▄▄▄▀▀▀█▄▄█▄████▄█▀   ┃┃┃· │ │ it gets brighter the more it  │
+ │·│░COMPUTE░▄··· ░  2%│▄▄▄▄│░ 49%  40%            │▄▄▄▄▄▄▀█▄▄▄▄▄██▄▄▄▄▄█▀▄▄▄▄▄┃┃┃  │ │ works.                        │
+ │ │░decode ← Browser ░│────│░                     │ │  ·   ▀▀▀▄▄▄▄▄▄▀▀▀       ┃┃┃  │ │                               │
+ │ └───────────────────┘    │░█ █ █ █ █ █ █ █ █ █  │ │ FAN · rpm n/a           ┃┃┃  │ │ TRY THIS: Open an app, and    │
+ │                  ·       │6P+10E · 4.8 GHz · 24%│ │ hottest: CPU 61°C       ┃┃┃  │ │ watch the squares light up.   │
+ │· VRAM ██ ██  2.0/8 GB    └──────────────────────┘ │                         ┃┃┃· │ │                               │
+ │               · ·         ·│ │    │    │    │ │   │               plugged in ◀ █ │ │                               │
+ │       ┌───■──────■──────■──┘ │    │    │    │ │  ·■────────■────────■────────■─█ │ │                               │
+ │       │                      │    │    │·   │ ■───────■───────■─────┐            │ │                               │
+ │       │                     ·│·   │    │    │                       │     ╿  ╿   │ │                               │
+ │       ■                  RAM · 2 × 16 GB                 ·    GB    ■     │  │   │ │                               │
+ │ ┌SSD · M.2──────────┐    A ▕███████████████████████████████████▏  ┌WI-FI───────┐ │ │                               │
+ │ │░read ░ ░▄▄▄· ░ 11M│                                             │░▼ down ░ ░ │ │ │                               │
+ │ │░write░ ░▄▄▄·  3.8M│    B ▕███████████████████████████████▄▄▄▄▏  │░1.0 MB/s ░ │ │ │                               │
+ │ │░ ░ ░ ░ ░ ░ ░ ░ ░ ░│                                             │░██████████ │ │ │                     ▄▄        │
+ │ │░using it now ░ ░ ░│             ·                     ·         │░▲ up ░ ░ ░ │ │ │                ▄▄▄▄▄▄▄▄▄▄▄▄   │
+ │ │░Microsoft… ░ reads│    ■ Browser·    5.3  ■ compressed  1.2     │░0.1 MB/s ░ │ │ │  ╭────────╮    ███▄███▄████   │
+ │ │░Browser░ ░  writes│    ■ Code Edit…  1.1  ■ cache       7.4     │░▁▁▁▁▁▁▁▁▁▁ │ │ │  │ try it │    ████▄▄▄▄████   │
+ │ │░Search…░ ░ ░ reads│  ··■ other apps  1.9  ░ free        2.0     │░68 conns ░ │ │ │  ╰──────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄   │
+ │ │░●░287 GB free… ░ ░│    ■ Windows    13.0          ·            ·│░top: Brows…│ │ │         ╰─     ▄ ██▄██▄██ █   │
+ │ └───────────────────┘    22.6 used · 9.4 available                └────────────┘ │ │                ▀ ▀▀▀▀▀▀▀▀ ▀   │
+ │◯                                                                   ·             │ │  ←→  next   esc  end          │
+ └────────────────────────────────────────────────────────────────── X-RAY · live ──┘ └───────────────────────────────┘
+  tab  next part   enter  zoom   h  heat   k  end app   p  pause   g  other GPU   L  learn   ?  help       triage 0.1.0

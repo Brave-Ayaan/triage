@@ -27,4 +27,4 @@
  │  0.2% · 0.3G                                                                                                       │
  │                                                                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  tab  next part   enter  zoom   h  heat   k  end app   p  pause   g  other GPU   ?  help                  triage 0.1.0
+  tab  next part   enter  zoom   h  heat   k  end app   p  pause   g  other GPU   L  learn   ?  help       triage 0.1.0

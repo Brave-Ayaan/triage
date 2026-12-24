@@ -6,6 +6,7 @@ use super::keys::{Action, Keys};
 use super::modal::{Confirm, Modal, Preview, Then, What};
 use super::pixel::Mood;
 use super::theme::{Depth, Theme};
+use super::tour::Tour;
 use super::ui::Hit;
 use crate::cleaner::{self, Category, Found, Method};
 use crate::core::bench::{self, Bench, Part};
@@ -382,6 +383,7 @@ pub struct App {
     pub measured: i64,
     pub measuring: bool,
     pub measure_ctl: (u32, &'static Control),
+    pub tour: Option<Tour>,
     /// A running stress test.
     pub stress: Option<Stress>,
     pub meter: energy::Meter,
@@ -503,6 +505,7 @@ impl App {
             measured: 0,
             measuring: false,
             measure_ctl: (0, Control::new()),
+            tour: None,
             stress: None,
             meter: energy::Meter::load(&paths),
             awake: BTreeMap::new(),
@@ -1184,6 +1187,7 @@ impl App {
         }
         self.live_at = self.now;
         self.live.push_back(s.sys.clone());
+        self.tour_sample(&s.sys);
         if self.live.len() > 240 {
             self.live.pop_front();
         }
@@ -1889,6 +1893,7 @@ impl App {
             self.tab_at = self.now;
             self.touched = false;
             self.hover = None;
+            self.tour = None;
             self.clean_after = false;
             self.filter.clear();
             self.typing_filter = false;
@@ -1960,6 +1965,9 @@ impl App {
                 _ => {}
             }
             self.set_sel(0);
+            return;
+        }
+        if self.tour_key(k.code) {
             return;
         }
         let action = self.keys.find(&k);
@@ -2317,6 +2325,7 @@ impl App {
             Action::Changes => self.open(Modal::Changes(0)),
             Action::Baseline => self.show_baseline(),
             Action::Stress => self.open_lab(),
+            Action::Learn => self.start_tour(),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),

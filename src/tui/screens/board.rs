@@ -729,6 +729,9 @@ fn network(ui: &mut Ui, n: &Now, r: Rect) {
 
 /// The list of apps and what the traces mean.
 pub fn side(ui: &mut Ui, r: Rect) {
+    if ui.app.tour.is_some() {
+        return crate::tui::tour::panel(ui, r);
+    }
     let t = ui.t();
     let (list, legend) = super::rows(r, r.height.saturating_sub(10), 0);
     busiest(ui, list, 2);

@@ -523,6 +523,9 @@ pub fn busiest(ui: &mut Ui, r: Rect, lines: u16) {
     if ui.app.stress.is_some() {
         return crate::tui::lab::panel(ui, r);
     }
+    if ui.app.tour.is_some() {
+        return crate::tui::tour::panel(ui, r);
+    }
     let (a, t) = (ui.app, ui.t());
     let inner = ui.panel(r, "BUSIEST NOW", "by impact");
     let n = (inner.height / lines) as usize;
