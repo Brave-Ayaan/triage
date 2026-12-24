@@ -246,10 +246,14 @@ impl Check for Simple {
             }
         }
         if self.online && snap.online.is_none() {
-            let how = "[online] This check uses the network, so it only runs when you press t.";
+            let how = "[online] Only runs when you press t. It then asks your DNS server, Cloudflare, Google and Quad9 for a few well-known names, and connects to Cloudflare (1.1.1.1). Nothing about your PC is sent.";
             return Finding::skipped(&self.info, how);
         }
-        (self.run)(&self.info, snap, cfg)
+        let mut all = (self.run)(&self.info, snap, cfg);
+        if self.online {
+            all.iter_mut().for_each(|f| f.evidence.push(("measured".into(), "[online], when you asked for it".into())));
+        }
+        all
     }
 }
 
@@ -295,12 +299,15 @@ impl Check for Toggle {
         let is_on = values.contains(&self.on);
         let word = |b: bool| if b { "on" } else { "off" };
         let new = if is_on { self.off } else { self.on };
+        let many = settings.len() > 1;
         let changes = settings
             .iter()
             .zip(&values)
-            .filter(|(_, v)| **v != new)
-            .map(|(s, _)| Change {
-                label: self.info.name.into(),
+            .enumerate()
+            .filter(|(_, (_, v))| **v != new)
+            .map(|(n, (s, _))| Change {
+                // Windows gives these values no names of their own.
+                label: if many { format!("{} ({} of {})", self.info.name, n + 1, settings.len()) } else { self.info.name.into() },
                 setting: s.clone(),
                 new: Value::Dword(new),
                 new_text: word(!is_on).into(),

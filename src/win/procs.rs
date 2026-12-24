@@ -113,7 +113,8 @@ fn open(pid: u32, access: PROCESS_ACCESS_RIGHTS) -> Option<Owned> {
 
 pub fn path(pid: u32) -> Option<String> {
     let h = open(pid, PROCESS_QUERY_LIMITED_INFORMATION)?;
-    let mut buf = [0u16; 1024];
+    // The longest path Windows allows.
+    let mut buf = vec![0u16; 32_768];
     let mut n = buf.len() as u32;
     // SAFETY: `n` is the buffer length in characters.
     unsafe { QueryFullProcessImageNameW(h.0, PROCESS_NAME_WIN32, PWSTR(buf.as_mut_ptr()), &mut n).ok()? };
@@ -136,13 +137,26 @@ pub fn end(pid: u32, created: i64) -> Result<(), String> {
     if !list().iter().any(|p| p.pid == pid && p.created == created) {
         return Err("it already closed".into());
     }
-    let h = open(pid, PROCESS_TERMINATE).ok_or("Windows does not allow ending it without admin rights")?;
-    // SAFETY: the handle was opened with terminate rights.
-    unsafe { TerminateProcess(h.0, 1).map_err(|e| e.message()) }
+    let h =
+        open(pid, PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION).ok_or("Windows does not allow ending it without admin rights")?;
+    let mut t = [FILETIME::default(); 4];
+    let [made, exit, kernel, user] = &mut t;
+    // SAFETY: the handle has both rights, and stays with this process even if the pid is reused.
+    unsafe {
+        GetProcessTimes(h.0, made, exit, kernel, user).map_err(|e| e.message())?;
+        if (made.dwHighDateTime as i64) << 32 | made.dwLowDateTime as i64 != created {
+            return Err("it already closed".into());
+        }
+        TerminateProcess(h.0, 1).map_err(|e| e.message())
+    }
 }
 
 /// (FileDescription, CompanyName) from a program's version info.
 pub fn describe(path: &str) -> (String, String) {
+    // A program on a network share would make every scan wait for that server.
+    if path.starts_with(r"\\") {
+        return Default::default();
+    }
     let w = wide(path);
     let p = PCWSTR(w.as_ptr());
     // SAFETY: the block is sized by GetFileVersionInfoSizeW; VerQueryValueW returns pointers into
@@ -176,7 +190,6 @@ pub fn describe(path: &str) -> (String, String) {
     }
 }
 
-/// Titles of visible top-level windows, by process id.
 /// The process whose window has the keyboard, or 0.
 pub fn focused() -> u32 {
     let mut pid = 0;
@@ -185,6 +198,7 @@ pub fn focused() -> u32 {
     pid
 }
 
+/// Titles of visible top-level windows, by process id.
 pub fn window_titles() -> HashMap<u32, String> {
     unsafe extern "system" fn each(h: HWND, out: LPARAM) -> BOOL {
         // SAFETY: `out` is the map passed below, alive for the whole enumeration.
@@ -207,6 +221,12 @@ pub fn window_titles() -> HashMap<u32, String> {
         let _ = EnumWindows(Some(each), LPARAM(&raw mut map as isize));
     }
     map
+}
+
+/// How many logical processors the PC has, also above 64.
+pub fn processors() -> u32 {
+    // SAFETY: a plain number in, a plain number out.
+    unsafe { GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) }.max(1)
 }
 
 #[cfg(test)]

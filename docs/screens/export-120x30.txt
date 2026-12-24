@@ -2,14 +2,14 @@
  ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
  ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
- │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 12 MB/s │ │ ▄▄      ▄▄▄        │
- │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 4.0 MB/s │ │  █      ▄▄█        │
- │ █▄▄   █ %    24 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  █▄▄ MB/s   │
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
+ │ █▄▄   █ %    24 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
  │                     │ │                     │ │                     │ │                     │ │      ▃█     ▃█     │
  │  ▁          ▁       │ │                     │ │ ▇▇▇▇▆▆▆▇▇▇▇▇▇▆▆▆▇▇▇ │ │                     │ │     ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂  │ │   ┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐    │ │   ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ │ │ ▃▃│                                                            │▓▁▁ │ │ ▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X │ │   │  (■) HTML page, opens in any browser                       │▓8% │ │  ↓ 1.1  ↑ 0.1 MB/s │
+ │ Example Core 9 185X │ │   │  (■) HTML page, opens in any browser                       │▓8% │ │  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────┘ └───│  ( ) Markdown text, for forums and issue pages             │▓───┘ └────────────────────┘
  ┌─ PROCESSOR CORES ─────────│                                                            │▓S ────────────────────────┐
  │ performance 32%   efficien│  [■] Remove identifying info                               │▓scan                2 min │
@@ -21,7 +21,7 @@
  ┌─ APPS & PROCESSES ────────│                                                            │▓──────────────────────────┘
  │   APP                     └────────────────────────────────────────────────────────────┘▓INGS ──────────── 2:09 PM ┐
  │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ runs at 60 Hz of its 16… │
- │▶▸   Browser                  31    14.2% ▪▪▪▪▪·   6.2G ▪▪▪▪▪·  3%     1.1   │ │ ! RAM below its rated speed        │
+ │▶▸   Browser                  31    14.2% ▪▪▪▪▪·   6.2G ▪▪▪▪▪·  3%     1.0   │ │ ! RAM below its rated speed        │
  │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │ │ ✓ 42 checks look fine              │
  │ ▸   Code Editor               4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │ │ 2  open in Doctor                  │
  │                                                                             │ └────────────────────────────────────┘

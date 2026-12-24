@@ -7,8 +7,8 @@ static CHECK: Simple = Simple::new(
         id: "pending_update",
         area: Area::Cpu,
         name: "Pending restart",
-        explain: "Whether Windows waits for a restart to finish an update.",
-        why: "Half-installed updates keep retrying in the background, and long uptimes let small leaks add up.",
+        explain: "Whether Windows waits for a restart to finish installing.",
+        why: "Until then the update is not active, and Windows cannot install some others. Over long uptimes small memory leaks add up.",
         fix: "Guided: restart the PC.",
         source: "https://learn.microsoft.com/windows/deployment/update/how-windows-update-works",
     },
@@ -22,9 +22,9 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let steps = ["Save your work.", "Choose Restart, not Shut down: with Fast Startup only a restart is a full one."];
     if s.pending_reboot {
         return vec![
-            Finding::new(i, Severity::Warn, "Windows needs a restart to finish an update")
-                .impact("background work until you restart")
-                .what("An update is installed but not active yet.")
+            Finding::new(i, Severity::Warn, "Windows is waiting for a restart")
+                .impact("the update is not active yet")
+                .what("Windows needs a restart to finish installing something, usually an update.")
                 .ev("running for", up)
                 .guided(&steps, "", Some("ms-settings:windowsupdate")),
         ];

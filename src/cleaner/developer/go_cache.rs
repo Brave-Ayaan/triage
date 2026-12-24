@@ -23,7 +23,7 @@ impl CleanRule for Rule {
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
         let mut out = ctx.folders(&ctx.local, &["go-build"]);
-        out.extend(ctx.folders(&ctx.home.join("go"), &[r"pkg\mod"]));
+        out.extend(ctx.folders(&(ctx.moved)("GOPATH").unwrap_or(ctx.home.join("go")), &[r"pkg\mod"]));
         out
     }
 }

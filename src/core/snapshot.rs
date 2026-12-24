@@ -39,8 +39,8 @@ pub struct Snapshot {
     pub trim_on: Option<bool>,
     pub power: Power,
     pub battery: Option<Battery>,
+    /// Usually only administrators can read this.
     pub boot: Reading<Boot>,
-    /// Firmware and Windows phases, readable without admin.
     pub startup: Vec<StartupItem>,
     pub apps: Vec<InstalledApp>,
     pub adapters: Vec<Adapter>,
@@ -50,10 +50,6 @@ pub struct Snapshot {
     pub store: Vec<String>,
     /// Per-app graphics choices: exe path and the text Windows keeps, such as "GpuPreference=2;".
     pub gpu_choices: Vec<(String, String)>,
-    /// The dedicated card's temperature, and its power as a share of its limit in percent.
-    pub gpu_temp: Option<f32>,
-    pub gpu_power: Option<f32>,
-    pub nvidia: Option<Nvidia>,
     pub settings: Vec<(Setting, Value)>,
     pub watch: Option<Watch>,
     pub online: Option<Online>,
@@ -135,6 +131,14 @@ pub struct Display {
     pub hz: u32,
     pub max_hz: u32,
     pub scale: u32,
+    #[serde(default)]
+    pub built_in: bool,
+}
+
+impl Display {
+    pub fn title(&self) -> String {
+        if self.built_in { "the built-in display".into() } else { format!("display {}", self.device.trim_start_matches(r"\\.\DISPLAY")) }
+    }
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -222,7 +226,7 @@ pub struct DiskHealth {
 pub struct Power {
     pub on_ac: bool,
     pub battery: bool,
-    pub percent: u32,
+    pub percent: Option<u32>,
     pub plan: String,
     pub plan_name: String,
     /// Overlay GUIDs for plugged in and battery. Empty when Windows has no power mode slider.
@@ -390,6 +394,9 @@ pub struct SysSample {
     pub write_bps: f32,
     pub net_bps: f32,
     pub mem_used: u64,
+    /// Memory Windows compressed instead of writing it to the drive.
+    #[serde(default)]
+    pub compressed: u64,
     pub commit: u64,
     pub temp_c: Option<f32>,
     pub vram_used: u64,

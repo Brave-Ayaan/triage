@@ -22,7 +22,8 @@ impl CleanRule for Rule {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        ctx.folders(&ctx.home.join(".cargo"), &[r"registry\cache", r"registry\src", r"git\checkouts"])
+        let home = (ctx.moved)("CARGO_HOME").unwrap_or(ctx.home.join(".cargo"));
+        ctx.folders(&home, &[r"registry\cache", r"registry\src", r"git\checkouts"])
     }
 }
 

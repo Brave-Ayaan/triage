@@ -6,8 +6,8 @@
  │  ▄▄█  things worth fixing                                        HEALTH                           ▄▄▄▄▄▄▄▄▄▄▄▄▄    │
  │  █▄▄  0 problems · 53 checks fine                                ████████████████████▏    84      ████▀▀▀█▄▀▀▀▄▄   │
  │                                                                  last week 79  ▲ +5               █████▄▄▄▄▀▀█▄    │
- │  Display runs at 60 Hz of its 165 Hz: up to 2.8x smoother                                         ▀▀▀▀▀▀▀▀▀▀▀▀▀    │
- │  motion                                                                                            ▀██▀▄█▄▄██ ▀    │
+ │  Display runs at 60 Hz of its 165 Hz: 165 instead of 60                                           ▀▀▀▀▀▀▀▀▀▀▀▀▀    │
+ │  pictures a second                                                                                 ▀██▀▄█▄▄██ ▀    │
  │  1 can be fixed with one click (press f), 1 guided.                                                 ▀▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 

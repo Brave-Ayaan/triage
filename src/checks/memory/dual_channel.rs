@@ -8,7 +8,7 @@ static CHECK: Simple = Simple::new(
         area: Area::Memory,
         name: "Dual channel",
         explain: "Whether the memory sticks can work as a pair, from the slots they are in.",
-        why: "Two sticks move twice as much data at once as one. It matters most with built-in graphics.",
+        why: "Two sticks can move twice as much data at once as one. It matters most with built-in graphics.",
         fix: "Guided: add or move a memory stick.",
         source: "https://learn.microsoft.com/windows/win32/cimwin32prov/win32-physicalmemory",
     },
@@ -21,14 +21,16 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let Some(first) = m.first() else {
         return Finding::skipped(i, "This PC does not report its memory sticks.");
     };
-    let gb = size(first.size).replace(".0", "");
+    // "16 GB DDR5", or only the size when the PC does not say what kind it is.
+    let stick = format!("{} {}", whole(first.size), first.kind).trim().to_string();
+    let gb = whole(first.size);
     if m.len() > 1 {
         let channels = s.ram.channels();
         let slots: Vec<_> = m.iter().map(|x| x.slot.as_str()).collect();
         if channels == Some(1) && !first.soldered {
             return vec![
                 Finding::new(i, Severity::Warn, "All memory sticks share one channel")
-                    .impact("~5-20%, more with built-in graphics (estimate)")
+                    .impact("slower memory, most with built-in graphics (estimate)")
                     .what("The sticks are in slots of the same channel, so they take turns instead of working side by side.")
                     .ev("slots used", slots.join(", "))
                     .guided(
@@ -42,7 +44,10 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
             ];
         }
         let title = match channels {
-            Some(n @ 2..) => format!("Memory uses {n} channels ({} x {gb})", m.len()),
+            Some(n @ 2..) => {
+                let sizes: Vec<_> = m.iter().map(|x| whole(x.size)).collect();
+                format!("Memory uses {n} channels ({})", sizes.join(" + "))
+            }
             _ => format!("{} memory modules", m.len()),
         };
         let mut f = Finding::new(i, Severity::Fine, title).ev("slots used", slots.join(", "));
@@ -57,13 +62,13 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if first.soldered {
         return vec![
             Finding::new(i, Severity::Info, "There may be a free memory slot")
-                .impact("~5-20%, more with built-in graphics (estimate)")
+                .impact("slower memory, most with built-in graphics (estimate)")
                 .what("Part of the memory is built in and runs alone. The PC reports another place for memory, which is empty.")
-                .ev("built in", format!("{gb} {}", first.kind))
+                .ev("built in", stick.clone())
                 .guided(
                     &[
                         "Look up the model on the maker's site: some report a slot that is not there.",
-                        &format!("If there is one, add a {gb} {} stick.", first.kind),
+                        &format!("If there is one, add a {stick} stick."),
                     ],
                     "",
                     None,
@@ -72,12 +77,15 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     }
     vec![
         Finding::new(i, Severity::Warn, format!("Only one memory stick ({gb})"))
-            .impact("~5-20%, more with built-in graphics (estimate)")
+            .impact("slower memory, most with built-in graphics (estimate)")
             .what("The PC has room for a second stick. One stick alone runs in slower single-channel mode.")
             .ev("sticks", format!("1 of {} slots used ({})", s.ram.slots, first.slot))
             .guided(
                 &[
-                    &format!("Buy a second {gb} {} stick with the same speed ({} MT/s).", first.kind, first.rated),
+                    &match first.rated {
+                        0 => format!("Buy a second {stick} stick of the same kind and speed."),
+                        r => format!("Buy a second {stick} stick with the same speed ({r} MT/s)."),
+                    },
                     "Turn the PC off and unplug it before opening it.",
                     "With four slots, use the pair the manual names (often slots 2 and 4).",
                 ],

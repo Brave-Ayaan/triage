@@ -19,7 +19,8 @@ fn text(s: &BSTR) -> String {
 }
 
 fn service() -> Result<ITaskService> {
-    // SAFETY: standard COM start-up; calling it again on the same thread is harmless.
+    // SAFETY: standard COM start-up; calling it again on the same thread is harmless. It is never
+    // undone: these threads are short, and Windows cleans up when they end.
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         let s: ITaskService = CoCreateInstance(&TaskScheduler, None, CLSCTX_INPROC_SERVER)?;

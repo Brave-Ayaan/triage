@@ -64,17 +64,27 @@ pub fn day(unix: i64) -> String {
     unwide(&buf)
 }
 
+/// Counts local calendar days, to compare two dates.
+pub fn day_number(unix: i64) -> i64 {
+    let t = local(unix);
+    super::events::days(t.wYear as i64, t.wMonth as i64, t.wDay as i64)
+}
+
 /// The user's decimal sign, read once.
 pub fn decimal() -> &'static str {
     static D: OnceLock<String> = OnceLock::new();
-    D.get_or_init(|| {
-        if cfg!(test) {
-            return ".".into();
-        }
-        let mut buf = [0u16; 8];
-        // SAFETY: as above.
-        unsafe { GetLocaleInfoEx(REGION, LOCALE_SDECIMAL, Some(&mut buf)) };
-        let s = unwide(&buf);
-        if s.is_empty() { ".".into() } else { s }
-    })
+    D.get_or_init(|| sign(LOCALE_SDECIMAL).filter(|s| !s.is_empty()).unwrap_or(".".into()))
+}
+
+/// What the user puts between thousands, read once. Some regions use nothing.
+pub fn thousands() -> &'static str {
+    static T: OnceLock<String> = OnceLock::new();
+    T.get_or_init(|| sign(LOCALE_STHOUSAND).unwrap_or(",".into()))
+}
+
+fn sign(which: u32) -> Option<String> {
+    let mut buf = [0u16; 8];
+    // SAFETY: as above.
+    let n = unsafe { GetLocaleInfoEx(REGION, which, Some(&mut buf)) };
+    (n > 0).then(|| unwide(&buf))
 }

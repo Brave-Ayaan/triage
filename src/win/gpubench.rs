@@ -25,7 +25,10 @@ pub fn run(time: Duration, stop: &dyn Fn() -> bool) -> Option<f64> {
     unsafe {
         // Windows' own preference puts the high-performance adapter first.
         let factory = CreateDXGIFactory1::<IDXGIFactory6>().ok()?;
-        let adapter: IDXGIAdapter1 = factory.EnumAdapterByGpuPreference(0, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE).ok()?;
+        let all = (0..).map_while(|i| factory.EnumAdapterByGpuPreference::<IDXGIAdapter1>(i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE).ok());
+        // Without a real chip Windows draws on the processor, which is not a graphics result.
+        let real = |a: &IDXGIAdapter1| a.GetDesc1().is_ok_and(|d| d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 == 0);
+        let adapter = { all }.find(real)?;
         let (mut dev, mut ctx) = (None, None);
         D3D11CreateDevice(
             &adapter,

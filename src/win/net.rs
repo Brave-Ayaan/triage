@@ -1,7 +1,7 @@
 //! Network adapters, traffic totals, open connections and DNS servers.
 
 use super::power::parse_guid;
-use super::{aligned, from_pwstr, reg, system_dll, unwide, wide};
+use super::{aligned, from_pwstr, reg, system_dll, wide};
 use crate::core::settings::Hive;
 use crate::core::snapshot::Adapter;
 use std::collections::HashSet;
@@ -25,7 +25,7 @@ fn each_physical<T>(f: impl Fn(&MIB_IF_ROW2) -> T) -> Vec<T> {
         if GetIfTable2(&mut t).is_err() {
             return Vec::new();
         }
-        let rows = std::slice::from_raw_parts((*t).Table.as_ptr(), (*t).NumEntries as usize);
+        let rows = std::slice::from_raw_parts((&raw const (*t).Table).cast::<MIB_IF_ROW2>(), (*t).NumEntries as usize);
         const HARDWARE: u8 = 1;
         let out = rows
             .iter()
@@ -86,16 +86,20 @@ unsafe fn table<T: Copy>(get: impl Fn(Option<*mut core::ffi::c_void>, *mut u32) 
 
 pub fn adapters() -> Vec<Adapter> {
     let mut size = 64 * 1024;
-    let mut buf = aligned(size as usize);
-    let p = buf.as_mut_ptr().cast::<IP_ADAPTER_ADDRESSES_LH>();
     let flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST;
     let mut out = Vec::new();
+    let mut buf = Vec::new();
     // SAFETY: Windows builds a linked list inside the aligned buffer, which outlives the walk.
     unsafe {
-        if GetAdaptersAddresses(AF_UNSPEC.0 as u32, flags, None, Some(p), &mut size) != 0 {
+        // A second try has the size Windows asked for.
+        let ok = (0..3).any(|_| {
+            buf = aligned(size as usize);
+            GetAdaptersAddresses(AF_UNSPEC.0 as u32, flags, None, Some(buf.as_mut_ptr().cast()), &mut size) == 0
+        });
+        if !ok {
             return out;
         }
-        let mut a = p.cast_const();
+        let mut a = buf.as_ptr().cast::<IP_ADAPTER_ADDRESSES_LH>();
         while let Some(x) = a.as_ref() {
             a = x.Next;
             if !matches!(x.IfType, 6 | 71) {
@@ -166,5 +170,5 @@ pub fn set_dns(adapter: &str, servers: &str) -> Result<(), String> {
 }
 
 pub fn computer_name() -> String {
-    unwide(&wide(std::env::var("COMPUTERNAME").unwrap_or_default()))
+    std::env::var("COMPUTERNAME").unwrap_or_default()
 }

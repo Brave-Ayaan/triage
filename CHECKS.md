@@ -35,7 +35,7 @@ Programs Windows runs in efficiency mode (slower, on the small cores).
 
 `interrupts` · full scan only
 
-How much processor time goes to hardware interrupts and drivers.
+How much processor time goes to hardware interrupts and drivers. Windows only names the driver in a recorded trace.
 
 - **Why it matters:** A misbehaving driver interrupts everything else, which shows up as stutter and crackling sound.
 - **Fix and undo:** Guided: newer drivers, unplugging devices, or a trace that names the driver.
@@ -45,9 +45,9 @@ How much processor time goes to hardware interrupts and drivers.
 
 `pending_update`
 
-Whether Windows waits for a restart to finish an update.
+Whether Windows waits for a restart to finish installing.
 
-- **Why it matters:** Half-installed updates keep retrying in the background, and long uptimes let small leaks add up.
+- **Why it matters:** Until then the update is not active, and Windows cannot install some others. Over long uptimes small memory leaks add up.
 - **Fix and undo:** Guided: restart the PC.
 - **Source:** <https://learn.microsoft.com/windows/deployment/update/how-windows-update-works>
 
@@ -79,7 +79,7 @@ Whether the processor was held below its normal speed while it was working.
 
 Which graphics chip demanding programs use, on PCs that have two.
 
-- **Why it matters:** A game on the small built-in graphics runs many times slower than on the dedicated card.
+- **Why it matters:** A game usually runs several times slower on the small built-in graphics than on the dedicated card.
 - **Fix and undo:** One click: tells Windows to use the high-performance card for the program. Undo restores the old choice.
 - **Source:** <https://support.microsoft.com/windows/system-display-settings-in-windows-37f0e05e-98a9-474c-317a-e85422daa8bb>
 
@@ -89,7 +89,7 @@ Which graphics chip demanding programs use, on PCs that have two.
 
 Programs without a window that used the graphics card during the watch: overlays, wallpapers, recorders.
 
-- **Why it matters:** They take graphics power from games and keep a laptop's dedicated card awake.
+- **Why it matters:** They take graphics power from games. On a laptop they can also keep the dedicated card awake, which costs battery.
 - **Fix and undo:** Guided: close the program or turn off its overlay.
 - **Source:** <https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/>
 
@@ -109,7 +109,7 @@ How old each graphics driver is.
 
 Whether Windows keeps recording your games in the background, so you can save the last minutes.
 
-- **Why it matters:** Constant recording costs graphics power and writes to the drive all the time.
+- **Why it matters:** While you play, it costs graphics power and writes to the drive all the time.
 - **Fix and undo:** One click: turns background recording off. Undo turns it on again.
 - **Source:** <https://support.microsoft.com/windows/record-game-clips-on-your-windows-device-2f477001-54d4-1276-9144-b0416a307f3c>
 
@@ -139,7 +139,7 @@ Hardware-accelerated GPU scheduling, a Windows option that lets a processor on t
 
 Whether each display runs at the highest refresh rate it supports.
 
-- **Why it matters:** At 60 Hz a fast display redraws less than half as often as it could, so motion and scrolling look less smooth.
+- **Why it matters:** Below its highest rate a display redraws less often than it could, so motion and scrolling look less smooth.
 - **Fix and undo:** One click: switches to the highest rate at the current resolution. Undo switches back.
 - **Source:** <https://support.microsoft.com/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a>
 
@@ -159,9 +159,9 @@ Why an NVIDIA card held its speed back while it was working, as reported by its 
 
 `boosters`
 
-Apps that promise to "free" memory push programs' data out to the drive.
+Apps that promise to "free" memory push programs' data out of it.
 
-- **Why it matters:** The number looks better for a moment, then everything has to be read back, so the PC gets slower. Windows already uses free memory as a cache and gives it back the instant a program needs it.
+- **Why it matters:** The number looks better for a moment, then programs need the data again and some of it has to be read back from the drive, which often makes the PC slower. Windows already uses free memory as a cache and gives it back the instant a program needs it.
 - **Fix and undo:** nothing to change, for your information only
 - **Source:** <https://learn.microsoft.com/windows/win32/memory/working-set>
 
@@ -171,7 +171,7 @@ Apps that promise to "free" memory push programs' data out to the drive.
 
 Whether the memory sticks can work as a pair, from the slots they are in.
 
-- **Why it matters:** Two sticks move twice as much data at once as one. It matters most with built-in graphics.
+- **Why it matters:** Two sticks can move twice as much data at once as one. It matters most with built-in graphics.
 - **Fix and undo:** Guided: add or move a memory stick.
 - **Source:** <https://learn.microsoft.com/windows/win32/cimwin32prov/win32-physicalmemory>
 
@@ -283,7 +283,7 @@ Whether Windows tells the SSD which blocks are free.
 
 Whether Windows itself is on an SSD.
 
-- **Why it matters:** A hard drive has moving parts and is 10 to 100 times slower for the small reads Windows does all day.
+- **Why it matters:** A hard drive has moving parts and is many times slower for the small reads Windows does all day.
 - **Fix and undo:** Guided: moving Windows to an SSD.
 - **Source:** <https://learn.microsoft.com/windows-server/storage/storage-spaces/understand-the-cache>
 
@@ -305,7 +305,7 @@ The refresh rate while running on battery.
 
 How much charge the battery still holds compared with when it was new.
 
-- **Why it matters:** A worn battery lasts less long, and some laptops slow down when it cannot deliver enough power.
+- **Why it matters:** A worn battery lasts less long, and some laptops may slow down when it cannot deliver enough power.
 - **Fix and undo:** Guided: a replacement battery, and a charge limit that slows the wear.
 - **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
 
@@ -367,7 +367,7 @@ How long the last start took until the desktop appeared, from Windows' own boot 
 
 Shut down saves part of Windows to the drive, so the next start is quicker.
 
-- **Why it matters:** It helps on hard drives. On SSDs the gain is small, and because Windows never fully restarts, it can keep driver problems alive and block dual-boot drives.
+- **Why it matters:** It helps on hard drives. On SSDs the gain is usually small, and because Windows never fully restarts, it can keep driver problems alive and block dual-boot drives.
 - **Fix and undo:** One click, optional. Undo puts the old value back.
 - **Source:** <https://learn.microsoft.com/troubleshoot/windows-client/setup-upgrade-and-drivers/updates-not-install-with-fast-startup>
 
@@ -425,7 +425,7 @@ Programs without a window that moved a lot of data over the network during the w
 
 ### DNS speed
 
-`dns_speed` · uses the network, only when you start it
+`dns_speed` · [online]: uses the network, only when you start it
 
 How fast names such as example.com turn into addresses, with your DNS server and well-known public ones.
 
@@ -435,7 +435,7 @@ How fast names such as example.com turn into addresses, with your DNS server and
 
 ### Connection delay
 
-`latency` · uses the network, only when you start it
+`latency` · [online]: uses the network, only when you start it
 
 How long a round trip to a well-known server takes, and how steady it is.
 
@@ -449,7 +449,7 @@ How long a round trip to a well-known server takes, and how steady it is.
 
 The speed the network adapter agreed on with the router.
 
-- **Why it matters:** A damaged or old cable makes a fast adapter fall back to 100 Mbit/s.
+- **Why it matters:** A damaged or old cable can make a fast adapter fall back to 100 Mbit/s.
 - **Fix and undo:** Guided: another cable or port.
 - **Source:** <https://learn.microsoft.com/windows/win32/api/netioapi/ns-netioapi-mib_if_row2>
 
@@ -581,7 +581,7 @@ Lets Microsoft use diagnostic data for personal tips and ads.
 
 See-through taskbar, menus and window edges.
 
-- **Why it matters:** The graphics chip has to blur what is behind them. That is only noticeable on weak built-in graphics or on battery.
+- **Why it matters:** The graphics chip has to blur what is behind them. You are most likely to notice it on weak built-in graphics or on battery.
 - **Fix and undo:** One click, optional. Undo puts the old value back.
 - **Source:** <https://support.microsoft.com/windows/make-windows-easier-to-see-c97c2b0d-cadb-93f0-5fd1-59ccfe19345d>
 

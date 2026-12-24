@@ -17,13 +17,16 @@ static CHECK: Simple = Simple::new(
 .watches();
 inventory::submit!(CheckEntry(&CHECK));
 
+/// A watch of fewer seconds cannot tell growing from starting.
+const SHORTEST: usize = 20;
+
 /// Growing means: at least 200 MB and 20% more at the end, and rising in most seconds.
 fn leaking(m: &[u64]) -> bool {
     // Zeros mean it was not running: before it started, or after it closed.
     let m = running(m);
     let (Some(a), Some(b)) = (m.first(), m.last()) else { return false };
     let ups = m.windows(2).filter(|w| w[1] > w[0]).count();
-    m.len() >= 20 && *b > a + 200 * MB && *b > a + a / 5 && ups * 10 >= (m.len() - 1) * 7
+    m.len() >= SHORTEST && *b > a + 200 * MB && *b > a + a / 5 && ups * 10 >= (m.len() - 1) * 7
 }
 
 fn running(m: &[u64]) -> &[u64] {
@@ -32,7 +35,11 @@ fn running(m: &[u64]) -> &[u64] {
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let Some(w) = &s.watch else { return vec![] };
-    let bad: Vec<_> = w.apps.iter().filter(|a| leaking(&a.mem)).collect();
+    if (w.seconds as usize) < SHORTEST {
+        return Finding::skipped(i, "The watch was too short to tell. It needs at least 20 seconds (scan, watch_seconds in the settings).");
+    }
+    let own = |a: &&AppWatch| !crate::core::sampler::part_of_windows(&a.name);
+    let bad: Vec<_> = w.apps.iter().filter(own).filter(|a| leaking(&a.mem)).collect();
     let Some(a) = bad.first() else { return Finding::fine(i, "No leaks during the watch") };
     let m = running(&a.mem);
     let (from, to) = (m[0], m[m.len() - 1]);
@@ -55,6 +62,9 @@ mod tests {
     fn steady_growth_only() {
         assert_eq!(sample::run("growth", &sample::healthy())[0].severity, Severity::Fine);
         assert!(sample::run("growth", &sample::troubled())[0].title.contains("Leaky"));
+        let mut s = sample::troubled();
+        s.watch.as_mut().unwrap().seconds = 5;
+        assert_eq!(sample::run("growth", &s)[0].severity, Severity::Skipped);
         let jump: Vec<u64> = (0..60).map(|i| if i < 30 { GB } else { 2 * GB }).collect();
         assert!(!leaking(&jump), "one jump is not a leak");
         let up = |i: u64| GB + i * 20 * MB;

@@ -22,7 +22,7 @@ impl CleanRule for Rule {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        ctx.folders(&ctx.local, &[r"npm-cache\_cacache"])
+        ctx.folders(&(ctx.moved)("npm_config_cache").unwrap_or(ctx.local.join("npm-cache")), &["_cacache"])
     }
 }
 

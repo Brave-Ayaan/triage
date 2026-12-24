@@ -82,24 +82,25 @@ pub fn list() -> Vec<Service> {
     // SAFETY: the buffer is the documented 256 KB maximum, aligned, and read within `n` entries.
     unsafe {
         let mut buf = aligned(256 * 1024);
-        let bytes = std::slice::from_raw_parts_mut(buf.as_mut_ptr().cast::<u8>(), 256 * 1024);
-        let r = EnumServicesStatusExW(
-            m.0,
-            SC_ENUM_PROCESS_INFO,
-            SERVICE_WIN32,
-            SERVICE_STATE_ALL,
-            Some(bytes),
-            &mut need,
-            &mut n,
-            Some(&mut resume),
-            PCWSTR::null(),
-        );
-        if r.is_err() && n == 0 {
-            return Vec::new();
+        let mut out = Vec::new();
+        // More than fits comes in several parts.
+        loop {
+            let r = EnumServicesStatusExW(
+                m.0,
+                SC_ENUM_PROCESS_INFO,
+                SERVICE_WIN32,
+                SERVICE_STATE_ALL,
+                Some(&mut *std::ptr::slice_from_raw_parts_mut(buf.as_mut_ptr().cast::<u8>(), 256 * 1024)),
+                &mut need,
+                &mut n,
+                Some(&mut resume),
+                PCWSTR::null(),
+            );
+            let part = std::slice::from_raw_parts(buf.as_ptr().cast::<ENUM_SERVICE_STATUS_PROCESSW>(), n as usize);
+            out.extend(part.iter().filter_map(|s| config(&from_pwstr(s.lpServiceName)).ok()));
+            if r.is_ok() || n == 0 || resume == 0 {
+                return out;
+            }
         }
-        std::slice::from_raw_parts(buf.as_ptr().cast::<ENUM_SERVICE_STATUS_PROCESSW>(), n as usize)
-            .iter()
-            .filter_map(|s| config(&from_pwstr(s.lpServiceName)).ok())
-            .collect()
     }
 }

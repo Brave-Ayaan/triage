@@ -119,6 +119,7 @@ pub fn healthy() -> Snapshot {
             hz: 165,
             max_hz: 165,
             scale: 150,
+            built_in: true,
         }],
         ram: Ram {
             total: 32 * GB,
@@ -150,7 +151,7 @@ pub fn healthy() -> Snapshot {
         power: Power {
             on_ac: true,
             battery: true,
-            percent: 80,
+            percent: Some(80),
             plan: crate::win::power::BALANCED.into(),
             plan_name: "Balanced".into(),
             mode_ac: crate::win::power::MODE_BALANCED.into(),

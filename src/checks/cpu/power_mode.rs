@@ -68,6 +68,22 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
                 ),
         ];
     }
+    // The other power source has its own mode, which nobody notices until the charger is plugged in.
+    if !p.on_ac && p.plan == power::BALANCED && p.mode_ac == power::MODE_EFFICIENCY {
+        let change = Change {
+            label: "Power mode (plugged in)".into(),
+            setting: Setting::ModeOn { ac: true },
+            new: Value::Text(power::MODE_BALANCED.into()),
+            new_text: "Balanced".into(),
+            old_text: power::mode_name(&p.mode_ac).into(),
+        };
+        return vec![
+            base(Severity::Info, "Power saving is also on when plugged in".into())
+                .impact("speeds up less readily")
+                .what("On battery that is a good choice. Plugged in, the PC would save power as well.")
+                .toggle(change, "Slightly more power use and fan noise while the PC is plugged in and busy."),
+        ];
+    }
     vec![base(Severity::Fine, format!("Power mode is {name}, {source}"))]
 }
 
@@ -88,6 +104,8 @@ mod tests {
         s.power.plan = power::BALANCED.into();
         s.power.on_ac = false;
         s.power.mode_dc = power::MODE_EFFICIENCY.into();
+        assert_eq!(sample::run("power_mode", &s)[0].severity, Severity::Info, "plugged in it saves as well");
+        s.power.mode_ac = power::MODE_BALANCED.into();
         assert_eq!(sample::run("power_mode", &s)[0].severity, Severity::Fine, "fine on battery");
     }
 }

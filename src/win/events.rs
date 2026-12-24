@@ -33,7 +33,8 @@ pub fn query(channel: &str, filter: &str, max: usize) -> Result<Vec<String>, Eve
         let mut out = Vec::new();
         while out.len() < max {
             let (mut batch, mut n) = ([0isize; 16], 0);
-            if EvtNext(q.0, &mut batch, 2000, 0, &mut n).is_err() || n == 0 {
+            // A busy log can take a while. The end of the log is reported at once.
+            if EvtNext(q.0, &mut batch, 10_000, 0, &mut n).is_err() || n == 0 {
                 break;
             }
             for e in &batch[..n as usize] {
@@ -53,10 +54,13 @@ pub fn query(channel: &str, filter: &str, max: usize) -> Result<Vec<String>, Eve
 }
 
 /// The text of `<Data Name='name'>...</Data>`.
-pub fn field<'a>(xml: &'a str, name: &str) -> Option<&'a str> {
+pub fn field(xml: &str, name: &str) -> Option<String> {
     let at = [format!("Name='{name}'>"), format!("Name=\"{name}\">")].iter().find_map(|k| xml.find(k.as_str()).map(|i| i + k.len()))?;
     let rest = &xml[at..];
-    Some(&rest[..rest.find('<')?])
+    let text = &rest[..rest.find('<')?];
+    // `&amp;` last, or "&amp;lt;" would become "<".
+    let marks = [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&amp;", "&")];
+    Some(marks.iter().fold(text.to_string(), |t, m| t.replace(m.0, m.1)))
 }
 
 pub fn number(xml: &str, name: &str) -> Option<f64> {
@@ -89,9 +93,9 @@ mod tests {
     #[test]
     fn picks_fields_and_time() {
         let xml = "<Event><System><TimeCreated SystemTime='2026-12-23T08:41:02.1234567Z'/></System>\
-                   <EventData><Data Name='BootTime'>14200</Data><Data Name=\"X\">y</Data></EventData></Event>";
+                   <EventData><Data Name='BootTime'>14200</Data><Data Name=\"X\">y &amp; z</Data></EventData></Event>";
         assert_eq!(number(xml, "BootTime"), Some(14200.0));
-        assert_eq!(field(xml, "X"), Some("y"));
+        assert_eq!(field(xml, "X").as_deref(), Some("y & z"));
         assert_eq!(field(xml, "None"), None);
         assert_eq!(time(xml), Some(1_798_015_262));
         assert_eq!(parse_iso("1970-01-02T00:00:01"), Some(86_401));

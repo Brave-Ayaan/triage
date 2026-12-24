@@ -22,7 +22,8 @@ impl CleanRule for Rule {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        ctx.folders(&ctx.local, &[r"Spotify\Data", r"Spotify\Browser\Cache"])
+        let store = r"Packages\SpotifyAB.SpotifyMusic_zpdnekdrzrea0\LocalCache\Spotify\Data";
+        ctx.folders(&ctx.local, &[r"Spotify\Data", r"Spotify\Browser\Cache", store])
     }
 }
 

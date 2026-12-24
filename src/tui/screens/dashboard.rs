@@ -4,7 +4,7 @@ use super::{columns, facts, rows, split};
 use crate::core::fmt::{dec, size, span, whole};
 use crate::core::model::Severity;
 use crate::core::prelude::short_name;
-use crate::core::snapshot::{GB, SysSample};
+use crate::core::snapshot::{GB, MB, SysSample};
 use crate::tui::app::{App, DashRow, JobKind};
 use crate::tui::fx::mix;
 use crate::tui::keys::Action;
@@ -66,7 +66,7 @@ fn gb(b: u64) -> String {
 }
 
 fn speed(b: f32) -> String {
-    let m = b as f64 / 1e6;
+    let m = b as f64 / MB as f64;
     dec(m, if m >= 10.0 { 0 } else { 1 })
 }
 
@@ -95,7 +95,7 @@ fn facts_of(a: &App, i: usize, s: &SysSample) -> ([Fact; 3], String) {
         }
         2 => {
             let m = &f.ram.modules;
-            let comp = if a.compressed > 0 { same(format!("{} comp", gb(a.compressed))) } else { none() };
+            let comp = if s.compressed > 0 { same(format!("{} comp", gb(s.compressed))) } else { none() };
             let kind = m.first().map_or(String::new(), |x| format!("{} {} · {} × {}", x.kind, x.rated, m.len(), whole(x.size)));
             let all = format!("of {} GB", dec(f.ram.total as f64 / GB as f64, 0));
             ([same(format!("{} GB", gb(s.mem_used))), same(all), comp], kind)
@@ -139,7 +139,7 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
     };
     let (lines, device) = facts_of(app, i, s);
     let total = facts(app).map_or(1, |f| f.ram.total).max(1) as f32;
-    let most = app.live.iter().map(|s| s.net_bps).fold(1e6, f32::max);
+    let most = app.live.iter().map(|s| s.net_bps).fold(MB as f32, f32::max);
     let mut series: Vec<f32> = app
         .live
         .iter()
@@ -378,7 +378,7 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
         ui.mini(ram_bar, y, m as f32 / total * 4.0);
         if wide {
             ui.right(gpu, y, format!("{g:.0}%"), ink(g >= 1.0));
-            ui.right(disk, y, dec(d as f64 / 1e6, 1), ink(d >= 1e5));
+            ui.right(disk, y, dec(d as f64 / MB as f64, 1), ink(d >= 1e5));
         }
     }
     let k = |a| app.keys.label(a);

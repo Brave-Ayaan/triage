@@ -3,7 +3,7 @@
  DOCTOR › MEMORY                                    7 findings · 1 worth fixing
 ┌─ FINDINGS ──────────────────┐ ┌─ RAM BELOW ITS RATED SPEED ────── guided fix ┐
 │▌ ! RAM below its rated spe… │ │  Your memory is rated for 5600 MT/s but      │
-│▌   ~5-10% on memory work    │ │  runs at 4800 MT/s. Often the faster         │
+│▌   ~5-10% on memory work (… │ │  runs at 4800 MT/s. Often the faster         │
 │  i Why RAM boosters don't…  │ │  profile (XMP/EXPO) is off in the BIOS. It   │
 │    good to know             │ │  can also be the limit of your processor or  │
 │  i Browser holds 6.2 GB (3… │ │  laptop.                                     │

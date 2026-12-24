@@ -285,8 +285,6 @@ pub struct App {
     pub live: VecDeque<SysSample>,
     pub apps: Vec<AppRow>,
     pub procs: usize,
-    /// Memory Windows compressed instead of writing it to disk.
-    pub compressed: u64,
     /// The use of each logical processor.
     pub cores: Vec<Smooth>,
     pub down_bps: f32,
@@ -411,7 +409,6 @@ impl App {
             live: VecDeque::new(),
             apps: vec![],
             procs: 0,
-            compressed: 0,
             cores: vec![],
             down_bps: 0.0,
             up_bps: 0.0,
@@ -1070,7 +1067,6 @@ impl App {
         }
         let key = self.dash_key();
         self.procs = s.procs.len();
-        self.compressed = s.procs.iter().find(|p| p.exe == "Memory Compression").map_or(0, |p| p.mem);
         self.apps = group(&s.procs);
         self.sort_apps();
         self.select_dash(key);

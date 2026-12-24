@@ -7,7 +7,7 @@
  │  █▄▄  0 problems · │  CPU                                                                     │▓  ██▄█▄█▄█▄████    │
  │                    │  ▶ ~ Power plan                   Power saver → Balanced                 │▓  █████▄▄▄▄███▄    │
  │  Display runs at 60│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
- │  motion            │                                                                          │▓   ▀██▀▄█▄▄██ ▀    │
+ │  pictures a second │                                                                          │▓   ▀██▀▄█▄▄██ ▀    │
  │  1 can be fixed wit│  STARTUP & BOOT                                                          │▓    ▀▀▀▀▀▀▀▀▀      │
  └────────────────────│    ~ Start Chat with Windows      on → off                               │▓───────────────────┘
                       │                                                                          │▓

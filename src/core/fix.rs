@@ -46,7 +46,11 @@ pub fn log_setting(sys: &dyn System, log: &mut Log, fix: &str, c: &Change, now: 
 /// Adds a line to the log after something happened. If that fails the user is told, because the
 /// list of changes is then out of date.
 pub fn note(log: &mut Log, fix: &str, kind: Kind, o: &mut Outcome) {
-    if let Err(e) = log.add(win::now(), fix, kind) {
+    noted(log.add(win::now(), fix, kind), o);
+}
+
+pub fn noted<T>(r: Result<T, String>, o: &mut Outcome) {
+    if let Err(e) = r {
         o.message = format!("{}. The list of changes could not be updated: {e}", o.message);
     }
 }
@@ -63,8 +67,9 @@ pub fn apply(sys: &mut dyn System, log: &mut Log, fix: &str, c: &Change, now: i6
     match sys.write(&c.setting, &c.new) {
         Ok(()) => Outcome::ok(&c.label, format!("{} → {}", c.old_text, c.new_text), 0),
         Err(e) => {
-            let _ = log.add(now, fix, Kind::Failed { of: id, error: e.clone() });
-            Outcome::err(&c.label, e)
+            let mut o = Outcome::err(&c.label, &e);
+            noted(log.add(now, fix, Kind::Failed { of: id, error: e }), &mut o);
+            o
         }
     }
 }
@@ -119,8 +124,9 @@ pub fn undo(sys: &mut dyn System, area: &UndoArea, log: &mut Log, id: u32, now: 
     };
     match result {
         Ok(m) => {
-            let _ = log.add(now, &r.fix, Kind::Undone { of: id });
-            Outcome::ok(&label, m, 0)
+            let mut o = Outcome::ok(&label, m, 0);
+            noted(log.add(now, &r.fix, Kind::Undone { of: id }), &mut o);
+            o
         }
         Err(e) => Outcome::err(&label, e),
     }
@@ -185,7 +191,8 @@ pub fn run_command(m: Method) -> Result<(), String> {
         }
     };
     let s = c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map_err(|e| e.to_string())?;
-    if s.success() { Ok(()) } else { Err(format!("Windows' cleanup tool stopped with {s}")) }
+    // 3010: done, and a restart finishes it.
+    if s.success() || s.code() == Some(3010) { Ok(()) } else { Err(format!("Windows' cleanup tool stopped with {s}")) }
 }
 
 /// Gives a tool that runs as administrator a temp folder nobody else can write to.
@@ -212,8 +219,9 @@ pub fn clean(
         let bytes = items.iter().map(|i| i.bytes).sum();
         return match run_command(info.method) {
             Ok(()) => {
-                let _ = log.add(now, fix, Kind::Permanent { label: info.name.into(), bytes });
-                Outcome::ok(info.name, "done, permanently", bytes)
+                let mut o = Outcome::ok(info.name, "done, permanently", bytes);
+                noted(log.add(now, fix, Kind::Permanent { label: info.name.into(), bytes }), &mut o);
+                o
             }
             Err(e) => Outcome::err(info.name, e),
         };
@@ -225,10 +233,11 @@ pub fn clean(
         Err(e) => return Outcome::err(info.name, e),
     };
     let (n, bytes, bad) = move_items(area, guard, info, &batch, items, step);
-    settle(log, id, n, bytes, now);
     let ok = n > 0 || bad.is_empty();
     let message = if ok { move_message(n, &bad) } else { format!("nothing moved. {}", bad[0]) };
-    Outcome { label: info.name.into(), ok, message, bytes }
+    let mut o = Outcome { label: info.name.into(), ok, message, bytes };
+    settle(log, id, n, bytes, now, &mut o);
+    o
 }
 
 /// Writes down which files are about to move.
@@ -239,9 +248,9 @@ pub fn announce(log: &mut Log, info: &RuleInfo, batch: &str, items: &[Item], ele
 }
 
 /// Corrects the numbers once the move is over.
-pub fn settle(log: &mut Log, of: u32, count: u32, bytes: u64, now: i64) {
+pub fn settle(log: &mut Log, of: u32, count: u32, bytes: u64, now: i64, o: &mut Outcome) {
     let kind = if count == 0 { Kind::Failed { of, error: "nothing moved".into() } } else { Kind::Moved { of, count, bytes } };
-    let _ = log.add(now, "clean", kind);
+    noted(log.add(now, "clean", kind), o);
 }
 
 /// Empties undo batches older than the limit. Runs when Triage opens or cleans, since nothing of it
@@ -268,15 +277,17 @@ pub fn purge(area: &UndoArea, log: &mut Log, batch: &str, now: i64) -> Outcome {
     if let Err(e) = area.purge(batch) {
         return Outcome::err("undo area", e);
     }
-    note_purged(log, batch, now);
-    Outcome::ok("undo area", "space freed", bytes)
+    let mut o = Outcome::ok("undo area", "space freed", bytes);
+    noted(note_purged(log, batch, now), &mut o);
+    o
 }
 
-pub fn note_purged(log: &mut Log, batch: &str, now: i64) {
+pub fn note_purged(log: &mut Log, batch: &str, now: i64) -> Result<(), String> {
     let of = log.records.iter().find(|r| matches!(&r.kind, Kind::Files { batch: b, .. } if b == batch)).map(|r| r.id);
     if let Some(of) = of {
-        let _ = log.add(now, "undo area", Kind::Purged { of });
+        log.add(now, "undo area", Kind::Purged { of })?;
     }
+    Ok(())
 }
 
 #[cfg(test)]

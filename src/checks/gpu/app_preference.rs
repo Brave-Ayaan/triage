@@ -9,7 +9,7 @@ static CHECK: Simple = Simple::new(
         area: Area::Gpu,
         name: "Graphics card per app",
         explain: "Which graphics chip demanding programs use, on PCs that have two.",
-        why: "A game on the small built-in graphics runs many times slower than on the dedicated card.",
+        why: "A game usually runs several times slower on the small built-in graphics than on the dedicated card.",
         fix: "One click: tells Windows to use the high-performance card for the program. Undo restores the old choice.",
         source: "https://support.microsoft.com/windows/system-display-settings-in-windows-37f0e05e-98a9-474c-317a-e85422daa8bb",
     },
@@ -69,7 +69,7 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
     };
     if let Some((first, _)) = wrong.first() {
         let mut f = Finding::new(i, Severity::Problem, format!("{first} runs on the integrated graphics"))
-            .impact("often 3-10x slower in games (estimate)")
+            .impact("often several times slower in games (estimate)")
             .what(format!("Your PC has a {name}, but this program does not use it."))
             .one_click(change(&wrong), "Takes effect the next time the program starts. Uses more battery while it runs.");
         for (n, p) in wrong.iter().take(5) {

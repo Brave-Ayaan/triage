@@ -1,6 +1,6 @@
 //! Numbers in plain, regional form.
 
-use crate::win::locale::decimal;
+use crate::win::locale::{self, decimal};
 
 /// One decimal place with the user's decimal sign.
 pub fn dec(v: f64, places: usize) -> String {
@@ -20,15 +20,18 @@ pub fn whole(b: u64) -> String {
 
 /// A size as (number, unit).
 pub fn split(b: u64) -> (String, &'static str) {
-    let f = b as f64;
-    match b {
-        0..1024 => (b.to_string(), "B"),
-        1024..1_048_576 => (dec(f / 1024.0, 0), "KB"),
-        1_048_576..1_073_741_824 => (dec(f / 1_048_576.0, 0), "MB"),
-        _ => {
-            let g = f / 1_073_741_824.0;
-            if g >= 1000.0 { (dec(g / 1024.0, 1), "TB") } else { (dec(g, if g >= 100.0 { 0 } else { 1 }), "GB") }
-        }
+    // The unit is chosen after rounding, so nothing reads "1024 KB".
+    let (k, m, g) = (b as f64 / 1024.0, b as f64 / 1_048_576.0, b as f64 / 1_073_741_824.0);
+    if b < 1024 {
+        (b.to_string(), "B")
+    } else if k.round() < 1024.0 {
+        (dec(k, 0), "KB")
+    } else if m.round() < 1024.0 {
+        (dec(m, 0), "MB")
+    } else if g.round() < 1000.0 {
+        (dec(g, if g >= 99.95 { 0 } else { 1 }), "GB")
+    } else {
+        (dec(g / 1024.0, 1), "TB")
     }
 }
 
@@ -44,7 +47,7 @@ pub fn count(n: u64, what: &str) -> String {
 
 pub fn thousands(n: u64) -> String {
     let s = n.to_string();
-    let sep = if decimal() == "," { "." } else { "," };
+    let sep = locale::thousands();
     let mut out = String::new();
     for (i, c) in s.chars().enumerate() {
         if i > 0 && (s.len() - i).is_multiple_of(3) {
@@ -57,7 +60,7 @@ pub fn thousands(n: u64) -> String {
 
 /// "3 days ago", "5 weeks ago", "today".
 pub fn ago(then: i64, now: i64) -> String {
-    let d = (now - then).max(0) / 86_400;
+    let d = (locale::day_number(now) - locale::day_number(then)).max(0);
     match d {
         0 => "today".into(),
         1 => "yesterday".into(),
@@ -88,9 +91,12 @@ mod tests {
         assert_eq!(size(4_402_341_478), "4.1 GB");
         assert_eq!(size(343 << 30), "343 GB");
         assert_eq!(size(2 << 40), "2.0 TB");
+        assert_eq!((size((1 << 20) - 1), size((1 << 30) - 1)), ("1 MB".into(), "1.0 GB".into()));
+        assert_eq!((size((100 << 30) - 1), size((1000 << 30) - 1)), ("100 GB".into(), "1.0 TB".into()));
         assert_eq!(count(1, "file"), "1 file");
         assert_eq!(count(2914, "file"), "2,914 files");
         assert_eq!(ago(0, 21 * 86_400), "3 weeks ago");
+        assert_eq!(ago(23 * 3600, 33 * 3600), "yesterday", "dates count, not hours");
         assert_eq!(span(187_200), "2 d 4 h");
     }
 }

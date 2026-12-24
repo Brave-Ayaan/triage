@@ -22,7 +22,11 @@ impl CleanRule for Rule {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        ctx.folders(&ctx.local, &[r"pip\Cache"])
+        match (ctx.moved)("PIP_CACHE_DIR") {
+            // The variable can name any folder, so only what pip itself makes in there counts.
+            Some(dir) => ctx.folders(&dir, &["http", "http-v2", "wheels", "selfcheck"]),
+            None => ctx.folders(&ctx.local, &[r"pip\Cache"]),
+        }
     }
 }
 

@@ -189,7 +189,7 @@ fn apply_admin(sys: &mut dyn System, cfg: &Config, log: &mut Log, job: &Job, ctl
             // Without an answer the files may have moved: the record stays, and undo looks for them.
             (Action::Clean { .. }, Some(of)) => {
                 if let Some(d) = d.cloned().or((!started).then(Default::default)) {
-                    fix::settle(log, of, d.count, d.bytes, now);
+                    fix::settle(log, of, d.count, d.bytes, now, &mut o);
                 }
             }
             (Action::Clean { .. }, None) if o.ok => {
@@ -201,7 +201,10 @@ fn apply_admin(sys: &mut dyn System, cfg: &Config, log: &mut Log, job: &Job, ctl
         }
         each(Progress::Done(o));
     }
-    r.purged.iter().for_each(|b| fix::note_purged(log, b, now));
+    for b in &r.purged {
+        // Nothing the user asked for just now, so a problem has no line to appear on.
+        let _ = fix::note_purged(log, b, now);
+    }
     go_on
 }
 
@@ -300,7 +303,9 @@ pub fn undo(
         each(Progress::Done(o.clone()));
         out.push(o);
     }
-    r.purged.iter().for_each(|b| fix::note_purged(log, b, win::now()));
+    for b in &r.purged {
+        let _ = fix::note_purged(log, b, win::now());
+    }
     out
 }
 
@@ -337,10 +342,11 @@ pub fn free_now(paths: &Paths, cfg: &Config, log: &mut Log, ctl: &Control, each:
         for (i, w) in admin.iter().enumerate() {
             let o = match r.done.get(i) {
                 Some(d) => {
+                    let mut o = Outcome { label: "undo area".into(), ok: d.ok, message: d.message.clone(), bytes: d.bytes };
                     if d.ok {
-                        fix::note_purged(log, &w.0, win::now());
+                        fix::noted(fix::note_purged(log, &w.0, win::now()), &mut o);
                     }
-                    Outcome { label: "undo area".into(), ok: d.ok, message: d.message.clone(), bytes: d.bytes }
+                    o
                 }
                 None => Outcome::err("undo area", r.lost.as_deref().unwrap_or("it did not run")),
             };
@@ -438,7 +444,7 @@ fn tidy_admin(cfg: &Config, log: &mut Log) {
     let Ok(r) = elevate::run(cfg, actions, Control::new(), &mut |_| ()) else { return };
     for (b, d) in batches.iter().zip(&r.done) {
         if d.ok {
-            fix::note_purged(log, b, now);
+            let _ = fix::note_purged(log, b, now);
         }
     }
 }

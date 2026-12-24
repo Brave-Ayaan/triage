@@ -63,8 +63,9 @@ Triage runs as a normal user. A few checks and fixes need administrator rights; 
 
 ## Privacy
 
-Everything stays on your PC. Triage uses the network only for the checks marked *network*, when you start them:
-they measure delay and DNS speed against your router and the servers they name. Reports leave out the computer name,
+Everything stays on your PC. Triage uses the network only for the two checks marked **[online]**, when you start them:
+they ask your DNS server, Cloudflare, Google and Quad9 for five well-known names, and open ten empty connections to
+Cloudflare (1.1.1.1) to measure the delay. Reports leave out the computer name,
 user name, serial numbers and addresses unless you ask for them.
 
 ## Remove it

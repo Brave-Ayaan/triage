@@ -54,9 +54,8 @@ pub fn snapshot() -> Snapshot {
     }
     if elevated {
         admin_readings().merge(&mut s);
-    } else if let Some(b) = quick_boot() {
-        // Without admin rights only the parts Windows keeps in the registry are readable.
-        s.boot = b;
+    } else if let Some(r) = quick_boot() {
+        r.merge(&mut s);
     }
     s
 }
@@ -114,7 +113,7 @@ fn cpu() -> Cpu {
     let mut c = Cpu {
         name: reg::text(Hive::Machine, KEY, "ProcessorNameString").trim().into(),
         base_mhz: reg::dword(Hive::Machine, KEY, "~MHz").unwrap_or(0),
-        threads: std::thread::available_parallelism().map_or(0, |n| n.get()) as u32,
+        threads: win::procs::processors(),
         ..Default::default()
     };
     let mut classes = Vec::new();
@@ -130,17 +129,19 @@ fn cpu() -> Cpu {
         if GetLogicalProcessorInformationEx(RelationAll, Some(p), &mut n).is_ok() {
             let mut at = 0;
             while at < n as usize {
-                let e = &*p.byte_add(at);
-                if e.Relationship == RelationProcessorCore {
-                    let core = &e.Anonymous.Processor;
-                    classes.push(core.EfficiencyClass);
+                // Entries can be shorter than the Rust type, so there is never a reference to a whole one.
+                let e = p.byte_add(at);
+                if (*e).Relationship == RelationProcessorCore {
+                    let core = &raw const (*e).Anonymous.Processor;
+                    classes.push((*core).EfficiencyClass);
                     // A core always belongs to exactly one group.
-                    let m = core.GroupMask[0];
-                    logical.extend((0..64).filter(|b| m.Mask as u64 >> b & 1 == 1).map(|b| (m.Group, b, core.EfficiencyClass)));
-                } else if e.Relationship == RelationCache && e.Anonymous.Cache.Level == 3 {
-                    c.cache_mb += e.Anonymous.Cache.CacheSize / MB as u32;
+                    let m = (*core).GroupMask[0];
+                    let class = (*core).EfficiencyClass;
+                    logical.extend((0..64).filter(|b| m.Mask as u64 >> b & 1 == 1).map(|b| (m.Group, b, class)));
+                } else if (*e).Relationship == RelationCache && (*e).Anonymous.Cache.Level == 3 {
+                    c.cache_mb += (*e).Anonymous.Cache.CacheSize / MB as u32;
                 }
-                at += (e.Size as usize).max(8);
+                at += ((*e).Size as usize).max(8);
             }
         }
     }
@@ -164,10 +165,18 @@ pub fn exe_of(command: &str) -> String {
     if let Some(r) = c.strip_prefix('"') {
         return r.split('"').next().unwrap_or("").into();
     }
-    match c.to_lowercase().find(".exe") {
+    // ASCII only: other letters can change their length, and the position would be wrong.
+    match c.to_ascii_lowercase().find(".exe") {
         Some(i) => c.get(..i + 4).unwrap_or(&c).into(),
         None => c.split(' ').next().unwrap_or("").into(),
     }
+}
+
+/// Windows programs that start others. Their own name says nothing about what starts.
+fn host(exe: &str) -> bool {
+    let name = file_name(exe);
+    ["rundll32.exe", "cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "conhost.exe", "regsvr32.exe"]
+        .contains(&name.as_str())
 }
 
 /// Task Manager's own on/off flag: an even first byte means on.
@@ -200,7 +209,7 @@ fn startup() -> Vec<StartupItem> {
         let (title, publisher) = win::procs::describe(&exe);
         let state = reg::read(hive, &path, name).unwrap_or(Value::Absent);
         out.push(StartupItem {
-            name: if title.is_empty() { name.trim_end_matches(".lnk").into() } else { title },
+            name: if title.is_empty() || host(&exe) { name.trim_end_matches(".lnk").into() } else { title },
             publisher,
             place: place.into(),
             command,
@@ -410,7 +419,7 @@ fn uninstall_entries(hidden: bool) -> Vec<InstalledApp> {
 }
 
 fn match_use(used: &[(String, i64)], name: &str, location: &str) -> Option<i64> {
-    let (n, l) = (name.to_lowercase(), location.to_lowercase());
+    let (n, l) = (name.to_lowercase(), location.trim_end_matches('\\').to_lowercase() + "\\");
     used.iter().filter(|(p, _)| l.len() > 3 && p.starts_with(&l) || p.contains(&format!(r"\{n}.lnk"))).map(|(_, t)| *t).max()
 }
 
@@ -535,10 +544,10 @@ pub fn admin_readings() -> AdminReadings {
         }
         if let (Some(n), Some(ms)) = (win::events::field(&x, "Name"), win::events::number(&x, "DegradationTime")) {
             let delay = Some(ms as f32 / 1000.0).filter(|s| *s > 0.0);
-            match r.costs.iter_mut().find(|c| same_program(&c.program, n)) {
+            match r.costs.iter_mut().find(|c| same_program(&c.program, &n)) {
                 // Newest first, so the first one found counts.
                 Some(c) => c.delay = c.delay.or(delay),
-                None => r.costs.push(Cost { program: n.into(), delay, ..Default::default() }),
+                None => r.costs.push(Cost { program: n, delay, ..Default::default() }),
             }
         }
     }
@@ -592,11 +601,10 @@ impl AdminReadings {
 
 /// `None` keeps "needs admin". Reading the log fails the same way on every PC without rights,
 /// but some organisations allow it, so it is tried once.
-fn quick_boot() -> Option<Reading<Boot>> {
+fn quick_boot() -> Option<AdminReadings> {
     match win::events::query(DIAG, "*[System[EventID=100]]", 1) {
-        Ok(_) => Some(admin_readings().boot.map_or(Reading::Unavailable, Reading::Ok)),
         Err(win::events::EventError::Denied) => None,
-        Err(_) => Some(Reading::Unavailable),
+        _ => Some(admin_readings()),
     }
 }
 
@@ -609,6 +617,11 @@ mod tests {
         assert_eq!(exe_of(r#""C:\A b\x.exe" --min"#), r"C:\A b\x.exe");
         assert_eq!(exe_of(r"C:\A b\x.exe -s"), r"C:\A b\x.exe");
         assert_eq!(exe_of("tool arg"), "tool");
+        assert_eq!(exe_of("C:\\İİ\\x.EXE -s"), "C:\\İİ\\x.EXE");
+        assert!(host(r"C:\Windows\System32\RunDll32.exe") && !host(r"C:\cmd.exe\tool.exe"));
+        let used = [(r"c:\apps\foobar\x.exe".to_string(), 9)];
+        assert_eq!(match_use(&used, "Foo", r"C:\Apps\Foo"), None, "another program's folder");
+        assert_eq!(match_use(&used, "Foobar", r"C:\Apps\Foobar\"), Some(9));
     }
 
     #[test]

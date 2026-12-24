@@ -7,7 +7,7 @@
  │  █▄▄  0 problems · 53 checks fine                                ████████████████████▏    84      ██▄█▄█▄█▄████    │
  │                    ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐   █████▄▄▄▄███▄    │
  │  Display runs at 60│                                                                          │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
- │  motion            │  CPU                                                                     │▓   ▀██▀▄█▄▄██ ▀    │
+ │  pictures a second │  CPU                                                                     │▓   ▀██▀▄█▄▄██ ▀    │
  │  1 can be fixed wit│  ▶ ~ Power plan                   Power saver → Balanced                 │▓    ▀▀▀▀▀▀▀▀▀      │
  └────────────────────│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓───────────────────┘
                       │                                                                          │▓

@@ -1,5 +1,6 @@
-//! Thin wrappers around the Windows API. All `unsafe` code lives in this folder and in
-//! `core::delete` (file handles). Each wrapper returns plain data and never keeps raw pointers.
+//! Thin wrappers around the Windows API. All `unsafe` code lives in this folder, in
+//! `core::delete` (file handles), and in a few calls in `core::collect`, `core::sampler` and
+//! `core::bench`. Each wrapper returns plain data and never keeps raw pointers.
 
 pub mod battery;
 pub mod dirs;

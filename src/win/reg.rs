@@ -114,7 +114,15 @@ pub fn write(h: Hive, path: &str, name: &str, v: &Value) -> Result<(), String> {
     unsafe {
         let acc = KEY_SET_VALUE | KEY_WOW64_64KEY;
         let p = PCWSTR(p.as_ptr());
-        let r = RegCreateKeyExW(root(h), p, None, PCWSTR::null(), REG_OPTION_NON_VOLATILE, acc, None, &mut k, None);
+        let r = if *v == Value::Absent {
+            // Removing a value must not leave an empty key behind.
+            RegOpenKeyExW(root(h), p, None, acc, &mut k)
+        } else {
+            RegCreateKeyExW(root(h), p, None, PCWSTR::null(), REG_OPTION_NON_VOLATILE, acc, None, &mut k, None)
+        };
+        if *v == Value::Absent && r == windows::Win32::Foundation::ERROR_FILE_NOT_FOUND {
+            return Ok(());
+        }
         if r.is_err() {
             return Err(r.to_hresult().message());
         }

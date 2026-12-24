@@ -20,11 +20,13 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if !s.pc.laptop || s.power.on_ac {
         return Finding::skipped(i, "Only matters while a laptop runs on battery.");
     }
-    let Some(d) = s.displays.iter().find(|d| d.hz + 2 < d.max_hz) else {
+    let slow = |d: &&Display| d.hz > 1 && d.hz + 2 < d.max_hz;
+    // The built-in one first: that is the one the battery feeds.
+    let Some(d) = s.displays.iter().filter(|d| d.built_in).find(slow).or(s.displays.iter().find(slow)) else {
         return Finding::fine(i, "Display at full speed on battery");
     };
     let change = Change {
-        label: "Refresh rate on battery".into(),
+        label: format!("Refresh rate of {}", d.title()),
         setting: Setting::Refresh { device: d.device.clone() },
         new: Value::Dword(d.max_hz),
         new_text: format!("{} Hz", d.max_hz),
@@ -33,8 +35,9 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     vec![
         Finding::new(i, Severity::Info, format!("Display at {} Hz on battery", d.hz))
             .impact("saves battery, less smooth")
+            .ev("display", d.title())
             .ev("supported", format!("{} Hz", d.max_hz))
-            .toggle(change, "Uses more battery: often 5-15% shorter life (estimate)."),
+            .toggle(change, "Uses more battery. Windows keeps one rate for each display, so it also applies when plugged in."),
     ]
 }
 

@@ -28,6 +28,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let free = r.total.saturating_sub(used_now);
     let short = paging > 1000.0 && free < r.total / 10;
     let (used, limit) = (size(r.commit), size(r.commit_limit));
+    let squeezed = s.watch.as_ref().and_then(|w| w.samples.last()).map_or(0, |x| x.compressed);
     let sev = if share > 0.9 {
         Severity::Problem
     } else if share > 0.8 {
@@ -46,7 +47,8 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
             Finding::new(i, Severity::Fine, "No memory pressure")
                 .ev("promised to programs", format!("{used} of {limit}"))
                 .ev("in use", format!("{} of {}", size(r.used), size(r.total)))
-                .ev("read back from the drive", format!("{paging:.0} pages/s")),
+                .ev("read back from the drive", format!("{paging:.0} pages/s"))
+                .ev("compressed by Windows", if squeezed > 0 { size(squeezed) } else { "nothing seen".into() }),
         ];
     };
     vec![

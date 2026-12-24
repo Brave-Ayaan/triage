@@ -1,7 +1,7 @@
 //! Everything a check needs: `use crate::core::prelude::*;`
 
 pub use super::config::Config;
-pub use super::fmt::{ago, count, dec, size};
+pub use super::fmt::{ago, count, dec, size, whole};
 pub use super::model::*;
 pub use super::settings::{Setting, Value};
 pub use super::snapshot::*;

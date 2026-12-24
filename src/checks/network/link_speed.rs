@@ -8,7 +8,7 @@ static CHECK: Simple = Simple::new(
         area: Area::Network,
         name: "Link speed",
         explain: "The speed the network adapter agreed on with the router.",
-        why: "A damaged or old cable makes a fast adapter fall back to 100 Mbit/s.",
+        why: "A damaged or old cable can make a fast adapter fall back to 100 Mbit/s.",
         fix: "Guided: another cable or port.",
         source: "https://learn.microsoft.com/windows/win32/api/netioapi/ns-netioapi-mib_if_row2",
     },
@@ -22,9 +22,18 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if let Some(a) = up.iter().find(|a| !a.wifi && a.link_mbps <= 100) {
         return vec![
             Finding::new(i, Severity::Warn, format!("{} is connected at only {} Mbit/s", a.name, a.link_mbps))
-                .impact("about 10x slower than normal Ethernet")
+                .impact("a tenth of normal Ethernet, 1000 Mbit/s")
+                .what("The cable, the port it goes to, or the adapter itself allows no more. Older and cheap USB adapters stop at 100.")
                 .ev("adapter", a.desc.clone())
-                .guided(&["Try another cable (Cat 5e or better).", "Try another port on the router."], "", None),
+                .guided(
+                    &[
+                        "Try another cable (Cat 5e or better).",
+                        "Try another port on the router.",
+                        "Still 100? Look up the adapter or dock: it may not be able to go faster.",
+                    ],
+                    "",
+                    None,
+                ),
         ];
     }
     vec![Finding::new(i, Severity::Fine, format!("{} link at {} Mbit/s", first.name, first.link_mbps)).ev("adapter", first.desc.clone())]

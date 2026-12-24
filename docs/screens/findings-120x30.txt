@@ -5,12 +5,12 @@
  ┌─ FINDINGS ───────────────────────────────────┐ ┌─ RAM BELOW ITS RATED SPEED ─────────────────────────── guided fix ┐
  │                                              │ │  Your memory is rated for 5600 MT/s but runs at 4800 MT/s. Often  │
  │▌ ! RAM below its rated speed                 │ │  the faster profile (XMP/EXPO) is off in the BIOS. It can also    │
- │▌   ~5-10% on memory work                     │ │  be the limit of your processor or laptop.                        │
+ │▌   ~5-10% on memory work (estimate)          │ │  be the limit of your processor or laptop.                        │
  │  i Why RAM boosters don't help               │ │                                                                   │
  │    good to know                              │ │  WHY IT MATTERS                                                   │
  │  i Browser holds 6.2 GB (31 processes)       │ │  Memory-heavy work (compiling, games, big browsers) waits on      │
  │    info                                      │ │  RAM. Typical gain at the rated speed: 5-10%. (estimate)          │
- │  ✓ Memory uses 2 channels (2 x 16 GB)        │ │                                                                   │
+ │  ✓ Memory uses 2 channels (16 GB + 16 GB)    │ │                                                                   │
  │                                              │ │  EVIDENCE                                                         │
  │  ✓ No leaks during the watch                 │ │  configured speed            4800 MT/s                            │
  │                                              │ │  rated speed (from the PC)   5600 MT/s                            │

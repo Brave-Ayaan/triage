@@ -2,14 +2,14 @@
  ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
  ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
- │ ▄▄▄ ▄ ▄     4.8 GHz┌─ WELCOME TO TRIAGE ──────────────────────────────── the honest pc doctor ┐ ▄▄      ▄▄▄        │
- │ ▄▄█ █▄█        61°C│                                                                          │▓ █      ▄▄█        │
- │ █▄▄   █ %    24 thr│  WHAT IT DOES                                                            │▓▄█▄  ▄  █▄▄ MB/s   │
+ │ ▄▄▄ ▄ ▄     4.8 GHz┌─ WELCOME TO TRIAGE ──────────────────────────────── the honest pc doctor ┐ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        61°C│                                                                          │▓ █       █         │
+ │ █▄▄   █ %    24 thr│  WHAT IT DOES                                                            │▓▄█▄  ▄  ▄█▄ MB/s   │
  │                    │   ✓  Finds what slows this PC down and explains it in plain words        │▓     ▃█     ▃█     │
  │  ▁          ▁      │   ✓  Shows every change before it happens, and can undo it               │▓    ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂ │   ✓  Measures before and after, so you see what really helped            │▓  ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│                                                                          │▓▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X│  WHAT IT NEVER DOES                                                      │▓ ↓ 1.1  ↑ 0.1 MB/s │
+ │ Example Core 9 185X│  WHAT IT NEVER DOES                                                      │▓ ↓ 1.0  ↑ 0.1 MB/s │
  └────────────────────│   ✗  No registry cleaning, RAM boosters or other tricks                  │▓───────────────────┘
  ┌─ PROCESSOR CORES ──│   ✗  Never weakens Windows security, never installs drivers              │▓───────────────────┐
  │ performance 32%   e│   ✗  Sends nothing anywhere. Runs only while it is open                  │▓             2 min │

@@ -2,14 +2,14 @@
  ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
                         ┌─ KEYS ───────────────────────────────────────────────────────────────┐
  ┌─ CPU ───────────────┐│                                                                      │▓┌─ NET ──────────────┐
- │ ▄▄▄ ▄ ▄     4.8 GHz ││  MOVING                                                              │▓│ ▄▄      ▄▄▄        │
- │ ▄▄█ █▄█        61°C ││    1-9               Switch tabs                                     │▓│  █      ▄▄█        │
- │ █▄▄   █ %    24 thr ││    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓│ ▄█▄  ▄  █▄▄ MB/s   │
+ │ ▄▄▄ ▄ ▄     4.8 GHz ││  MOVING                                                              │▓│ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        61°C ││    1-9               Switch tabs                                     │▓│  █       █         │
+ │ █▄▄   █ %    24 thr ││    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓│ ▄█▄  ▄  ▄█▄ MB/s   │
  │                     ││    tab               Switch between panes                            │▓│      ▃█     ▃█     │
  │  ▁          ▁       ││    enter             Open                                            │▓│     ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂  ││    esc               Back, or cancel                                 │▓│   ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ ││    space             Tick, switch or pause                           │▓│ ▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X ││  EVERYWHERE                                                          │▓│  ↓ 1.1  ↑ 0.1 MB/s │
+ │ Example Core 9 185X ││  EVERYWHERE                                                          │▓│  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────┘│    w                 What Triage is doing, opened or closed          │▓└────────────────────┘
  ┌─ PROCESSOR CORES ────│    b                 Run the benchmark                               │▓─────────────────────┐
  │ performance 32%   eff│    u                 Undo the last change                            │▓               2 min │

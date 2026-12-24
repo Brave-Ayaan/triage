@@ -201,7 +201,10 @@ pub fn record(s: &Scan, paths: &Paths) -> Result<(), String> {
 
 /// The [online] checks. Only called when the user asks for them.
 pub fn go_online(s: &mut Scan, cfg: &Config, ctl: &Control) {
-    s.snapshot.online = online::measure(&s.snapshot.adapters, ctl);
+    // Cancelled: the last result stays.
+    if let Some(o) = online::measure(&s.snapshot.adapters, ctl) {
+        s.snapshot.online = Some(o);
+    }
     s.recheck(cfg);
 }
 

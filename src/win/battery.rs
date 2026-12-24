@@ -19,6 +19,9 @@ fn device_path(index: u32) -> Option<String> {
         let path = SetupDiEnumDeviceInterfaces(set, None, &GUID_DEVICE_BATTERY, index, &mut i).ok().and_then(|_| {
             let mut n = 0;
             let _ = SetupDiGetDeviceInterfaceDetailW(set, &i, None, 0, Some(&mut n), None);
+            if (n as usize) < size_of::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>() {
+                return None;
+            }
             let mut buf = aligned(n as usize);
             let d = buf.as_mut_ptr().cast::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>();
             (*d).cbSize = size_of::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>() as u32;

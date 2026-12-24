@@ -22,7 +22,11 @@ impl CleanRule for Rule {
         &INFO
     }
     fn find(&self, ctx: &Ctx) -> Vec<Item> {
-        ctx.folders(&ctx.local, &[r"Microsoft\Windows\WER\ReportArchive", r"Microsoft\Windows\WER\ReportQueue"])
+        // The shared folder belongs to Windows. Only the reports of the user's own programs can go.
+        let shared = ["ReportArchive", "ReportQueue"].map(|d| ctx.contents(&ctx.program_data.join(r"Microsoft\Windows\WER").join(d)));
+        let mut out = ctx.folders(&ctx.local, &[r"Microsoft\Windows\WER\ReportArchive", r"Microsoft\Windows\WER\ReportQueue"]);
+        out.extend(shared.into_iter().flatten());
+        out
     }
 }
 
@@ -36,7 +40,8 @@ mod tests {
         let t = TempDir::new();
         t.file(r"home\AppData\Local\Microsoft\Windows\WER\ReportArchive\a\r.wer", 10);
         t.file(r"home\AppData\Local\Microsoft\Windows\WER\ReportQueue\b\r.wer", 10);
+        t.file(r"ProgramData\Microsoft\Windows\WER\ReportArchive\c\r.wer", 10);
         let v = Rule.find(&Ctx::test(t.path()));
-        assert_eq!(v.len(), 2, "{v:?}");
+        assert_eq!(v.len(), 3, "{v:?}");
     }
 }

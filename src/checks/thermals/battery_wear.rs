@@ -8,7 +8,7 @@ static CHECK: Simple = Simple::new(
         area: Area::Thermals,
         name: "Battery wear",
         explain: "How much charge the battery still holds compared with when it was new.",
-        why: "A worn battery lasts less long, and some laptops slow down when it cannot deliver enough power.",
+        why: "A worn battery lasts less long, and some laptops may slow down when it cannot deliver enough power.",
         fix: "Guided: a replacement battery, and a charge limit that slows the wear.",
         source: "https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options",
     },

@@ -8,7 +8,7 @@ static CHECK: Toggle = Toggle {
         area: Area::Windows,
         name: "Transparency effects",
         explain: "See-through taskbar, menus and window edges.",
-        why: "The graphics chip has to blur what is behind them. That is only noticeable on weak built-in graphics or on battery.",
+        why: "The graphics chip has to blur what is behind them. You are most likely to notice it on weak built-in graphics or on battery.",
         fix: "One click, optional. Undo puts the old value back.",
         source: "https://support.microsoft.com/windows/make-windows-easier-to-see-c97c2b0d-cadb-93f0-5fd1-59ccfe19345d",
     },

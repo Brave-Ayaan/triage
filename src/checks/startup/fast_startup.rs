@@ -8,7 +8,7 @@ static CHECK: Toggle = Toggle {
         area: Area::Startup,
         name: "Fast Startup",
         explain: "Shut down saves part of Windows to the drive, so the next start is quicker.",
-        why: "It helps on hard drives. On SSDs the gain is small, and because Windows never fully restarts, it can keep driver problems alive and block dual-boot drives.",
+        why: "It helps on hard drives. On SSDs the gain is usually small, and because Windows never fully restarts, it can keep driver problems alive and block dual-boot drives.",
         fix: "One click, optional. Undo puts the old value back.",
         source: "https://learn.microsoft.com/troubleshoot/windows-client/setup-upgrade-and-drivers/updates-not-install-with-fast-startup",
     },

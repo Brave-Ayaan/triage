@@ -7,7 +7,7 @@ static CHECK: Simple = Simple::new(
         id: "interrupts",
         area: Area::Cpu,
         name: "Driver interrupts",
-        explain: "How much processor time goes to hardware interrupts and drivers.",
+        explain: "How much processor time goes to hardware interrupts and drivers. Windows only names the driver in a recorded trace.",
         why: "A misbehaving driver interrupts everything else, which shows up as stutter and crackling sound.",
         fix: "Guided: newer drivers, unplugging devices, or a trace that names the driver.",
         source: "https://learn.microsoft.com/windows-hardware/test/wpt/cpu-analysis",

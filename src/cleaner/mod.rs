@@ -123,6 +123,10 @@ pub struct Ctx {
     /// Folders searched for developer junk, besides the home folder.
     pub dev_roots: Vec<PathBuf>,
     pub steam: Option<PathBuf>,
+    /// `C:\ProgramData`
+    pub program_data: PathBuf,
+    /// Folders of tools that were moved with a variable, such as CARGO_HOME.
+    pub moved: fn(&str) -> Option<PathBuf>,
     pub apps: Vec<InstalledApp>,
     /// Only offer developer junk untouched for this many days.
     pub older_than: u32,
@@ -150,6 +154,8 @@ impl Ctx {
             in_use: collect::programs_in_use(),
             dev_roots: cfg.cleaner.extra_folders.iter().map(|p| paths::full(p)).collect(),
             steam: (!steam.is_empty()).then(|| steam.replace('/', "\\").into()),
+            program_data: env_dir("ProgramData"),
+            moved: |v| std::env::var_os(v).map(PathBuf::from).filter(|p| p.is_absolute()),
             apps: collect::all_apps(),
             older_than: cfg.cleaner.older_than_days,
             now: crate::win::now(),
@@ -173,6 +179,8 @@ impl Ctx {
             in_use: vec![],
             dev_roots: vec![],
             steam: Some(root.join("Steam")),
+            program_data: root.join("ProgramData"),
+            moved: |_| None,
             apps: vec![],
             older_than: 0,
             now: crate::win::now(),

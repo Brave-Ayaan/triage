@@ -88,6 +88,7 @@ fn reading(i: i32, ram: f32) -> SysSample {
         read_bps: 12e6,
         write_bps: 4e6,
         mem_used: (ram * GB as f32) as u64,
+        compressed: GB * 12 / 10,
         commit: 41 * GB,
         temp_c: Some(61.0),
         gpu_temp: Some(47.0),

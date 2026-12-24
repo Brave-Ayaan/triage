@@ -2,14 +2,14 @@
  ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
  ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
- │ ▄▄▄ ▄ ▄     4.8 GHz┌─ QUICK CLEAN ───────────────────────── nothing changes until you confirm ┐ ▄▄      ▄▄▄        │
- │ ▄▄█ █▄█        61°C│                                                                          │▓ █      ▄▄█        │
- │ █▄▄   █ %    24 thr│  CLEAN · WINDOWS                                                         │▓▄█▄  ▄  █▄▄ MB/s   │
+ │ ▄▄▄ ▄ ▄     4.8 GHz┌─ QUICK CLEAN ───────────────────────── nothing changes until you confirm ┐ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        61°C│                                                                          │▓ █       █         │
+ │ █▄▄   █ %    24 thr│  CLEAN · WINDOWS                                                         │▓▄█▄  ▄  ▄█▄ MB/s   │
  │                    │  ▶ - Temp files                           300 files              1.8 GB  │▓     ▃█     ▃█     │
  │  ▁          ▁      │    - Delivery Optimization files          300 files              1.2 GB  │▓    ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂ │    - Thumbnail and icon caches            300 files              600 MB  │▓  ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│    - Crash dumps                          300 files              500 MB  │▓▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X│                                                                          │▓ ↓ 1.1  ↑ 0.1 MB/s │
+ │ Example Core 9 185X│                                                                          │▓ ↓ 1.0  ↑ 0.1 MB/s │
  └────────────────────│  CLEAN · APPS                                                            │▓───────────────────┘
  ┌─ PROCESSOR CORES ──│    - Browser caches                       300 files              2.1 GB  │▓───────────────────┐
  │ performance 32%   e│    - Chat app caches                      300 files              900 MB  │▓             2 min │

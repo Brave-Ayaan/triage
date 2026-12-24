@@ -87,6 +87,12 @@ fn nvme_health(h: &Owned) -> Option<DiskHealth> {
     parse_nvme(out.get(8 + HEADER as usize..)?)
 }
 
+/// Whether the name is one that virtual machines give their drives.
+fn made_up(model: &str) -> bool {
+    let m = model.to_lowercase();
+    ["vmware", "vbox", "qemu", "virtual", "virtio"].iter().any(|v| m.contains(v))
+}
+
 #[allow(non_upper_case_globals)] // Windows' own names in the match below.
 pub fn list() -> Vec<Disk> {
     let mut out = Vec::new();
@@ -105,20 +111,17 @@ pub fn list() -> Vec<Disk> {
             BusTypeUsb => "USB",
             BusTypeSd | BusTypeMmc => "eMMC/SD",
             BusTypeRAID => "RAID",
+            BusTypeVirtual | BusTypeFileBackedVirtual | BusTypeSpaces => "virtual",
             _ => "",
         };
         // DEVICE_SEEK_PENALTY_DESCRIPTOR: a drive with moving parts has a seek penalty.
         let ssd = query(&h, StorageDeviceSeekPenaltyProperty.0, &[], 12).and_then(|b| b.get(8).map(|x| *x == 0));
+        let model = format!("{} {}", text(12), text(16)).trim().to_string();
+        // Behind a RAID controller or in a virtual machine "slow" says nothing about the real drive.
+        let ssd = ssd.filter(|x| *x || !(matches!(bus, "RAID" | "virtual") || made_up(&model)));
         let geometry = ioctl(&h, IOCTL_DISK_GET_DRIVE_GEOMETRY_EX, &[], 256);
         let size = geometry.and_then(|b| Some(u64::from_le_bytes(b.get(24..32)?.try_into().ok()?)));
-        out.push(Disk {
-            index,
-            model: format!("{} {}", text(12), text(16)).trim().to_string(),
-            bus: bus.into(),
-            ssd,
-            size: size.unwrap_or(0),
-            health: nvme_health(&h),
-        });
+        out.push(Disk { index, model, bus: bus.into(), ssd, size: size.unwrap_or(0), health: nvme_health(&h) });
     }
     out
 }

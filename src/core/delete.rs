@@ -61,13 +61,17 @@ fn verbatim(p: &Path) -> PathBuf {
 }
 
 fn open_with(path: &Path, access: u32) -> Res<Opened> {
+    open_shared(path, access, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+}
+
+fn open_shared(path: &Path, access: u32, share: FILE_SHARE_MODE) -> Res<Opened> {
     let w = wide(verbatim(path));
     // SAFETY: NUL-terminated path; the handle is closed by `Owned`; `info` matches its class.
     unsafe {
         let h = CreateFileW(
             PCWSTR(w.as_ptr()),
             access,
-            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            share,
             None,
             OPEN_EXISTING,
             FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS,
@@ -392,14 +396,17 @@ impl UndoArea {
         let parent = m.from.parent().ok_or("the undo record is damaged")?;
         // The nearest folder that still exists must be where it was, before anything is created.
         let near = parent.ancestors().find(|p| p.is_dir()).ok_or("its old drive is gone")?;
+        // Without delete sharing nobody can rename or remove the folder while the handle is open.
+        // Windows only enforces that for handles that ask for more than attributes.
         let straight = |p: &Path| -> Res<_> {
-            let o = open_no_follow(p)?;
+            let list = FILE_LIST_DIRECTORY.0 | READ_CONTROL.0 | FILE_READ_ATTRIBUTES.0;
+            let o = open_shared(p, list, FILE_SHARE_READ | FILE_SHARE_WRITE)?;
             let same = !o.is_link() && lower(&o.real()?) == lower(p);
             if same { Ok(o) } else { Err("its old folder now links somewhere else".into()) }
         };
-        straight(near)?;
+        let _near = straight(near)?;
         fs::create_dir_all(verbatim(parent)).map_err(|e| format!("could not recreate its folder: {e}"))?;
-        // Holding the folder open stops it being swapped for a link before the rename.
+        // Held until the rename is done, so it cannot be swapped for a link.
         let _held = straight(parent)?;
         if fs::symlink_metadata(verbatim(&m.from)).is_ok() {
             return Err("something with the same name is there now, so the old copy was kept in the undo area".into());

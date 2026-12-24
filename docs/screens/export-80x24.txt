@@ -1,7 +1,7 @@
   2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 2 to see them
  ▌1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
 ┌─ CPU ────────┐┌─ GPU ────────┐┌─ RAM ────────┐┌─ DISK ───────┐┌─ NET ────────┐
-│          24% ││           8% ││          71% ││           3% ││       1.2 MB │
+│          24% ││           8% ││          71% ││           3% ││       1.1 MB │
 │              ││              ││ ▁▁▁▁▁▁▁▁▁▁▁▁ ││              ││ █     ▄█     │
 │     ▃▄       ││              ││ ████████████ ││              ││ █   ▄███   ▄ │
 │ ▆▄▄▄██▆┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐███▁▄██ │

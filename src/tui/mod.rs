@@ -224,8 +224,13 @@ fn start_sampler(app: &App, tx: Sender<Msg>) -> std::thread::Thread {
         let mut s = Sampler::new(false);
         std::thread::sleep(Duration::from_millis(300));
         loop {
-            while !on.load(Relaxed) {
-                std::thread::park();
+            if !on.load(Relaxed) {
+                while !on.load(Relaxed) {
+                    std::thread::park();
+                }
+                // The first reading would be an average of the whole pause.
+                s.sample();
+                std::thread::sleep(Duration::from_millis(300));
             }
             if tx.send(Msg::Sample(Box::new(s.sample()))).is_err() {
                 return;

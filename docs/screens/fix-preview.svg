@@ -299,7 +299,9 @@
 <text x="970" y="175" fill="#DF8CA3" textLength="10">│</text>
 <text x="1180" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="195" fill="#3F3F46" textLength="10">│</text>
-<text x="40" y="195" fill="#53535A" textLength="60">motion</text>
+<text x="40" y="195" fill="#53535A" textLength="80">pictures</text>
+<text x="130" y="195" fill="#53535A" textLength="10">a</text>
+<text x="150" y="195" fill="#53535A" textLength="60">second</text>
 <text x="220" y="195" fill="#DF8CA3" textLength="10">│</text>
 <text x="250" y="195" fill="#71717A" textLength="30" font-weight="bold">CPU</text>
 <text x="970" y="195" fill="#DF8CA3" textLength="10">│</text>

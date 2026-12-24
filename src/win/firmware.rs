@@ -42,7 +42,8 @@ fn entries(raw: &[u8]) -> Vec<Entry<'_>> {
     let (mut t, mut out) = (raw.get(8..).unwrap_or(&[]), Vec::new());
     while t.len() >= 4 {
         let len = t[1] as usize;
-        if len < 4 || len > t.len() {
+        const END: u8 = 127;
+        if len < 4 || len > t.len() || t[0] == END {
             break;
         }
         let tail = &t[len..];
@@ -77,8 +78,12 @@ fn channel(slot: &str, bank: &str) -> String {
 
 pub fn parse(raw: &[u8]) -> (Pc, Ram) {
     let (mut pc, mut ram) = (Pc::default(), Ram::default());
-    for e in entries(raw) {
+    let all = entries(raw);
+    // Memory that is not the PC's main memory, such as a cache or flash. Use 3 is main memory.
+    let other: Vec<u16> = all.iter().filter(|e| e.kind == 16 && !matches!(e.u8(5), 0 | 3)).map(|e| e.u16(2)).collect();
+    for e in all {
         match e.kind {
+            17 if other.contains(&e.u16(4)) => {}
             0 => (pc.bios, pc.bios_date) = (e.text(5), e.text(8)),
             1 => (pc.maker, pc.model, pc.serial) = (e.text(4), e.text(5), e.text(7)),
             // Chassis types: portable, laptop, notebook, sub-notebook, tablet, convertible, detachable.

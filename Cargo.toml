@@ -2,6 +2,7 @@
 name = "triage"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.89"
 license = "MIT"
 description = "An honest, offline PC doctor for Windows, in your terminal"
 
@@ -9,6 +10,7 @@ description = "An honest, offline PC doctor for Windows, in your terminal"
 windows = { version = "0.101", features = [
   "Wdk_Graphics_Direct3D",
   "Win32_Devices_DeviceAndDriverInstallation",
+  "Win32_Devices_Display",
   "Win32_Foundation",
   "Win32_Globalization",
   "Win32_Graphics_Direct3D",
@@ -45,6 +47,7 @@ windows = { version = "0.101", features = [
   "Win32_System_Threading",
   "Win32_System_Time",
   "Win32_System_Variant",
+  "Win32_UI_HiDpi",
   "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
 ] }

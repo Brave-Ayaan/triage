@@ -76,9 +76,9 @@ fn charge(ui: &mut Ui, x: u16, y: u16, s: &Snapshot) {
     if s.battery.is_none() {
         return;
     }
-    let t = ui.t();
-    let c = if s.power.percent < 20 { t.pink } else { t.green };
-    for i in 0..(6 * s.power.percent.min(100) as u16).div_ceil(100) {
+    let (t, percent) = (ui.t(), s.power.percent.unwrap_or(0));
+    let c = if percent < 20 { t.pink } else { t.green };
+    for i in 0..(6 * percent as u16).div_ceil(100) {
         pixel::dot(ui.buf, x + 1 + i, y * 2 + 2, c);
         pixel::dot(ui.buf, x + 1 + i, y * 2 + 3, c);
     }
@@ -201,7 +201,7 @@ fn card(ui: &Ui, i: usize, s: &Snapshot) -> Vec<Line> {
             let state = match s.power.rate_mw {
                 Some(mw) if mw > 0 => format!("charging at {} W", mw / 1000),
                 Some(mw) if mw < 0 => format!("using {} W", -mw / 1000),
-                _ => format!("{}% charged", s.power.percent),
+                _ => s.power.percent.map_or("charge unknown".into(), |p| format!("{p}% charged")),
             };
             let cycles = if b.cycles > 0 { format!("{} cycles · ", b.cycles) } else { String::new() };
             vec![top, sub(format!("{cycles}{}", if s.power.on_ac { "plugged in" } else { "on battery" })), sub(state)]

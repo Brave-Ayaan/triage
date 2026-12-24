@@ -25,7 +25,8 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         return Finding::skipped(i, "The battery does not report how fast it charges.");
     };
     let watts = rate as f32 / 1000.0;
-    let ev = |f: Finding| f.ev("battery", format!("{}%", p.percent)).ev("rate", format!("{watts:.0} W"));
+    let level = p.percent.map_or("unknown".to_string(), |v| format!("{v}%"));
+    let ev = |f: Finding| f.ev("battery", level.clone()).ev("rate", format!("{watts:.0} W"));
     if p.on_ac && watts < -1.0 {
         // One reading can be a moment of heavy work, or a charge limit letting the battery fall.
         let rates: Vec<i32> = s.watch.iter().flat_map(|w| &w.samples).filter_map(|x| x.rate_mw).collect();

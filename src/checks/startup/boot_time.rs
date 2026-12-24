@@ -20,7 +20,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let b = match &s.boot {
         Reading::Ok(b) => b,
         Reading::NeedsAdmin => return Finding::admin(i),
-        Reading::Unavailable => return Finding::skipped(i, "Windows has not recorded a start yet."),
+        Reading::Unavailable => return Finding::skipped(i, "Windows has no recorded start, or its log is off."),
     };
     let t = b.total();
     let sev = match t {

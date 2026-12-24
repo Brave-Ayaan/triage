@@ -124,7 +124,8 @@ pub fn read() -> Power {
         // 255 means Windows does not know. Without a battery there is only one answer.
         on_ac: s.ACLineStatus == 1 || !battery,
         battery,
-        percent: s.BatteryLifePercent.min(100) as u32,
+        // 255 means Windows does not know.
+        percent: Some(s.BatteryLifePercent as u32).filter(|p| *p <= 100),
         plan,
         plan_name,
         mode_ac,

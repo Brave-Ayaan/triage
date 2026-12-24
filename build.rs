@@ -28,10 +28,18 @@ fn sorted(dir: &Path) -> Vec<PathBuf> {
     v
 }
 
+/// Leaves a file with the same content alone, so nothing is compiled again for it.
+fn write(file: &Path, text: &str) {
+    if fs::read_to_string(file).is_ok_and(|old| old == text) {
+        return;
+    }
+    fs::write(file, text).unwrap();
+}
+
 fn main() {
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
-    fs::write(out.join("checks.rs"), modules("src/checks")).unwrap();
-    fs::write(out.join("rules.rs"), modules("src/cleaner")).unwrap();
+    write(&out.join("checks.rs"), &modules("src/checks"));
+    write(&out.join("rules.rs"), &modules("src/cleaner"));
 
     println!("cargo:rustc-check-cfg=cfg(personal)");
     println!("cargo:rerun-if-changed=personal");
@@ -49,7 +57,7 @@ fn main() {
         println!("cargo:rustc-cfg=personal");
         module = format!("#[path = {:?}] mod personal;", personal.display().to_string());
     }
-    fs::write(out.join("personal.rs"), module).unwrap();
+    write(&out.join("personal.rs"), &module);
 
     // Load DLLs named in the import table from System32 only (MSVC linker feature).
     if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {

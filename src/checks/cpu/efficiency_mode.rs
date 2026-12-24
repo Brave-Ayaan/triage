@@ -30,6 +30,24 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
                 .guided(&["Open Task Manager and find the program under Details.", "Right-click it and untick Efficiency mode."], "", None),
         ];
     }
+    // The program somebody is working in should not be held back either.
+    if let Some(a) = eco.iter().find(|a| a.focused) {
+        let steps: &[&str] = if s.pc.build >= 22_000 {
+            &["Open Task Manager and find the program under Details.", "Right-click it and untick Efficiency mode."]
+        } else {
+            &[
+                "Close the program and start it again.",
+                "Windows 10 has no switch for this. Look for an energy saving option in the program.",
+            ]
+        };
+        return vec![
+            Finding::new(i, Severity::Info, format!("{} runs in efficiency mode while you use it", a.name))
+                .impact("may feel slower")
+                .what("The program was in front during the watch, but runs slowed down to save power.")
+                .ev("program", a.path.clone())
+                .guided(steps, "", None),
+        ];
+    }
     if eco.is_empty() {
         return Finding::fine(i, "No app is slowed down to save power");
     }
@@ -46,10 +64,13 @@ mod tests {
     use crate::core::sample;
 
     #[test]
-    fn only_listed_games_matter() {
+    fn games_and_the_program_in_front_matter() {
         let mut s = sample::healthy();
-        s.watch.as_mut().unwrap().apps[0].eco = true;
+        let a = &mut s.watch.as_mut().unwrap().apps[0];
+        (a.eco, a.focused) = (true, false);
         assert_eq!(sample::run("efficiency_mode", &s)[0].severity, Severity::Fine);
+        s.watch.as_mut().unwrap().apps[0].focused = true;
+        assert_eq!(sample::run("efficiency_mode", &s)[0].severity, Severity::Info);
         let mut cfg = Config::default();
         cfg.games.list = vec!["BROWSER".into()];
         assert_eq!(CHECK.run(&s, &cfg)[0].severity, Severity::Warn);

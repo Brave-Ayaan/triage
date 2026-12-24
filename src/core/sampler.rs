@@ -83,8 +83,8 @@ pub struct Sampler {
     deep: bool,
     cores: f32,
     ticks: u32,
-    /// Bytes compressed by Windows at the last sample.
-    pub compressed: u64,
+    /// When the processes were listed.
+    listed: Instant,
 }
 
 /// `pid_1234_luid_0x00000000_0x0000D1F4_phys_0_eng_0_engtype_3D` to (pid, luid, engine, is 3D).
@@ -130,10 +130,11 @@ impl Sampler {
             last_net: net::totals(),
             card: card.map_or(0, |g| g.luid),
             deep,
-            cores: std::thread::available_parallelism().map_or(1, |n| n.get()) as f32,
+            cores: procs::processors() as f32,
             ticks: 0,
-            compressed: 0,
+            listed: Instant::now(),
         };
+        s.listed = Instant::now();
         s.prev = procs::list().iter().map(|p| ((p.pid, p.created), (p.cpu_time, p.disk_bytes, p.other_bytes))).collect();
         s
     }
@@ -221,6 +222,9 @@ impl Sampler {
 
         let online = net::connected_pids();
         let titles = procs::window_titles();
+        // Loading a driver library above can take a while, so this has its own clock.
+        let dt = self.listed.elapsed().as_secs_f32().max(0.05);
+        self.listed = Instant::now();
         let list = procs::list();
         self.ticks += 1;
         let refresh = self.ticks % 10 == 1;
@@ -233,13 +237,15 @@ impl Sampler {
             let old = self.prev.get(&key).copied().unwrap_or_default();
             prev.insert(key, now);
             if p.name == "Memory Compression" {
-                self.compressed = p.mem;
+                s.compressed = p.mem;
             }
             let names = &mut self.names;
             let k = self.known.entry(key).or_insert_with(|| {
                 let path = procs::path(p.pid).unwrap_or_default();
-                let app = if path.is_empty() {
-                    protected_name(&p.name).to_string()
+                let app = if let Some(n) = windows_name(&p.name, &path) {
+                    n.to_string()
+                } else if path.is_empty() {
+                    p.name.trim_end_matches(".exe").to_string()
                 } else {
                     names.entry(path.clone()).or_insert_with(|| app_name(&path, &p.name)).clone()
                 };
@@ -282,7 +288,8 @@ fn app_name(path: &str, exe: &str) -> String {
     if d.is_empty() || d.chars().count() > 48 { exe.trim_end_matches(".exe").to_string() } else { d }
 }
 
-/// Windows does not let normal users read these programs' own descriptions.
+/// Windows does not let normal users read these programs' own descriptions, and gives
+/// administrators one in the language of the PC. Triage always uses the same names.
 const PROTECTED: [(&str, &str); 14] = [
     ("dwm.exe", "Desktop Window Manager"),
     ("msmpeng.exe", "Microsoft Defender"),
@@ -300,9 +307,12 @@ const PROTECTED: [(&str, &str); 14] = [
     ("lsaiso.exe", "Windows"),
 ];
 
-fn protected_name(exe: &str) -> &str {
-    let e = exe.to_lowercase();
-    PROTECTED.iter().find(|p| p.0 == e).map_or(exe.trim_end_matches(".exe"), |p| p.1)
+/// The fixed name of a protected program. Another program with the same file name does not get it.
+fn windows_name(exe: &str, path: &str) -> Option<&'static str> {
+    let windows = std::env::var("SystemRoot").unwrap_or_default().to_lowercase() + "\\";
+    let p = path.to_lowercase();
+    let real = p.is_empty() || p.starts_with(&windows) || p.contains(r"\microsoft\windows defender\");
+    PROTECTED.iter().find(|x| real && x.0.eq_ignore_ascii_case(exe)).map(|x| x.1)
 }
 
 /// Parts of Windows itself: nothing a user could or should close.
@@ -393,7 +403,8 @@ impl Watcher {
             (w.disk_bps, w.net_bps) = (avg(w.disk_bps, a.disk_bps), avg(w.net_bps, a.net_bps));
             w.cpu_peak = w.cpu_peak.max(a.cpu);
             w.mem.push(a.mem);
-            w.eco |= a.procs.iter().any(|p| p.eco);
+            // Browsers slow down single helpers on purpose. Only a whole program counts.
+            w.eco |= a.procs.iter().all(|p| p.eco);
             w.windowed |= a.procs.iter().any(|p| p.title.is_some());
             w.focused |= a.procs.iter().any(|p| p.pid == s.focus);
             if let Some(p) = a.procs.iter().max_by(|x, y| x.gpu.total_cmp(&y.gpu)).filter(|p| p.gpu > 0.5) {
@@ -429,7 +440,10 @@ mod tests {
         assert!(parse_engine("_Total").is_none());
         let c = [("0,10", 3.0), ("0,_Total", 9.0), ("0,2", 1.0), ("_Total", 9.0), ("1,0", 4.0)];
         assert_eq!(core_loads(c.map(|(n, v)| (n.into(), v)).into()), [1.0, 3.0, 4.0]);
-        assert_eq!((protected_name("MsMpEng.exe"), protected_name("foo.exe")), ("Microsoft Defender", "foo"));
+        assert_eq!((windows_name("MsMpEng.exe", ""), windows_name("foo.exe", "")), (Some("Microsoft Defender"), None));
+        let real = std::env::var("SystemRoot").unwrap() + r"\System32\dwm.exe";
+        assert_eq!(windows_name("dwm.exe", &real), Some("Desktop Window Manager"), "also when its path is readable");
+        assert_eq!(windows_name("dwm.exe", r"C:\Temp\dwm.exe"), None, "only borrows the name");
     }
 
     fn row(app: &str, cpu: f32, mem: u64) -> ProcRow {

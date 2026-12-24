@@ -8,7 +8,7 @@ static CHECK: Simple = Simple::new(
         area: Area::Storage,
         name: "Windows on a hard drive",
         explain: "Whether Windows itself is on an SSD.",
-        why: "A hard drive has moving parts and is 10 to 100 times slower for the small reads Windows does all day.",
+        why: "A hard drive has moving parts and is many times slower for the small reads Windows does all day.",
         fix: "Guided: moving Windows to an SSD.",
         source: "https://learn.microsoft.com/windows-server/storage/storage-spaces/understand-the-cache",
     },
@@ -22,7 +22,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         Some((_, true)) => Finding::fine(i, "Windows is on an SSD"),
         Some((d, false)) => vec![
             Finding::new(i, Severity::Problem, "Windows is on a hard drive")
-                .impact("the biggest upgrade this PC can get")
+                .impact("an SSD is usually the upgrade you notice most")
                 .ev("drive", d.model.clone())
                 .guided(
                     &[

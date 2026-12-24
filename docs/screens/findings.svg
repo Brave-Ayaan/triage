@@ -319,6 +319,7 @@
 <text x="130" y="155" fill="#D6B26E" textLength="20">on</text>
 <text x="160" y="155" fill="#D6B26E" textLength="60">memory</text>
 <text x="230" y="155" fill="#D6B26E" textLength="40">work</text>
+<text x="280" y="155" fill="#D6B26E" textLength="100">(estimate)</text>
 <text x="480" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="500" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="155" fill="#E5E7EB" textLength="30">the</text>
@@ -392,10 +393,11 @@
 <text x="130" y="255" fill="#A1A1AA" textLength="40">uses</text>
 <text x="180" y="255" fill="#A1A1AA" textLength="10">2</text>
 <text x="200" y="255" fill="#A1A1AA" textLength="80">channels</text>
-<text x="290" y="255" fill="#A1A1AA" textLength="20">(2</text>
-<text x="320" y="255" fill="#A1A1AA" textLength="10">x</text>
-<text x="340" y="255" fill="#A1A1AA" textLength="20">16</text>
-<text x="370" y="255" fill="#A1A1AA" textLength="30">GB)</text>
+<text x="290" y="255" fill="#A1A1AA" textLength="30">(16</text>
+<text x="330" y="255" fill="#A1A1AA" textLength="20">GB</text>
+<text x="360" y="255" fill="#A1A1AA" textLength="10">+</text>
+<text x="380" y="255" fill="#A1A1AA" textLength="20">16</text>
+<text x="410" y="255" fill="#A1A1AA" textLength="30">GB)</text>
 <text x="480" y="255" fill="#3F3F46" textLength="10">│</text>
 <text x="500" y="255" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="255" fill="#A1A1AA" textLength="40">RAM.</text>

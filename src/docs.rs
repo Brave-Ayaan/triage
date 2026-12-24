@@ -31,7 +31,7 @@ fn catalogue() -> String {
             let i = c.info();
             let mut tags = vec![format!("`{}`", i.id)];
             tags.extend(c.watches().then(|| "full scan only".into()));
-            tags.extend(c.online().then(|| "uses the network, only when you start it".into()));
+            tags.extend(c.online().then(|| "[online]: uses the network, only when you start it".into()));
             let _ = write!(o, "\n### {}\n\n{}\n\n{}\n\n", i.name, tags.join(" · "), i.explain);
             let fix = if i.fix.is_empty() { "nothing to change, for your information only" } else { i.fix };
             let _ = write!(o, "- **Why it matters:** {}\n- **Fix and undo:** {fix}\n- **Source:** <{}>\n", i.why, i.source);

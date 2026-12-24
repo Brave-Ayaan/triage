@@ -25,17 +25,23 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if m.configured as f32 >= m.rated as f32 * 0.97 {
         return Finding::fine(i, format!("RAM runs at its rated {} MT/s", m.rated));
     }
-    let slots: Vec<_> = s.ram.modules.iter().map(|m| m.slot.as_str()).collect();
+    let all = &s.ram.modules;
+    let modules = if all.iter().all(|x| (x.size, &x.kind) == (all[0].size, &all[0].kind)) {
+        let slots: Vec<_> = all.iter().map(|x| x.slot.as_str()).collect();
+        format!("{} x {} {}, {}", all.len(), whole(m.size), m.kind, slots.join(" + ")).replace(" ,", ",")
+    } else {
+        all.iter().map(|x| format!("{} in {}", whole(x.size), x.slot)).collect::<Vec<_>>().join(" + ")
+    };
     let share = m.configured as f32 / m.rated as f32;
     let f = Finding::new(i, Severity::Warn, "RAM below its rated speed")
-        .impact("~5-10% on memory work")
+        .impact("~5-10% on memory work (estimate)")
         .what(format!(
             "Your memory is rated for {} MT/s but runs at {} MT/s. Often the faster profile (XMP/EXPO) is off in the BIOS. It can also be the limit of your processor or laptop.",
             m.rated, m.configured
         ))
         .ev("configured speed", format!("{} MT/s", m.configured))
         .ev("rated speed (from the PC)", format!("{} MT/s", m.rated))
-        .ev("modules", format!("{} x {} {}, {}", slots.len(), size(m.size).replace(".0", ""), m.kind, slots.join(" + ")))
+        .ev("modules", modules)
         .meter("speed", share, format!("{:.0}% of rated", share * 100.0));
     if m.soldered {
         return vec![

@@ -41,6 +41,15 @@ impl CleanRule for Rule {
                 out.extend(ctx.item(&data, &data.join(c), format!("{browser} · {c}")));
             }
         }
+        // Opera has no "User Data" folder and keeps its caches apart from the profile.
+        let opera = ctx.local.join("Opera Software");
+        for dir in entries(&opera) {
+            for place in [dir.clone(), dir.join("Default")] {
+                for c in CHROMIUM_CACHES {
+                    out.extend(ctx.item(&opera, &place.join(c), format!("{} · {c}", name(&dir))));
+                }
+            }
+        }
         out
     }
 }
