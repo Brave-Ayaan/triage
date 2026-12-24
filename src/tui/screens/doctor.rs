@@ -1,7 +1,7 @@
 //! The Doctor before, during and after a scan.
 
 use super::{columns, rows, split};
-use crate::core::fmt::size;
+use crate::core::fmt::{count, size};
 use crate::core::model::{Area, Finding, Fix, PROBLEM_WEIGHT, Severity, WARN_WEIGHT};
 use crate::core::scan::{Scan, enabled};
 use crate::core::snapshot::SysSample;
@@ -55,6 +55,10 @@ fn scanning(ui: &mut Ui, r: Rect, wide: bool) {
     }
     let (left, right) = split(r, r.width * 52 / 100 + 1);
     checks(ui, left);
+    // A quick scan does not watch.
+    if ui.app.view.quick {
+        return progress(ui, right, true);
+    }
     let (top, bottom) = rows(right, right.height - 12, 0);
     watch(ui, top);
     progress(ui, bottom, true);
@@ -80,14 +84,18 @@ fn checks(ui: &mut Ui, r: Rect) {
         lines.push(("", None, String::new()));
     }
     lines.pop();
-    let at = app.view.running.and_then(|id| lines.iter().position(|l| l.1 == Some(id))).unwrap_or(0);
+    // During the watch, the checks that wait for it.
+    let watching = app.view.running.is_none() && !app.view.samples.is_empty();
+    let waits: Vec<_> = list.iter().filter(|c| watching && c.watches() && !done(c.info().id)).map(|c| c.info().id).collect();
+    let now = app.view.running.or(waits.first().copied());
+    let at = now.and_then(|id| lines.iter().position(|l| l.1 == Some(id))).unwrap_or(0);
     let body = Rect { y: inner.y + 1, height: inner.height.saturating_sub(2), ..inner };
     let top = window(lines.len(), at, body.height as usize);
     for (i, (name, id, info)) in lines.iter().skip(top).take(body.height as usize).enumerate() {
         let y = body.y + i as u16;
         let Some(id) = id else {
             ui.text(inner.x + 2, y, name, bold(t.dim));
-            ui.right(inner.right() - 2, y, info, fg(t.faint));
+            ui.right(inner.right() - 2, y, info, fg(t.dim));
             continue;
         };
         let running = app.view.running == Some(*id) && !done(id);
@@ -96,6 +104,10 @@ fn checks(ui: &mut Ui, r: Rect) {
                 ui.tint(Rect { y, height: 1, ..inner }, t.surface);
                 ui.spinner(inner.x + 3, y);
                 (bold(t.bright), ("checking", t.amber))
+            }
+            _ if waits.contains(id) => {
+                ui.spinner(inner.x + 3, y);
+                (fg(t.text), ("watching", t.amber))
             }
             Some(CheckState::Done(s)) => {
                 let (i, c) = ui.icon(*s);
@@ -108,13 +120,13 @@ fn checks(ui: &mut Ui, r: Rect) {
             }
             _ => {
                 ui.text(inner.x + 4, y, "·", fg(t.faint));
-                (fg(t.faint), ("", t.dim))
+                (fg(t.dim), ("", t.dim))
             }
         };
         ui.text_in(inner.x + 6, y, inner.width.saturating_sub(22), name, name_st);
         ui.right(inner.right() - 2, y, note.0, fg(note.1));
         if app.details {
-            ui.right(inner.right() - 2 - if note.0.is_empty() { 0 } else { width(note.0) + 1 }, y, id, fg(t.faint));
+            ui.right(inner.right() - 2 - if note.0.is_empty() { 0 } else { width(note.0) + 1 }, y, id, fg(t.dim));
         }
     }
 }
@@ -179,8 +191,14 @@ fn progress(ui: &mut Ui, r: Rect, wide: bool) {
     let (x, w) = (inner.x + 1, inner.width - 2);
     let part = ui.glide(app.part);
     ui.progress(x, y, w, part, t.amber);
-    let spent = (app.now - j.started) as f32 / 1000.0;
-    let left = if j.part > 0.08 { spent / j.part - spent } else { app.cfg.scan.watch_seconds as f32 + 15.0 };
+    let spent = j.spent(app.now) as f32 / 1000.0;
+    let left = if j.part > 0.08 {
+        spent / j.part - spent
+    } else if app.view.quick {
+        5.0
+    } else {
+        app.cfg.scan.watch_seconds as f32 + 15.0
+    };
     let left = if left > 90.0 {
         format!("about {:.0} min left", (left / 60.0).ceil())
     } else if left > 45.0 {
@@ -214,7 +232,7 @@ fn report(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     for (i, c) in columns(a, 4, wide as u16).into_iter().chain(columns(b, 4, wide as u16)).enumerate() {
         tile(ui, i, c, wide, s);
         // Tiles appear one after another.
-        if ui.app.report_at > 0 && !ui.app.still() {
+        if ui.app.report_at > 0 && !ui.app.still() && ui.app.poke <= ui.app.report_at {
             let age = ui.app.now - ui.app.report_at;
             let t = ui.t();
             if !fx::reveal(ui.buf, t, c, age.checked_sub(i as u64 * fx::RIPPLE)) {
@@ -230,7 +248,8 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     let (bad, warn) = (s.count(Severity::Problem), s.count(Severity::Warn));
     let n = bad + warn;
     let kind = if s.quick { "quick scan" } else { "scan" };
-    let checked = s.findings.iter().filter(|f| f.severity > Severity::Skipped).count();
+    let (fine, skipped, all) = s.tally();
+    let checked = all - skipped;
     let info = format!("{} · {kind} · {checked} checks", app.when(s.snapshot.taken));
     let title = if s.quick { "QUICK SCAN COMPLETE" } else { "SCAN COMPLETE" };
     let inner = ui.panel(r, title, &info);
@@ -245,7 +264,7 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
         _ => "things worth fixing",
     };
     let plural = if bad == 1 { "" } else { "s" };
-    let sub = format!("{bad} problem{plural} · {} checks fine", s.count(Severity::Fine) + s.count(Severity::Info));
+    let sub = format!("{bad} problem{plural} · {fine} checks fine");
     let mut top: Vec<&Finding> = s.findings.iter().filter(|f| f.to_fix()).collect();
     top.sort_by_key(|f| std::cmp::Reverse(f.severity));
     let clicks = top.iter().filter(|f| matches!(f.fix, Fix::OneClick { .. })).count();
@@ -253,6 +272,7 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
         (0, _) if s.quick => {
             format!("Nothing found. A full scan ({}) also watches the PC for a while.", app.keys.label(Action::Scan))
         }
+        (0, _) if skipped > 0 => format!("Nothing found. {} could not run.", count(skipped as u64, "check")),
         (0, _) => "Nothing slows this PC down. Nice.".to_string(),
         (_, 0) => "All guided: Triage shows you how, you make the change.".into(),
         (n, c) if n == c => format!("All can be fixed with one click: press {}.", app.keys.label(Action::Fix)),
@@ -291,7 +311,7 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
         ui.text(hx, inner.y + 3, formula, fg(t.dim));
     } else if let Some(old) = crate::core::history::last_week(&app.history.scans, s.snapshot.taken, s.quick) {
         let d = health as i32 - old.health as i32;
-        let x = ui.text(hx, inner.y + 3, format!("last week {}", old.health), fg(t.dim));
+        let x = ui.text(hx, inner.y + 3, format!("{}: {}", crate::win::locale::day(old.time), old.health), fg(t.dim));
         let (m, c) = match d {
             0 => ("  no change".to_string(), t.dim),
             1.. => (format!("  ▲ +{d}"), t.green),

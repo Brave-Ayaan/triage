@@ -274,14 +274,16 @@
 <text x="340" y="15" fill="#E5E7EB" textLength="40">spec</text>
 <text x="390" y="15" fill="#E5E7EB" textLength="50">sheet</text>
 <text x="450" y="15" fill="#E5E7EB" textLength="10">·</text>
-<text x="470" y="15" fill="#E5E7EB" textLength="10">c</text>
-<text x="490" y="15" fill="#E5E7EB" textLength="60">copies</text>
-<text x="560" y="15" fill="#E5E7EB" textLength="20">it</text>
-<text x="590" y="15" fill="#E5E7EB" textLength="20">as</text>
-<text x="620" y="15" fill="#E5E7EB" textLength="40">text</text>
-<text x="670" y="15" fill="#E5E7EB" textLength="30">for</text>
-<text x="710" y="15" fill="#E5E7EB" textLength="70">support</text>
-<text x="790" y="15" fill="#E5E7EB" textLength="80">requests</text>
+<text x="470" y="15" fill="#E5E7EB" textLength="50">press</text>
+<text x="530" y="15" fill="#E5E7EB" textLength="10">c</text>
+<text x="550" y="15" fill="#E5E7EB" textLength="20">to</text>
+<text x="580" y="15" fill="#E5E7EB" textLength="40">copy</text>
+<text x="630" y="15" fill="#E5E7EB" textLength="20">it</text>
+<text x="660" y="15" fill="#E5E7EB" textLength="20">as</text>
+<text x="690" y="15" fill="#E5E7EB" textLength="40">text</text>
+<text x="740" y="15" fill="#E5E7EB" textLength="30">for</text>
+<text x="780" y="15" fill="#E5E7EB" textLength="70">support</text>
+<text x="860" y="15" fill="#E5E7EB" textLength="80">requests</text>
 <text x="980" y="15" fill="#71717A" textLength="100">EXAMPLE-PC</text>
 <text x="1090" y="15" fill="#71717A" textLength="10">·</text>
 <text x="1110" y="15" fill="#71717A" textLength="40">2:14</text>
@@ -337,15 +339,15 @@
 <text x="600" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="155" fill="#3F3F46" textLength="10">│</text>
-<text x="150" y="155" fill="#A1A1AA" textLength="20">24</text>
+<text x="150" y="155" fill="#A1A1AA" textLength="20">16</text>
 <text x="180" y="155" fill="#A1A1AA" textLength="50">cores</text>
-<text x="240" y="155" fill="#A1A1AA" textLength="20">(8</text>
+<text x="240" y="155" fill="#A1A1AA" textLength="20">(6</text>
 <text x="270" y="155" fill="#A1A1AA" textLength="10">P</text>
 <text x="290" y="155" fill="#A1A1AA" textLength="10">+</text>
-<text x="310" y="155" fill="#A1A1AA" textLength="20">16</text>
+<text x="310" y="155" fill="#A1A1AA" textLength="20">10</text>
 <text x="340" y="155" fill="#A1A1AA" textLength="20">E)</text>
 <text x="370" y="155" fill="#A1A1AA" textLength="10">·</text>
-<text x="390" y="155" fill="#A1A1AA" textLength="20">24</text>
+<text x="390" y="155" fill="#A1A1AA" textLength="20">22</text>
 <text x="420" y="155" fill="#A1A1AA" textLength="70">threads</text>
 <text x="580" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="600" y="155" fill="#3F3F46" textLength="10">│</text>
@@ -358,17 +360,17 @@
 <text x="600" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="195" fill="#3F3F46" textLength="10">│</text>
-<text x="150" y="195" fill="#A1A1AA" textLength="30">2.7</text>
+<text x="150" y="195" fill="#A1A1AA" textLength="30">2.3</text>
 <text x="190" y="195" fill="#A1A1AA" textLength="30">GHz</text>
 <text x="230" y="195" fill="#A1A1AA" textLength="40">base</text>
 <text x="280" y="195" fill="#A1A1AA" textLength="10">·</text>
-<text x="300" y="195" fill="#A1A1AA" textLength="20">36</text>
+<text x="300" y="195" fill="#A1A1AA" textLength="20">24</text>
 <text x="330" y="195" fill="#A1A1AA" textLength="20">MB</text>
 <text x="360" y="195" fill="#A1A1AA" textLength="50">cache</text>
 <text x="580" y="195" fill="#3F3F46" textLength="10">│</text>
 <text x="600" y="195" fill="#3F3F46" textLength="10">│</text>
 <text x="740" y="195" fill="#A1A1AA" textLength="60">driver</text>
-<text x="810" y="195" fill="#A1A1AA" textLength="60">591.44</text>
+<text x="810" y="195" fill="#A1A1AA" textLength="60">580.97</text>
 <text x="880" y="195" fill="#A1A1AA" textLength="10">·</text>
 <text x="900" y="195" fill="#A1A1AA" textLength="10">3</text>
 <text x="920" y="195" fill="#A1A1AA" textLength="50">weeks</text>
@@ -430,7 +432,7 @@
 <text x="740" y="335" fill="#A1A1AA" textLength="60">health</text>
 <text x="810" y="335" fill="#A1A1AA" textLength="30">98%</text>
 <text x="850" y="335" fill="#A1A1AA" textLength="10">·</text>
-<text x="870" y="335" fill="#A1A1AA" textLength="20">31</text>
+<text x="870" y="335" fill="#A1A1AA" textLength="20">18</text>
 <text x="900" y="335" fill="#A1A1AA" textLength="20">TB</text>
 <text x="930" y="335" fill="#A1A1AA" textLength="70">written</text>
 <text x="1180" y="335" fill="#3F3F46" textLength="10">│</text>
@@ -450,7 +452,7 @@
 <text x="580" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="600" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="740" y="375" fill="#A1A1AA" textLength="20">C:</text>
-<text x="770" y="375" fill="#A1A1AA" textLength="30">312</text>
+<text x="770" y="375" fill="#A1A1AA" textLength="30">287</text>
 <text x="810" y="375" fill="#A1A1AA" textLength="20">GB</text>
 <text x="840" y="375" fill="#A1A1AA" textLength="40">free</text>
 <text x="1180" y="375" fill="#3F3F46" textLength="10">│</text>
@@ -471,9 +473,9 @@
 <text x="600" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="475" fill="#3F3F46" textLength="10">│</text>
-<text x="150" y="475" fill="#FAFAFA" textLength="40" font-weight="bold">2560</text>
+<text x="150" y="475" fill="#FAFAFA" textLength="40" font-weight="bold">1920</text>
 <text x="200" y="475" fill="#FAFAFA" textLength="10" font-weight="bold">×</text>
-<text x="220" y="475" fill="#FAFAFA" textLength="40" font-weight="bold">1600</text>
+<text x="220" y="475" fill="#FAFAFA" textLength="40" font-weight="bold">1200</text>
 <text x="270" y="475" fill="#FAFAFA" textLength="10" font-weight="bold">·</text>
 <text x="290" y="475" fill="#D6B26E" textLength="20" font-weight="bold">60</text>
 <text x="320" y="475" fill="#D6B26E" textLength="20" font-weight="bold">Hz</text>
@@ -482,14 +484,14 @@
 <text x="420" y="475" fill="#A1A1AA" textLength="20" font-weight="bold">Hz</text>
 <text x="580" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="600" y="475" fill="#3F3F46" textLength="10">│</text>
-<text x="740" y="475" fill="#FAFAFA" textLength="20" font-weight="bold">83</text>
+<text x="740" y="475" fill="#FAFAFA" textLength="20" font-weight="bold">70</text>
 <text x="770" y="475" fill="#FAFAFA" textLength="20" font-weight="bold">Wh</text>
 <text x="800" y="475" fill="#FAFAFA" textLength="60" font-weight="bold">design</text>
 <text x="870" y="475" fill="#FAFAFA" textLength="10" font-weight="bold">·</text>
-<text x="890" y="475" fill="#FAFAFA" textLength="40" font-weight="bold">76.1</text>
+<text x="890" y="475" fill="#FAFAFA" textLength="40" font-weight="bold">65.1</text>
 <text x="940" y="475" fill="#FAFAFA" textLength="20" font-weight="bold">Wh</text>
 <text x="970" y="475" fill="#FAFAFA" textLength="30" font-weight="bold">now</text>
-<text x="1010" y="475" fill="#FAFAFA" textLength="50" font-weight="bold">(92%)</text>
+<text x="1010" y="475" fill="#FAFAFA" textLength="50" font-weight="bold">(93%)</text>
 <text x="1180" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="580" y="495" fill="#3F3F46" textLength="10">│</text>
@@ -500,7 +502,7 @@
 <text x="230" y="515" fill="#A1A1AA" textLength="40">150%</text>
 <text x="580" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="600" y="515" fill="#3F3F46" textLength="10">│</text>
-<text x="740" y="515" fill="#A1A1AA" textLength="30">214</text>
+<text x="740" y="515" fill="#A1A1AA" textLength="30">131</text>
 <text x="780" y="515" fill="#A1A1AA" textLength="60">cycles</text>
 <text x="850" y="515" fill="#A1A1AA" textLength="10">·</text>
 <text x="870" y="515" fill="#A1A1AA" textLength="70">plugged</text>
@@ -520,7 +522,7 @@
 <text x="600" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="740" y="555" fill="#A1A1AA" textLength="80">charging</text>
 <text x="830" y="555" fill="#A1A1AA" textLength="20">at</text>
-<text x="860" y="555" fill="#A1A1AA" textLength="20">41</text>
+<text x="860" y="555" fill="#A1A1AA" textLength="20">36</text>
 <text x="890" y="555" fill="#A1A1AA" textLength="10">W</text>
 <text x="1180" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
@@ -549,30 +551,30 @@
 <text x="730" y="635" fill="#E5E7EB" textLength="50">26200</text>
 <text x="790" y="635" fill="#E5E7EB" textLength="10">·</text>
 <text x="810" y="635" fill="#E5E7EB" textLength="20">up</text>
-<text x="840" y="635" fill="#E5E7EB" textLength="10">2</text>
+<text x="840" y="635" fill="#E5E7EB" textLength="10">1</text>
 <text x="860" y="635" fill="#E5E7EB" textLength="10">d</text>
-<text x="880" y="635" fill="#E5E7EB" textLength="10">4</text>
+<text x="880" y="635" fill="#E5E7EB" textLength="10">3</text>
 <text x="900" y="635" fill="#E5E7EB" textLength="10">h</text>
 <text x="1180" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
-<text x="30" y="655" fill="#52525B" textLength="80">computer</text>
-<text x="120" y="655" fill="#52525B" textLength="40">name</text>
-<text x="170" y="655" fill="#52525B" textLength="30">and</text>
-<text x="210" y="655" fill="#52525B" textLength="60">serial</text>
-<text x="280" y="655" fill="#52525B" textLength="60">number</text>
-<text x="350" y="655" fill="#52525B" textLength="30">are</text>
-<text x="390" y="655" fill="#52525B" textLength="40">left</text>
-<text x="440" y="655" fill="#52525B" textLength="30">out</text>
-<text x="480" y="655" fill="#52525B" textLength="20">of</text>
-<text x="510" y="655" fill="#52525B" textLength="60">copies</text>
-<text x="580" y="655" fill="#52525B" textLength="30">and</text>
-<text x="620" y="655" fill="#52525B" textLength="70">exports</text>
-<text x="700" y="655" fill="#52525B" textLength="60">unless</text>
-<text x="770" y="655" fill="#52525B" textLength="30">you</text>
-<text x="810" y="655" fill="#52525B" textLength="60">choose</text>
-<text x="880" y="655" fill="#52525B" textLength="20">to</text>
-<text x="910" y="655" fill="#52525B" textLength="70">include</text>
-<text x="990" y="655" fill="#52525B" textLength="40">them</text>
+<text x="30" y="655" fill="#71717A" textLength="80">computer</text>
+<text x="120" y="655" fill="#71717A" textLength="40">name</text>
+<text x="170" y="655" fill="#71717A" textLength="30">and</text>
+<text x="210" y="655" fill="#71717A" textLength="60">serial</text>
+<text x="280" y="655" fill="#71717A" textLength="60">number</text>
+<text x="350" y="655" fill="#71717A" textLength="30">are</text>
+<text x="390" y="655" fill="#71717A" textLength="40">left</text>
+<text x="440" y="655" fill="#71717A" textLength="30">out</text>
+<text x="480" y="655" fill="#71717A" textLength="20">of</text>
+<text x="510" y="655" fill="#71717A" textLength="60">copies</text>
+<text x="580" y="655" fill="#71717A" textLength="30">and</text>
+<text x="620" y="655" fill="#71717A" textLength="70">exports</text>
+<text x="700" y="655" fill="#71717A" textLength="60">unless</text>
+<text x="770" y="655" fill="#71717A" textLength="30">you</text>
+<text x="810" y="655" fill="#71717A" textLength="60">choose</text>
+<text x="880" y="655" fill="#71717A" textLength="20">to</text>
+<text x="910" y="655" fill="#71717A" textLength="70">include</text>
+<text x="990" y="655" fill="#71717A" textLength="40">them</text>
 <text x="1180" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="675" fill="#3F3F46" textLength="10">│</text>

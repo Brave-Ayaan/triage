@@ -60,6 +60,17 @@ impl Scan {
     pub fn count(&self, s: Severity) -> usize {
         self.findings.iter().filter(|f| f.severity == s).count()
     }
+    /// How many checks look fine, how many could not run, and how many there are. One check may
+    /// have several findings.
+    pub fn tally(&self) -> (usize, usize, usize) {
+        let mut worst: std::collections::HashMap<&str, Severity> = Default::default();
+        for f in &self.findings {
+            let w = worst.entry(&f.check).or_insert(f.severity);
+            *w = f.severity.max(*w);
+        }
+        let n = |s: fn(Severity) -> bool| worst.values().filter(|w| s(**w)).count();
+        (n(|s| matches!(s, Severity::Fine | Severity::Info)), n(|s| s == Severity::Skipped), worst.len())
+    }
     /// Runs the checks again on the facts it has, for example after admin readings came in.
     pub fn recheck(&mut self, cfg: &Config) {
         self.findings = enabled(cfg).iter().flat_map(|c| c.run(&self.snapshot, cfg)).collect();
@@ -178,11 +189,12 @@ fn watch(seconds: u32, ctl: &Control, from: f32, to: f32, emit: &mut dyn FnMut(E
     let mut w = Watcher::default();
     let mut next = Instant::now() + Duration::from_secs(1);
     for i in 0..seconds {
-        while Instant::now() < next {
-            if !ctl.go() {
-                return None;
-            }
+        // Asked at least once each time, because a slow reading can take the whole second.
+        while ctl.go() && Instant::now() < next {
             std::thread::sleep(Duration::from_millis(50));
+        }
+        if ctl.cancelled() {
+            return None;
         }
         next = Instant::now() + Duration::from_secs(1);
         let s = sampler.sample();
@@ -221,6 +233,30 @@ mod tests {
         let mut s = Scan { quick: false, snapshot: s, findings: vec![] };
         s.recheck(&crate::testutil::public_checks());
         s
+    }
+
+    /// Stopping in the middle of the watch ends the scan at once, without a result.
+    #[test]
+    fn the_watch_stops_halfway() {
+        let ctl = Control::new();
+        let mut seen = 0;
+        let r = watch(60, ctl, 0.0, 1.0, &mut |e| {
+            if let Event::Sample(_) = e {
+                seen += 1;
+                ctl.cancel.store(true, Relaxed);
+            }
+        });
+        assert!(r.is_none() && seen == 1);
+    }
+
+    #[test]
+    fn a_cancelled_network_test_keeps_the_old_result() {
+        let mut s = scan(sample::healthy());
+        let before = serde_json::to_string(&s.snapshot.online).unwrap();
+        let ctl = Control::new();
+        ctl.cancel.store(true, Relaxed);
+        go_online(&mut s, &crate::testutil::public_checks(), ctl);
+        assert_eq!(serde_json::to_string(&s.snapshot.online).unwrap(), before);
     }
 
     #[test]

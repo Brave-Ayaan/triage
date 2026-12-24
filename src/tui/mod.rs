@@ -44,6 +44,15 @@ use ui::{Hit, Ui, bold, fg, width};
 /// While the window changes its size, wait for this long without a new size before drawing.
 const SETTLE: u64 = 45;
 
+/// The title of the terminal before Triage changed it.
+static TITLE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// Ctrl+break and closing the window end the program right after this, without any other cleanup.
+unsafe extern "system" fn ended(_: u32) -> windows::core::BOOL {
+    restore();
+    false.into()
+}
+
 fn restore() {
     // One by one and the important ones first: crossterm stops at the first command that fails, and
     // "stop capturing the mouse" fails when it was never captured.
@@ -52,6 +61,9 @@ fn restore() {
     let _ = execute!(o, EnableLineWrap);
     let _ = execute!(o, LeaveAlternateScreen);
     let _ = execute!(o, cursor::Show);
+    if let Some(t) = TITLE.get() {
+        let _ = execute!(o, SetTitle(t));
+    }
     let _ = execute!(o, DisableFocusChange);
     let _ = execute!(o, DisableMouseCapture);
     let _ = disable_raw_mode();
@@ -112,6 +124,13 @@ fn open() -> io::Result<()> {
         eprintln!("{e}");
     }
     let ansi = ratatui::crossterm::ansi_support::supports_ansi();
+    let mut title = [0; 512];
+    // SAFETY: the buffer is alive during the call, and the handler is a plain function.
+    unsafe {
+        let n = windows::Win32::System::Console::GetConsoleTitleW(&mut title) as usize;
+        let _ = TITLE.set(String::from_utf16_lossy(&title[..n.min(title.len())]));
+        let _ = windows::Win32::System::Console::SetConsoleCtrlHandler(Some(ended), true);
+    }
     enable_raw_mode()?;
     let _restore = Restore;
     execute!(stdout(), EnterAlternateScreen, SetTitle("Triage"), EnableFocusChange, cursor::Hide)?;
@@ -271,7 +290,8 @@ fn whole(ui: &mut Ui, area: Rect) {
     let closing = app.closing.as_ref().map(|(m, at)| (m, fx::OPEN.saturating_sub(app.now - at)));
     if let Some((m, age)) = window.or(closing) {
         let behind = Rect { x: 0, y: 2, width: area.width, height: area.height - 3 };
-        let part = if app.still() { 1.0 } else { fx::part(age, fx::OPEN) };
+        // The next key or click ends every movement.
+        let part = if app.still() || app.modal.is_some() && app.poke > app.modal_at { 1.0 } else { fx::part(age, fx::OPEN) };
         ui.hits.clear();
         fx::dim(ui.buf, &app.theme, behind, part);
         let r = modal::rect(app, m, area);
@@ -284,6 +304,10 @@ fn whole(ui: &mut Ui, area: Rect) {
                 ui.buf[p] = b[p].clone();
             }
             ui.animate();
+        }
+        // A window that is closing takes no clicks any more.
+        if app.modal.is_none() {
+            ui.hits.clear();
         }
     }
     tabs(ui, area);
@@ -340,7 +364,7 @@ fn strip(ui: &mut Ui, area: Rect) {
         end -= width(&s) + 3;
     }
     let age = app.now.saturating_sub(app.message.at);
-    let seen = if app.still() { 1.0 } else { fx::part(age, fx::FADE) };
+    let seen = if app.still() || app.poke > app.message.at { 1.0 } else { fx::part(age, fx::FADE) };
     if seen < 1.0 {
         ui.animate();
     }
@@ -368,7 +392,8 @@ fn tabs(ui: &mut Ui, area: Rect) {
         x = r.right() + gap;
     }
     // The highlight glides from the last tab to this one, by parts of a cell.
-    let done = if app.still() || app.tab_at == 0 { 1.0 } else { fx::part(app.now.saturating_sub(app.tab_at), fx::GLIDE) };
+    let done =
+        if app.still() || app.tab_at == 0 || app.poke > app.tab_at { 1.0 } else { fx::part(app.now.saturating_sub(app.tab_at), fx::GLIDE) };
     if done < 1.0 {
         ui.animate();
     }

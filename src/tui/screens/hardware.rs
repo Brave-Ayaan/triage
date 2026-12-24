@@ -67,7 +67,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     ui.text_in(inner.x + 1, inner.y, inner.width - 2, line.trim(), fg(t.text));
     if wide {
         let note = "computer name and serial number are left out of copies and exports unless you choose to include them";
-        ui.text_in(inner.x + 1, inner.y + 1, inner.width - 2, note, fg(t.faint));
+        ui.text_in(inner.x + 1, inner.y + 1, inner.width - 2, note, fg(t.dim));
     }
 }
 
@@ -161,7 +161,7 @@ fn card(ui: &Ui, i: usize, s: &Snapshot) -> Vec<Line> {
                     l.push((format!(" · {} TB written", dec(h.written_tb as f64, 0)), t.soft));
                     v.push(l);
                 } else {
-                    v.push(sub("health: press A in the Doctor to read it".into()));
+                    v.push(sub(ui.app.keys.own("health: press A in the Doctor to read it")));
                 }
             }
             let free: Vec<_> = s.volumes.iter().take(3).map(|v| format!("{}: {} free", v.letter, size(v.free))).collect();
@@ -188,7 +188,9 @@ fn card(ui: &Ui, i: usize, s: &Snapshot) -> Vec<Line> {
                 return vec![main("no battery".into()), sub("this PC always runs on mains power".into())];
             };
             let wh = |m: u32| dec(m as f64 / 1000.0, if m.is_multiple_of(1000) { 0 } else { 1 });
-            let left = (b.full_mwh * 100 + b.design_mwh / 2) / b.design_mwh.max(1);
+            let design = b.design_mwh.max(1) as u64;
+            // A new battery often holds a little more than it was designed for.
+            let left = ((b.full_mwh as u64 * 100 + design / 2) / design).min(100);
             let ink = if left < 80 { t.amber } else { t.bright };
             // Some batteries report numbers without a unit.
             let top = if b.relative {

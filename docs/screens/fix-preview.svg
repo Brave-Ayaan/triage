@@ -256,7 +256,7 @@
 <text x="990" y="75" fill="#494950" textLength="10">·</text>
 <text x="1010" y="75" fill="#494950" textLength="40">scan</text>
 <text x="1060" y="75" fill="#494950" textLength="10">·</text>
-<text x="1080" y="75" fill="#494950" textLength="20">55</text>
+<text x="1080" y="75" fill="#494950" textLength="20">54</text>
 <text x="1110" y="75" fill="#494950" textLength="60">checks</text>
 <text x="1180" y="75" fill="#3F3F46" textLength="10">┐</text>
 <text x="10" y="95" fill="#3F3F46" textLength="10">│</text>
@@ -271,7 +271,7 @@
 <text x="90" y="135" fill="#494950" textLength="10">0</text>
 <text x="110" y="135" fill="#494950" textLength="80">problems</text>
 <text x="200" y="135" fill="#494950" textLength="10">·</text>
-<text x="220" y="135" fill="#494950" textLength="20">53</text>
+<text x="220" y="135" fill="#494950" textLength="20">52</text>
 <text x="250" y="135" fill="#494950" textLength="60">checks</text>
 <text x="320" y="135" fill="#494950" textLength="40">fine</text>
 <text x="880" y="135" fill="#4F5957" textLength="10">▏</text>
@@ -317,10 +317,10 @@
 <text x="270" y="215" fill="#D6B26E" textLength="10">~</text>
 <text x="290" y="215" fill="#E5E7EB" textLength="50">Power</text>
 <text x="350" y="215" fill="#E5E7EB" textLength="40">plan</text>
-<text x="580" y="215" fill="#DF8CA3" textLength="50">Power</text>
-<text x="640" y="215" fill="#DF8CA3" textLength="50">saver</text>
-<text x="700" y="215" fill="#71717A" textLength="10">→</text>
-<text x="720" y="215" fill="#8DBF9A" textLength="80" font-weight="bold">Balanced</text>
+<text x="530" y="215" fill="#DF8CA3" textLength="50">Power</text>
+<text x="590" y="215" fill="#DF8CA3" textLength="50">saver</text>
+<text x="650" y="215" fill="#71717A" textLength="10">→</text>
+<text x="670" y="215" fill="#8DBF9A" textLength="80" font-weight="bold">Balanced</text>
 <text x="970" y="215" fill="#DF8CA3" textLength="10">│</text>
 <text x="1180" y="215" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="235" fill="#3F3F46" textLength="210">└────────────────────</text>
@@ -330,11 +330,11 @@
 <text x="350" y="235" fill="#E5E7EB" textLength="40">mode</text>
 <text x="400" y="235" fill="#E5E7EB" textLength="80">(plugged</text>
 <text x="490" y="235" fill="#E5E7EB" textLength="30">in)</text>
-<text x="580" y="235" fill="#DF8CA3" textLength="40">Best</text>
-<text x="630" y="235" fill="#DF8CA3" textLength="50">power</text>
-<text x="690" y="235" fill="#DF8CA3" textLength="60">effic…</text>
-<text x="760" y="235" fill="#71717A" textLength="10">→</text>
-<text x="780" y="235" fill="#8DBF9A" textLength="80" font-weight="bold">Balanced</text>
+<text x="530" y="235" fill="#DF8CA3" textLength="40">Best</text>
+<text x="580" y="235" fill="#DF8CA3" textLength="50">power</text>
+<text x="640" y="235" fill="#DF8CA3" textLength="100">efficiency</text>
+<text x="750" y="235" fill="#71717A" textLength="10">→</text>
+<text x="770" y="235" fill="#8DBF9A" textLength="80" font-weight="bold">Balanced</text>
 <text x="970" y="235" fill="#DF8CA3" textLength="10">│</text>
 <text x="990" y="235" fill="#3F3F46" textLength="200">───────────────────┘</text>
 <text x="220" y="255" fill="#DF8CA3" textLength="10">│</text>
@@ -356,9 +356,9 @@
 <text x="350" y="295" fill="#E5E7EB" textLength="40">Chat</text>
 <text x="400" y="295" fill="#E5E7EB" textLength="40">with</text>
 <text x="450" y="295" fill="#E5E7EB" textLength="70">Windows</text>
-<text x="580" y="295" fill="#DF8CA3" textLength="20">on</text>
-<text x="610" y="295" fill="#71717A" textLength="10">→</text>
-<text x="630" y="295" fill="#8DBF9A" textLength="30" font-weight="bold">off</text>
+<text x="530" y="295" fill="#DF8CA3" textLength="20">on</text>
+<text x="560" y="295" fill="#71717A" textLength="10">→</text>
+<text x="580" y="295" fill="#8DBF9A" textLength="30" font-weight="bold">off</text>
 <text x="970" y="295" fill="#DF8CA3" textLength="10">│</text>
 <text x="1180" y="295" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="315" fill="#3F3F46" textLength="10">│</text>
@@ -404,7 +404,7 @@
 <text x="220" y="395" fill="#DF8CA3" textLength="10">│</text>
 <text x="250" y="395" fill="#71717A" textLength="40" font-weight="bold">UNDO</text>
 <text x="970" y="395" fill="#DF8CA3" textLength="10">│</text>
-<text x="1000" y="395" fill="#53535A" textLength="30">312</text>
+<text x="1000" y="395" fill="#53535A" textLength="30">287</text>
 <text x="1040" y="395" fill="#53535A" textLength="20">GB</text>
 <text x="1070" y="395" fill="#53535A" textLength="50">free.</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
@@ -422,8 +422,7 @@
 <text x="970" y="415" fill="#DF8CA3" textLength="10">│</text>
 <text x="990" y="415" fill="#53535A" textLength="10">e</text>
 <text x="1010" y="415" fill="#53535A" textLength="40">NVMe</text>
-<text x="1060" y="415" fill="#53535A" textLength="40">1TB:</text>
-<text x="1110" y="415" fill="#53535A" textLength="50">heal…</text>
+<text x="1060" y="415" fill="#53535A" textLength="40">1TB…</text>
 <text x="1180" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="220" y="435" fill="#DF8CA3" textLength="10">│</text>
@@ -492,7 +491,7 @@
 <text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="595" fill="#53535A" textLength="70">Battery</text>
 <text x="110" y="595" fill="#53535A" textLength="50">holds</text>
-<text x="170" y="595" fill="#53535A" textLength="30">92%</text>
+<text x="170" y="595" fill="#53535A" textLength="30">93%</text>
 <text x="210" y="595" fill="#53535A" textLength="20">of</text>
 <text x="990" y="595" fill="#53535A" textLength="30">ion</text>
 <text x="1030" y="595" fill="#53535A" textLength="80">effects:</text>
@@ -521,7 +520,7 @@
 <text x="1180" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="635" fill="#53535A" textLength="20">at</text>
-<text x="60" y="635" fill="#53535A" textLength="20">41</text>
+<text x="60" y="635" fill="#53535A" textLength="20">36</text>
 <text x="90" y="635" fill="#53535A" textLength="20">W.</text>
 <text x="120" y="635" fill="#53535A" textLength="20">No</text>
 <text x="150" y="635" fill="#53535A" textLength="100">sustained…</text>
@@ -540,8 +539,7 @@
 <text x="890" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="910" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="930" y="635" fill="#53535A" textLength="120">recognition:</text>
-<text x="1060" y="635" fill="#53535A" textLength="40">off.</text>
-<text x="1110" y="635" fill="#53535A" textLength="50">Sear…</text>
+<text x="1060" y="635" fill="#53535A" textLength="40">off…</text>
 <text x="1180" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="290" y="655" fill="#3F3F46" textLength="10">│</text>

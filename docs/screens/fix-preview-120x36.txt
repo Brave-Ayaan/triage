@@ -1,24 +1,24 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 55 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 54 checks ┐
  │  ▄▄▄                                                                                                   ▀▀▀         │
  │  ▄▄█  things worth fixing                                        HEALTH                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
- │  █▄▄  0 problems · 53 checks fine                                ████████████████████▏    84      ██▄█▄█▄█▄████    │
+ │  █▄▄  0 problems · 52 checks fine                                ████████████████████▏    84      ██▄█▄█▄█▄████    │
  │                    ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐   █████▄▄▄▄███▄    │
  │  Display runs at 60│                                                                          │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
  │  pictures a second │  CPU                                                                     │▓   ▀██▀▄█▄▄██ ▀    │
- │  1 can be fixed wit│  ▶ ~ Power plan                   Power saver → Balanced                 │▓    ▀▀▀▀▀▀▀▀▀      │
- └────────────────────│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓───────────────────┘
+ │  1 can be fixed wit│  ▶ ~ Power plan              Power saver → Balanced                      │▓    ▀▀▀▀▀▀▀▀▀      │
+ └────────────────────│    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓───────────────────┘
                       │                                                                          │▓
  ┌─ CPU ──────────────│  STARTUP & BOOT                                                          │▓GE ────────────────┐
- │      ▄█            │    ~ Start Chat with Windows      on → off                               │▓█                  │
+ │      ▄█            │    ~ Start Chat with Windows on → off                                    │▓█                  │
  │ █▄ ▄█▀   FINE      │                                                                          │▓   FINE            │
  │  ▀█▀               │  ALSO                                                                    │▓                   │
  │                    │    + Benchmark before and after (about 2 min)                            │▓                   │
  ▶ No background CPU h│                                                                          │▓kground disk hogs. │
- │ No app is slowed do│  UNDO                                                                    │▓ 312 GB free.      │
- │ save power. Drivers│  Settings: one click in Changes (U).                                     │▓e NVMe 1TB: heal…  │
+ │ No app is slowed do│  UNDO                                                                    │▓ 287 GB free.      │
+ │ save power. Drivers│  Settings: one click in Changes (U).                                     │▓e NVMe 1TB…        │
  │                    │  Good to know: Slightly more power use and fan noise while the PC is     │▓                   │
  │ 0 to fix           │  busy.                                                                   │▓ cleanable         │
  └────────────────────│                                                                          │▓───────────────────┘
@@ -27,9 +27,9 @@
  │ █▄ ▄█▀   FINE      │     enter  APPLY         esc  cancel      space tick                     │▓   FINE            │
  │  ▀█▀               │                                                                          │▓                   │
  │                    └──────────────────────────────────────────────────────────────────────────┘▓                   │
- │ Battery holds 92% of▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ion effects: on.   │
+ │ Battery holds 93% of▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ion effects: on.   │
  │ original charge. Charging │ │ Startup: on. No known     │ │ off. Nothing downloads in │ │ Online speech            │
- │ at 41 W. No sustained…    │ │ preinstalled extras. 6…   │ │ the background (0 B/s in… │ │ recognition: off. Sear…  │
+ │ at 36 W. No sustained…    │ │ preinstalled extras. 6…   │ │ the background (0 B/s in… │ │ recognition: off…        │
  │                           │ │                           │ │                           │ │                          │
  │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                   │
  └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘

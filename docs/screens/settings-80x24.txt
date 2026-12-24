@@ -1,4 +1,4 @@
-  2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes fol…
+  2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes…
   1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST  ▌9 SET
 ┌─ SETTINGS ────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────┐
 │  LOOK                                          │ │                           │
@@ -13,10 +13,10 @@
 │   Transparent background                  OFF  │ │  ██████████████████████   │
 │   CRT mode                                OFF  │ │                           │
 │   Screenshot mode                         ON   │ │  undo area  1.8 GB        │
-│   Medi the robot medic                    ON   │ │  protected  0 of your o…  │
+│   Medi the robot medic                    ON   │ │  protected  0 of your…    │
 │   Medi's shell                          steel  │ │  network    off, except…  │
 │                                                │ │  file       config.toml   │
-│  MOTION & INPUT                                │ │  o  opens it: keys, gam…  │
+│  MOTION & INPUT                                │ │  o  opens it: keys…       │
 │   Smoothness             60 pictures a second  │ │                           │
 │   Reduce motion                           OFF  │ │                           │
 │   Splash screen                           OFF  │ │                           │

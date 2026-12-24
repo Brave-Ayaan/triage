@@ -19,12 +19,12 @@
  │   Medi's shell                                           steel  │ │                                                │
  │                                                                 │ │                                                │
  │  MOTION & INPUT                                                 │ │                                                │
- │   Smoothness                              60 pictures a second  │ │                                     ▄▄         │
- │   Reduce motion                                            OFF  │ │                                ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │   Splash screen                                            OFF  │ │           ╭───────────────╮    ███▄███▄████    │
- │   Mouse                                                    ON   │ │           │ make it yours │    ████▄▄▄▄████    │
- │                                                                 │ │           ╰─────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │  DASHBOARD                                                      │ │                         ╰─     ▄ ██▄██▄██ █    │
- │   Time between readings                                1000 ms  │ │                                ▀ ▀▀▀▀▀▀▀▀ ▀    │
+ │   Smoothness                              60 pictures a second  │ │                                                │
+ │   Reduce motion                                            OFF  │ │                                                │
+ │   Splash screen                                            OFF  │ │                                                │
+ │   Mouse                                                    ON   │ │                                                │
+ │                                                                 │ │                                                │
+ │  DASHBOARD                                                      │ │                                                │
+ │   Time between readings                                1000 ms  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                   triage 0.1.0

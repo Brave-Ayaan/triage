@@ -135,7 +135,6 @@ fn rows(app: &App) -> usize {
         Some(Modal::Preview(p)) => p.rows.len(),
         Some(Modal::Files(p, _)) => files(p).len(),
         Some(Modal::Changes(_)) => app.log.changes().len(),
-        Some(Modal::Help(_)) => help_lines(app).len(),
         Some(Modal::Export { .. }) => 3,
         Some(Modal::Themes(_)) => app.themes.len(),
         _ => 0,
@@ -143,10 +142,12 @@ fn rows(app: &App) -> usize {
 }
 
 pub fn scroll(app: &mut App, d: i32) {
+    if let Some(Modal::Help(top)) = &mut app.modal {
+        *top = (*top as i32 + d).clamp(0, app.most.get() as i32) as usize;
+        return;
+    }
     let last = rows(app).saturating_sub(1) as i32;
-    if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Help(sel) | Modal::Themes(sel) | Modal::Files(_, sel)) =
-        &mut app.modal
-    {
+    if let Some(Modal::Preview(Preview { sel, .. }) | Modal::Changes(sel) | Modal::Themes(sel) | Modal::Files(_, sel)) = &mut app.modal {
         *sel = (*sel as i32 + d).clamp(0, last.max(0)) as usize;
     }
     show_theme(app);
@@ -172,8 +173,11 @@ fn show_theme(app: &mut App) {
 pub fn click(app: &mut App, i: usize) {
     match &mut app.modal {
         Some(Modal::Preview(p)) => {
-            p.sel = i;
-            p.rows[i].0 ^= true;
+            // The row may be gone since it was drawn.
+            if let Some(r) = p.rows.get_mut(i) {
+                r.0 ^= true;
+                p.sel = i;
+            }
         }
         Some(Modal::Changes(sel)) => *sel = i,
         Some(Modal::Themes(sel)) => {
@@ -342,10 +346,15 @@ fn wanted(app: &App, m: &Modal) -> (u16, u16) {
         Modal::Preview(p) => {
             let groups = headings(p).iter().flatten().count() as u16;
             let total = p.rows.iter().any(|r| matches!(r.1, What::Clean { .. })) as u16 * 2;
-            (76, p.rows.len() as u16 + groups * 2 + total + 12)
+            let set = |r: &(bool, What)| match &r.1 {
+                What::Set { change: c, .. } => width(&c.label) + width(&c.old_text) + width(&c.new_text) + 18,
+                _ => 0,
+            };
+            let w = p.rows.iter().map(set).max().unwrap_or(0).clamp(76, 110);
+            (w, p.rows.len() as u16 + groups * 2 + total + 12)
         }
         Modal::Files(p, _) => (100, files(p).len().min(200) as u16 + 8),
-        Modal::Changes(_) => (96, app.log.changes().len().clamp(4, 22) as u16 + 7),
+        Modal::Changes(_) => (110, app.log.changes().len().clamp(4, 22) as u16 + 7),
         Modal::Help(_) => (72, help_lines(app).len() as u16 + 4),
         Modal::Confirm(c) => (62, lines(&c.lines, 62) + 6),
         Modal::Info(_, l) => (76, lines(l, 76) + 6),
@@ -547,9 +556,15 @@ fn preview_row(ui: &mut Ui, p: &Preview, i: usize, r: Rect) {
     match what {
         What::Set { change: c, .. } => {
             ui.text(r.x + 2, y, mark("~"), ink(t.amber));
-            let name = r.width * 2 / 5;
+            // All rows share the columns, which are as wide as their longest text needs.
+            let widest = |f: fn(&Change) -> &str| {
+                let v = p.rows.iter().filter_map(|r| if let What::Set { change, .. } = &r.1 { Some(width(f(change))) } else { None });
+                v.max().unwrap_or(0)
+            };
+            let name = widest(|c| &c.label).min(r.width / 2);
             ui.text_in(x, y, name, &c.label, ink(t.text));
-            let half = (r.width - name - 8) / 2;
+            let room = r.width - name - 8;
+            let half = widest(|c| &c.old_text).min(room.saturating_sub(widest(|c| &c.new_text)).max(room / 2));
             let x = ui.text_in(x + name + 1, y, half, &c.old_text, ink(t.pink));
             let x = ui.text(x, y, " → ", fg(t.dim));
             ui.text_in(x, y, r.right().saturating_sub(x), &c.new_text, if *on { bold(t.green) } else { fg(t.faint) });
@@ -623,6 +638,8 @@ fn changes(ui: &mut Ui, sel: usize, r: Rect) {
         );
     }
     let top = window(list.len(), sel, body.height as usize);
+    let room = r.width - 34;
+    let w = list.iter().map(|(rec, _)| width(rec.label())).max().unwrap_or(0).min(room * 3 / 5);
     for (i, (rec, state)) in list.iter().enumerate().skip(top).take(body.height as usize) {
         let y = body.y + (i - top) as u16;
         let line = Rect { x: r.x - 1, y, width: r.width + 2, height: 1 };
@@ -633,9 +650,8 @@ fn changes(ui: &mut Ui, sel: usize, r: Rect) {
         }
         let live = *state == State::Active;
         ui.text(r.x + 1, y, format!("{} {}", locale::day(rec.time), app.time(rec.time)), fg(t.dim));
-        let w = (r.width - 34) / 2;
         ui.text_in(r.x + 18, y, w, rec.label(), if live { fg(t.text) } else { fg(t.dim) });
-        ui.text_in(r.x + 19 + w, y, w, &rec.detail(), if live { fg(t.green) } else { fg(t.faint) });
+        ui.text_in(r.x + 19 + w, y, room - w, &rec.detail(), if live { fg(t.green) } else { fg(t.faint) });
         let word = match state {
             State::Active => ("can undo", t.soft),
             State::Undone => ("undone", t.faint),
@@ -663,7 +679,9 @@ fn help(ui: &mut Ui, top: usize, r: Rect) {
     let t = ui.t();
     let l = help_lines(ui.app);
     let room = r.height.saturating_sub(2) as usize;
-    let top = top.min(l.len().saturating_sub(room));
+    let most = l.len().saturating_sub(room);
+    ui.app.most.set(most);
+    let top = top.min(most);
     for (i, (k, d)) in l.iter().skip(top).take(room).enumerate() {
         let y = r.y + 1 + i as u16;
         if k.is_empty() {
@@ -675,7 +693,7 @@ fn help(ui: &mut Ui, top: usize, r: Rect) {
         }
     }
     if l.len() > room {
-        ui.right(r.right(), r.bottom() - 1, "↓ more", fg(t.dim));
+        ui.right(r.right(), r.bottom() - 1, if top < most { "↓ more" } else { "↑ more" }, fg(t.dim));
     }
 }
 

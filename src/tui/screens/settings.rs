@@ -8,7 +8,7 @@ use crate::core::ops;
 use crate::tui::app::{App, SETTINGS, START_TABS};
 use crate::tui::keys::Action;
 use crate::tui::modal::{Confirm, Modal, Then, free_undo};
-use crate::tui::pixel::{self, Mood};
+use crate::tui::pixel;
 use crate::tui::theme::{ACCENTS, SHELLS, Theme};
 use crate::tui::ui::{Hit, Ui, bold, fg, window, wrap};
 use ratatui::layout::Rect;
@@ -35,8 +35,8 @@ fn next(list: &[&str], now: &str, d: i32) -> toml::Value {
 }
 
 fn number(steps: &[i64], now: i64, d: i32) -> toml::Value {
-    let at = steps.iter().position(|x| *x >= now).unwrap_or(steps.len() - 1) as i32;
-    steps[(at + d).clamp(0, steps.len() as i32 - 1) as usize].into()
+    let to = if d > 0 { steps.iter().find(|x| **x > now) } else { steps.iter().rev().find(|x| **x < now) };
+    (*to.unwrap_or(&now)).into()
 }
 
 macro_rules! switch {
@@ -232,6 +232,9 @@ pub fn press(app: &mut App) {
         let at = app.themes.iter().position(|t| *t == app.cfg.look.theme).unwrap_or(0);
         return app.open(Modal::Themes(at));
     }
+    if let Some(Kind::Button(f)) = options().get(app.sel[SETTINGS]).map(|o| &o.kind) {
+        return f(app);
+    }
     change(app, 1);
 }
 
@@ -241,7 +244,7 @@ pub fn change(app: &mut App, d: i32) {
     let v = match &o.kind {
         Kind::Switch(get) => (!get(&app.cfg)).into(),
         Kind::Choice(_, step) => step(app, d),
-        Kind::Button(f) => return f(app),
+        Kind::Button(_) => return,
     };
     if o.key.0 == "reminder"
         && let Err(e) = ops::set_reminder(v == toml::Value::Boolean(true))
@@ -313,7 +316,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         }
         if app.details && !o.key.0.is_empty() {
             y += 1;
-            ui.text_in(x, y, w, &format!("[{}] {}", o.key.0, o.key.1), fg(t.faint));
+            ui.text_in(x, y, w, &format!("[{}] {}", o.key.0, o.key.1), fg(t.dim));
         }
     }
     y += 2;
@@ -337,10 +340,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     }
     if y < inner.bottom() {
         let k = app.keys.label(Action::OpenSource);
-        ui.text_in(x, y, w, &format!("{k}  opens it: keys, games, protected"), fg(t.faint));
-    }
-    if inner.bottom() > y + 8 {
-        ui.medi(inner.right() - 18, inner.bottom() - 7, Mood::Idle, &["make it yours"]);
+        ui.text_in(x, y, w, &format!("{k}  opens it: keys, games, protected"), fg(t.dim));
     }
 }
 
@@ -353,5 +353,17 @@ fn palette(ui: &mut Ui, x: u16, y: u16, w: u16, t: &Theme) {
         for (dx, dy) in (0..each * 4).map(|k| (k % each, k / each)) {
             pixel::dot(ui.buf, x + i as u16 * each + dx, (y + 1) * 2 + dy, c);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A number of the user's own lies between two steps.
+    #[test]
+    fn steps_go_to_the_next_one() {
+        let n = |now, d| number(&[0, 30, 60, 90], now, d).as_integer().unwrap();
+        assert_eq!([n(45, 1), n(45, -1), n(30, 1), n(90, 1), n(200, 1), n(200, -1), n(0, -1)], [60, 30, 60, 90, 200, 90, 0]);
     }
 }

@@ -25,12 +25,12 @@
  │   Mouse                                                    ON   │ │                                                │
  │                                                                 │ │                                                │
  │  DASHBOARD                                                      │ │                                                │
- │   Time between readings                                1000 ms  │ │                                     ▄▄         │
- │   Processor cores                                          ON   │ │                                ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │   Shortcuts                                                ON   │ │           ╭───────────────╮    ███▄███▄████    │
- │   Top findings                                             ON   │ │           │ make it yours │    ████▄▄▄▄████    │
- │   Activity                                                 ON   │ │           ╰─────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │                                                                 │ │                         ╰─     ▄ ██▄██▄██ █    │
- │  WHEN TRIAGE OPENS                                              │ │                                ▀ ▀▀▀▀▀▀▀▀ ▀    │
+ │   Time between readings                                1000 ms  │ │                                                │
+ │   Processor cores                                          ON   │ │                                                │
+ │   Shortcuts                                                ON   │ │                                                │
+ │   Top findings                                             ON   │ │                                                │
+ │   Activity                                                 ON   │ │                                                │
+ │                                                                 │ │                                                │
+ │  WHEN TRIAGE OPENS                                              │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                   triage 0.1.0

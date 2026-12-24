@@ -135,10 +135,10 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M490 520h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M500 520h690v20h-690z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 520h10v20h-10z"/>
-<path fill="#DF8CA3" shape-rendering="crispEdges" d="M40 520h80v20h-80z"/>
-<path fill="#D6B26E" shape-rendering="crispEdges" d="M120 520h20v20h-20z"/>
-<path fill="#8DBF9A" shape-rendering="crispEdges" d="M140 520h10v20h-10z"/>
-<path fill="#52525B" shape-rendering="crispEdges" d="M150 520h190v20h-190z"/>
+<path fill="#DF8CA3" shape-rendering="crispEdges" d="M40 520h70v20h-70z"/>
+<path fill="#D6B26E" shape-rendering="crispEdges" d="M110 520h10v20h-10z"/>
+<path fill="#8DBF9A" shape-rendering="crispEdges" d="M120 520h20v20h-20z"/>
+<path fill="#52525B" shape-rendering="crispEdges" d="M140 520h200v20h-200z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M340 520h10v10h-10z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M350 530h10v10h-10z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M360 520h10v10h-10z"/>
@@ -156,10 +156,10 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M490 540h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M500 540h690v20h-690z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 540h10v20h-10z"/>
-<path fill="#DF8CA3" shape-rendering="crispEdges" d="M40 540h80v20h-80z"/>
-<path fill="#D6B26E" shape-rendering="crispEdges" d="M120 540h20v20h-20z"/>
-<path fill="#8DBF9A" shape-rendering="crispEdges" d="M140 540h10v20h-10z"/>
-<path fill="#52525B" shape-rendering="crispEdges" d="M150 540h190v20h-190z"/>
+<path fill="#DF8CA3" shape-rendering="crispEdges" d="M40 540h70v20h-70z"/>
+<path fill="#D6B26E" shape-rendering="crispEdges" d="M110 540h10v20h-10z"/>
+<path fill="#8DBF9A" shape-rendering="crispEdges" d="M120 540h20v20h-20z"/>
+<path fill="#52525B" shape-rendering="crispEdges" d="M140 540h200v20h-200z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M340 540h10v10h-10z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M350 550h10v10h-10z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M360 540h10v10h-10z"/>
@@ -238,8 +238,7 @@
 <text x="660" y="15" fill="#E5E7EB" textLength="50">MT/s.</text>
 <text x="720" y="15" fill="#E5E7EB" textLength="50">Often</text>
 <text x="780" y="15" fill="#E5E7EB" textLength="30">the</text>
-<text x="820" y="15" fill="#E5E7EB" textLength="60">faster</text>
-<text x="890" y="15" fill="#E5E7EB" textLength="60">profi…</text>
+<text x="820" y="15" fill="#E5E7EB" textLength="70">faster…</text>
 <text x="980" y="15" fill="#71717A" textLength="100">EXAMPLE-PC</text>
 <text x="1090" y="15" fill="#71717A" textLength="10">·</text>
 <text x="1110" y="15" fill="#71717A" textLength="40">2:14</text>
@@ -364,9 +363,9 @@
 <text x="40" y="215" fill="#A1A1AA" textLength="10" font-weight="bold">i</text>
 <text x="60" y="215" fill="#E5E7EB" textLength="70">Browser</text>
 <text x="140" y="215" fill="#E5E7EB" textLength="50">holds</text>
-<text x="200" y="215" fill="#E5E7EB" textLength="30">6.2</text>
+<text x="200" y="215" fill="#E5E7EB" textLength="30">5.3</text>
 <text x="240" y="215" fill="#E5E7EB" textLength="20">GB</text>
-<text x="270" y="215" fill="#E5E7EB" textLength="30">(31</text>
+<text x="270" y="215" fill="#E5E7EB" textLength="30">(26</text>
 <text x="310" y="215" fill="#E5E7EB" textLength="100">processes)</text>
 <text x="480" y="215" fill="#3F3F46" textLength="10">│</text>
 <text x="500" y="215" fill="#3F3F46" textLength="10">│</text>
@@ -605,7 +604,7 @@
 <text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="595" fill="#DF8CA3" textLength="10">■</text>
 <text x="60" y="595" fill="#A1A1AA" textLength="70">Browser</text>
-<text x="170" y="595" fill="#E5E7EB" textLength="30">6.2</text>
+<text x="170" y="595" fill="#E5E7EB" textLength="30">5.3</text>
 <text x="210" y="595" fill="#E5E7EB" textLength="20">GB</text>
 <text x="250" y="595" fill="#D6B26E" textLength="10">■</text>
 <text x="270" y="595" fill="#A1A1AA" textLength="40">Code</text>
@@ -623,7 +622,7 @@
 <text x="210" y="615" fill="#E5E7EB" textLength="20">MB</text>
 <text x="250" y="615" fill="#52525B" textLength="10">■</text>
 <text x="270" y="615" fill="#A1A1AA" textLength="50">other</text>
-<text x="370" y="615" fill="#E5E7EB" textLength="40">14.5</text>
+<text x="370" y="615" fill="#E5E7EB" textLength="40">15.4</text>
 <text x="420" y="615" fill="#E5E7EB" textLength="20">GB</text>
 <text x="480" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="500" y="615" fill="#3F3F46" textLength="10">│</text>

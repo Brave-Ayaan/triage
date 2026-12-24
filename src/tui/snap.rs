@@ -30,7 +30,7 @@ const SIZES: [(u16, u16); 4] = [(80, 24), (120, 30), (120, 36), (200, 50)];
 
 fn procs() -> Vec<ProcRow> {
     let list: [(&str, u32, f32, f32, f32, f32); 11] = [
-        ("Browser", 31, 14.2, 6.2, 3.0, 1.1),
+        ("Browser", 26, 11.6, 5.3, 3.0, 1.1),
         ("Code Editor", 4, 1.2, 1.1, 0.0, 0.2),
         ("Chat", 7, 0.8, 0.9, 1.0, 0.0),
         ("Terminal", 3, 0.3, 0.4, 0.0, 0.0),
@@ -176,7 +176,7 @@ fn disk() -> Map {
         ],
     );
     let root = dir("", vec![games, dir("Users", vec![home]), leaf("Windows", Kind::Windows, 34), leaf("Program Files", Kind::Apps, 21)]);
-    Map { taken: NOW - 3 * 3600, total: 1000 * GB, free: 312 * GB, root, locked: 0 }
+    Map { taken: NOW - 3 * 3600, total: 1000 * GB, free: 287 * GB, root, locked: 0 }
 }
 
 /// The app on a made-up PC, with a finished scan.
@@ -192,7 +192,7 @@ fn app(t: &TempDir) -> App {
     s.recheck(&cfg);
     s.save(&paths).unwrap();
     for (d, health, boot, free) in
-        [(60, 69, 13.4, 210), (45, 69, 13.9, 205), (30, 77, 13.0, 260), (20, 79, 12.1, 280), (9, 79, 11.4, 300), (0, 84, 11.1, 312)]
+        [(60, 69, 13.4, 210), (45, 69, 13.9, 205), (30, 77, 13.0, 260), (20, 79, 12.1, 280), (9, 79, 11.4, 276), (0, 84, 11.1, 287)]
     {
         let l = ScanLine { time: NOW - d * DAY - 300, quick: false, health, problems: 0, to_fix: 2, boot_s: Some(boot), free: free * GB };
         append_line(&paths.scans(), &l).unwrap();
@@ -218,14 +218,14 @@ fn app(t: &TempDir) -> App {
     a.depth = Depth::True;
     a.nerd = false;
     for i in 0..60 {
-        let cores = (0..24).map(|c| ((c * 37 + i as usize * 7) % 60) as f32).collect();
+        let cores = (0..22).map(|c| ((c * 37 + i as usize * 7) % 60) as f32).collect();
         a.sample(Sample {
             focus: 0,
             sys: SysSample { net_bps: (i % 7) as f32 * 4e5, ..reading(i, 22.4 + (i % 9) as f32 / 30.0) },
             cores,
             down_bps: 1.1e6,
             up_bps: 1e5,
-            free: 312 * GB,
+            free: 287 * GB,
             uptime_s: 3 * 86_400 + 5 * 3600,
             procs: procs(),
         });
@@ -406,6 +406,7 @@ fn start(a: &mut App, kind: JobKind, part: f32, stage: &str) {
         done: vec![],
         steps: 6,
         bytes: (2900 * MB, 9000 * MB, 28_000 * MB),
+        idle: (None, 0),
     });
 }
 
@@ -562,7 +563,7 @@ fn splash_screen() {
     a.splash = Some(a.now - 900);
     // The counts change with every new check, so only the picture parts are compared.
     let b = text(&draw(&a, (120, 36)));
-    assert!(b.contains("the honest pc doctor") && b.contains("[ok] reading hardware") && b.contains("[..] warming up"));
+    assert!(b.contains("the honest pc doctor") && b.contains("[ok] reading hardware") && b.contains("[ok] warming up"));
     if std::env::var("TRIAGE_UPDATE").is_ok() {
         compare("splash.svg", &svg(&draw(&a, (120, 36))));
     }

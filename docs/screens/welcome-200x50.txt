@@ -4,27 +4,27 @@
  ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ RAM ───────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ──────────────────────────────┐
  │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄                      22.6 GB │ │ ▄▄▄                       R 11 MB/s │ │ ▄▄      ▄▄                         │
  │ ▄▄█ █▄█                        61°C │ │ █▄█                            47°C │ │  ▄▀  █                     of 32 GB │ │ ▄▄█                      W 3.8 MB/s │ │  █       █                         │
- │ █▄▄   █ %                24 threads │ │ █▄█ %                     18% power │ │  █  ▄█▄ %                  1.2 comp │ │ ▄▄█ %                               │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
+ │ █▄▄   █ %                22 threads │ │ █▄█ %                     18% power │ │  █  ▄█▄ %                  1.2 comp │ │ ▄▄█ %                               │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
  │                                     │ │                                     │ │                                     │ │                                     │ │  █      █      █      █      █     │
  │                                     │ │                                     │ │ ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂ │ │                                     │ │ ██     ██     ██     ██     ██     │
  │       ▁          ▁          ▁       │ │                                     │ │ ███████████████████████████████████ │ │                                     │ │ ██    ███    ███    ███    ███     │
  │      ▅█         ▅█         ▅█       │ │                                     │ │ ███████████████████████████████████ │ │                                     │ │ ██   ████   ████   ████   ████   █ │
  │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                                     │ │ ███████████████████████████████████ │ │        ▄▄               ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
  │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ │ ███████████████████████████████████ │ │ ▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
- │                 Example Core 9 185X │ │                     RTX 4060 Laptop │ │               DDR5 5600 · 2 × 16 GB │ │                   312 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ │                 Example Core 9 185X │ │                     RTX 4060 Laptop │ │               DDR5 5600 · 2 × 16 GB │ │                   287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────────────────────┘ └────────────────────┌─ WELCOME TO TRIAGE ──────────────────────────────── the honest pc doctor ┐─────────────────────┘ └────────────────────────────────────┘
  ┌─ PROCESSOR CORES ──────────────────────────────────────────│                                                                          │▓┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
- │ performance 32%   efficiency 30%   busiest: core 18 at 59% │  WHAT IT DOES                                                            │▓│ │  s  Full scan                                    2 min │
+ │ performance 32%   efficiency 34%   busiest: core 18 at 59% │  WHAT IT DOES                                                            │▓│ │  s  Full scan                                    2 min │
  │                                                            │   ✓  Finds what slows this PC down and explains it in plain words        │▓│ │  S  Quick scan                                     5 s │
- │ ▁▁▁▁                     ▃▃▃▃                              │   ✓  Shows every change before it happens, and can undo it               │▓│ │  c  Quick clean                                33.6 GB │
- │ ████ ▂▂▂▂      ▆▆▆▆      ████ ▃▃▃▃        ████           ▅▅│   ✓  Measures before and after, so you see what really helped            │▓│ │  b  Benchmark                                    1 min │
- │ ████ ████ ▂▂▂▂ ████ ▇▇▇▇ ████ ████ ▄▄▄▄   ████ ████ ▁▁▁▁ ██│                                                                          │▓│ │  u  Undo last change                                   │
- │ 0    1    2    3    4    5    6    7      8    9    10   11│  WHAT IT NEVER DOES                                                      │▓│ │  e  Export report                                      │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃                        │   ✓  Shows every change before it happens, and can undo it               │▓│ │  c  Quick clean                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████      │   ✓  Measures before and after, so you see what really helped            │▓│ │  b  Benchmark                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████│                                                                          │▓│ │  u  Undo last change                                   │
+ │ 0     1     2     3     4     5     6     7     8     9    │  WHAT IT NEVER DOES                                                      │▓│ │  e  Export report                                      │
  └────────────────────────────────────────────────────────────│   ✗  No registry cleaning, RAM boosters or other tricks                  │▓┘ └────────────────────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ─────────────────────────────────────────│   ✗  Never weakens Windows security, never installs drivers              │▓┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                      │   ✗  Sends nothing anywhere. Runs only while it is open                  │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                            │                                                                          │▓│ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                │  THE MAIN KEYS                                                           │▓│ │ ✓ 42 checks look fine                                  │
+ │▶▸   Browser                                                │  THE MAIN KEYS                                                           │▓│ │ ✓ 52 checks look fine                                  │
  │ ▸   Memory compression                                     │    s         scan this PC (reads only, changes nothing)                  │▓│ │ 2  open in Doctor                                      │
  │ ▸   Code Editor                                            │    1-9       switch tabs                                                 │▓│ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                   │    arrows    move, and enter to open                                     │▓│ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
@@ -40,11 +40,11 @@
  │                                                                                                                                         │ │                                                        │
  │                                                                                                                                         │ └────────────────────────────────────────────────────────┘
  │                                                                                                                                         │
- │                                                                                                                                         │                                                 ▄▄
- │                                                                                                                                         │                                            ▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                                                                                                         │                    ╭──────────────────╮    ███▄███▄████
- │                                                                                                                                         │                    │ all good! 2 tips │    ████▄▄▄▄████
- │                                                                                                                                         │                    ╰────────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄
- │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▄ ██▄██▄██ █
- └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                            ▀ ▀▀▀▀▀▀▀▀ ▀
+ │                                                                                                                                         │                                                ▀▀▀
+ │                                                                                                                                         │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                                                                                                         │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                                                                                                         │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                                                                                                         │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▀██▀▄█▄▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                             ▀▀▀▀▀▀▀▀▀
   enter  close                                                                                                                                                                             triage 0.1.0

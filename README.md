@@ -38,7 +38,16 @@ An empty file named `portable` next to the exe keeps settings and data in that f
 
 ## Use
 
-Run `triage`. Press `s` to scan, `1` to `8` to switch screens, `?` for every key. The mouse works too.
+Run `triage`. Press `s` to scan, `1` to `9` to switch screens, `?` for every key. The mouse works too.
+
+When it opens, Triage asks Windows for administrator rights once, so nothing interrupts you later. You can say no, or
+switch the question off in Settings. When the last check is a week old, it offers a new one. It never starts one itself.
+
+- **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
+- **Disk:** every folder on the drive, sorted into games, photos, work, developer files and more
+- **Top line:** click it or press `w` to see what Triage is doing and what it did
+- **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
+  Your own themes go into the `themes` folder next to the settings file
 
 A full scan reads settings and hardware, then watches the PC for 60 seconds. It changes nothing. The same exe works in
 scripts:
@@ -72,7 +81,8 @@ user name, serial numbers and addresses unless you ask for them.
 
 `triage uninstall`, or Settings, *Remove everything*. It tells you when cleaned files can still be restored, then asks,
 and deletes the settings (`%USERPROFILE%\.config\triage`), the data (`%LOCALAPPDATA%\Triage`), the undo areas and the
-reminder task. Then delete the exe.
+reminder task. In portable mode these are the folders `triage-config` and `triage-data` next to the exe. Then delete
+the exe.
 
 ## What it checks and cleans
 

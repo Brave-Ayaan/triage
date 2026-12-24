@@ -4,25 +4,25 @@
  ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
  │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
- │ █▄▄   █ %    24 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
+ │ █▄▄   █ %    22 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
  │                     │ │                     │ │                     │ │                     │ │      ▃█     ▃█     │
  │  ▁          ▁       │ │                     │ │ ▇▇▇▇▆▆▆▇▇▇▇▇▇▆▆▆▇▇▇ │ │                     │ │     ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂  │ │                     │ │ ███████████████████ │ │                     │ │   ▃████  ▃████  ▃█ │
- │ ██▇▄▄▇██▆┌─ CHANGES & UNDO ──────────────────────────────────────── everything Triage ever changed here ┐█████▁▅██ │
- │ Example C│                                                                                              │▓0.1 MB/s │
- └──────────│ ▌ Dec 23 2:14 AM   Temporary files              2,914 items · 1.8 GB               can undo  │▓─────────┘
- ┌─ PROCESSO│   Dec 22 2:14 PM   Power mode (plugged in)      Best power efficiency → Bal…       can undo  │▓─────────┐
- │ performan│                                                                                              │▓   2 min │
- │          │                                                                                              │▓     5 s │
- │ ▅▅       │                                                                                              │▓ 33.6 GB │
- │ ██ ▇▇ ▂▂ │  1.8 GB wait in the undo area. Press x to free the space for good.                           │▓   1 min │
- │ 0  1  2  │   enter  undo this   f  undo the whole fix   s  undo that session   esc  close               │▓         │
- └──────────│                                                                                              │▓         │
- ┌─ APPS & P└──────────────────────────────────────────────────────────────────────────────────────────────┘▓─────────┘
- │   APP     ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ 2:09 PM ┐
- │                                                                             │ │ ! Display runs at 60 Hz of its 16… │
- │▶▸   Browser                  31    14.2% ▪▪▪▪▪·   6.2G ▪▪▪▪▪·  3%     1.0   │ │ ! RAM below its rated speed        │
- │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │ │ ✓ 42 checks look fine              │
+ │ ██┌─ CHANGES & UNDO ────────────────────────────────────────────────────── everything Triage ever changed here ┐██ │
+ │ Ex│                                                                                                            │▓s │
+ └───│ ▌ Dec 23 2:14 AM   Temporary files         2,914 items · 1.8 GB                                  can undo  │▓──┘
+ ┌─ P│   Dec 22 2:14 PM   Power mode (plugged in) Best power efficiency → Balanced                      can undo  │▓──┐
+ │ pe│                                                                                                            │▓n │
+ │   │                                                                                                            │▓s │
+ │ ▅▅│                                                                                                            │▓B │
+ │ ██│  1.8 GB wait in the undo area. Press x to free the space for good.                                         │▓n │
+ │ 0 │   enter  undo this   f  undo the whole fix   s  undo that session   esc  close                             │▓  │
+ └───│                                                                                                            │▓  │
+ ┌─ A└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓──┘
+ │   A▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓M ┐
+ │                                                                             │ │ ! Display runs at 60 Hz of its…    │
+ │▶▸   Browser                  26    11.6% ▪▪▪▪··   5.3G ▪▪▪▪··  3%     1.0   │ │ ! RAM below its rated speed        │
+ │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │ │ ✓ 52 checks look fine              │
  │ ▸   Code Editor               4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │ │ 2  open in Doctor                  │
  │                                                                             │ └────────────────────────────────────┘
  │ enter expand   k end app   i what is this?   < > sort   / filter            │

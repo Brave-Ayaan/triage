@@ -145,7 +145,7 @@ fn tree(ui: &mut Ui, r: Rect, wide: bool) {
         _ => format!("undo for {days} days, not for {} of them", gone.len()),
     };
     ui.text_in(x, y + 2, w, &undo, fg(t.dim));
-    ui.text_in(x, y + 3, w, "check-first items are never ticked for you", fg(t.faint));
+    ui.text_in(x, y + 3, w, "check-first items are never ticked for you", fg(t.dim));
 }
 
 fn panel(ui: &mut Ui, r: Rect, wide: bool) {

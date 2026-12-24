@@ -31,7 +31,7 @@ ratatui draws into a buffer and sends only the cells that changed. Time for one 
 | 120 x 36 | 0.19 ms | 0.11 ms | 0.56 ms |
 | 200 x 50 | 0.18 ms | 0.16 ms | 0.59 ms |
 
-An animation tick lasts 83 ms, so drawing takes under 1% of it. Measure it again with
+At 60 pictures a second there are 16 ms for each, so drawing takes under 4% of it. Measure it again with
 `cargo test --release frame_time -- --ignored --nocapture`.
 
 ## Noise of the benchmark

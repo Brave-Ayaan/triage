@@ -5,19 +5,19 @@
 │   │  MOVING                                                              │▓  │
 │   │    1-9               Switch tabs                                     │▓▄ │
 │ ▆▄│    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓█ │
-│ 4.│    tab               Switch between panes                            │▓  │
-└───│    enter             Open                                            │▓──┘
- COR│    esc               Back, or cancel                                 │▓ h
-┌─ A│    space             Tick, switch or pause                           │▓M ┐
-│  A│  EVERYWHERE                                                          │▓  │
-│▶ B│    w                 What Triage is doing, opened or closed          │▓  │
-│  M│    b                 Run the benchmark                               │▓  │
-│  C│    u                 Undo the last change                            │▓  │
-│  C│    U                 Changes and undo                                │▓  │
-│  M│    /                 Filter the list                                 │▓  │
-│  T│    ?                 All keys                                        │▓  │
-│  D│    q                 Quit                                            │▓  │
-│  W│  DASHBOARD                                                           │▓  │
+│ 4.│    page up/down      Move a page, or scroll a long text              │▓  │
+└───│    home, end         First or last line                              │▓──┘
+ COR│    tab               Next area, drive or view (tabs 2 to 4)          │▓ h
+┌─ A│    enter             Open                                            │▓M ┐
+│  A│    esc               Back, or cancel                                 │▓  │
+│▶ B│    space             Tick, switch or pause                           │▓  │
+│  M│    h                 History (on the Benchmark tab)                  │▓  │
+│  C│    f, s, x           Changes list: undo fix, undo session, free…     │▓  │
+│  C│    ctrl+c            Stop what is running and quit                   │▓  │
+│  M│  EVERYWHERE                                                          │▓  │
+│  T│    w                 What Triage is doing, opened or closed          │▓  │
+│  D│    b                 Run the benchmark                               │▓  │
+│  W│    u                 Undo the last change                            │▓  │
 │  C│                                                              ↓ more  │▓  │
 │ en└──────────────────────────────────────────────────────────────────────┘▓  │
 └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘

@@ -22,6 +22,7 @@ Tests use temporary folders and made-up data. They never change the PC they run 
    to the changes log, applies it and undoes it. No check changes anything itself.
 2. Only `src/core/delete.rs` moves or deletes files. It never follows links and refuses system and protected folders.
 3. Every fix can be undone. What cannot be undone says so before it runs and is never ticked for the user.
+   The one exception is the Delivery Optimization cache: Windows downloads it again when it needs to, so it is ticked.
 4. No drivers, no services, nothing in the background, no telemetry. The network is used only by checks marked
    `.online()`, and only when the user starts them.
 5. Nothing that uses location. Windows counts reading Wi-Fi names, bands or signal as location access.
@@ -70,3 +71,11 @@ Checks (`CheckEntry`) and `ConfigHook`, which adjusts the finished settings, wor
 Only share exe files made by the release workflow or by `sh release.sh`. An ordinary `cargo build`
 contains your `personal/` folder and the names of folders on your PC. The script leaves both out and
 stops when it still finds the name of your home folder in the result.
+
+## Release
+
+1. Fill in `[YEAR] [AUTHOR]` in `LICENSE` and replace `[PLACEHOLDER]` in `README.md` with a recording. The release
+   workflow stops while one of them is left.
+2. Set the version in `Cargo.toml`, run `cargo build` so `Cargo.lock` follows, and date the entry in `CHANGELOG.md`.
+3. Run `cargo test` with and without `TRIAGE_PUBLIC=1`, and `sh release.sh`.
+4. Push the tag `v<version>`. The workflow checks that it matches, builds both exe files and publishes them.

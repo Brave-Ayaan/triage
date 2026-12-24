@@ -1,17 +1,17 @@
   2 TO FIX  ▸ Games: Steam, Epic, Xbox and other game folders
   1 DASH   2 DOC   3 CLEAN  ▌4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
 ┌─ DRIVE C:  1 of 1 ──────────────────────── added up today · a reads it again ┐
-│ 688 GB used of 1 TB · 312 GB free · 69% full                                 │
-│ ████████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░ │
+│ 713 GB used of 1 TB · 287 GB free · 71% full                                 │
+│ ██████████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░ │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ WHAT IT IS USED FOR ────────────────────────────────────────────────────────┐
-│▌ ■ Games                                       ████████████     362 GB   53%›│
-│  ■ Development                                 ██▌             74.0 GB   11% │
+│▌ ■ Games                                       ████████████     362 GB   51%›│
+│  ■ Development                                 ██▌             74.0 GB   10% │
+│  ■ Hidden by Windows                           ██▎             69.0 GB   10% │
 │  ■ Photos & video                              █▉              58.0 GB    8% │
-│  ■ Hidden by Windows                           █▌              44.0 GB    6% │
 │  ■ Windows                                     █▏              34.0 GB    5% │
 │  ■ Other apps                                  █▏              33.0 GB    5% │
-│  ■ Documents                                   █               31.0 GB    5% │
+│  ■ Documents                                   █               31.0 GB    4% │
 │  ■ Downloads                                   ▊               22.0 GB    3% │
 │  ■ Productivity                                ▋               17.0 GB    2% │
 │  ■ Browsers                                    ▎                9.0 GB    1% │

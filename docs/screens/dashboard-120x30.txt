@@ -4,26 +4,26 @@
  ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
  │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
- │ █▄▄   █ %    24 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
+ │ █▄▄   █ %    22 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
  │                     │ │                     │ │                     │ │                     │ │      ▃█     ▃█     │
  │  ▁          ▁       │ │                     │ │ ▇▇▇▇▆▆▆▇▇▇▇▇▇▆▆▆▇▇▇ │ │                     │ │     ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂  │ │                     │ │ ███████████████████ │ │                     │ │   ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ │ │ ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃ │ │ ███████████████████ │ │ ▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X │ │     RTX 4060 Laptop │ │ DDR5 5600 · 2 × 16… │ │   312 GB free · 98% │ │  ↓ 1.0  ↑ 0.1 MB/s │
+ │ Example Core 9 185X │ │     RTX 4060 Laptop │ │ DDR5 5600 · 2 × 16… │ │   287 GB free · 98% │ │  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └────────────────────┘
  ┌─ PROCESSOR CORES ──────────────────────────────────────── PC on for 3 d 5 h ┐ ┌─ SHORTCUTS ────────────────────────┐
- │ performance 32%   efficiency 30%   busiest: core 18 at 59%                  │ │  s  Full scan                2 min │
+ │ performance 32%   efficiency 34%   busiest: core 18 at 59%                  │ │  s  Full scan                2 min │
  │                                                                             │ │  S  Quick scan                 5 s │
- │ ▅▅       ▃▃    ▆▆         ▄▄       ▂▂    ▅▅       ▃▃    ▆▆ ▁▁    ▄▄         │ │  c  Quick clean            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃   ██ ▆▆ ▁▁ ██ ▄▄ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃ ██ ▆▆ ▁▁   │ │  b  Benchmark                1 min │
- │ 0  1  2  3  4  5  6  7    8  9  10 11 12 13 14 15 16 17 18 19 20 21 22 23   │ │  u  Undo last change               │
+ │ ▅▅       ▃▃    ▆▆       ▄▄       ▂▂      ▅▅       ▃▃    ▆▆ ▁▁    ▄▄         │ │  c  Quick clean            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃ ██ ▆▆ ▁▁ ██   ▄▄ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃ ██         │ │  b  Benchmark                1 min │
+ │ 0  1  2  3  4  5  6  7  8  9  10 11   12 13 14 15 16 17 18 19 20 21         │ │  u  Undo last change               │
  └─────────────────────────────────────────────────────────────────────────────┘ │  e  Export report                  │
- ┌─ APPS & PROCESSES ─────────────────────────── 58 processes · grouped by app ┐ └────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ─────────────────────────── 53 processes · grouped by app ┐ └────────────────────────────────────┘
  │   APP                         #      CPU          RAM ▼       GPU    DISK   │ ┌─ TOP FINDINGS ──────────── 2:09 PM ┐
- │                                                                             │ │ ! Display runs at 60 Hz of its 16… │
- │▶▾   Browser                  31    14.2% ▪▪▪▪▪·   6.2G ▪▪▪▪▪·  3%     1.0   │ │ ! RAM below its rated speed        │
- │   │ Weather – Browser         1     5.7% ▪▪····   2.5G ▪▪····  1%     0.4   │ │ ✓ 42 checks look fine              │
- │   │ A long video about old…   1     2.8% ▪·····   1.2G ▪·····  1%     0.2   │ │ 2  open in Doctor                  │
+ │                                                                             │ │ ! Display runs at 60 Hz of its…    │
+ │▶▾   Browser                  26    11.6% ▪▪▪▪··   5.3G ▪▪▪▪··  3%     1.0   │ │ ! RAM below its rated speed        │
+ │   │ Weather – Browser         1     4.6% ▪▪····   2.1G ▪▪····  1%     0.4   │ │ ✓ 52 checks look fine              │
+ │   │ A long video about old…   1     2.3% ▪·····   1.1G ▪·····  1%     0.2   │ │ 2  open in Doctor                  │
  │                                                                             │ └────────────────────────────────────┘
  │ enter expand   k end app   i what is this?   < > sort   / filter            │
  └─────────────────────────────────────────────────────────────────────────────┘

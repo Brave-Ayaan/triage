@@ -1,30 +1,30 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 55 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 54 checks ┐
  │  ▄▄▄               ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐        ▀▀▀         │
  │  ▄▄█  things worth │                                                                          │▓  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
  │  █▄▄  0 problems · │  CPU                                                                     │▓  ██▄█▄█▄█▄████    │
- │                    │  ▶ ~ Power plan                   Power saver → Balanced                 │▓  █████▄▄▄▄███▄    │
- │  Display runs at 60│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
+ │                    │  ▶ ~ Power plan              Power saver → Balanced                      │▓  █████▄▄▄▄███▄    │
+ │  Display runs at 60│    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
  │  pictures a second │                                                                          │▓   ▀██▀▄█▄▄██ ▀    │
  │  1 can be fixed wit│  STARTUP & BOOT                                                          │▓    ▀▀▀▀▀▀▀▀▀      │
- └────────────────────│    ~ Start Chat with Windows      on → off                               │▓───────────────────┘
+ └────────────────────│    ~ Start Chat with Windows on → off                                    │▓───────────────────┘
                       │                                                                          │▓
  ┌─ CPU ──────────────│  ALSO                                                                    │▓GE ────────────────┐
  │ FINE               │    + Benchmark before and after (about 2 min)                            │▓                   │
  │ No background CPU h│                                                                          │▓kground disk hogs. │
- │ No app is slowed do│  UNDO                                                                    │▓ 312 GB free.      │
+ │ No app is slowed do│  UNDO                                                                    │▓ 287 GB free.      │
  ▶ save power. Drivers│  Settings: one click in Changes (U).                                     │▓e NVMe 1TB: health │
- │ 0.5% of the CPU. No│  Good to know: Slightly more power use and fan noise while the PC is     │▓RIM is on. Windo…  │
+ │ 0.5% of the CPU. No│  Good to know: Slightly more power use and fan noise while the PC is     │▓RIM is on…         │
  │ 0 to fix           │  busy.                                                                   │▓ cleanable         │
  └────────────────────│                                                                          │▓───────────────────┘
  ┌─ THERMALS & POWER ─│                                                                          │▓WS SETTINGS ───────┐
  │ FINE               │                                                                          │▓                   │
- │ Battery holds 92% o│     enter  APPLY         esc  cancel      space tick                     │▓ion effects: on.   │
+ │ Battery holds 93% o│     enter  APPLY         esc  cancel      space tick                     │▓ion effects: on.   │
  │ original charge. Ch│                                                                          │▓ speech            │
- │ at 41 W. No sustain└──────────────────────────────────────────────────────────────────────────┘▓ition: off. Search │
- │ heat. Temperatures a▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓s your own folde…  │
+ │ at 36 W. No sustain└──────────────────────────────────────────────────────────────────────────┘▓ition: off. Search │
+ │ heat. Temperatures a▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓s your own…        │
  │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                   │
  └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
   enter  apply   esc  close   j/k  move                                                                    triage 0.1.0

@@ -2,49 +2,49 @@
  ▌1 DASH    2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
  ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ RAM ───────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ──────────────────────────────┐
- │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄                      22.6 GB │ │ ▄▄▄                       R 11 MB/s │ │ ▄▄      ▄▄                         │
- │ ▄▄█ █▄█                        61°C │ │ █▄█                            47°C │ │  ▄▀  █                     of 32 GB │ │ ▄▄█                      W 3.8 MB/s │ │  █       █                         │
- │ █▄▄   █ %                24 threads │ │ █▄█ %                     18% power │ │  █  ▄█▄ %                  1.2 comp │ │ ▄▄█ %                               │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
- │                                     │ │                      ┌─ KEYS ───────────────────────────────────────────────────────────────┐                       │ │  █      █      █      █      █     │
- │                                     │ │                      │                                                                      │▓                      │ │ ██     ██     ██     ██     ██     │
- │       ▁          ▁          ▁       │ │                      │  MOVING                                                              │▓                      │ │ ██    ███    ███    ███    ███     │
- │      ▅█         ▅█         ▅█       │ │                      │    1-9               Switch tabs                                     │▓                      │ │ ██   ████   ████   ████   ████   █ │
- │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
- │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│    tab               Switch between panes                            │▓▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
- │                 Example Core 9 185X │ │                     R│    enter             Open                                            │▓    312 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
- └─────────────────────────────────────┘ └──────────────────────│    esc               Back, or cancel                                 │▓──────────────────────┘ └────────────────────────────────────┘
- ┌─ PROCESSOR CORES ────────────────────────────────────────────│    space             Tick, switch or pause                           │▓h ┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
- │ performance 32%   efficiency 30%   busiest: core 18 at 59%   │  EVERYWHERE                                                          │▓  │ │  s  Full scan                                    2 min │
- │                                                              │    w                 What Triage is doing, opened or closed          │▓  │ │  S  Quick scan                                     5 s │
- │ ▁▁▁▁                     ▃▃▃▃                                │    b                 Run the benchmark                               │▓  │ │  c  Quick clean                                33.6 GB │
- │ ████ ▂▂▂▂      ▆▆▆▆      ████ ▃▃▃▃        ████           ▅▅▅▅│    u                 Undo the last change                            │▓  │ │  b  Benchmark                                    1 min │
- │ ████ ████ ▂▂▂▂ ████ ▇▇▇▇ ████ ████ ▄▄▄▄   ████ ████ ▁▁▁▁ ████│    U                 Changes and undo                                │▓  │ │  u  Undo last change                                   │
- │ 0    1    2    3    4    5    6    7      8    9    10   11  │    /                 Filter the list                                 │▓  │ │  e  Export report                                      │
- └──────────────────────────────────────────────────────────────│    ?                 All keys                                        │▓──┘ └────────────────────────────────────────────────────────┘
- ┌─ APPS & PROCESSES ───────────────────────────────────────────│    q                 Quit                                            │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
- │   APP                                                        │  DASHBOARD                                                           │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
- │                                                              │    k                 End the selected app                            │▓  │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                  │    i                 What is this?                                   │▓  │ │ ✓ 42 checks look fine                                  │
- │ ▸   Memory compression                                       │    <                 Sort by the column to the left                  │▓  │ │ 2  open in Doctor                                      │
- │ ▸   Code Editor                                              │    >                 Sort by the column to the right                 │▓  │ └────────────────────────────────────────────────────────┘
- │ ▸   Chat                                                     │  DOCTOR                                                              │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │    s                 Full scan                                       │▓  │ │ Nothing yet                                            │
- │ ▸   Terminal                                                 │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
- │ ▸   Desktop Window Manager                                   │    f                 Fix the selected finding, or all safe ones      │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    t                 Run the [online] network checks                 │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    A                 Rerun checks that need administrator rights     │▓  │ │                                                        │
- │ ▸   Music                                                    │    o                 Open the link of a finding                      │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    d                 Show or hide technical details                  │▓  │ │                                                        │
+ │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                  ┌─ KEYS ───────────────────────────────────────────────────────────────┐             R 11 MB/s │ │ ▄▄      ▄▄                         │
+ │ ▄▄█ █▄█                        61°C │ │ █▄█                  │                                                                      │▓           W 3.8 MB/s │ │  █       █                         │
+ │ █▄▄   █ %                22 threads │ │ █▄█ %                │  MOVING                                                              │▓                      │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
+ │                                     │ │                      │    1-9               Switch tabs                                     │▓                      │ │  █      █      █      █      █     │
+ │                                     │ │                      │    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓                      │ │ ██     ██     ██     ██     ██     │
+ │       ▁          ▁          ▁       │ │                      │    page up/down      Move a page, or scroll a long text              │▓                      │ │ ██    ███    ███    ███    ███     │
+ │      ▅█         ▅█         ▅█       │ │                      │    home, end         First or last line                              │▓                      │ │ ██   ████   ████   ████   ████   █ │
+ │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    tab               Next area, drive or view (tabs 2 to 4)          │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
+ │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│    enter             Open                                            │▓▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
+ │                 Example Core 9 185X │ │                     R│    esc               Back, or cancel                                 │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────────────────────┘ └──────────────────────│    space             Tick, switch or pause                           │▓──────────────────────┘ └────────────────────────────────────┘
+ ┌─ PROCESSOR CORES ────────────────────────────────────────────│    h                 History (on the Benchmark tab)                  │▓h ┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
+ │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │    f, s, x           Changes list: undo fix, undo session, free…     │▓  │ │  s  Full scan                                    2 min │
+ │                                                              │    ctrl+c            Stop what is running and quit                   │▓  │ │  S  Quick scan                                     5 s │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃                          │  EVERYWHERE                                                          │▓  │ │  c  Quick clean                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    w                 What Triage is doing, opened or closed          │▓  │ │  b  Benchmark                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    b                 Run the benchmark                               │▓  │ │  u  Undo last change                                   │
+ │ 0     1     2     3     4     5     6     7     8     9     1│    u                 Undo the last change                            │▓  │ │  e  Export report                                      │
+ └──────────────────────────────────────────────────────────────│    U                 Changes and undo                                │▓──┘ └────────────────────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ───────────────────────────────────────────│    /                 Filter the list                                 │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
+ │   APP                                                        │    ?                 All keys                                        │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
+ │                                                              │    q                 Quit                                            │▓  │ │ ! RAM below its rated speed                            │
+ │▶▸   Browser                                                  │  DASHBOARD                                                           │▓  │ │ ✓ 52 checks look fine                                  │
+ │ ▸   Memory compression                                       │    k                 End the selected app                            │▓  │ │ 2  open in Doctor                                      │
+ │ ▸   Code Editor                                              │    i                 What is this?                                   │▓  │ └────────────────────────────────────────────────────────┘
+ │ ▸   Chat                                                     │    <                 Sort by the column to the left                  │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                       │    >                 Sort by the column to the right                 │▓  │ │ Nothing yet                                            │
+ │ ▸   Terminal                                                 │  DOCTOR                                                              │▓  │ │                                                        │
+ │ ▸   Desktop Window Manager                                   │    s                 Full scan                                       │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │    f                 Fix the selected finding, or all safe ones      │▓  │ │                                                        │
+ │ ▸   Music                                                    │    t                 Run the [online] network checks                 │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    A                 Rerun checks that need administrator rights     │▓  │ │                                                        │
+ │                                                              │    o                 Open the link of a finding                      │▓  │ │                                                        │
+ │                                                              │    d                 Show or hide technical details                  │▓  │ │                                                        │
  │                                                              │    e                 Export the report                               │▓  │ │                                                        │
- │                                                              │  CLEANER                                                             │▓  │ │                                                        │
- │                                                              │    c                 Quick clean, or clean what is ticked            │▓  │ │                                                        │
- │                                                              │    a                 Tick all safe items                             │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    n                 Tick nothing                                    │▓  │
- │                                                              │                                                                      │▓  │                                                 ▄▄
- │                                                              └──────────────────────────────────────────────────────────────────────┘▓  │                                            ▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                               ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │                    ╭──────────────────╮    ███▄███▄████
- │                                                                                                                                         │                    │ all good! 2 tips │    ████▄▄▄▄████
- │                                                                                                                                         │                    ╰────────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄
- │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▄ ██▄██▄██ █
- └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                            ▀ ▀▀▀▀▀▀▀▀ ▀
+ │                                                              │  CLEANER                                                             │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │
+ │                                                              │    a                 Tick all safe items                             │▓  │                                                ▀▀▀
+ │                                                              │    n                 Tick nothing                                    │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │                                                                      │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              └──────────────────────────────────────────────────────────────────────┘▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                               ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▀██▀▄█▄▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                             ▀▀▀▀▀▀▀▀▀
   esc  close   j/k  move                                                                                                                                                                   triage 0.1.0

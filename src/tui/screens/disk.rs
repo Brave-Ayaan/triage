@@ -180,7 +180,7 @@ fn table(ui: &mut Ui, r: Rect, list: &[DiskRow], wide: bool) {
         Place::In(_) => "enter looks inside a folder".into(),
         Place::Folder(_) => "enter opens · esc goes up".into(),
     };
-    ui.text_in(inner.x + 2, y, inner.width.saturating_sub(14), &hint, fg(t.faint));
+    ui.text_in(inner.x + 2, y, inner.width.saturating_sub(14), &hint, fg(t.dim));
 }
 
 /// The kinds of files on a drive as a map, for the Cleaner.
@@ -225,7 +225,21 @@ fn treemap(ui: &mut Ui, r: Rect, mut parts: Vec<Part>) {
     parts.retain(|p| p.bytes as f64 / all as f64 > 0.004);
     parts.sort_by_key(|p| std::cmp::Reverse(p.bytes));
     let sizes: Vec<(f64, usize)> = parts.iter().enumerate().map(|(i, p)| (p.bytes as f64, i)).collect();
-    for (i, b) in blocks(r, &sizes) {
+    let mut drawn = blocks(r, &sizes);
+    // Blocks too small for their name get it on the last line.
+    if r.height > 6 && drawn.iter().any(|(i, b)| !named(*b, &parts[*i])) {
+        drawn = blocks(Rect { height: r.height - 1, ..r }, &sizes);
+        let mut x = r.x + 1;
+        for (i, _) in drawn.iter().filter(|(i, b)| !named(*b, &parts[*i])) {
+            let p = &parts[*i];
+            if x + 4 + width(p.name) > r.right() {
+                break;
+            }
+            x = ui.text(x, r.bottom() - 1, "■ ", fg(ink(t, p.kind)));
+            x = ui.text(x, r.bottom() - 1, p.name, fg(t.soft)) + 2;
+        }
+    }
+    for (i, b) in drawn {
         let p = &parts[i];
         let base = ink(t, p.kind);
         let fill = if p.free {
@@ -255,9 +269,14 @@ fn treemap(ui: &mut Ui, r: Rect, mut parts: Vec<Part>) {
     }
 }
 
+/// There is room for its name inside the block.
+fn named(r: Rect, p: &Part) -> bool {
+    r.width >= 7 && r.height >= 2 && (r.width >= width(p.name) + 2 || r.width >= 10)
+}
+
 fn label(ui: &mut Ui, r: Rect, p: &Part, on: Option<Color>) {
     let t = ui.t();
-    if r.width < 7 || r.height < 2 || (r.width < width(p.name) + 2 && r.width < 10) {
+    if !named(r, p) {
         return;
     }
     let bg = on.unwrap_or(t.panel);
@@ -316,7 +335,7 @@ mod tests {
 
     #[test]
     fn blocks_fill_the_area_in_proportion() {
-        let many = [(412.0, 0), (312.0, 7), (168.0, 1), (52.0, 2), (41.0, 3), (37.0, 4), (22.0, 5)];
+        let many = [(362.0, 0), (287.0, 7), (74.0, 1), (58.0, 2), (34.0, 3), (31.0, 4), (22.0, 5)];
         for (w, h) in [(45, 16), (1, 1), (2, 1), (120, 3), (5, 40)] {
             let r = Rect::new(3, 2, w, h);
             for items in [&many[..], &[(1e9, 1), (1.0, 0)], &[(5.0, 3)]] {
@@ -327,6 +346,6 @@ mod tests {
             }
         }
         let games = blocks(Rect::new(0, 0, 45, 16), &many)[0].1.area() as f64;
-        assert!((games / 720.0 - 412.0 / 1044.0).abs() < 0.05);
+        assert!((games / 720.0 - 362.0 / 868.0).abs() < 0.05);
     }
 }

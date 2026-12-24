@@ -62,7 +62,7 @@ mod tests {
     #[test]
     fn draining_while_plugged_in() {
         let mut s = sample::healthy();
-        assert_eq!(sample::run("charge_rate", &s)[0].title, "Charging at 41 W");
+        assert_eq!(sample::run("charge_rate", &s)[0].title, "Charging at 36 W");
         s.power.rate_mw = Some(-12_000);
         assert_eq!(sample::run("charge_rate", &s)[0].severity, Severity::Info, "one moment proves nothing");
         s.watch.as_mut().unwrap().samples.iter_mut().step_by(10).for_each(|x| x.rate_mw = Some(-9000));

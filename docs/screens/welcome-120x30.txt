@@ -4,7 +4,7 @@
  ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz┌─ WELCOME TO TRIAGE ──────────────────────────────── the honest pc doctor ┐ ▄▄      ▄▄         │
  │ ▄▄█ █▄█        61°C│                                                                          │▓ █       █         │
- │ █▄▄   █ %    24 thr│  WHAT IT DOES                                                            │▓▄█▄  ▄  ▄█▄ MB/s   │
+ │ █▄▄   █ %    22 thr│  WHAT IT DOES                                                            │▓▄█▄  ▄  ▄█▄ MB/s   │
  │                    │   ✓  Finds what slows this PC down and explains it in plain words        │▓     ▃█     ▃█     │
  │  ▁          ▁      │   ✓  Shows every change before it happens, and can undo it               │▓    ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂ │   ✓  Measures before and after, so you see what really helped            │▓  ▃████  ▃████  ▃█ │
@@ -20,7 +20,7 @@
  └────────────────────│    arrows    move, and enter to open                                     │▓t                  │
  ┌─ APPS & PROCESSES ─│    ?         every key                                                   │▓───────────────────┘
  │   APP              │                                                                          │▓────────── 2:09 PM ┐
- │                    │                                                                          │▓t 60 Hz of its 16… │
+ │                    │                                                                          │▓t 60 Hz of its…    │
  │▶▸   Browser        │                                                                          │▓rated speed        │
  │ ▸   Memory compress│     enter  start                                                         │▓ fine              │
  │ ▸   Code Editor    │                                                                          │▓r                  │

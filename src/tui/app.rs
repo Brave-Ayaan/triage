@@ -173,6 +173,15 @@ pub struct Job {
     pub steps: usize,
     /// Bytes handled in finished steps, in the current one, and in total.
     pub bytes: (u64, u64, u64),
+    /// Since when it is paused, and how long it was before that.
+    pub idle: (Option<u64>, u64),
+}
+
+impl Job {
+    /// How long it has worked, without pauses.
+    pub fn spent(&self, now: u64) -> u64 {
+        now.saturating_sub(self.started + self.idle.1 + self.idle.0.map_or(0, |s| now - s))
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -188,6 +197,7 @@ pub struct ScanView {
     /// (sample index, app, unix time) of the highest CPU spike.
     pub spike: Option<(usize, String, i64)>,
     pub running: Option<&'static str>,
+    pub quick: bool,
 }
 
 #[derive(Default)]
@@ -283,6 +293,10 @@ pub struct App {
     pub splash: Option<u64>,
 
     pub live: VecDeque<SysSample>,
+    /// When the newest of them came.
+    live_at: u64,
+    /// How far the text on the screen can scroll. Only drawing knows it.
+    pub most: std::cell::Cell<usize>,
     pub apps: Vec<AppRow>,
     pub procs: usize,
     /// The use of each logical processor.
@@ -407,6 +421,8 @@ impl App {
             offered: std::fs::read_to_string(paths.offered()).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0),
             splash: None,
             live: VecDeque::new(),
+            live_at: 0,
+            most: Default::default(),
             apps: vec![],
             procs: 0,
             cores: vec![],
@@ -511,7 +527,7 @@ impl App {
         if let Some(at) = self.away {
             return (m, at, None);
         }
-        if m == Mood::Idle && self.now.saturating_sub(self.poke) > NAP_MS {
+        if matches!(m, Mood::Idle | Mood::Worried) && self.now.saturating_sub(self.poke) > NAP_MS {
             return (Mood::Asleep, 0, None);
         }
         (m, self.now, Some(self.now + EACH))
@@ -528,7 +544,7 @@ impl App {
     /// Shows an event on the message line.
     pub fn say(&mut self, s: impl Into<String>) {
         let s = s.into();
-        self.note(s.clone());
+        self.note(self.keys.own(&s));
         self.event = Some((s, self.now));
     }
 
@@ -560,7 +576,17 @@ impl App {
         let ctl = Control::new();
         self.note(format!("Started: {}", kind.name()));
         self.part = Smooth::default();
-        self.job = Some(Job { kind, ctl, started: self.now, part: 0.0, stage: stage.into(), done: vec![], steps: 0, bytes: (0, 0, 0) });
+        self.job = Some(Job {
+            kind,
+            ctl,
+            started: self.now,
+            part: 0.0,
+            stage: stage.into(),
+            done: vec![],
+            steps: 0,
+            bytes: (0, 0, 0),
+            idle: (None, 0),
+        });
         Some(ctl)
     }
 
@@ -592,8 +618,7 @@ impl App {
                 }
             }
             Err(e) => {
-                let key = self.keys.label(Action::Admin).to_string();
-                self.say(format!("{} · press {key} to ask Windows again", sentence(&e)));
+                self.say(format!("{} · press A to ask Windows again", sentence(&e)));
             }
         }
     }
@@ -622,7 +647,7 @@ impl App {
 
     fn scan_in_background(&mut self, quick: bool) {
         let Some(ctl) = self.start(JobKind::Scan, "starting") else { return };
-        self.view = ScanView::default();
+        self.view = ScanView { quick, ..Default::default() };
         self.found_new.clear();
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
@@ -1049,8 +1074,16 @@ impl App {
         }
     }
 
+    /// Infinite until it is known, so that every share is zero.
+    pub fn ram_total(&self) -> f32 {
+        match self.facts.as_ref().map_or(0, |f| f.ram.total) {
+            0 => f32::INFINITY,
+            n => n as f32,
+        }
+    }
+
     pub fn sample(&mut self, s: Sample) {
-        let total = self.facts.as_ref().map_or(0, |f| f.ram.total).max(1) as f32;
+        let total = self.ram_total();
         let v = [s.sys.cpu, s.sys.gpu, s.sys.mem_used as f32 * 100.0 / total, s.sys.disk];
         for (st, v) in self.values.iter_mut().zip(v) {
             st.set(v.min(100.0).round(), self.now);
@@ -1061,6 +1094,11 @@ impl App {
             st.set(*v, self.now);
         }
         (self.down_bps, self.up_bps, self.free, self.uptime_s) = (s.down_bps, s.up_bps, s.free, s.uptime_s);
+        // Triage reads nothing while another tab is open. Old readings would look like recent ones.
+        if self.now.saturating_sub(self.live_at) > self.cfg.dash.refresh_ms as u64 * 2 + 2_000 {
+            self.live.clear();
+        }
+        self.live_at = self.now;
         self.live.push_back(s.sys);
         if self.live.len() > 240 {
             self.live.pop_front();
@@ -1089,6 +1127,7 @@ impl App {
             scan::Event::Found(f) => self.found_new.push(f),
             scan::Event::Sample(s) => {
                 let v = &mut self.view;
+                v.running = None;
                 let peak = v.samples.iter().map(|x| x.cpu).fold(0.0, f32::max);
                 if s.sys.cpu > 60.0 && s.sys.cpu > peak {
                     let top = group(&s.procs).into_iter().max_by(|a, b| a.cpu.total_cmp(&b.cpu));
@@ -1196,22 +1235,26 @@ impl App {
         let bad = d.outcomes.iter().filter(|o| !o.ok).count();
         let bytes: u64 = d.outcomes.iter().map(|o| o.bytes).sum();
         let good = d.outcomes.len() - bad;
-        let undo = self.keys.label(Action::Undo).to_string();
         let new: Vec<_> = self.log.changes().into_iter().filter(|(r, s)| r.id > before && *s == State::Active).map(|c| c.0).collect();
         let back: u64 = new.iter().map(|r| if let changes::Kind::Files { bytes, .. } = r.kind { bytes } else { 0 }).sum();
         let screens = ops::new_refresh(&self.log, before);
-        let what = match j.kind {
+        let cleaned = if j.ctl.cancelled() { "Stopped after cleaning" } else { "Cleaned" };
+        let mut what = match j.kind {
             JobKind::Undo => format!("Undid {}", count(good as u64, "change")),
-            JobKind::Clean if back == 0 => format!("Cleaned {} for good", size(bytes)),
-            JobKind::Clean if back < bytes => format!("Cleaned {} · {undo} brings {} of it back", size(bytes), size(back)),
-            JobKind::Clean => format!("Cleaned {} · undo with {undo}", size(bytes)),
+            JobKind::Clean if back == 0 => format!("{cleaned} {} for good", size(bytes)),
+            JobKind::Clean if back < bytes => format!("{cleaned} {} · undo with u brings {} of it back", size(bytes), size(back)),
+            JobKind::Clean => format!("{cleaned} {} · undo with u", size(bytes)),
             JobKind::Free => format!("Freed {} for good", size(bytes)),
             _ if good == 1 => format!(
-                "{} · undo with {undo}",
+                "{} · undo with u",
                 sentence(&d.outcomes.iter().find(|o| o.ok).map_or(String::new(), |o| format!("{}: {}", o.label, o.message)))
             ),
-            _ => format!("{} applied · undo with {undo}", count(good as u64, "change")),
+            _ => format!("{} applied · undo with u", count(good as u64, "change")),
         };
+        // It was measured before and after.
+        if let Some(b) = &d.bench {
+            what += self.bench_message(b).trim_start_matches("Benchmark done");
+        }
         if good > 0 {
             self.say(what);
             self.flash = Some((std::mem::take(&mut self.touching), self.now));
@@ -1278,7 +1321,7 @@ impl App {
         if self.offer_due() {
             self.offer();
         }
-        let new = self.wanted_message();
+        let new = self.keys.own(&self.wanted_message());
         // What the user does shows at once. Anything else stays long enough to be read.
         let own = self.event.as_ref().is_some_and(|e| self.now - e.1 < EVENT_MS) || self.now.saturating_sub(self.poke) < 300;
         let ready = own || self.message.at == 0 || self.now.saturating_sub(self.message.at) >= HOLD_MS;
@@ -1469,7 +1512,7 @@ impl App {
                     _ => format!("{} · {}", r.name, size(r.bytes)),
                 })
             }
-            HARDWARE => Some("This is a read-only spec sheet · c copies it as text for support requests".into()),
+            HARDWARE => Some("This is a read-only spec sheet · press c to copy it as text for support requests".into()),
             BENCH => match self.history.benches.last() {
                 Some(b) => Some(self.bench_message(b)),
                 None => Some("Press b to measure this PC. It takes about a minute".into()),
@@ -1677,6 +1720,11 @@ impl App {
         self.job.as_ref().is_some_and(|j| j.kind == JobKind::Scan)
     }
 
+    /// Looking at the findings of one area. The area stays chosen while other tabs are open.
+    fn inside(&self) -> bool {
+        self.tab == DOCTOR && self.area.is_some()
+    }
+
     pub fn go(&mut self, tab: usize) {
         if tab != self.tab {
             (self.tab_from, self.tab) = (self.tab, tab);
@@ -1723,6 +1771,7 @@ impl App {
         if self.splash.take().is_some() {
             return;
         }
+        self.closing = None;
         // Doing something else means the user no longer waits for the "quick clean" preview.
         (self.clean_after, self.fix_after) = (false, false);
         if self.modal.is_some() {
@@ -1763,7 +1812,7 @@ impl App {
             (KeyCode::Left | KeyCode::Char('h'), _) => self.horizontal(-1),
             (KeyCode::Right | KeyCode::Char('l'), _) => self.horizontal(1),
             (KeyCode::PageUp, _) if self.tab == DOCTOR && self.area.is_some() => self.scroll = self.scroll.saturating_sub(5),
-            (KeyCode::PageDown, _) if self.tab == DOCTOR && self.area.is_some() => self.scroll += 5,
+            (KeyCode::PageDown, _) if self.tab == DOCTOR && self.area.is_some() => self.scroll = (self.scroll + 5).min(self.most.get()),
             (KeyCode::PageUp, _) => self.move_by(-(self.page as i32)),
             (KeyCode::PageDown, _) => self.move_by(self.page as i32),
             (KeyCode::Home, _) => self.move_by(i32::MIN / 2),
@@ -1993,8 +2042,12 @@ impl App {
     }
 
     fn pause(&mut self) {
-        let Some(j) = &self.job else { return };
+        let Some(j) = &mut self.job else { return };
         let paused = !j.ctl.pause.fetch_xor(true, Relaxed);
+        j.idle = match j.idle {
+            (Some(s), n) => (None, n + self.now - s),
+            (None, n) => (Some(self.now), n),
+        };
         self.say(if paused { "Paused. Press the same key to go on" } else { "Going on" });
     }
 
@@ -2063,7 +2116,7 @@ impl App {
                 self.sort_apps();
                 self.select_dash(key);
             }
-            Action::Filter if matches!(self.tab, DASH | CLEAN | DISK | STARTUP) || self.area.is_some() => self.typing_filter = true,
+            Action::Filter if matches!(self.tab, DASH | CLEAN | DISK | STARTUP) || self.inside() => self.typing_filter = true,
             Action::AllSafe if self.tab == DISK => self.map_drive(true),
             Action::SortLeft if self.tab == DISK => self.next_drive(-1),
             Action::SortRight if self.tab == DISK => self.next_drive(1),
@@ -2120,7 +2173,7 @@ impl App {
                 None => self.say("Select a line first, then press o to read about it"),
             };
         }
-        let link = self.area_findings().get(self.finding).map(|f| match &f.fix {
+        let link = self.area_findings().get(self.finding).filter(|_| self.inside()).map(|f| match &f.fix {
             Fix::Guided { link: Some(l), .. } => l.clone(),
             _ => source(&f.check).to_string(),
         });
@@ -2330,6 +2383,7 @@ impl App {
                 }
                 let key = |c| KeyEvent::new(c, KeyModifiers::NONE);
                 match at(&self.hits) {
+                    Some(Hit::Strip | Hit::Tab(_)) if self.modal.is_some() => {}
                     Some(Hit::Strip) => self.toggle_panel(),
                     Some(Hit::Tab(n)) => self.go(n),
                     Some(Hit::Do(a)) => self.act(a),
@@ -2340,7 +2394,7 @@ impl App {
                         // A second click opens, like a double click. In the area view it would start a fix.
                         if same && self.tab == CLEAN {
                             self.space();
-                        } else if same && self.area.is_none() && self.tab != STARTUP {
+                        } else if same && !self.inside() && self.tab != STARTUP {
                             self.enter();
                         }
                     }

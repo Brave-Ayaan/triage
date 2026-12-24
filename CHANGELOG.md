@@ -5,3 +5,7 @@
 First version: scan with a 60-second watch, report card, one-click and guided fixes with undo, cleaner with an undo
 area, benchmark with before and after, startup, hardware, history and settings screens, HTML and Markdown reports,
 and a command line for all of it.
+
+Added since the first build: a Disk screen that sorts the whole drive by kind, every processor core on the Dashboard, a
+top line that opens to show what Triage is doing, more themes and look settings, smooth animations, one question for
+administrator rights at the start, and an offer to check again instead of checks by themselves.

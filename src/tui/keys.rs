@@ -40,7 +40,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 22] = [
     (Action::OpenSource, "open_source", "o", "Doctor", "open the link of a finding"),
     (Action::Details, "details", "d", "Doctor", "show or hide technical details"),
     (Action::Export, "export", "e", "Doctor", "export the report"),
-    (Action::Clean, "clean", "c", "Cleaner", "quick clean, or clean what is ticked"),
+    (Action::Clean, "clean", "c", "Cleaner", "quick clean, or clean what is ticked. Copies on tab 6"),
     (Action::AllSafe, "all_safe", "a", "Cleaner", "tick all safe items"),
     (Action::None, "none", "n", "Cleaner", "tick nothing"),
     (Action::EndApp, "end_app", "k", "Dashboard", "end the selected app"),
@@ -57,13 +57,18 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 22] = [
 ];
 
 /// Keys that cannot be changed.
-pub const FIXED: [(&str, &str); 6] = [
+pub const FIXED: [(&str, &str); 11] = [
     ("1-9", "switch tabs"),
     ("arrows, h j k l", "move (on the Dashboard, k ends an app)"),
-    ("tab", "switch between panes"),
+    ("page up/down", "move a page, or scroll a long text"),
+    ("home, end", "first or last line"),
+    ("tab", "next area, drive or view (tabs 2 to 4)"),
     ("enter", "open"),
     ("esc", "back, or cancel"),
     ("space", "tick, switch or pause"),
+    ("h", "history (on the Benchmark tab)"),
+    ("f, s, x", "changes list: undo fix, undo session, free space"),
+    ("ctrl+c", "stop what is running and quit"),
 ];
 
 #[derive(Clone)]
@@ -93,6 +98,25 @@ impl Keys {
     pub fn find(&self, e: &KeyEvent) -> Option<Action> {
         let name = name(e);
         self.0.iter().find(|k| k.1 == name).map(|k| k.0)
+    }
+
+    /// A text with the user's own keys. Texts are written with the default ones: "press s", "undo with u".
+    pub fn own(&self, s: &str) -> String {
+        let (mut out, mut rest) = (String::new(), s);
+        while let Some(at) = ["ress ", "undo with "].iter().filter_map(|w| Some(rest.find(w)? + w.len())).min() {
+            out += &rest[..at];
+            rest = &rest[at..];
+            let mut c = rest.chars();
+            let (Some(key), next) = (c.next(), c.next()) else { break };
+            if next.is_some_and(char::is_alphanumeric) {
+                continue;
+            }
+            if let Some(i) = KEYS.iter().position(|k| k.2.chars().eq([key])) {
+                out += &self.0[i].1;
+                rest = &rest[key.len_utf8()..];
+            }
+        }
+        out + rest
     }
 
     /// The key to show for an action.
@@ -142,6 +166,15 @@ fn name(e: &KeyEvent) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn texts_name_the_users_keys() {
+        let user = [("scan", "f5"), ("undo", "U"), ("changes", "u")].map(|(a, b)| (a.to_string(), b.to_string()));
+        let k = Keys::new(&BTreeMap::from(user)).0;
+        assert_eq!(k.own("Scan first: press s. Then undo with u"), "Scan first: press f5. Then undo with U");
+        assert_eq!(k.own("press space or press 3, then press"), "press space or press 3, then press");
+        assert_eq!(Keys::new(&BTreeMap::new()).0.own("Press A, press s"), "Press A, press s");
+    }
 
     #[test]
     fn keys_can_be_remapped() {

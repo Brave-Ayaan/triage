@@ -4,7 +4,7 @@
  ┌─ CPU ──────────────│                                                                          │▓ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz│  CLEAN · WINDOWS                                                         │▓▄▄      ▄▄         │
  │ ▄▄█ █▄█        61°C│  ▶ - Temp files                           300 files              1.8 GB  │▓ █       █         │
- │ █▄▄   █ %    24 thr│    - Delivery Optimization files          300 files              1.2 GB  │▓▄█▄  ▄  ▄█▄ MB/s   │
+ │ █▄▄   █ %    22 thr│    - Delivery Optimization files          300 files              1.2 GB  │▓▄█▄  ▄  ▄█▄ MB/s   │
  │                    │    - Thumbnail and icon caches            300 files              600 MB  │▓     ▃█     ▃█     │
  │  ▁          ▁      │    - Crash dumps                          300 files              500 MB  │▓    ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂ │                                                                          │▓  ▃████  ▃████  ▃█ │
@@ -20,10 +20,10 @@
  └────────────────────│  UNDO                                                                    │▓t                  │
  ┌─ APPS & PROCESSES ─│  Files: kept in the undo area for 7 days, then removed. The space comes  │▓───────────────────┘
  │   APP              │  back then, or when you empty it.                                        │▓────────── 2:09 PM ┐
- │                    │  Delivery Optimization files: cannot be undone.                          │▓t 60 Hz of its 16… │
+ │                    │  Delivery Optimization files: cannot be undone.                          │▓t 60 Hz of its…    │
  │▶▸   Browser        │  Windows will ask for administrator approval.                            │▓rated speed        │
  │ ▸   Memory compress│                                                                          │▓ fine              │
- │ ▸   Code Editor    │     enter  APPLY         esc  cancel      space tick · → shows the fil…  │▓r                  │
+ │ ▸   Code Editor    │     enter  APPLY         esc  cancel      space tick · → shows the…      │▓r                  │
  │                    │                                                                          │▓───────────────────┘
  │ enter expand   k en└──────────────────────────────────────────────────────────────────────────┘▓
  └─────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

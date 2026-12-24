@@ -80,24 +80,24 @@ pub fn healthy() -> Snapshot {
             serial: "SN-12345".into(),
             os: "Windows 11 Home 25H2".into(),
             build: 26200,
-            uptime_s: 187_200,
+            uptime_s: 98_000,
             laptop: true,
         },
         cpu: Cpu {
             name: "Example Core 9 185X".into(),
-            cores: 24,
-            fast_cores: 8,
-            threads: 24,
-            base_mhz: 2700,
-            cache_mb: 36,
-            fast: (0..24).map(|i| i < 8).collect(),
+            cores: 16,
+            fast_cores: 6,
+            threads: 22,
+            base_mhz: 2300,
+            cache_mb: 24,
+            fast: (0..22).map(|i| i < 12).collect(),
         },
         gpus: vec![
             Gpu {
                 name: "NVIDIA GeForce RTX 4060 Laptop GPU".into(),
                 dedicated: true,
                 vram: 8 * GB,
-                driver: "32.0.15.9144".into(),
+                driver: "32.0.15.8097".into(),
                 driver_date: NOW - 21 * DAY,
                 luid: 2,
                 scheduling: Some((true, true)),
@@ -114,8 +114,8 @@ pub fn healthy() -> Snapshot {
         displays: vec![Display {
             device: r"\\.\DISPLAY1".into(),
             adapter: "NVIDIA GeForce RTX 4060 Laptop GPU".into(),
-            width: 2560,
-            height: 1600,
+            width: 1920,
+            height: 1200,
             hz: 165,
             max_hz: 165,
             scale: 150,
@@ -130,7 +130,7 @@ pub fn healthy() -> Snapshot {
             slots: 2,
             page_files: vec![r"C:\pagefile.sys".into()],
         },
-        volumes: vec![Volume { letter: 'C', total: 1000 * GB, free: 312 * GB, disk: Some(0), system: true, external: false }],
+        volumes: vec![Volume { letter: 'C', total: 1000 * GB, free: 287 * GB, disk: Some(0), system: true, external: false }],
         disks: vec![Disk {
             index: 0,
             model: "Example NVMe 1TB".into(),
@@ -140,7 +140,7 @@ pub fn healthy() -> Snapshot {
             health: Some(DiskHealth {
                 temp_c: 41.0,
                 used_pct: 2,
-                written_tb: 31.0,
+                written_tb: 18.0,
                 spare_pct: 100,
                 critical: false,
                 hot: false,
@@ -156,9 +156,9 @@ pub fn healthy() -> Snapshot {
             plan_name: "Balanced".into(),
             mode_ac: crate::win::power::MODE_BALANCED.into(),
             mode_dc: crate::win::power::MODE_BALANCED.into(),
-            rate_mw: Some(41_000),
+            rate_mw: Some(36_000),
         },
-        battery: Some(Battery { design_mwh: 83_000, full_mwh: 76_100, cycles: 214, relative: false }),
+        battery: Some(Battery { design_mwh: 70_000, full_mwh: 65_100, cycles: 131, relative: false }),
         boot: Reading::Ok(Boot {
             at: NOW - 19_980,
             phases: vec![("firmware".into(), 3.1), ("Windows".into(), 4.3), ("sign-in".into(), 1.6), (Boot::AFTER.into(), 5.2)],
@@ -199,7 +199,7 @@ pub fn healthy() -> Snapshot {
             seconds: 60,
             samples,
             apps: vec![
-                app("Browser", 31, 4.0, 6.2),
+                app("Browser", 26, 4.0, 5.3),
                 app("Code Editor", 4, 1.2, 1.1),
                 app("Chat", 7, 0.8, 0.9),
                 app("Terminal", 3, 0.3, 0.4),
@@ -235,7 +235,7 @@ pub fn troubled() -> Snapshot {
     s.trim_on = Some(false);
     s.volumes[0].free = 20 * GB;
     s.disks[0].health.as_mut().unwrap().critical = true;
-    s.battery.as_mut().unwrap().full_mwh = 45_000;
+    s.battery.as_mut().unwrap().full_mwh = 38_000;
     s.gpus[0].driver_date = NOW - 500 * DAY;
     s.gpu_choices = vec![(r"C:\Games\Demo\demo.exe".into(), "GpuPreference=1;".into())];
     (s.adapters[0].power_saving, s.adapters[0].power_caps) = (Some(true), 0);

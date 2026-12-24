@@ -116,8 +116,12 @@ fn items(ui: &mut Ui, r: Rect, wide: bool) {
     let foot = if wide { 3 } else { 1 };
     let body = Rect { y: inner.y + head, height: inner.height.saturating_sub(head + foot), ..inner };
     if list.is_empty() {
-        let s = if app.facts.is_none() { "Reading what starts with Windows" } else { "Nothing to show" };
-        ui.empty(body, &[], &[s]);
+        let s: &[&str] = match (&app.facts, app.filter.is_empty()) {
+            (None, _) => &["Reading what starts with Windows"],
+            (_, true) => &["Nothing starts with Windows here"],
+            _ => &["Nothing matches the filter", "press esc to clear it"],
+        };
+        ui.empty(body, &[], s);
     }
     let max = list.iter().filter_map(|x| x.cost).fold(0.1, f32::max);
     let sel = app.sel[STARTUP];
@@ -165,5 +169,5 @@ fn items(ui: &mut Ui, r: Rect, wide: bool) {
     let y = inner.bottom() - 1 - wide as u16;
     let undo = app.keys.label(Action::Changes);
     let s = format!("Turning an item off never uninstalls it. Every switch can be undone ({undo}).");
-    ui.text_in(inner.x + 2, y, inner.width - 4, &s, fg(t.faint));
+    ui.text_in(inner.x + 2, y, inner.width - 4, &s, fg(t.dim));
 }

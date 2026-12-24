@@ -87,7 +87,9 @@ fn one(path: String) -> Option<(Battery, Option<i32>)> {
     let relative = caps & RELATIVE != 0;
     // Windows reports an unknown rate as the smallest number, and a relative one is not in milliwatts.
     let rate = status.and_then(|s| u(&s, 12)).map(|r| r as i32).filter(|r| *r != i32::MIN && !relative);
-    Some((Battery { design_mwh: u(&info, 12)?, full_mwh: u(&info, 16)?, cycles: u(&info, 32)?, relative }, rate))
+    // All bits set stands for "unknown".
+    let known = |i| u(&info, i).filter(|v| *v != u32::MAX);
+    Some((Battery { design_mwh: known(12)?, full_mwh: known(16)?, cycles: u(&info, 32)?, relative }, rate))
 }
 
 #[cfg(test)]

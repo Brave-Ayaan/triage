@@ -1,4 +1,4 @@
-  2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes fol…
+  2 TO FIX  ▸ Enter shows all of them. Your own theme files in the themes…
   1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST  ▌9 SET
 ┌─ SETTINGS┌─ THEMES ──────────────────────────── shown as you move ┐──────────┐
 │  LOOK    │   zinc                  ■  ■  ■  ■  ■  ■  ■  ■         │▓         │
@@ -13,10 +13,10 @@
 │   Transpa│   latte                 ■  ■  ■  ■  ■  ■  ■  ■         │▓██████   │
 │   CRT mod│   tokyo-night           ■  ■  ■  ■  ■  ■  ■  ■         │▓         │
 │   Screens│   one-dark              ■  ■  ■  ■  ■  ■  ■  ■         │▓B        │
-│   Medi th│   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓your o…  │
+│   Medi th│   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓your…    │
 │   Medi's │   solarized-light       ■  ■  ■  ■  ■  ■  ■  ■         │▓except…  │
 │          │   monokai               ■  ■  ■  ■  ■  ■  ■  ■         │▓g.toml   │
-│  MOTION &│                                                        │▓s, gam…  │
+│  MOTION &│                                                        │▓s…       │
 │   Smoothn│     enter  USE IT         esc  keep the old one        │▓         │
 │   Reduce │                                                        │▓         │
 │   Splash └────────────────────────────────────────────────────────┘▓         │

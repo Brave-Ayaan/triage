@@ -1,17 +1,17 @@
   2 TO FIX  ▸ Apps: 3 kinds of files                                                              EXAMPLE-PC · 2:14 PM
   1 DASH    2 DOCTOR   ▌3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
- ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ C:  ·  1 TB  ·  312 GB FREE ───────────────┐
- │                                                                    │ │█Games█████████▐░Free░░░░░░░░░████████▐█████▐│
- │ ▾ [■] WINDOWS                                              6.2 GB  │ │█362 GB████████▐░312 GB░░░░░░░████████▐█████▐│
- │      [■] Temp files                          safe          1.8 GB  │ │███████████████▐░░░░░░░░░░░░░░████████▐█████▐│
- │      [■] Delivery Optimization files         safe          1.2 GB  │ │███████████████▐░░░░░░░░░░░░░░▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
- │      [■] Thumbnail and icon caches           safe          600 MB  │ │███████████████▐░░░░░░░░░░░░░░█████▐████▐███▐│
- │      [■] Crash dumps                         safe          500 MB  │ │███████████████▐░░░░░░░░░░░░░░█████▐████▐███▐│
- │      [ ] Old Windows Update files            check         2.2 GB  │ │███████████████▐░░░░░░░░░░░░░░▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
- │▌▾ [■] APPS                                                 3.3 GB  │ │███████████████▐░░░░░░░░░░░░░░█████▐███▐████▐│
- │      [■] Browser caches                      safe          2.1 GB  │ │███████████████▐░░░░░░░░░░░░░░█████▐███▐████▐│
- │      [■] Chat app caches                     safe          900 MB  │ │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄░░░░░░░░░░░░░░▄▄▄▄▄▄▄▄▄▄████▐│
+ ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ C:  ·  1 TB  ·  287 GB FREE ───────────────┐
+ │                                                                    │ │█Games█████████▐░Free░░░░░░░░███████▐█Hidden▐│
+ │ ▾ [■] WINDOWS                                              6.2 GB  │ │█362 GB████████▐░287 GB░░░░░░███████▐███████▐│
+ │      [■] Temp files                          safe          1.8 GB  │ │███████████████▐░░░░░░░░░░░░░███████▐███████▐│
+ │      [■] Delivery Optimization files         safe          1.2 GB  │ │███████████████▐░░░░░░░░░░░░░▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
+ │      [■] Thumbnail and icon caches           safe          600 MB  │ │███████████████▐░░░░░░░░░░░░░██████▐████▐███▐│
+ │      [■] Crash dumps                         safe          500 MB  │ │███████████████▐░░░░░░░░░░░░░██████▐████▐███▐│
+ │      [ ] Old Windows Update files            check         2.2 GB  │ │███████████████▐░░░░░░░░░░░░░▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
+ │▌▾ [■] APPS                                                 3.3 GB  │ │███████████████▐░░░░░░░░░░░░░██████▐███▐██▐██│
+ │      [■] Browser caches                      safe          2.1 GB  │ │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄░░░░░░░░░░░░░██████▐███▐██▐██│
+ │      [■] Chat app caches                     safe          900 MB  │ │ ■ Development  ■ Photos & video  ■ Windows  │
  │      [ ] Steam shader cache                  check         400 MB  │ └─────────────────────────────────────────────┘
  │ ▾ [■] DEVELOPER                                           27.7 GB  │ ┌─ HOW IT WORKS ──────────────────────────────┐
  │      [■] node_modules · 3 items              safe          6.2 GB  │ │                                             │
@@ -24,7 +24,7 @@
  │ ────────────────────────────────────────────────────────────────── │ │     │ tick, then press │    ███▄███▄████    │
  │          ▄▄▄ ▄▄▄                                                   │ │     │ c to clean       │    ████▄▄▄▄████    │
  │  TICKED  ▄▄█ ▄▄█       of 40.4 GB found                            │ │     ╰────────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │          ▄▄█ ▄▄█ .6 GB undo for 7 days, not for Delivery Optimiz…  │ │                      ╰─     ▄ ██▄██▄██ █    │
+ │          ▄▄█ ▄▄█ .6 GB undo for 7 days, not for Delivery…          │ │                      ╰─     ▄ ██▄██▄██ █    │
  │                        check-first items are never ticked for you  │ │                             ▀ ▀▀▀▀▀▀▀▀ ▀    │
  └────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────┘
   c  clean ticked   space  tick   a  all safe   n  none   enter  expand   U  undo   /  filter   ?  help    triage 0.1.0

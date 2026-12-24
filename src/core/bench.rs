@@ -178,8 +178,10 @@ pub fn compare(before: &Bench, after: &Bench, power_meant: bool) -> Comparison {
     if before.on_ac != after.on_ac {
         differs.push("one run was on battery".to_string());
     }
-    if !power_meant && (before.mode != after.mode || before.plan != after.plan) {
+    if !power_meant && before.mode != after.mode {
         differs.push(format!("power mode {} vs {}", before.mode, after.mode));
+    } else if !power_meant && before.plan != after.plan {
+        differs.push("a different power plan".into());
     }
     if before.gpu_way != after.gpu_way {
         differs.push("the older run measured graphics differently, so that part is left out".into());
@@ -341,7 +343,9 @@ impl DiskTest {
             if ctl.cancelled() {
                 return None;
             }
-            if write { self.file.seek_write(block, at) } else { self.file.seek_read(block, at) }.ok()?;
+            let n = if write { self.file.seek_write(block, at) } else { self.file.seek_read(block, at) }.ok()?;
+            // A short block would count as a very fast one.
+            (n == block.len()).then_some(())?;
         }
         Some(self.size as f64 / 1e6 / start.elapsed().as_secs_f64())
     }
@@ -356,7 +360,8 @@ impl DiskTest {
             if ctl.cancelled() {
                 return None;
             }
-            if write { self.file.seek_write(block, at) } else { self.file.seek_read(block, at) }.ok()?;
+            let done = if write { self.file.seek_write(block, at) } else { self.file.seek_read(block, at) }.ok()?;
+            (done == block.len()).then_some(())?;
             n += 1;
         }
         Some(n as f64 * 4096.0 / 1e6 / start.elapsed().as_secs_f64())
@@ -400,9 +405,9 @@ pub fn run(paths: &Paths, size: &Size, ctl: &'static Control, each: &mut dyn FnM
         if p == Part::DiskSeqRead {
             chase = Vec::new();
             disk = DiskTest::new(paths, size.file);
-            // The file must exist before it can be read.
-            if let Ok(d) = &mut disk {
-                d.sequential(true, ctl);
+            // The file must be complete before it can be read.
+            if disk.as_mut().is_ok_and(|d| d.sequential(true, ctl).is_none()) {
+                disk = Err("the test file could not be written".into());
             }
         }
         let mut best: Option<f64> = None;

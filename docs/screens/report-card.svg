@@ -481,7 +481,7 @@
 <text x="990" y="75" fill="#71717A" textLength="10">·</text>
 <text x="1010" y="75" fill="#71717A" textLength="40">scan</text>
 <text x="1060" y="75" fill="#71717A" textLength="10">·</text>
-<text x="1080" y="75" fill="#71717A" textLength="20">55</text>
+<text x="1080" y="75" fill="#71717A" textLength="20">54</text>
 <text x="1110" y="75" fill="#71717A" textLength="60">checks</text>
 <text x="1180" y="75" fill="#3F3F46" textLength="10">┐</text>
 <text x="10" y="95" fill="#3F3F46" textLength="10">│</text>
@@ -496,18 +496,18 @@
 <text x="90" y="135" fill="#71717A" textLength="10">0</text>
 <text x="110" y="135" fill="#71717A" textLength="80">problems</text>
 <text x="200" y="135" fill="#71717A" textLength="10">·</text>
-<text x="220" y="135" fill="#71717A" textLength="20">53</text>
+<text x="220" y="135" fill="#71717A" textLength="20">52</text>
 <text x="250" y="135" fill="#71717A" textLength="60">checks</text>
 <text x="320" y="135" fill="#71717A" textLength="40">fine</text>
 <text x="880" y="135" fill="#8DBF9A" textLength="10">▏</text>
 <text x="930" y="135" fill="#FAFAFA" textLength="20" font-weight="bold">84</text>
 <text x="1180" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="155" fill="#3F3F46" textLength="10">│</text>
-<text x="680" y="155" fill="#71717A" textLength="40">last</text>
-<text x="730" y="155" fill="#71717A" textLength="40">week</text>
-<text x="780" y="155" fill="#71717A" textLength="20">79</text>
-<text x="820" y="155" fill="#8DBF9A" textLength="10">▲</text>
-<text x="840" y="155" fill="#8DBF9A" textLength="20">+5</text>
+<text x="680" y="155" fill="#71717A" textLength="30">Dec</text>
+<text x="720" y="155" fill="#71717A" textLength="30">14:</text>
+<text x="760" y="155" fill="#71717A" textLength="20">79</text>
+<text x="800" y="155" fill="#8DBF9A" textLength="10">▲</text>
+<text x="820" y="155" fill="#8DBF9A" textLength="20">+5</text>
 <text x="1180" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="175" fill="#A1A1AA" textLength="70">Display</text>
@@ -638,7 +638,7 @@
 <text x="910" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="930" y="395" fill="#A1A1AA" textLength="20">C:</text>
 <text x="960" y="395" fill="#A1A1AA" textLength="30">has</text>
-<text x="1000" y="395" fill="#A1A1AA" textLength="30">312</text>
+<text x="1000" y="395" fill="#A1A1AA" textLength="30">287</text>
 <text x="1040" y="395" fill="#A1A1AA" textLength="20">GB</text>
 <text x="1070" y="395" fill="#A1A1AA" textLength="50">free.</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
@@ -655,8 +655,7 @@
 <text x="910" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="930" y="415" fill="#A1A1AA" textLength="70">Example</text>
 <text x="1010" y="415" fill="#A1A1AA" textLength="40">NVMe</text>
-<text x="1060" y="415" fill="#A1A1AA" textLength="40">1TB:</text>
-<text x="1110" y="415" fill="#A1A1AA" textLength="50">heal…</text>
+<text x="1060" y="415" fill="#A1A1AA" textLength="40">1TB…</text>
 <text x="1180" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="290" y="435" fill="#3F3F46" textLength="10">│</text>
@@ -751,7 +750,7 @@
 <text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="595" fill="#A1A1AA" textLength="70">Battery</text>
 <text x="110" y="595" fill="#A1A1AA" textLength="50">holds</text>
-<text x="170" y="595" fill="#A1A1AA" textLength="30">92%</text>
+<text x="170" y="595" fill="#A1A1AA" textLength="30">93%</text>
 <text x="210" y="595" fill="#A1A1AA" textLength="20">of</text>
 <text x="240" y="595" fill="#A1A1AA" textLength="30">its</text>
 <text x="290" y="595" fill="#3F3F46" textLength="10">│</text>
@@ -796,7 +795,7 @@
 <text x="1180" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="635" fill="#A1A1AA" textLength="20">at</text>
-<text x="60" y="635" fill="#A1A1AA" textLength="20">41</text>
+<text x="60" y="635" fill="#A1A1AA" textLength="20">36</text>
 <text x="90" y="635" fill="#A1A1AA" textLength="20">W.</text>
 <text x="120" y="635" fill="#A1A1AA" textLength="20">No</text>
 <text x="150" y="635" fill="#A1A1AA" textLength="100">sustained…</text>
@@ -815,8 +814,7 @@
 <text x="890" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="910" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="930" y="635" fill="#A1A1AA" textLength="120">recognition:</text>
-<text x="1060" y="635" fill="#A1A1AA" textLength="40">off.</text>
-<text x="1110" y="635" fill="#A1A1AA" textLength="50">Sear…</text>
+<text x="1060" y="635" fill="#A1A1AA" textLength="40">off…</text>
 <text x="1180" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="290" y="655" fill="#3F3F46" textLength="10">│</text>

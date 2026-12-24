@@ -7,8 +7,8 @@
 │ ▆▄▄▄██▆▃▃▅▇▆ ││ ▂▂▂▂▂▂▂▂▂▂▂▂ ││ ████████████ ││ ▁▆▆▁▁▁▁▁▁▁▁▁ ││ █▁▄█████▁▄██ │
 │ ┌─ CHANGES & UNDO ──────────────────── everything Triage ever changed here ┐ │
 └─│                                                                          │▓┘
- C│ ▌ Dec 23 2:14 AM   Temporary files    2,914 items · 1.8…       can undo  │▓
-┌─│   Dec 22 2:14 PM   Power mode (plugg… Best power effici…       can undo  │▓┐
+ C│ ▌ Dec 23 2:14 AM   Temporary files       2,914 items…          can undo  │▓
+┌─│   Dec 22 2:14 PM   Power mode (plugged…  Best power…           can undo  │▓┐
 │ │                                                                          │▓│
 │▶│                                                                          │▓│
 │ │                                                                          │▓│

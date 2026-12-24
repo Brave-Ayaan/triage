@@ -1,4 +1,4 @@
-  2 TO FIX  ▸ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. Often the faster profi…   EXAMPLE-PC · 2:14 PM
+  2 TO FIX  ▸ Your memory is rated for 5600 MT/s but runs at 4800 MT/s. Often the faster…         EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
   DOCTOR › MEMORY                                                                          7 findings · 1 worth fixing
@@ -8,7 +8,7 @@
  │▌   ~5-10% on memory work (estimate)          │ │  be the limit of your processor or laptop.                        │
  │  i Why RAM boosters don't help               │ │                                                                   │
  │    good to know                              │ │  WHY IT MATTERS                                                   │
- │  i Browser holds 6.2 GB (31 processes)       │ │  Memory-heavy work (compiling, games, big browsers) waits on      │
+ │  i Browser holds 5.3 GB (26 processes)       │ │  Memory-heavy work (compiling, games, big browsers) waits on      │
  │    info                                      │ │  RAM. Typical gain at the rated speed: 5-10%. (estimate)          │
  │  ✓ Memory uses 2 channels (16 GB + 16 GB)    │ │                                                                   │
  │                                              │ │  EVIDENCE                                                         │
@@ -21,8 +21,8 @@
  │  ██████████████████████████████▀▄▀▄▀▄▀▄▀▄▀▄  │ │  HOW TO FIX  (only you can do this)                               │
  │  ██████████████████████████████▀▄▀▄▀▄▀▄▀▄▀▄  │ │   1  Restart and press the BIOS key (often F2, F10 or Del).       │
  │                                              │ │   2  Find Memory, XMP or EXPO. Set it to Profile 1.               │
- │  ■ Browser    6.2 GB  ■ Code Edit… 1.1 GB    │ │   3  Save and exit. Run a quick scan to confirm.                  │
- │  ■ Chat       922 MB  ■ other     14.5 GB    │ │                                                                   │
+ │  ■ Browser    5.3 GB  ■ Code Edit… 1.1 GB    │ │   3  Save and exit. Run a quick scan to confirm.                  │
+ │  ■ Chat       922 MB  ■ other     15.4 GB    │ │                                                                   │
  │  ■ free       9.3 GB                         │ │  Only you can do this: it's in the BIOS. Some laptops lock this   │
  │                                              │ │  setting. If you can't find it, that's normal: add rated_speed    │
  │                                              │ │  source  learn.microsoft.com · win32-physicalmemory  ↓ page down  │

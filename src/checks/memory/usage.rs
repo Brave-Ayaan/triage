@@ -39,7 +39,7 @@ mod tests {
     #[test]
     fn names_the_largest() {
         let f = &sample::run("usage", &sample::healthy())[0];
-        assert_eq!(f.title, "Browser holds 6.2 GB (31 processes)");
+        assert_eq!(f.title, "Browser holds 5.3 GB (26 processes)");
         assert_eq!(f.severity, Severity::Info);
     }
 }

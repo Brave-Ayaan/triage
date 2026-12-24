@@ -4,33 +4,33 @@
  ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
  │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
- │ █▄▄   █ %    24 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
+ │ █▄▄   █ %    22 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
  │                     │ │                     │ │                     │ │                     │ │      ▃█     ▃█     │
  │  ▁          ▁       │ │                     │ │ ▇▇▇▇▆▆▆▇▇▇▇▇▇▆▆▆▇▇▇ │ │                     │ │     ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂  │ │                     │ │ ███████████████████ │ │                     │ │   ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ │ │ ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃ │ │ ███████████████████ │ │ ▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X │ │     RTX 4060 Laptop │ │ DDR5 5600 · 2 × 16… │ │   312 GB free · 98% │ │  ↓ 1.0  ↑ 0.1 MB/s │
+ │ Example Core 9 185X │ │     RTX 4060 Laptop │ │ DDR5 5600 · 2 × 16… │ │   287 GB free · 98% │ │  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────┘ └───┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐────┘ └────────────────────┘
  ┌─ PROCESSOR CORES ─────────│                                                            │▓S ────────────────────────┐
  │ performance 32%   efficien│  (■) HTML page, opens in any browser                       │▓scan                2 min │
  │                           │  ( ) Markdown text, for forums and issue pages             │▓ scan                 5 s │
- │ ▅▅       ▃▃    ▆▆         │                                                            │▓ clean            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃   │  [■] Remove identifying info                               │▓mark                1 min │
- │ 0  1  2  3  4  5  6  7    │      Computer name, user name, serial numbers, IP and MAC  │▓last change               │
+ │ ▅▅       ▃▃    ▆▆       ▄▄│                                                            │▓ clean            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃ ██│  [■] Remove identifying info                               │▓mark                1 min │
+ │ 0  1  2  3  4  5  6  7  8 │      Computer name, user name, serial numbers, IP and MAC  │▓last change               │
  └───────────────────────────│      addresses.                                            │▓t report                  │
  ┌─ APPS & PROCESSES ────────│                                                            │▓──────────────────────────┘
  │   APP                     │  The file goes to your Downloads folder.                   │▓INGS ──────────── 2:09 PM ┐
- │                           │     enter  SAVE         esc  cancel      ←→  space         │▓ runs at 60 Hz of its 16… │
+ │                           │     enter  SAVE         esc  cancel      ←→  space         │▓ runs at 60 Hz of its…    │
  │▶▸   Browser               │                                                            │▓ow its rated speed        │
  │ ▸   Memory compression    └────────────────────────────────────────────────────────────┘▓ks look fine              │
  │ ▸   Code Editor            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓n Doctor                  │
  │ ▸   Chat                      7     0.8% ▪·····   0.9G ▪·····  1%     0.0   │ └────────────────────────────────────┘
  │ ▸   Microsoft Defender        1     2.9% ▪·····   0.3G ▪·····  0%     3.2   │
- │ ▸   Terminal                  3     0.2% ······   0.3G ▪·····  0%     0.0   │                             ▄▄
- │ ▸   Desktop Window Manager    1     1.7% ▪·····   0.3G ▪·····  4%     0.0   │                        ▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer          2     0.2% ······   0.1G ······  0%     0.0   │╭──────────────────╮    ███▄███▄████
- │ ▸   Cloud Drive               1     0.0% ······   0.1G ······  0%     0.0   ││ all good! 2 tips │    ████▄▄▄▄████
- │                                                                             │╰────────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄
- │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     ▄ ██▄██▄██ █
- └─────────────────────────────────────────────────────────────────────────────┘                        ▀ ▀▀▀▀▀▀▀▀ ▀
+ │ ▸   Terminal                  3     0.2% ······   0.3G ▪·····  0%     0.0   │                            ▀▀▀
+ │ ▸   Desktop Window Manager    1     1.7% ▪·····   0.3G ▪·····  4%     0.0   │                       ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer          2     0.2% ······   0.1G ······  0%     0.0   │        ╭──────────╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive               1     0.0% ······   0.1G ······  0%     0.0   │        │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                                             │        ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     ▀██▀▄█▄▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────┘                         ▀▀▀▀▀▀▀▀▀
   enter  save   esc  close   j/k  move                                                                     triage 0.1.0

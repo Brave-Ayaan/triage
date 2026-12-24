@@ -3,11 +3,11 @@
 ┌─┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐ ┐
 │ │                                                                          │▓│
 │ │  CPU                                                                     │▓│
-│ │  ▶ ~ Power plan                   Power saver → Balanced                 │▓│
-└─│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓┘
+│ │  ▶ ~ Power plan              Power saver → Balanced                      │▓│
+└─│    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓┘
 ┌─│                                                                          │▓┐
 │ │  STARTUP & BOOT                                                          │▓│
-│ │    ~ Start Chat with Windows      on → off                               │▓│
+│ │    ~ Start Chat with Windows on → off                                    │▓│
 │ │                                                                          │▓│
 ▶ │  ALSO                                                                    │▓│
 │ │    + Benchmark before and after (about 2 min)                            │▓│

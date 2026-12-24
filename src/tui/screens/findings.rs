@@ -8,7 +8,7 @@ use crate::core::snapshot::{GB, SysSample};
 use crate::tui::app::{App, source};
 use crate::tui::keys::Action;
 use crate::tui::pixel;
-use crate::tui::ui::{Hit, Ui, bold, fg, width, window, wrap};
+use crate::tui::ui::{Hit, Ui, bold, fg, squeeze, width, window, wrap};
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 
@@ -37,7 +37,11 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         detail(ui, right, f);
     } else {
         let inner = ui.panel(right, "", "");
-        ui.empty(inner, &pixel::CHECK, &["Nothing here"]);
+        if app.filter.is_empty() {
+            ui.empty(inner, &pixel::CHECK, &["Nothing here"]);
+        } else {
+            ui.empty(inner, &[], &["Nothing matches the filter", "press esc to clear it"]);
+        }
     }
 }
 
@@ -114,7 +118,7 @@ fn detail(ui: &mut Ui, r: Rect, f: &Finding) {
     let (x, w) = (inner.x + 2, inner.width.saturating_sub(4));
     let mut l = Vec::new();
     let head = bold(t.dim);
-    let para = |l: &mut Vec<Line>, s: &str, st: Style| l.extend(wrap(s, w).into_iter().map(|s| Line::Text(s, st)));
+    let para = |l: &mut Vec<Line>, s: &str, st: Style| l.extend(wrap(&app.keys.own(s), w).into_iter().map(|s| Line::Text(s, st)));
     para(&mut l, &f.what, fg(t.text));
     if !f.why.is_empty() && f.severity != Severity::Skipped {
         l.push(Line::Text(String::new(), head));
@@ -136,7 +140,7 @@ fn detail(ui: &mut Ui, r: Rect, f: &Finding) {
             l.push(Line::Text(String::new(), head));
             l.push(Line::Text("HOW TO FIX  (only you can do this)".into(), head));
             for (i, s) in steps.iter().enumerate() {
-                l.extend(wrap(s, w - 4).into_iter().enumerate().map(|(k, s)| Line::Step(i + 1, s, k == 0)));
+                l.extend(wrap(&app.keys.own(s), w - 4).into_iter().enumerate().map(|(k, s)| Line::Step(i + 1, s, k == 0)));
             }
             if let Some(link) = link {
                 let what = if link.starts_with("ms-settings:") { "open the settings page".into() } else { format!("open {}", site(link)) };
@@ -187,7 +191,8 @@ fn detail(ui: &mut Ui, r: Rect, f: &Finding) {
     }
     let top = inner.y + (inner.height >= 26) as u16;
     let room = inner.bottom().saturating_sub(top + 1) as usize;
-    let skip = app.scroll.min(l.len().saturating_sub(room));
+    app.most.set(l.len().saturating_sub(room));
+    let skip = app.scroll.min(app.most.get());
     let label = f.evidence.iter().map(|e| width(&e.0)).max().unwrap_or(0).clamp(8, w / 2) + 3;
     for (i, line) in l.iter().skip(skip).take(room).enumerate() {
         let y = top + i as u16;
@@ -290,7 +295,7 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
         Area::Thermals => {
             let mut v: Vec<_> = Vec::new();
             if let Some(b) = &snap.battery {
-                let p = b.full_mwh as f32 / b.design_mwh.max(1) as f32;
+                let p = (b.full_mwh as f32 / b.design_mwh.max(1) as f32).min(1.0);
                 v.push(("battery health".to_string(), p, format!("{:.0}%", p * 100.0), if p < 0.8 { t.amber } else { t.green }));
             }
             for (n, c) in snap.temps.iter().take(3) {
@@ -299,7 +304,13 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
             meters(ui, r, "HEAT AND BATTERY", &v);
         }
         Area::Startup => {
-            let Some(b) = snap.boot.ok() else { return };
+            let Some(b) = snap.boot.ok() else {
+                let why = match snap.boot {
+                    crate::core::snapshot::Reading::NeedsAdmin => "Boot times need administrator rights: press A.",
+                    _ => "Windows has not recorded a boot time.",
+                };
+                return missing(ui, r, "THE LAST START", why);
+            };
             let ink = [t.faint, t.soft, t.dim, t.pink];
             let v: Vec<_> =
                 b.phases.iter().zip(ink).map(|((n, s), c)| (n.clone(), *s as f64, format!("{} s", dec(*s as f64, 1)), c)).collect();
@@ -315,14 +326,19 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
                     t.soft,
                 ));
             }
+            if v.is_empty() {
+                return missing(ui, r, "DNS ANSWER TIMES", "[online] Not measured yet: press t.");
+            }
             meters(ui, r, "DNS ANSWER TIMES", &v);
         }
         Area::Cpu | Area::Gpu => {
-            let Some(w) = &snap.watch else { return };
+            let Some(w) = &snap.watch else {
+                return missing(ui, r, "DURING THE WATCH", "A quick scan does not watch the PC. A full scan does: press s.");
+            };
             let get = |x: &SysSample| if a == Area::Cpu { x.cpu } else { x.gpu };
             let v: Vec<f32> = w.samples.iter().map(get).collect();
             ui.text(r.x, r.y, format!("{} DURING THE WATCH", a.title()), bold(t.dim));
-            ui.graph(Rect { y: r.y + 1, height: 5, ..r }, &v, 0, &|v| if v > 80.0 { t.pink } else { t.soft });
+            ui.graph(Rect { y: r.y + 1, height: 5, ..r }, &squeeze(&v, r.width), 0, &|v| if v > 80.0 { t.pink } else { t.soft });
             let max = v.iter().copied().fold(0.0, f32::max);
             ui.text(r.x, r.y + 7, format!("average {:.0}% · highest {max:.0}%", w.avg(get)), fg(t.dim));
         }
@@ -337,6 +353,15 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
             let v: Vec<_> = v.into_iter().map(|(n, v, c)| (n, v, format!("{v:.0}"), c)).collect();
             stack(ui, r, "THESE SETTINGS AT A GLANCE", &v, None);
         }
+    }
+}
+
+/// Why there is no picture, and what gives one.
+fn missing(ui: &mut Ui, r: Rect, title: &str, why: &str) {
+    let t = ui.t();
+    ui.text_in(r.x, r.y, r.width, title, bold(t.dim));
+    for (i, l) in wrap(&ui.app.keys.own(why), r.width).iter().enumerate() {
+        ui.text(r.x, r.y + 2 + i as u16, l, fg(t.soft));
     }
 }
 

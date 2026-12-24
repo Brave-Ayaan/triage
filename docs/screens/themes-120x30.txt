@@ -19,12 +19,12 @@
  │   Medi's shell              │   rose-pine             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
  │                             │   everforest            ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
  │  MOTION & INPUT             │   kanagawa              ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Smoothness                │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                 ▄▄         │
- │   Reduce motion             │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓            ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │   Splash screen             │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓───────╮    ███▄███▄████    │
- │   Mouse                     │                                                        │▓ yours │    ████▄▄▄▄████    │
- │                             │     enter  USE IT         esc  keep the old one        │▓─────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │  DASHBOARD                  │                                                        │▓     ╰─     ▄ ██▄██▄██ █    │
- │   Time between readings     └────────────────────────────────────────────────────────┘▓            ▀ ▀▀▀▀▀▀▀▀ ▀    │
+ │   Smoothness                │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Reduce motion             │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Splash screen             │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Mouse                     │                                                        │▓                            │
+ │                             │     enter  USE IT         esc  keep the old one        │▓                            │
+ │  DASHBOARD                  │                                                        │▓                            │
+ │   Time between readings     └────────────────────────────────────────────────────────┘▓                            │
  └──────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓────────────────────────────┘
   enter  use it   esc  close   j/k  move                                                                   triage 0.1.0

@@ -62,7 +62,7 @@ mod tests {
         assert_eq!(short_name("Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz"), "Core i7-9700");
         assert_eq!(short_name("Intel(R) Graphics"), "Intel Graphics");
         assert!(same_exe(r"C:\Games\Demo.EXE", "demo") && !same_exe(r"C:\Games\Demo.exe", ""));
-        let g = Gpu { name: "NVIDIA X".into(), driver: "32.0.15.9144".into(), ..Default::default() };
-        assert_eq!(driver_version(&g), "591.44");
+        let g = Gpu { name: "NVIDIA X".into(), driver: "32.0.15.8097".into(), ..Default::default() };
+        assert_eq!(driver_version(&g), "580.97");
     }
 }

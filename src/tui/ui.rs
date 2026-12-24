@@ -49,20 +49,37 @@ pub fn width(s: &str) -> u16 {
     Span::raw(s).width() as u16
 }
 
+/// Fits a series into a width, each column with the highest value of its share.
+pub fn squeeze(v: &[f32], w: u16) -> Vec<f32> {
+    let w = w as usize;
+    if v.len() <= w || w == 0 {
+        return v.to_vec();
+    }
+    (0..w).map(|c| v[c * v.len() / w..(c + 1) * v.len() / w].iter().copied().fold(0.0, f32::max)).collect()
+}
+
 /// Shortens a text to fit, ending in "…".
 pub fn cut(s: &str, max: u16) -> String {
     if width(s) <= max {
         return s.into();
     }
     let mut out = String::new();
+    let mut words = 0;
     for c in s.chars() {
+        if c == ' ' {
+            words = out.len();
+        }
         if width(&out) + width(c.encode_utf8(&mut [0; 4])) + 1 > max {
             break;
         }
         out.push(c);
     }
+    // Between words, unless a long word would leave half of the room empty.
+    if width(&out[..words]) * 2 >= max {
+        out.truncate(words);
+    }
     if max > 0 {
-        out = out.trim_end().to_string() + "…";
+        out = out.trim_end_matches([' ', '·', ',', ':']).to_string() + "…";
     }
     out
 }
@@ -400,7 +417,7 @@ impl<'a> Ui<'a> {
             y += art.len() as u16 / 2 + 1;
         }
         for (i, l) in lines.iter().enumerate().take(r.height as usize) {
-            self.center(r, y + i as u16, l, fg(if i == 0 { t.soft } else { t.dim }));
+            self.center(r, y + i as u16, &self.app.keys.own(l), fg(if i == 0 { t.soft } else { t.dim }));
         }
     }
 }
@@ -411,7 +428,10 @@ mod tests {
 
     #[test]
     fn cuts_and_wraps() {
-        assert_eq!(cut("Desktop Window Manager", 10), "Desktop W…");
+        assert_eq!(cut("Desktop Window Manager", 10), "Desktop…");
+        assert_eq!(cut("Desktop Window Manager", 15), "Desktop Window…");
+        assert_eq!(cut("a verylongword", 10), "a verylon…");
+        assert_eq!(squeeze(&[1.0, 9.0, 2.0, 3.0, 4.0], 2), [9.0, 4.0]);
         assert_eq!(cut("日本語テキスト", 5), "日本…");
         assert_eq!(wrap("one two three", 7), ["one two", "three"]);
         assert_eq!(wrap("", 7), [""]);

@@ -9,13 +9,15 @@ jobs:
   check:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      # A fixed version, so a new clippy cannot break an old commit. release.yml uses the same one.
+      - run: rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt --target aarch64-pc-windows-msvc && rustup default 1.100.1
         shell: bash
       - run: sh fmt.sh --check
         shell: bash
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo build --locked --release
+      - run: cargo build --locked --release --target aarch64-pc-windows-msvc

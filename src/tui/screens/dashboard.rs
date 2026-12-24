@@ -134,11 +134,11 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
         ui.right(r.right() - 1, r.y, " ▲ high ", fg(t.amber));
     }
     let (x, end) = (inner.x + 1, inner.right() - 1);
-    let Some(s) = app.live.back() else {
+    let total = app.ram_total();
+    let Some(s) = app.live.back().filter(|_| i != 2 || total.is_finite()) else {
         return ui.center(inner, inner.y + inner.height / 2, "reading…", fg(t.dim));
     };
     let (lines, device) = facts_of(app, i, s);
-    let total = facts(app).map_or(1, |f| f.ram.total).max(1) as f32;
     let most = app.live.iter().map(|s| s.net_bps).fold(MB as f32, f32::max);
     let mut series: Vec<f32> = app
         .live
@@ -326,7 +326,7 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
         ui.empty(body, &[], &["No app matches the filter", "press esc to clear it"]);
         return;
     }
-    let total = facts(app).map_or(1, |f| f.ram.total).max(1) as f32;
+    let total = app.ram_total();
     let top = window(list.len(), app.sel[0], body.height as usize);
     for (k, row) in list.iter().enumerate().skip(top).take(body.height as usize) {
         let y = body.y + (k - top) as u16;
@@ -394,7 +394,7 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
     } else {
         format!("enter expand · {} {} sort · {} lists all keys", k(Action::SortLeft), k(Action::SortRight), k(Action::Help))
     };
-    ui.text_in(inner.x + 1, hint, inner.width - 2, &s, fg(t.faint));
+    ui.text_in(inner.x + 1, hint, inner.width - 2, &s, fg(t.dim));
 }
 
 fn shortcuts(ui: &mut Ui, r: Rect) {
@@ -448,11 +448,11 @@ fn findings(ui: &mut Ui, r: Rect) {
         y += 1;
     }
     if shown < room {
-        let fine = s.count(Severity::Fine);
+        let fine = s.tally().0;
         ui.text(inner.x + 1, y, "✓", fg(t.green));
         ui.text_in(inner.x + 3, y, inner.width - 4, &format!("{fine} checks look fine"), fg(t.soft));
     }
-    ui.text(inner.x + 1, inner.bottom() - 1, "2  open in Doctor", fg(t.faint));
+    ui.text(inner.x + 1, inner.bottom() - 1, "2  open in Doctor", fg(t.dim));
 }
 
 fn medi(ui: &mut Ui, r: Rect) {
@@ -465,8 +465,7 @@ fn medi(ui: &mut Ui, r: Rect) {
         _ if busy => (Mood::Hot, "phew, hard work".into()),
         (_, None, ..) => (Mood::Idle, format!("hi! press {}", app.keys.label(Action::Scan))),
         (_, _, 0, 0) => (Mood::Idle, "all good!".into()),
-        (_, _, 0, 1) => (Mood::Idle, "all good! 1 tip".into()),
-        (_, _, 0, n) => (Mood::Idle, format!("all good! {n} tips")),
+        (_, _, 0, n) => (Mood::Worried, format!("{n} to fix")),
         _ => (Mood::Worried, "please have a look".into()),
     };
     ui.medi(r.right() - 17, r.bottom() - 7, mood, &[&say]);

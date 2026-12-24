@@ -125,7 +125,7 @@ fn parts(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Comp
         let e = ui.text(inner.x + 4, y, format!("before ({})", day(o.time)), fg(t.dim));
         ui.text(e + 3, y, "■", fg(t.soft));
         let e = ui.text(e + 5, y, format!("after ({})", day(new.time)), fg(t.dim));
-        ui.text_in(e + 3, y, inner.right().saturating_sub(e + 4), "gray is noise (2%, disk 15%)", fg(t.dim));
+        ui.text_in(e + 3, y, inner.right().saturating_sub(e + 4), "noise: 2%, latency 6%, disk 15%", fg(t.dim));
     } else {
         ui.text_in(inner.x + 2, y, inner.width - 4, "Run it again after a change to see what the change did.", fg(t.dim));
     }
@@ -181,7 +181,12 @@ fn result(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Com
         (_, Some((what, at))) => (format!("{what} · {}", locale::day(at)), t.bright),
         _ => ("nothing Triage changed".into(), t.soft),
     };
-    let same = if c.differs.is_empty() { ("comparable ✓".to_string(), t.soft) } else { (c.differs.join(", "), t.amber) };
+    let known = o.temp_c.is_some() && new.temp_c.is_some();
+    let same = if c.differs.is_empty() {
+        (if known { "comparable ✓" } else { "comparable (temperature unknown)" }.to_string(), t.soft)
+    } else {
+        (c.differs.join(", "), t.amber)
+    };
     for (i, (k, (v, c))) in [("largest", largest), ("likely why", why), ("conditions", same)].into_iter().enumerate() {
         let y = inner.y + 6 + i as u16;
         ui.text(x, y, k, fg(t.dim));
@@ -198,7 +203,7 @@ fn result(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Com
     let line =
         if c.differs.is_empty() { format!("within noise: {}", quiet.join(", ")) } else { "Not a fair comparison: run it again.".into() };
     if !quiet.is_empty() || !c.differs.is_empty() {
-        ui.text_in(x, inner.y + 10, w, &line, fg(if c.differs.is_empty() { t.faint } else { t.amber }));
+        ui.text_in(x, inner.y + 10, w, &line, fg(if c.differs.is_empty() { t.dim } else { t.amber }));
     }
 }
 
@@ -219,11 +224,15 @@ fn short(ui: &mut Ui, r: Rect, old: Option<&Bench>, new: &Bench, c: Option<&Comp
     ui.text_in(inner.x + 1, inner.y + 1, inner.width - 2, &line, fg(t.dim));
 }
 
-fn scores(ui: &mut Ui, r: Rect) {
-    let app = ui.app;
+/// (time, score) of the runs with the same parts as the newest one. A run without the disk parts has
+/// a score that means something else.
+pub fn comparable(app: &App) -> Vec<(i64, f64)> {
     let all = &app.history.benches;
-    // A run without the disk parts has a score that means something else.
-    let v: Vec<(i64, f64)> = all.iter().filter(|b| all.last().is_some_and(|l| l.same_parts(b))).map(|b| (b.time, b.score())).collect();
+    all.iter().filter(|b| all.last().is_some_and(|l| l.same_parts(b))).map(|b| (b.time, b.score())).collect()
+}
+
+fn scores(ui: &mut Ui, r: Rect) {
+    let v = comparable(ui.app);
     let inner = ui.panel(r, "SCORE HISTORY", &v.last().map_or(String::new(), |l| format!("{:.0} points", l.1)));
     super::history::columns_chart(ui, Rect { x: inner.x + 2, width: inner.width - 4, ..inner }, &v, 0.6);
 }

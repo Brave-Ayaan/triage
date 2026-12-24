@@ -180,7 +180,6 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 400h1200v20h-1200z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 420h1200v20h-1200z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 440h1200v20h-1200z"/>
-<path fill="#D6B26E" shape-rendering="crispEdges" d="M510 440h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 460h1200v20h-1200z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 480h1200v20h-1200z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 500h1200v20h-1200z"/>
@@ -210,14 +209,14 @@
 <text x="490" y="435" fill="#A1A1AA" textLength="20">37</text>
 <text x="520" y="435" fill="#A1A1AA" textLength="70">cleaner</text>
 <text x="600" y="435" fill="#A1A1AA" textLength="50">rules</text>
-<text x="240" y="455" fill="#D6B26E" textLength="40">[..]</text>
+<text x="240" y="455" fill="#8DBF9A" textLength="40">[ok]</text>
 <text x="290" y="455" fill="#A1A1AA" textLength="70">warming</text>
 <text x="370" y="455" fill="#A1A1AA" textLength="20">up</text>
 <text x="400" y="455" fill="#A1A1AA" textLength="30">the</text>
 <text x="440" y="455" fill="#A1A1AA" textLength="70">sampler</text>
-<text x="240" y="515" fill="#52525B" textLength="50">press</text>
-<text x="300" y="515" fill="#52525B" textLength="30">any</text>
-<text x="340" y="515" fill="#52525B" textLength="30">key</text>
-<text x="380" y="515" fill="#52525B" textLength="20">to</text>
-<text x="410" y="515" fill="#52525B" textLength="40">skip</text>
+<text x="240" y="515" fill="#71717A" textLength="50">press</text>
+<text x="300" y="515" fill="#71717A" textLength="30">any</text>
+<text x="340" y="515" fill="#71717A" textLength="30">key</text>
+<text x="380" y="515" fill="#71717A" textLength="20">to</text>
+<text x="410" y="515" fill="#71717A" textLength="40">skip</text>
 </svg>

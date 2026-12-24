@@ -4,26 +4,26 @@
  ┌─ CPU ───────────────┐│                                                                      │▓┌─ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz ││  MOVING                                                              │▓│ ▄▄      ▄▄         │
  │ ▄▄█ █▄█        61°C ││    1-9               Switch tabs                                     │▓│  █       █         │
- │ █▄▄   █ %    24 thr ││    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓│ ▄█▄  ▄  ▄█▄ MB/s   │
- │                     ││    tab               Switch between panes                            │▓│      ▃█     ▃█     │
- │  ▁          ▁       ││    enter             Open                                            │▓│     ▅██    ▅██     │
- │ ▆█    ▂    ▆█    ▂  ││    esc               Back, or cancel                                 │▓│   ▃████  ▃████  ▃█ │
- │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ ││    space             Tick, switch or pause                           │▓│ ▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X ││  EVERYWHERE                                                          │▓│  ↓ 1.0  ↑ 0.1 MB/s │
- └─────────────────────┘│    w                 What Triage is doing, opened or closed          │▓└────────────────────┘
- ┌─ PROCESSOR CORES ────│    b                 Run the benchmark                               │▓─────────────────────┐
- │ performance 32%   eff│    u                 Undo the last change                            │▓               2 min │
- │                      │    U                 Changes and undo                                │▓                 5 s │
- │ ▅▅       ▃▃    ▆▆    │    /                 Filter the list                                 │▓n            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    ?                 All keys                                        │▓               1 min │
- │ 0  1  2  3  4  5  6  │    q                 Quit                                            │▓change               │
- └──────────────────────│  DASHBOARD                                                           │▓ort                  │
- ┌─ APPS & PROCESSES ───│    k                 End the selected app                            │▓─────────────────────┘
- │   APP                │    i                 What is this?                                   │▓──────────── 2:09 PM ┐
- │                      │    <                 Sort by the column to the left                  │▓ at 60 Hz of its 16… │
- │▶▸   Browser          │    >                 Sort by the column to the right                 │▓s rated speed        │
- │ ▸   Memory compressio│  DOCTOR                                                              │▓ok fine              │
- │ ▸   Code Editor      │    s                 Full scan                                       │▓tor                  │
+ │ █▄▄   █ %    22 thr ││    arrows, h j k l   Move (on the Dashboard, k ends an app)          │▓│ ▄█▄  ▄  ▄█▄ MB/s   │
+ │                     ││    page up/down      Move a page, or scroll a long text              │▓│      ▃█     ▃█     │
+ │  ▁          ▁       ││    home, end         First or last line                              │▓│     ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂  ││    tab               Next area, drive or view (tabs 2 to 4)          │▓│   ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ ││    enter             Open                                            │▓│ ▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X ││    esc               Back, or cancel                                 │▓│  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────┘│    space             Tick, switch or pause                           │▓└────────────────────┘
+ ┌─ PROCESSOR CORES ────│    h                 History (on the Benchmark tab)                  │▓─────────────────────┐
+ │ performance 32%   eff│    f, s, x           Changes list: undo fix, undo session, free…     │▓               2 min │
+ │                      │    ctrl+c            Stop what is running and quit                   │▓                 5 s │
+ │ ▅▅       ▃▃    ▆▆    │  EVERYWHERE                                                          │▓n            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    w                 What Triage is doing, opened or closed          │▓               1 min │
+ │ 0  1  2  3  4  5  6  │    b                 Run the benchmark                               │▓change               │
+ └──────────────────────│    u                 Undo the last change                            │▓ort                  │
+ ┌─ APPS & PROCESSES ───│    U                 Changes and undo                                │▓─────────────────────┘
+ │   APP                │    /                 Filter the list                                 │▓──────────── 2:09 PM ┐
+ │                      │    ?                 All keys                                        │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    q                 Quit                                            │▓s rated speed        │
+ │ ▸   Memory compressio│  DASHBOARD                                                           │▓ok fine              │
+ │ ▸   Code Editor      │    k                 End the selected app                            │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

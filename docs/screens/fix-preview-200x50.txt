@@ -1,11 +1,11 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                                                                                                            EXAMPLE-PC · 2:14 PM
   1 DASH   ▌2 DOCTOR    3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 55 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 54 checks ┐
  │  ▄▄▄                                                                                                                                                                                   ▀▀▀         │
  │  ▄▄█  things worth fixing                                                                                     HEALTH                                                              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
- │  █▄▄  0 problems · 53 checks fine                                                                             ████████████████████▏    84                                         ██▄█▄█▄█▄████    │
- │                                                                                                               last week 79  ▲ +5                                                  █████▄▄▄▄███▄    │
+ │  █▄▄  0 problems · 52 checks fine                                                                             ████████████████████▏    84                                         ██▄█▄█▄█▄████    │
+ │                                                                                                               Dec 14: 79  ▲ +5                                                    █████▄▄▄▄███▄    │
  │  Display runs at 60 Hz of its 165 Hz: 165 instead of 60 pictures a second                                                                                                          ▀▄▄▄▄▄▄▄▄▄▄▀    │
  │  1 can be fixed with one click (press f), 1 guided.                                                                                                                                ▀██▀▄█▄▄██ ▀    │
  │                                                                                                                                                                                     ▀▀▀▀▀▀▀▀▀      │
@@ -15,11 +15,11 @@
  │      ▄█                                       │ │   ██     ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐           │ │      ▄█                                      │
  │ █▄ ▄█▀   FINE                                 │ │   ██     │                                                                          │▓          │ │ █▄ ▄█▀   FINE                                │
  │  ▀█▀                                          │ │   ▄▄     │  CPU                                                                     │▓          │ │  ▀█▀                                         │
- │                                               │ │          │  ▶ ~ Power plan                   Power saver → Balanced                 │▓          │ │                                              │
- │ No background CPU hogs. No app is slowed down │ │ Display r│    ~ Power mode (plugged in)      Best power effic… → Balanced           │▓          │ │ No background disk hogs. C: has 312 GB free. │
+ │                                               │ │          │  ▶ ~ Power plan              Power saver → Balanced                      │▓          │ │                                              │
+ │ No background CPU hogs. No app is slowed down │ │ Display r│    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓          │ │ No background disk hogs. C: has 287 GB free. │
  │ to save power. Drivers use 0.5% of the CPU.   │ │          │                                                                          │▓          │ │ Example NVMe 1TB: health 98%. TRIM is on.    │
- │ No restart needed (up 2 d 4 h). Power mode is │ │          │  STARTUP & BOOT                                                          │▓          │ │ Windows is on an SSD.                        │
- │ Balanced, plugged in. No throttling seen (the │ │          │    ~ Start Chat with Windows      on → off                               │▓          │ │                                              │
+ │ No restart needed (up 1 d 3 h). Power mode is │ │          │  STARTUP & BOOT                                                          │▓          │ │ Windows is on an SSD.                        │
+ │ Balanced, plugged in. No throttling seen (the │ │          │    ~ Start Chat with Windows on → off                                    │▓          │ │                                              │
  ▶ PC was not busy enough to tell).              │ │          │                                                                          │▓          │ │                                              │
  │                                               │ │          │  ALSO                                                                    │▓          │ │                                              │
  │                                               │ │          │    + Benchmark before and after (about 2 min)                            │▓          │ │                                              │
@@ -34,8 +34,8 @@
  │ █▄ ▄█▀   FINE                                 │ │ █▄ ▄█▀   │     enter  APPLY         esc  cancel      space tick                     │▓          │ │ █▄ ▄█▀   FINE                                │
  │  ▀█▀                                          │ │  ▀█▀     │                                                                          │▓          │ │  ▀█▀                                         │
  │                                               │ │          └──────────────────────────────────────────────────────────────────────────┘▓          │ │                                              │
- │ Battery holds 92% of its original charge.     │ │ Boot takes▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓          │ │ Animation effects: on. Online speech         │
- │ Charging at 41 W. No sustained heat.          │ │ preinstalled extras. 6 startup apps. No large │ │ downloads in the background (0 B/s in total). │ │ recognition: off. Search indexes your own    │
+ │ Battery holds 93% of its original charge.     │ │ Boot takes▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓          │ │ Animation effects: on. Online speech         │
+ │ Charging at 36 W. No sustained heat.          │ │ preinstalled extras. 6 startup apps. No large │ │ downloads in the background (0 B/s in total). │ │ recognition: off. Search indexes your own    │
  │ Temperatures are fine (highest 61 °C).        │ │ unused apps.                                  │ │ DNS answers in 11 ms. Connection delay is 14  │ │ folders only (Classic). Transparency         │
  │                                               │ │                                               │ │ ms. Wi-Fi link at 1201 Mbit/s.                │ │ effects: on.                                 │
  │                                               │ │                                               │ │                                               │ │                                              │

@@ -16,7 +16,7 @@
 # mascot = true             # show Medi, the robot medic
 # reduce_motion = false     # no animations
 # splash = false            # show the splash screen at every start, not only the first
-# crt = false               # faint scanlines and a power-on flicker
+# crt = false               # faint scanlines, like an old monitor
 # screenshot_mode = false   # hide the computer name
 # mouse = true              # click, scroll and hover
 
@@ -33,7 +33,7 @@
 # check_days = 7            # offer a quick check when the last one is this old. 0 never asks
 
 [scan]
-# watch_seconds = 60        # how long a full scan watches the system
+# watch_seconds = 60        # how long a full scan watches the system, 5 to 600
 
 [cleaner]
 # Folders the cleaner must never touch. "*.kdbx" protects every file with that ending.

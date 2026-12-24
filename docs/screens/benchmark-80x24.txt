@@ -1,4 +1,4 @@
-  2 TO FIX  ▸ Benchmark done · overall +3.1% vs Dec 20 · memory bandwidth +17…
+  2 TO FIX  ▸ Benchmark done · overall +3.1% vs Dec 20 · memory bandwidth…
   1 DASH   2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW  ▌7 BENCH   8 HIST   9 SET
 ┌─ RESULT ────────────────────────────────────────────────────────── vs Dec 20 ┐
 │ +3.1 %  overall · best result on record                                      │
@@ -19,6 +19,6 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│  ■ before (Dec 20)   ■ after (Dec 23)   gray is noise (2%, disk 15%)         │
+│  ■ before (Dec 20)   ■ after (Dec 23)   noise: 2%, latency 6%, disk 15%      │
 └──────────────────────────────────────────────────────────────────────────────┘
   b  run again   h  history   e  export   ?  help

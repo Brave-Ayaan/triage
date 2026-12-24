@@ -18,8 +18,10 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     let boot: Vec<_> = s.iter().filter_map(|x| Some((x.time, x.boot_s? as f64))).collect();
     let free: Vec<_> = s.iter().filter(|x| x.free > 0).map(|x| (x.time, x.free as f64)).collect();
     let (top, rest) = rows(r, if wide { (r.height / 2).clamp(15, 22) } else { 9 }, 0);
-    let c = columns(top, 3, wide as u16);
+    let points: Vec<_> = super::bench::comparable(app);
+    let c = columns(top, 4, wide as u16);
     chart(ui, c[0], wide, if quick { "HEALTH (QUICK)" } else { "HEALTH" }, &health, &|v| (dec(v, 0), String::new()), true);
+    chart(ui, c[3], wide, "BENCHMARK", &points, &|v| (dec(v, 0), String::new()), true);
     chart(ui, c[1], wide, "BOOT TIME", &boot, &|v| (dec(v, 1), "s".into()), false);
     let bytes = |v: f64| {
         let (n, u) = size_parts(v.max(0.0) as u64);
@@ -36,10 +38,15 @@ fn chart(ui: &mut Ui, r: Rect, wide: bool, title: &str, v: &[(i64, f64)], text: 
     let inner = ui.panel(r, title, "");
     let body = Rect { x: inner.x + 1, width: inner.width.saturating_sub(2), ..inner };
     let Some(last) = v.last() else {
-        return match ui.app.history.scans.is_empty() {
-            true => ui.empty(inner, &[], &["No scans yet", "press s to start"]),
-            false => ui.empty(inner, &[], &["Not readable yet", "it needs administrator rights"]),
+        use crate::core::snapshot::Reading;
+        let locked = ui.app.facts.as_ref().is_some_and(|f| matches!(f.boot, Reading::NeedsAdmin));
+        let why = match title {
+            "BENCHMARK" => ["No result yet", "press b to measure"],
+            _ if ui.app.history.scans.is_empty() => ["No scans yet", "press s to start"],
+            "BOOT TIME" if locked => ["Not readable yet", "press A for rights"],
+            _ => ["No reading yet", "a scan adds it"],
         };
+        return ui.empty(inner, &[], &why);
     };
     let (n, unit) = text(last.1);
     let first = v[0].1;
@@ -57,8 +64,8 @@ fn chart(ui: &mut Ui, r: Rect, wide: bool, title: &str, v: &[(i64, f64)], text: 
     };
     let since = format!("since {}", locale::day(v[0].0));
     if wide {
-        let e = ui.big(body.x + 1, body.y, &n, t.bright);
-        let e = ui.text(e + 1, body.y + 2, &unit, bold(t.soft)) + 2;
+        let e = ui.big(body.x + 1, body.y, &n, t.bright) + 1;
+        ui.text(e, body.y + 2, &unit, bold(t.soft));
         ui.right(body.right() - 1, body.y, cut(&word, body.right().saturating_sub(e)), fg(ink));
         if v.len() > 1 && e + width(&since) < body.right() {
             ui.right(body.right() - 1, body.y + 1, since, fg(t.dim));

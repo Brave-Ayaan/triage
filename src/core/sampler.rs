@@ -233,8 +233,7 @@ impl Sampler {
         for p in list {
             let key = (p.pid, p.created);
             let now = (p.cpu_time, p.disk_bytes, p.other_bytes);
-            // A process that was not there last time did all its work since then.
-            let old = self.prev.get(&key).copied().unwrap_or_default();
+            let (cpu, disk_bps, other_bps) = rates(&self.prev, key, now, dt, self.cores);
             prev.insert(key, now);
             if p.name == "Memory Compression" {
                 s.compressed = p.mem;
@@ -260,13 +259,13 @@ impl Sampler {
                 created: p.created,
                 app: k.app.clone(),
                 path: k.path.clone(),
-                cpu: (now.0.saturating_sub(old.0) as f32 / 1e5 / dt / self.cores).min(100.0),
+                cpu,
                 mem: p.mem,
                 gpu: gpu.0.min(100.0),
                 gpu_3d: gpu.2.min(100.0),
                 gpu_luid: gpu.1,
-                disk_bps: now.1.saturating_sub(old.1) as f32 / dt,
-                net_bps: if online.contains(&p.pid) { now.2.saturating_sub(old.2) as f32 / dt } else { 0.0 },
+                disk_bps,
+                net_bps: if online.contains(&p.pid) { other_bps } else { 0.0 },
                 eco: k.eco,
                 title: titles.get(&p.pid).cloned(),
                 exe: p.name,
@@ -280,6 +279,18 @@ impl Sampler {
         let uptime_s = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() } / 1000;
         Sample { focus: procs::focused(), sys: s, cores, down_bps, up_bps, free, uptime_s, procs: out }
     }
+}
+
+/// Processor time in 100 ns, disk bytes and other bytes a process has used so far.
+type Work = (u64, u64, u64);
+
+/// What a process did since the last reading: percent of the processor, and bytes a second. The start
+/// time is part of the key, because Windows gives the number of an ended process to a new one.
+fn rates(prev: &HashMap<(u32, i64), Work>, key: (u32, i64), now: Work, dt: f32, cores: f32) -> (f32, f32, f32) {
+    // A process that was not there last time did all its work since then.
+    let old = prev.get(&key).copied().unwrap_or_default();
+    let cpu = (now.0.saturating_sub(old.0) as f32 / 1e5 / dt / cores).min(100.0);
+    (cpu, now.1.saturating_sub(old.1) as f32 / dt, now.2.saturating_sub(old.2) as f32 / dt)
 }
 
 fn app_name(path: &str, exe: &str) -> String {
@@ -432,6 +443,17 @@ impl Watcher {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rates_follow_a_process_and_not_its_number() {
+        let prev = HashMap::from([((7, 100), (10_000_000, 1000, 500))]);
+        // One second of work in one second on four cores is a quarter.
+        assert_eq!(rates(&prev, (7, 100), (20_000_000, 3000, 500), 1.0, 4.0), (25.0, 2000.0, 0.0));
+        // The same number with another start time is a new process.
+        assert_eq!(rates(&prev, (7, 200), (10_000_000, 400, 0), 2.0, 1.0), (50.0, 200.0, 0.0));
+        // Counters that fall count as nothing.
+        assert_eq!(rates(&prev, (7, 100), (0, 0, 0), 1.0, 1.0), (0.0, 0.0, 0.0));
+    }
 
     #[test]
     fn parses_gpu_engine_names() {

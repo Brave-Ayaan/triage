@@ -17,7 +17,7 @@
 │ │  Delivery Optimization files: cannot be undone.                          │▓│
 │ │  Windows will ask for administrator approval.                            │▓│
 │ │                                                                          │▓│
-│ │     enter  APPLY         esc  cancel      space tick · → shows the fil…  │▓│
+│ │     enter  APPLY         esc  cancel      space tick · → shows the…      │▓│
 │ │                                                                          │▓│
 │ └──────────────────────────────────────────────────────────────────────────┘▓│
 └──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘

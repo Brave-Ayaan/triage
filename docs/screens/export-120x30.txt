@@ -4,7 +4,7 @@
  ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
  │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
- │ █▄▄   █ %    24 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
+ │ █▄▄   █ %    22 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
  │                     │ │                     │ │                     │ │                     │ │      ▃█     ▃█     │
  │  ▁          ▁       │ │                     │ │ ▇▇▇▇▆▆▆▇▇▇▇▇▇▆▆▆▇▇▇ │ │                     │ │     ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂  │ │   ┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐    │ │   ▃████  ▃████  ▃█ │
@@ -14,15 +14,15 @@
  ┌─ PROCESSOR CORES ─────────│                                                            │▓S ────────────────────────┐
  │ performance 32%   efficien│  [■] Remove identifying info                               │▓scan                2 min │
  │                           │      Computer name, user name, serial numbers, IP and MAC  │▓ scan                 5 s │
- │ ▅▅       ▃▃    ▆▆         │      addresses.                                            │▓ clean            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃   │                                                            │▓mark                1 min │
- │ 0  1  2  3  4  5  6  7    │  The file goes to your Downloads folder.                   │▓last change               │
+ │ ▅▅       ▃▃    ▆▆       ▄▄│      addresses.                                            │▓ clean            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃ ██│                                                            │▓mark                1 min │
+ │ 0  1  2  3  4  5  6  7  8 │  The file goes to your Downloads folder.                   │▓last change               │
  └───────────────────────────│     enter  SAVE         esc  cancel      ←→  space         │▓t report                  │
  ┌─ APPS & PROCESSES ────────│                                                            │▓──────────────────────────┘
  │   APP                     └────────────────────────────────────────────────────────────┘▓INGS ──────────── 2:09 PM ┐
- │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ runs at 60 Hz of its 16… │
- │▶▸   Browser                  31    14.2% ▪▪▪▪▪·   6.2G ▪▪▪▪▪·  3%     1.0   │ │ ! RAM below its rated speed        │
- │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │ │ ✓ 42 checks look fine              │
+ │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ runs at 60 Hz of its…    │
+ │▶▸   Browser                  26    11.6% ▪▪▪▪··   5.3G ▪▪▪▪··  3%     1.0   │ │ ! RAM below its rated speed        │
+ │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │ │ ✓ 52 checks look fine              │
  │ ▸   Code Editor               4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │ │ 2  open in Doctor                  │
  │                                                                             │ └────────────────────────────────────┘
  │ enter expand   k end app   i what is this?   < > sort   / filter            │

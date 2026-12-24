@@ -2,23 +2,23 @@
   1 DASH  ▌2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
  DOCTOR › MEMORY                                    7 findings · 1 worth fixing
 ┌─ FINDINGS ──────────────────┐ ┌─ RAM BELOW ITS RATED SPEED ────── guided fix ┐
-│▌ ! RAM below its rated spe… │ │  Your memory is rated for 5600 MT/s but      │
-│▌   ~5-10% on memory work (… │ │  runs at 4800 MT/s. Often the faster         │
+│▌ ! RAM below its rated…     │ │  Your memory is rated for 5600 MT/s but      │
+│▌   ~5-10% on memory work…   │ │  runs at 4800 MT/s. Often the faster         │
 │  i Why RAM boosters don't…  │ │  profile (XMP/EXPO) is off in the BIOS. It   │
 │    good to know             │ │  can also be the limit of your processor or  │
-│  i Browser holds 6.2 GB (3… │ │  laptop.                                     │
+│  i Browser holds 5.3 GB…    │ │  laptop.                                     │
 │    info                     │ │                                              │
 │  ✓ Memory uses 2 channels…  │ │  WHY IT MATTERS                              │
 │                             │ │  Memory-heavy work (compiling, games, big    │
-│  ✓ No leaks during the wat… │ │  browsers) waits on RAM. Typical gain at     │
+│  ✓ No leaks during the…     │ │  browsers) waits on RAM. Typical gain at     │
 │                             │ │  the rated speed: 5-10%. (estimate)          │
 │  ✓ The page file is on and… │ │                                              │
 │                             │ │  EVIDENCE                                    │
 │  ✓ No memory pressure       │ │  configured speed        4800 MT/s           │
 │                             │ │  rated speed (from the…  5600 MT/s           │
-│                             │ │  modules                 2 x 16 GB DDR5, D…  │
+│                             │ │  modules                 2 x 16 GB DDR5…     │
 │                             │ │                                              │
 │                             │ │  speed  ██████████████████▉    86% of rated  │
-│                             │ │  source  learn.microsoft.com ·… ↓ page down  │
+│                             │ │  source  learn.microsoft.com…   ↓ page down  │
 └─────────────────────────────┘ └──────────────────────────────────────────────┘
   f  fix   esc  back   j/k  move   d  details   o  open source   ?  help

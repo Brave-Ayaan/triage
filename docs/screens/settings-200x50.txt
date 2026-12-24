@@ -39,12 +39,12 @@
  │  SCAN & CLEANER                                                                                              │ │                                                                                   │
  │   Watch time                                                                                     60 seconds  │ │                                                                                   │
  │   Keep cleaned files                                                                                 7 days  │ │                                                                                   │
- │   Developer junk older than                                                                         30 days  │ │                                                                        ▄▄         │
- │   Monthly reminder                                                                                      OFF  │ │                                                                   ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │                                                                                                              │ │                                              ╭───────────────╮    ███▄███▄████    │
- │  YOUR DATA                                                                                                   │ │                                              │ make it yours │    ████▄▄▄▄████    │
- │   Free the undo area now                                                                              enter  │ │                                              ╰─────────────┬─╯    ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │   Remove everything                                                                                   enter  │ │                                                            ╰─     ▄ ██▄██▄██ █    │
- │                                                                                                              │ │                                                                   ▀ ▀▀▀▀▀▀▀▀ ▀    │
+ │   Developer junk older than                                                                         30 days  │ │                                                                                   │
+ │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  YOUR DATA                                                                                                   │ │                                                                                   │
+ │   Free the undo area now                                                                              enter  │ │                                                                                   │
+ │   Remove everything                                                                                   enter  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.1.0

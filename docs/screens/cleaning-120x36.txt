@@ -1,23 +1,23 @@
   CLEANING 43%    ▸ Moving Rust target\ to the undo area                                          EXAMPLE-PC · 2:14 PM
   1 DASH    2 DOCTOR   ▌3 CLEAN    4 DISK    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS
 
- ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ C:  ·  1 TB  ·  312 GB FREE ───────────────┐
+ ┌─ WHAT CAN GO ────────────────────────────── sizes measured 2:14 PM ┐ ┌─ C:  ·  1 TB  ·  287 GB FREE ───────────────┐
  │                                                                    │ │█Games█████████▐░Free░░░░░░░░░░░░░░░░░░░░░░░░│
- │ ▾ [■] WINDOWS                                              6.2 GB  │ │█362 GB████████▐░312 GB░░░░░░░░░░░░░░░░░░░░░░│
+ │ ▾ [■] WINDOWS                                              6.2 GB  │ │█362 GB████████▐░287 GB░░░░░░░░░░░░░░░░░░░░░░│
  │      [■] Temp files                          safe          1.8 GB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
  │      [■] Delivery Optimization files         safe          1.2 GB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
  │      [■] Thumbnail and icon caches           safe          600 MB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
  │      [■] Crash dumps                         safe          500 MB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
  │      [ ] Old Windows Update files            check         2.2 GB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
- │▌▾ [■] APPS                                                 3.3 GB  │ │███████████████▐░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│
- │      [■] Browser caches                      safe          2.1 GB  │ │███████████████▐█Developme…▐██████▐████▐████▐│
- │      [■] Chat app caches                     safe          900 MB  │ │███████████████▐█74.0 GB███▐██████▐████▐████▐│
- │      [ ] Steam shader cache                  check         400 MB  │ │███████████████▐███████████▐██████▐████▐████▐│
- │ ▾ [■] DEVELOPER                                           27.7 GB  │ │███████████████▐▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄████▐████▐│
- │      [■] node_modules · 3 items              safe          6.2 GB  │ │███████████████▐█Photos &…█▐██████▐▄▄▄▄▄▄▄▄▄▄│
- │      [■] Rust target\ · 3 items              safe         17.8 GB  │ │███████████████▐█58.0 GB███▐██████▐████▐████▐│
- │      [■] cargo registry cache                safe          2.6 GB  │ │███████████████▐███████████▐██████▐████▐████▐│
- │      [ ] Python virtual environments         check         1.1 GB  │ │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄████▐│
+ │▌▾ [■] APPS                                                 3.3 GB  │ │███████████████▐█Developme…▐███████▐████████▐│
+ │      [■] Browser caches                      safe          2.1 GB  │ │███████████████▐█74.0 GB███▐███████▐████████▐│
+ │      [■] Chat app caches                     safe          900 MB  │ │███████████████▐███████████▐███████▐████▐███▐│
+ │      [ ] Steam shader cache                  check         400 MB  │ │███████████████▐▄▄▄▄▄▄▄▄▄▄▄▄███████▐████▐███▐│
+ │ ▾ [■] DEVELOPER                                           27.7 GB  │ │███████████████▐█Hidden████▐▄▄▄▄▄▄▄▄████▐███▐│
+ │      [■] node_modules · 3 items              safe          6.2 GB  │ │███████████████▐█69.0 GB███▐███████▐▄▄▄▄▄▄▄▄▄│
+ │      [■] Rust target\ · 3 items              safe         17.8 GB  │ │███████████████▐███████████▐███████▐█████▐██▐│
+ │      [■] cargo registry cache                safe          2.6 GB  │ │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█████▐██▐│
+ │      [ ] Python virtual environments         check         1.1 GB  │ │ ■ Photos & video  ■ Windows  ■ Other apps   │
  │ ▾ [ ] DOWNLOADS                                            3.1 GB  │ └─────────────────────────────────────────────┘
  │      [ ] Old installers                      check         2.0 GB  │ ┌─ CLEANING ──────────────── c again to pause ┐
  │      [ ] Old archives                        check         1.2 GB  │ │                                             │
@@ -30,7 +30,7 @@
  │ ────────────────────────────────────────────────────────────────── │ │                             ██▄▄▄█▄▄▄████   │
  │          ▄▄▄ ▄▄▄                                                   │ │                             ██▀▀▄▄▄▄▄███▄▄  │
  │  TICKED  ▄▄█ ▄▄█       of 40.4 GB found                            │ │                             ▀▀▀▀▀▀▀▀▀▀▀▀▄▀  │
- │          ▄▄█ ▄▄█ .6 GB undo for 7 days, not for Delivery Optimiz…  │ │                              ▀██▄▄█▄▄██▄▄   │
+ │          ▄▄█ ▄▄█ .6 GB undo for 7 days, not for Delivery…          │ │                              ▀██▄▄█▄▄██▄▄   │
  │                        check-first items are never ticked for you  │ │                               ▀▀▀▀▀▀▄▄▄▄▄▄  │
  └────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────┘
   c  pause   esc  stop   ?  help                                                                           triage 0.1.0

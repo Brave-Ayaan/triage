@@ -1,24 +1,24 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked
   1 DASH  ▌2 DOC   3 CLEAN   4 DISK   5 BOOT   6 HW   7 BENCH   8 HIST   9 SET
-┌─ SCAN COMPLETE ────────────────────────────────── 2:09 PM · scan · 55 checks ┐
+┌─ SCAN COMPLETE ────────────────────────────────── 2:09 PM · scan · 54 checks ┐
 │ 2 things worth fixing                        ████████████████▊     HEALTH 84 │
-│ 0 problems · 53 checks fine                                                  │
+│ 0 problems · 52 checks fine                                                  │
 │ 1 can be fixed with one click (press f), 1 guided.                           │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ CPU ────────────┐┌─ GPU ────────────┐┌─ MEMORY ─────────┐┌─ STORAGE ────────┐
 │ FINE             ││ WORTH FIXING     ││ WORTH FIXING     ││ FINE             │
 │ No background    ││ Display runs at  ││ RAM below its    ││ No background    │
 │ CPU hogs. No app ││ 60 Hz of its 165 ││ rated speed.     ││ disk hogs. C:    │
-│ is slowed down   ││ Hz.              │▶                  ││ has 312 GB free. │
+│ is slowed down   ││ Hz.              │▶                  ││ has 287 GB free. │
 │ to save power…   ││                  ││                  ││ Example NVMe…    │
 │ 0 to fix         ││ 1 to fix         ││ 1 to fix         ││ 5.0 GB cleanable │
 └──────────────────┘└──────────────────┘└──────────────────┘└──────────────────┘
 ┌─ THERMALS ───────┐┌─ STARTUP ────────┐┌─ NETWORK ────────┐┌─ WINDOWS ────────┐
 │ FINE             ││ FINE             ││ FINE             ││ FINE             │
 │ Battery holds    ││ Boot takes 9.0   ││ Wi-Fi is never   ││ Animation        │
-│ 92% of its       ││ s. Fast Startup: ││ switched off.    ││ effects: on.     │
+│ 93% of its       ││ s. Fast Startup: ││ switched off.    ││ effects: on.     │
 │ original charge. ││ on. No known     ││ Nothing          ││ Online speech    │
-│ Charging at 41…  ││ preinstalled…    ││ downloads in t…  ││ recognition:…    │
+│ Charging at 36…  ││ preinstalled…    ││ downloads in…    ││ recognition:…    │
 │ 0 to fix         ││ 0 to fix         ││ 0 to fix         ││ 9 tips           │
 └──────────────────┘└──────────────────┘└──────────────────┘└──────────────────┘
   enter  open area   f  fix all safe   s  rescan   t  network   ?  help

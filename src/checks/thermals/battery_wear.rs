@@ -58,7 +58,7 @@ mod tests {
     #[test]
     fn wear_levels() {
         let mut s = sample::healthy();
-        for (now, sev) in [(76_100, Severity::Fine), (60_000, Severity::Warn), (40_000, Severity::Problem)] {
+        for (now, sev) in [(65_100, Severity::Fine), (50_000, Severity::Warn), (33_000, Severity::Problem)] {
             s.battery.as_mut().unwrap().full_mwh = now;
             assert_eq!(sample::run("battery_wear", &s)[0].severity, sev);
         }

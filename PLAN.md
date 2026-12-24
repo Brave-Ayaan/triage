@@ -50,7 +50,7 @@ with `inventory`. Adding a check is adding a file.
   accepts settings on a fixed allowlist, re-runs cleaner rules itself, and keeps its undo area in an
   admin-only folder.
 - **Effects are in-house** instead of tachyonfx: four small functions on the ratatui buffer
-  (dither reveal, column wipe, dim, typewriter) match the storyboard exactly.
+  (reveal, open, dim, glide) are all it needs.
 - **No WMI.** SMBIOS, PDH, the registry and device IOCTLs give the same facts faster.
 - **Few dependencies:** ratatui, crossterm, windows, serde, serde_json, toml, inventory.
 
@@ -60,8 +60,16 @@ Mockups are 120x36 (12 is 80x24). Row 1 status strip, row 2 tabs, last row foote
 Below 100 columns: short tab names, no computer name, no mascot, no side column. Every screen draws
 into a ratatui buffer from `App` state only, so snapshots at 80x24, 120x36 and 200x50 are plain tests.
 
-Animations follow the storyboard: 83 ms ticks, pill 500 ms, typing 60 chars/s, values in 3 steps,
-diagonal dither reveal with tiles 80 ms apart, modal dim (2 steps) then column wipe, 4-frame spinner.
+Animations no longer follow the storyboard's 83 ms ticks, which looked choppy. Everything that moves is a function of
+time with an eased end, drawn up to 60 times a second (Settings: 15 to 120), and nothing is drawn while nothing moves.
+A key or click ends every movement at once.
+
+The message line shows, in this order: what the user just caused, the running job, the hovered item, a problem, the
+selected item, the summary. The spec puts problems first. This order answers a key press sooner.
+Anything the user did not cause stays for some seconds before the next text.
+
+`f` fixes the finding that is open, or everything safe. There is no multi-select in the list, because the preview lets
+you untick each step.
 
 ## Checks
 
@@ -79,7 +87,7 @@ diagonal dither reveal with tiles 80 ms apart, modal dim (2 steps) then column w
 
 - **Windows:** temp_files, windows_temp, crash_dumps, system_dumps, thumbnail_cache, delivery_optimization, error_reports, component_store, recycle_bin
 - **Apps:** chromium_cache, firefox_cache, chat_apps, spotify, teams, steam_shaders, gpu_shaders
-- **Developer:** rust_target, node_modules, python_venv, pycache, java_build, npm, pnpm, pip, cargo, nuget, go
+- **Developer:** rust_target, node_modules, python_venv, pycache, java_build, cmake_build, gradle_cache, npm_cache, pnpm_cache, pip_cache, cargo_cache, nuget_cache, go_cache
 - **Downloads:** installers, archives, large_files
 - **Duplicates:** same_content
 - **Leftovers:** appdata, program_files

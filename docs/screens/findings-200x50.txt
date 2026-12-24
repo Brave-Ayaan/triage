@@ -10,7 +10,7 @@
  │  i Why RAM boosters don't help                                                │ │  WHY IT MATTERS                                                                                                  │
  │    good to know                                                               │ │  Memory-heavy work (compiling, games, big browsers) waits on RAM. Typical gain at the rated speed: 5-10%.        │
  │                                                                               │ │  (estimate)                                                                                                      │
- │  i Browser holds 6.2 GB (31 processes)                                        │ │                                                                                                                  │
+ │  i Browser holds 5.3 GB (26 processes)                                        │ │                                                                                                                  │
  │    info                                                                       │ │  EVIDENCE                                                                                                        │
  │                                                                               │ │  configured speed            4800 MT/s                                                                           │
  │  ✓ Memory uses 2 channels (16 GB + 16 GB)                                     │ │  rated speed (from the PC)   5600 MT/s                                                                           │
@@ -41,8 +41,8 @@
  │  █████████████████████████████████████████████████████▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀  │ │                                                                                                                  │
  │  █████████████████████████████████████████████████████▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀▄▀  │ │                                                                                                                  │
  │                                                                               │ │                                                                                                                  │
- │  ■ Browser                    6.2 GB  ■ Code Editor                1.1 GB     │ │                                                                                                                  │
- │  ■ Chat                       922 MB  ■ other                     14.5 GB     │ │                                                                                                                  │
+ │  ■ Browser                    5.3 GB  ■ Code Editor                1.1 GB     │ │                                                                                                                  │
+ │  ■ Chat                       922 MB  ■ other                     15.4 GB     │ │                                                                                                                  │
  │  ■ free                       9.3 GB                                          │ │                                                                                                                  │
  │                                                                               │ │                                                                                                                  │
  │                                                                               │ │  source  learn.microsoft.com · win32-physicalmemory                                                              │
