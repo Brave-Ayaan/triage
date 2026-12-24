@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ CPU ────────┐┌─ GPU ────────┐┌─ RAM ────────┐┌─ DISK ───────┐┌─ NET ────────┐
+│          24% ││           8% ││          71% ││           3% ││       1.1 MB │
+│              ││              ││ ▁▁▁▁▁▁▁▁▁▁▁▁ ││              ││ █     ▄█     │
+│     ▃▄       ││              ││ ████████████ ││              ││ █   ▄███   ▄ │
+│ ┌─ SCENES ────────────────────────────────── settings that change together ┐ │
+│ │                                                                          │▓│
+└─│ ▌ 1 · battery          60 Hz · best efficiency                           │▓┘
+ C│   2 · game             highest refresh rate · best performance…          │▓
+┌─│   3 · quiet            best efficiency · processor boost off             │▓┐
+│ │                                                                          │▓│
+│▶│  Nothing switches by itself. You see every change before it happens,     │▓│
+│ │  and leaving a scene puts everything back.                               │▓│
+│ │                                                                          │▓│
+│ │                                                                          │▓│
+│ │     enter  SWITCH      n new from now · e edit                           │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
+│  Cloud Drive                         1     0.0% ······   0.1G ······         │
+│ enter expand · < > sort · ? lists all keys                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+  enter  switch   esc  close   j/k  move

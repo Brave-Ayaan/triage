@@ -34,6 +34,8 @@ pub enum Modal {
     Page(Box<super::page::Page>),
     Type(Typing),
     Lab(super::lab::Lab),
+    /// The selected scene.
+    Scenes(usize),
 }
 
 /// One line the user types.
@@ -82,10 +84,15 @@ pub enum What {
     Measure,
 }
 
+#[derive(Default)]
 pub struct Preview {
     pub title: String,
     pub rows: Vec<(bool, What)>,
     pub sel: usize,
+    /// Changes to undo first, because another scene is on.
+    pub leave: Vec<u32>,
+    /// More to know before saying yes.
+    pub notes: Vec<String>,
 }
 
 impl Preview {
@@ -103,16 +110,16 @@ impl Preview {
             rows.push((true, What::RestorePoint));
         }
         rows.push((real, What::Measure));
-        Preview { title: format!("APPLY {}", count(n as u64, "fix").to_uppercase()), rows, sel: 0 }
+        Preview { title: format!("APPLY {}", count(n as u64, "fix").to_uppercase()), rows, ..Default::default() }
     }
 
     pub fn clean(cleans: Vec<(&'static str, Vec<Item>)>, quick: bool) -> Self {
         let rows = cleans.into_iter().map(|(rule, items)| (true, What::Clean { rule, items })).collect();
-        Preview { title: if quick { "QUICK CLEAN" } else { "CLEAN WHAT IS TICKED" }.into(), rows, sel: 0 }
+        Preview { title: if quick { "QUICK CLEAN" } else { "CLEAN WHAT IS TICKED" }.into(), rows, ..Default::default() }
     }
 
     fn job(&self) -> (ops::Job, bool) {
-        let (mut job, mut measure) = (ops::Job::default(), false);
+        let (mut job, mut measure) = (ops::Job { leave: self.leave.clone(), ..Default::default() }, false);
         for (_, w) in self.rows.iter().filter(|r| r.0) {
             match w {
                 What::Set { title, change, .. } => job.sets.push((title.clone(), change.clone())),
@@ -154,6 +161,7 @@ fn rows(app: &App) -> usize {
         Some(Modal::Export { .. }) => 3,
         Some(Modal::Themes(_)) => app.themes.len(),
         Some(Modal::Lab(_)) => 6,
+        Some(Modal::Scenes(_)) => crate::core::scene::all(&app.cfg).len(),
         _ => 0,
     }
 }
@@ -171,6 +179,7 @@ pub fn scroll(app: &mut App, d: i32) {
         Modal::Preview(Preview { sel, .. })
         | Modal::Changes(sel)
         | Modal::Themes(sel)
+        | Modal::Scenes(sel)
         | Modal::Files(_, sel)
         | Modal::Lab(super::lab::Lab { sel, .. }),
     ) = &mut app.modal
@@ -206,7 +215,7 @@ pub fn click(app: &mut App, i: usize) {
                 p.sel = i;
             }
         }
-        Some(Modal::Changes(sel)) => *sel = i,
+        Some(Modal::Changes(sel) | Modal::Scenes(sel)) => *sel = i,
         Some(Modal::Page(p)) => p.sel = i,
         Some(Modal::Lab(l)) => {
             l.sel = i;
@@ -270,6 +279,7 @@ pub fn key(app: &mut App, k: KeyEvent) {
     match app.modal.as_mut().expect("only called with a window open") {
         Modal::Files(..) | Modal::Type(_) => {}
         Modal::Lab(_) => super::lab::key(app, k.code),
+        Modal::Scenes(_) => super::scenes::key(app, k.code),
         Modal::Page(_) => super::page::key(app, k.code),
         Modal::Preview(p) => match k.code {
             KeyCode::Right | KeyCode::Char('l') if !files(p).is_empty() => {
@@ -402,7 +412,7 @@ fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
                 _ => 0,
             };
             let w = p.rows.iter().map(set).max().unwrap_or(0).clamp(76, 110);
-            (w, p.rows.len() as u16 + groups * 2 + total + 12)
+            (w, p.rows.len() as u16 + groups * 2 + total + 12 + lines(&p.notes, w))
         }
         Modal::Files(p, _) => (100, files(p).len().min(200) as u16 + 8),
         Modal::Changes(_) => (110, app.log.changes().len().clamp(4, 22) as u16 + 7),
@@ -414,6 +424,7 @@ fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
         Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
         Modal::Page(p) => p.wanted(screen),
         Modal::Lab(_) => (72, 17),
+        Modal::Scenes(_) => (78, rows(app) as u16 + 10),
         Modal::Type(t) => (62, lines(std::slice::from_ref(&t.help), 62) + 8),
     }
 }
@@ -465,6 +476,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Page(p) => (p.title.as_str(), p.info),
         Modal::Type(t) => (t.title, ""),
         Modal::Lab(_) => ("STRESS LAB", "load on purpose, every result checked"),
+        Modal::Scenes(_) => ("SCENES", "settings that change together"),
     };
     let area = ui.panel_in(r, title, info, t.accent, bold(t.bright), t.strip);
     let body = Rect { x: area.x + 2, width: area.width.saturating_sub(4), ..area };
@@ -507,6 +519,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Themes(sel) => themes(ui, *sel, body),
         Modal::Page(p) => super::page::draw(ui, p, body),
         Modal::Lab(l) => super::lab::draw(ui, l, body),
+        Modal::Scenes(sel) => super::scenes::draw(ui, *sel, body),
         Modal::Type(p) => {
             paragraphs(ui, std::slice::from_ref(&p.help), body);
             let line = Rect { y: body.bottom() - 4, height: 1, ..body };
@@ -663,7 +676,11 @@ fn undo_text(app: &App, p: &Preview) -> Vec<String> {
     let (job, _) = p.job();
     let mut s = String::new();
     if !job.sets.is_empty() {
-        s += &format!("Settings: one click in Changes ({}). ", app.keys.label(Action::Changes));
+        let scene = matches!(p.rows.first(), Some((_, What::Set { title, .. })) if title.starts_with("Scene: "));
+        s += &match scene {
+            true => format!("One step: open the scenes ({}) and leave it. ", app.keys.label(Action::Scenes)),
+            false => format!("Settings: one click in Changes ({}). ", app.keys.label(Action::Changes)),
+        };
     }
     let method = |id: &str| cleaner::rule(id).map(|r| (r.info().method, r.info().name));
     let gone: Vec<_> = job.cleans.iter().filter_map(|c| method(c.0)).filter(|m| m.0 != Method::Move).map(|m| m.1).collect();
@@ -678,6 +695,7 @@ fn undo_text(app: &App, p: &Preview) -> Vec<String> {
         s = "Nothing is ticked.".into();
     }
     let mut v = vec![s];
+    v.extend(p.notes.iter().cloned());
     if !gone.is_empty() {
         v.push(format!("{}: cannot be undone.", gone.join(", ")));
     }

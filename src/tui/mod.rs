@@ -15,6 +15,7 @@ mod lab;
 mod modal;
 mod page;
 mod pixel;
+mod scenes;
 mod screen;
 mod screens;
 #[cfg(test)]

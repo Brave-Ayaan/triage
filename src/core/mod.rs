@@ -22,6 +22,7 @@ pub mod report;
 pub mod sample;
 pub mod sampler;
 pub mod scan;
+pub mod scene;
 pub mod settings;
 pub mod snapshot;
 pub mod stress;

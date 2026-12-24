@@ -22,6 +22,7 @@ use crate::core::ops::{self, Progress};
 use crate::core::paths::{Paths, append_line};
 use crate::core::sampler::{AppRow, Sample, group};
 use crate::core::scan::{self, Control, Scan};
+use crate::core::scene;
 use crate::core::settings::{RealSystem, Setting};
 use crate::core::snapshot::{Snapshot, StartupItem, SysSample};
 use crate::core::stress::Stress;
@@ -102,6 +103,8 @@ pub enum Msg {
     Mapping(char, Sizes),
     /// A page made in the background, with the number of the request.
     Page(u32, Box<Result<super::page::Page, String>>),
+    /// What switching to this scene changes.
+    Scene(String, scene::Plan),
     /// The stress test has stopped.
     Stressed,
     /// Seconds the PC was awake, by day.
@@ -1106,6 +1109,7 @@ impl App {
             Msg::Page(n, p) => self.show_page(n, *p),
             Msg::Awake(v) => self.awake = v,
             Msg::Stressed => self.stressed(),
+            Msg::Scene(name, plan) => self.scene_ready(&name, plan),
             Msg::Mapping(c, s) => self.mapping = Some((c, s)),
             Msg::Map(c, m) => {
                 self.mapping = None;
@@ -2282,7 +2286,11 @@ impl App {
             let note = if x.on && x.service() { service } else { "" };
             let what = What::Set { title: "startup".into(), area: Area::Startup, change: startup_change(&x), note: note.into() };
             let title = format!("TURN {} {}", if x.on { "OFF" } else { "ON" }, x.name.to_uppercase());
-            return self.open(Modal::Preview(Preview { title, rows: vec![(true, what), (false, What::RestorePoint)], sel: 0 }));
+            return self.open(Modal::Preview(Preview {
+                title,
+                rows: vec![(true, what), (false, What::RestorePoint)],
+                ..Default::default()
+            }));
         }
         if x.on && (x.service() || x.updater()) {
             let what = if x.service() {
@@ -2326,6 +2334,7 @@ impl App {
             Action::Baseline => self.show_baseline(),
             Action::Stress => self.open_lab(),
             Action::Learn => self.start_tour(),
+            Action::Scenes => self.open_scenes(),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),
@@ -2560,12 +2569,16 @@ impl App {
         if let Err(e) = config::save(&self.paths, section, key, v) {
             return self.say(e);
         }
-        let (cfg, problem) = config::load(&self.paths);
-        self.cfg = cfg;
-        self.apply_look();
+        self.reload_config();
         if section == "cleaner" && key != "undo_days" {
             self.forget_found();
         }
+    }
+
+    pub fn reload_config(&mut self) {
+        let (cfg, problem) = config::load(&self.paths);
+        self.cfg = cfg;
+        self.apply_look();
         if let Some(p) = problem {
             self.say(p);
         }

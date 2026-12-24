@@ -1,6 +1,7 @@
 //! Settings, layered: built-in defaults, then personal defaults (if built in), then the user's file.
 
 use super::paths::Paths;
+use super::scene::{self, Scene};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use toml::{Table, Value};
@@ -20,6 +21,8 @@ pub struct Config {
     pub games: Games,
     pub reminder: Reminder,
     pub power: Power,
+    /// The user's own scenes, and edits of the three examples.
+    pub scenes: BTreeMap<String, Scene>,
     /// Action name to key.
     pub keys: BTreeMap<String, String>,
     /// The user's file exists but could not be used. Their protected paths and undo time are
@@ -199,6 +202,15 @@ fn unknown(user: &Table) -> Vec<String> {
         match (known.get(k), v) {
             // Names of keys are checked where they are used.
             (Some(Value::Table(_)), Value::Table(_)) if k == "keys" => {}
+            (_, Value::Table(o)) if k == "scenes" => {
+                for (name, s) in o {
+                    if !scene::good_name(name) {
+                        out.push(format!("scenes.{name}"));
+                    }
+                    let parts = s.as_table().into_iter().flat_map(|s| s.keys());
+                    out.extend(parts.filter(|x| !scene::FIELDS.contains(&x.as_str())).map(|x| format!("scenes.{name}.{x}")));
+                }
+            }
             (Some(Value::Table(d)), Value::Table(o)) => out.extend(o.keys().filter(|x| !d.contains_key(*x)).map(|x| format!("{k}.{x}"))),
             _ => out.push(k.clone()),
         }
@@ -341,6 +353,7 @@ mod tests {
         let on: String = TEMPLATE
             .lines()
             .map(|l| match l.strip_prefix("# ") {
+                Some(r) if r.starts_with("[scenes.") => r,
                 Some(r) if r.split_once(" = ").is_some_and(|(k, _)| k.chars().all(|c| c.is_lowercase() || c == '_')) => r,
                 _ => l,
             })
@@ -348,6 +361,8 @@ mod tests {
             .join("\n");
         let mut c = layered(&[&on]).unwrap();
         assert_eq!(c.keys.remove("scan").as_deref(), Some("s"));
+        // The examples in the file are the ones built in.
+        assert_eq!(std::mem::take(&mut c.scenes), scene::all(&Config::default()));
         assert_eq!(c, Config::default());
         assert_eq!(layered(&[TEMPLATE]).unwrap(), Config::default());
     }

@@ -20,13 +20,15 @@ pub struct Job {
     /// (finding title, change)
     pub sets: Vec<(String, Change)>,
     pub cleans: Vec<(&'static str, Vec<Item>)>,
+    /// Changes to undo before anything else, newest first: the scene that is on.
+    pub leave: Vec<u32>,
     /// Create a System Restore point first. If that fails, nothing changes.
     pub restore_point: bool,
 }
 
 impl Job {
     pub fn steps(&self) -> usize {
-        self.sets.len() + self.cleans.len() + self.restore_point as usize
+        self.leave.len() + self.sets.len() + self.cleans.len() + self.restore_point as usize
     }
     pub fn bytes(&self) -> u64 {
         self.cleans.iter().flat_map(|c| &c.1).map(|i| i.bytes).sum()
@@ -66,6 +68,15 @@ pub fn apply(
     if cfg.broken {
         finish(Outcome::err("nothing changed", BROKEN), each);
         return out;
+    }
+    if !job.leave.is_empty() {
+        for o in undo(sys, paths, cfg, log, &job.leave, ctl, &mut |p| {
+            if let Progress::Now(_) = p {
+                each(p)
+            }
+        }) {
+            finish(o, each);
+        }
     }
     let rule = |id: &str| cleaner::rule(id).expect("rule ids come from the registry").info();
     if job.needs_admin() {
@@ -550,7 +561,7 @@ mod tests {
             new_text: "b".into(),
             old_text: "a".into(),
         };
-        let job = Job { sets: vec![("plan".into(), change)], cleans: vec![("temp_files", items)], restore_point: false };
+        let job = Job { sets: vec![("plan".into(), change)], cleans: vec![("temp_files", items)], ..Default::default() };
         assert!(!job.needs_admin() && job.steps() == 2 && job.bytes() == 100);
         let mut sys = MockSystem::default();
         sys.write(&Setting::PowerPlan, &Value::Text("a".into())).unwrap();

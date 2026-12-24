@@ -15,15 +15,15 @@
  │ performance 32%   eff│    f, s, x           Changes list: undo fix, undo session, free…     │▓               2 min │
  │                      │    ctrl+c            Stop what is running and quit                   │▓                 5 s │
  │ ▅▅       ▃▃    ▆▆    │  EVERYWHERE                                                          │▓n            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    w                 What Triage is doing, opened or closed          │▓               1 min │
- │ 0  1  2  3  4  5  6  │    b                 Run the benchmark                               │▓change               │
- └──────────────────────│    u                 Undo the last change                            │▓ort                  │
- ┌─ APPS & PROCESSES ───│    U                 Changes and undo                                │▓─────────────────────┘
- │   APP                │    v                 What changed since the healthy baseline         │▓──────────── 2:09 PM ┐
- │                      │    /                 Filter the list                                 │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    ?                 All keys                                        │▓s rated speed        │
- │ ▸   Memory compressio│    q                 Quit                                            │▓ok fine              │
- │ ▸   Code Editor      │  DASHBOARD                                                           │▓tor                  │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    m                 Scenes: switch settings together                │▓               1 min │
+ │ 0  1  2  3  4  5  6  │    w                 What Triage is doing, opened or closed          │▓change               │
+ └──────────────────────│    b                 Run the benchmark                               │▓ort                  │
+ ┌─ APPS & PROCESSES ───│    u                 Undo the last change                            │▓─────────────────────┘
+ │   APP                │    U                 Changes and undo                                │▓──────────── 2:09 PM ┐
+ │                      │    v                 What changed since the healthy baseline         │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    /                 Filter the list                                 │▓s rated speed        │
+ │ ▸   Memory compressio│    ?                 All keys                                        │▓ok fine              │
+ │ ▸   Code Editor      │    q                 Quit                                            │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

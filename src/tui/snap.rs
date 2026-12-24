@@ -772,6 +772,58 @@ fn since_the_baseline() {
     assert!(a.tab == STARTUP && a.startup_items()[a.sel[STARTUP]].name == now.startup[0].name);
 }
 
+/// The window, the preview, and a scene of the user's own.
+#[test]
+fn scenes() {
+    use crate::core::settings::{MockSystem, Value};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.cfg.games.list = vec!["demo".into(), "other".into()];
+    press(&mut a, "m");
+    settle(&mut a);
+    check("scenes", &a);
+    let mut sys = MockSystem::default();
+    let mut s = a.facts.clone().unwrap();
+    s.power.plan = crate::win::power::BALANCED.into();
+    s.gpu_choices = vec![(r"C:\Games\Demo\demo.exe".into(), String::new())];
+    for ac in [true, false] {
+        sys.values.insert(Setting::ModeOn { ac }, Value::Text(crate::win::power::MODE_BALANCED.into()));
+    }
+    sys.values.insert(Setting::Refresh { device: s.displays[0].device.clone() }, Value::Dword(60));
+    let plan = |a: &App, n: &str| crate::core::scene::plan(&crate::core::scene::all(&a.cfg)[n], &s, &[], &a.cfg, &sys, &a.log);
+    let p = plan(&a, "game");
+    a.scene_ready("game", p);
+    settle(&mut a);
+    check("scene-game", &a);
+    // A plan that comes after the window was closed is dropped.
+    a.modal = None;
+    let p = plan(&a, "game");
+    a.scene_ready("game", p);
+    assert!(a.modal.is_none());
+    // One is on: it is marked, and enter leaves it.
+    let k = crate::core::changes::Kind::Setting {
+        label: "Power mode".into(),
+        setting: Setting::PowerPlan,
+        old: Value::Dword(1),
+        new: Value::Dword(2),
+        old_text: "a".into(),
+        new_text: "b".into(),
+    };
+    a.log.add(1, "Scene: game", k).unwrap();
+    press(&mut a, "m");
+    settle(&mut a);
+    let s = text(&draw(&a, (120, 36)));
+    assert!(s.contains("LEAVE SCENE") && s.contains("\"game\" is on"), "{s}");
+    a.now += 1000;
+    press(&mut a, "n");
+    a.now += 1000;
+    press(&mut a, "Bad name\n");
+    assert!(matches!(a.modal, Some(Modal::Type(_))));
+    (0..9).for_each(|_| a.key(KeyEvent::from(KeyCode::Backspace)));
+    press(&mut a, "movie\n");
+    assert!(a.modal.is_none() && a.cfg.scenes.contains_key("movie") && !a.cfg.broken);
+}
+
 /// Every stop of the tour has room, lights its part, and notices when the user tried something.
 #[test]
 fn tour() {

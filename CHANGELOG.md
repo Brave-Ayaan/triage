@@ -47,3 +47,6 @@ and stops on any key, near a temperature limit, on a low battery or when Windows
 
 Explain my PC (key `L`): a tour over the X-RAY board with your own parts and numbers. Every stop has something to try,
 and the board shows when it worked.
+
+Scenes (key `m`, or `triage scene NAME`): settings that change together. Game, Battery and Quiet are ready to use and to
+edit in config.toml, and any setup can be saved as a new one. Leaving a scene puts everything back in one step.

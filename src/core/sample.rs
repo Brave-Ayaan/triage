@@ -131,6 +131,7 @@ pub fn healthy() -> Snapshot {
             },
         ],
         displays: vec![Display {
+            rates: vec![60, 165],
             device: r"\\.\DISPLAY1".into(),
             adapter: "NVIDIA GeForce RTX 4060 Laptop GPU".into(),
             width: 1920,

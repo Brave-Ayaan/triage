@@ -158,6 +158,9 @@ pub struct Display {
     pub height: u32,
     pub hz: u32,
     pub max_hz: u32,
+    /// Every rate it offers at this resolution, lowest first.
+    #[serde(default)]
+    pub rates: Vec<u32>,
     pub scale: u32,
     #[serde(default)]
     pub built_in: bool,

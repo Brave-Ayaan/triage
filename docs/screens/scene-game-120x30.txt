@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
+ │ █▄▄   █ %    22 thr┌─ SCENE GAME ────────────────────────── nothing changes until you confirm ┐ ▄█▄  ▄  ▄█▄ MB/s   │
+ │                    │                                                                          │▓     ▃█     ▃█     │
+ │  ▁          ▁      │  WINDOWS SETTINGS                                                        │▓    ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂ │  ▶ ~ Power mode (plugged in)             Balanced → Best performance     │▓  ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│    ~ Power mode (on battery)             Balanced → Best performance     │▓▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X│    ~ Graphics card for demo              Windows… → high performance     │▓ ↓ 1.0  ↑ 0.1 MB/s │
+ └────────────────────│    ~ Refresh rate of the built-in…       60 Hz → 165 Hz                  │▓───────────────────┘
+ ┌─ PROCESSOR CORES ──│                                                                          │▓───────────────────┐
+ │ performance 32%   e│  UNDO                                                                    │▓             2 min │
+ │                    │  One step: open the scenes (m) and leave it.                             │▓               5 s │
+ │ ▅▅       ▃▃    ▆▆  │  other: Triage does not know where it is. Start it once, then try again  │▓           33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│                                                                          │▓             1 min │
+ │ 0  1  2  3  4  5  6│                                                                          │▓ange               │
+ └────────────────────│                                                                          │▓t                  │
+ ┌─ APPS & PROCESSES ─│                                                                          │▓───────────────────┘
+ │   APP              │                                                                          │▓────────── 2:09 PM ┐
+ │                    │     enter  APPLY         esc  cancel      space tick                     │▓t 60 Hz of its…    │
+ │▶▸   Browser        │                                                                          │▓rated speed        │
+ │ ▸   Memory compress└──────────────────────────────────────────────────────────────────────────┘▓ fine              │
+ │ ▸   Code Editor     ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓r                  │
+ │                                                                             │ └────────────────────────────────────┘
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │
+ └─────────────────────────────────────────────────────────────────────────────┘
+  enter  apply   esc  close   j/k  move                                                                    triage 0.1.0

@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
+ │ █▄▄   █ %    22 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
+ │                     │ │                     │ │                     │ │                     │ │      ▃█     ▃█     │
+ │  ▁          ▁       │ │                     │ │ ▇▇▇▇▆▆▆▇▇▇▇▇▇▆▆▆▇▇▇ │ │                     │ │     ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂ ┌─ SCENE GAME ────────────────────────── nothing changes until you confirm ┐   ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│                                                                          │▓▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X│  WINDOWS SETTINGS                                                        │▓ ↓ 1.0  ↑ 0.1 MB/s │
+ └────────────────────│  ▶ ~ Power mode (plugged in)             Balanced → Best performance     │▓───────────────────┘
+ ┌─ PROCESSOR CORES ──│    ~ Power mode (on battery)             Balanced → Best performance     │▓───────────────────┐
+ │ performance 32%   e│    ~ Graphics card for demo              Windows… → high performance     │▓             2 min │
+ │                    │    ~ Refresh rate of the built-in…       60 Hz → 165 Hz                  │▓               5 s │
+ │ ▅▅       ▃▃    ▆▆  │                                                                          │▓           33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│  UNDO                                                                    │▓             1 min │
+ │ 0  1  2  3  4  5  6│  One step: open the scenes (m) and leave it.                             │▓ange               │
+ └────────────────────│  other: Triage does not know where it is. Start it once, then try again  │▓t                  │
+ ┌─ APPS & PROCESSES ─│                                                                          │▓───────────────────┘
+ │   APP              │                                                                          │▓────────── 2:09 PM ┐
+ │                    │                                                                          │▓t 60 Hz of its…    │
+ │▶▸   Browser        │                                                                          │▓rated speed        │
+ │ ▸   Memory compress│                                                                          │▓ fine              │
+ │ ▸   Code Editor    │     enter  APPLY         esc  cancel      space tick                     │▓r                  │
+ │ ▸   Chat           │                                                                          │▓───────────────────┘
+ │ ▸   Microsoft Defen└──────────────────────────────────────────────────────────────────────────┘▓
+ │ ▸   Terminal        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓          ▄▄▀
+ │ ▸   Desktop Window Manager    1     1.7% ▪·····   0.3G ▪·····  4%     0.0   │                        ▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer          2     0.2% ······   0.1G ······  0%     0.0   │        ╭──────────╮    ██▀▀▀▄█▀▀▀███
+ │ ▸   Cloud Drive               1     0.0% ······   0.1G ······  0%     0.0   │        │ 2 to fix │    ▄██▀▄▄▄▄▀▀███
+ │                                                                             │        ╰────────┬─╯    ▀▀▀▀▀▀▀▀▀▀▀▀▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     ▀ ██▄▄█▄▀██▀
+ └─────────────────────────────────────────────────────────────────────────────┘                          ▀▀▀▀▀▀▀▀▀
+  enter  apply   esc  close   j/k  move                                                                    triage 0.1.0

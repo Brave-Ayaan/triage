@@ -13,6 +13,7 @@ use crate::core::ops::{self, Job, Progress};
 use crate::core::paths::{Paths, append_line};
 use crate::core::report::{self, Secrets};
 use crate::core::scan::{self, Control, Event, Scan};
+use crate::core::scene;
 use crate::core::settings::RealSystem;
 use crate::core::{collect, sampler::Sampler};
 use crate::core::{elevate, fix::Outcome};
@@ -48,6 +49,7 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
   triage what NAME | PID [--json]       the full story of a program: why it runs, how to stop it
   triage baseline save [--yes]          remember how this PC is set up while it is fast
   triage baseline diff [--json]         show what changed since then
+  triage scene [NAME | off] [--yes]     switch settings together, put them back, or list the scenes
   triage uninstall [--yes]              remove Triage's settings, data and undo area
   triage --version
 
@@ -118,6 +120,7 @@ pub fn run(args: &[String]) -> i32 {
         "undo" => &["--last", "--session"],
         "changes" | "bench" | "what" => &["--json"],
         "baseline" => &["--json", "--yes"],
+        "scene" => &["--yes"],
         "bottleneck" => &["--seconds=", "--json"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
@@ -140,12 +143,12 @@ pub fn run(args: &[String]) -> i32 {
         Ok(a) => a,
         Err(e) => return usage(&e),
     };
-    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what")
+    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what" | "scene")
         && let Some(x) = a.names.first()
     {
         return usage(&format!("{cmd} does not know what to do with {x}"));
     }
-    FINISH.store(matches!(cmd, "fix" | "undo" | "clean" | "uninstall"), std::sync::atomic::Ordering::Relaxed);
+    FINISH.store(matches!(cmd, "fix" | "undo" | "clean" | "scene" | "uninstall"), std::sync::atomic::Ordering::Relaxed);
     if cmd == "report" && a.value("--html").is_some() == a.value("--md").is_some() {
         return usage("report needs --html FILE or --md FILE");
     }
@@ -169,6 +172,7 @@ pub fn run(args: &[String]) -> i32 {
         "bench" => c.bench(&a),
         "what" => c.what(&a),
         "baseline" => c.baseline(&a),
+        "scene" => c.scene(&a),
         "bottleneck" => limits(seconds, a.has("--json")),
         "uninstall" => c.uninstall(&a),
         _ => remind(),
@@ -436,7 +440,12 @@ impl Cli {
                 out("Add --restore-point to make a System Restore point first.");
             }
         }
-        if !a.has("--yes") && !confirm("Apply? triage undo --last puts it back.") {
+        self.carry_out(a, &job, "Apply? triage undo --last puts it back.")
+    }
+
+    /// Asks, applies, and asks again when the picture could be gone.
+    fn carry_out(&self, a: &Args, job: &Job, question: &str) -> Exit {
+        if !a.has("--yes") && !confirm(question) {
             return Ok(NOT_CONFIRMED);
         }
         if a.has("--bench") {
@@ -444,7 +453,7 @@ impl Cli {
         }
         let mut log = self.log();
         let before = log.records.iter().map(|r| r.id).max().unwrap_or(0);
-        let o = ops::apply(&mut RealSystem, &self.paths, &self.cfg, &mut log, &job, Control::new(), &mut print_progress);
+        let o = ops::apply(&mut RealSystem, &self.paths, &self.cfg, &mut log, job, Control::new(), &mut print_progress);
         status("");
         let code = show(&o);
         let screens = ops::new_refresh(&log, before);
@@ -463,6 +472,50 @@ impl Cli {
             self.print_bench(&self.run_bench()?);
         }
         Ok(code)
+    }
+
+    fn scene(&self, a: &Args) -> Exit {
+        let mut log = self.log();
+        let (all, on) = (scene::all(&self.cfg), scene::active(&log));
+        let name = match a.names.as_slice() {
+            [] => {
+                for (n, s) in &all {
+                    let mark = if on.as_ref().is_some_and(|o| o.0 == *n) { "*" } else { " " };
+                    out(&format!("{mark} {n:16} {}", s.words().join(", ")));
+                }
+                out(if on.is_some() { "The one with * is on. triage scene off leaves it." } else { "No scene is on." });
+                return Ok(OK);
+            }
+            [n] if n == "off" => {
+                let Some((_, ids)) = on else {
+                    out("No scene is on.");
+                    return Ok(OK);
+                };
+                let o = ops::undo(&mut RealSystem, &self.paths, &self.cfg, &mut log, &ids, Control::new(), &mut print_progress);
+                status("");
+                return Ok(show(&o));
+            }
+            [n] => n,
+            _ => return Ok(usage("scene needs one name, or off")),
+        };
+        let Some(s) = all.get(name) else { return Ok(usage(&format!("there is no scene called {name}. triage scene lists them"))) };
+        let programs: Vec<String> = crate::win::procs::list(false).iter().filter_map(|p| crate::win::procs::path(p.pid)).collect();
+        let plan = scene::plan(s, &scene::facts(), &programs, &self.cfg, &RealSystem, &log);
+        if let Some((old, _)) = &on {
+            out(&format!("First leaves the scene {old}."));
+        }
+        plan.changes.iter().for_each(|c| out(&format!("  ~ {}: {} → {}", c.label, c.old_text, c.new_text)));
+        plan.notes.iter().for_each(|n| out(&format!("  {n}")));
+        if plan.changes.is_empty() && on.is_none() {
+            out("Nothing to change.");
+            return Ok(OK);
+        }
+        let sets = plan.changes.into_iter().map(|c| (scene::title(name), c)).collect();
+        let job = Job { sets, leave: on.map(|o| o.1).unwrap_or_default(), ..Default::default() };
+        if job.needs_admin() && !elevate::active() {
+            out("Windows will ask for administrator approval.");
+        }
+        self.carry_out(a, &job, "Switch? triage scene off puts everything back.")
     }
 
     fn undo(&self, a: &Args) -> Exit {

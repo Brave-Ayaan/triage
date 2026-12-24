@@ -64,21 +64,24 @@ pub fn list() -> Vec<Display> {
         if m.dmPelsWidth == 0 {
             continue;
         }
-        let max_hz = (0..)
+        let mut rates: Vec<u32> = (0..)
             .map_while(|i| mode(&device, ENUM_DISPLAY_SETTINGS_MODE(i)))
             .filter(|x| (x.dmPelsWidth, x.dmPelsHeight) == (m.dmPelsWidth, m.dmPelsHeight))
             // SAFETY: a plain number, whichever way the union is read. Interlaced modes draw half a
             // picture at a time, so their rate counts double.
             .filter(|x| unsafe { x.Anonymous2.dmDisplayFlags } & DM_INTERLACED.0 == 0)
             .map(|x| x.dmDisplayFrequency)
-            .max()
-            .unwrap_or(m.dmDisplayFrequency);
+            .collect();
+        rates.sort_unstable();
+        rates.dedup();
+        let max_hz = rates.last().copied().unwrap_or(m.dmDisplayFrequency);
         out.push(Display {
             adapter: unwide(&d.DeviceString),
             width: m.dmPelsWidth,
             height: m.dmPelsHeight,
             hz: m.dmDisplayFrequency,
             max_hz,
+            rates,
             scale: scale(&m),
             built_in: built_in.contains(&device),
             device,
