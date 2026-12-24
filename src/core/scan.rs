@@ -192,19 +192,26 @@ pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit
 /// is read at the end and marked as such.
 fn link_speeds(known: &mut Vec<PciLink>, s: &SysSample, last: bool) {
     let busy = |l: &PciLink| if l.gpu { s.card >= 50.0 } else { s.disk >= 20.0 };
-    let seen = |known: &[PciLink], l: &PciLink| known.iter().any(|k| k.gpu == l.gpu && k.name == l.name);
-    if !(last || s.card >= 50.0 || s.disk >= 20.0) || known.iter().all(|k| k.loaded) && !known.is_empty() {
+    if !(last || s.card >= 50.0 || s.disk >= 20.0) {
         return;
     }
-    for mut l in win::pci::links() {
-        l.loaded = busy(&l);
-        // Windows notes the link of a card when the card starts. NVIDIA's driver knows it now.
-        if let Some(n) = s.nvidia.as_ref().filter(|_| l.gpu && l.name.contains("NVIDIA"))
-            && let (Some(now), Some(max)) = (n.link, n.link_max)
-        {
-            (l.speed, l.width, l.max_speed, l.max_width) = (now.0, now.1, max.0, max.1);
+    let mut now = win::pci::links();
+    // `disk` is the busiest drive. With several, nobody knows here which one that was.
+    let one = now.iter().filter(|l| !l.gpu).count() == 1;
+    for l in &mut now {
+        l.loaded = busy(l) && (l.gpu || one);
+        // Windows notes the link of a card when the card starts. NVIDIA's driver knows it now. Its idea of
+        // the best link already counts a slow slot, so the best one stays Windows' answer.
+        if let Some(link) = s.nvidia.as_ref().filter(|_| l.gpu && l.name.contains("NVIDIA")).and_then(|n| n.link) {
+            (l.speed, l.width, l.live) = (link.0, link.1, true);
         }
-        if (l.loaded || last) && !seen(known, &l) {
+    }
+    note_links(known, now, last);
+}
+
+fn note_links(known: &mut Vec<PciLink>, now: Vec<PciLink>, last: bool) {
+    for l in now {
+        if (l.loaded || last) && !known.iter().any(|k| k.gpu == l.gpu && k.name == l.name) {
             known.push(l);
         }
     }
@@ -260,6 +267,18 @@ mod tests {
         let mut s = Scan { quick: false, snapshot: s, findings: vec![] };
         s.recheck(&crate::testutil::public_checks());
         s
+    }
+
+    /// A card that works first must not hide a drive that works later.
+    #[test]
+    fn every_device_is_noted_when_it_works() {
+        let link = |name: &str, loaded| PciLink { name: name.into(), gpu: name == "Card", loaded, ..Default::default() };
+        let mut known = vec![];
+        note_links(&mut known, vec![link("Card", true), link("Drive", false)], false);
+        note_links(&mut known, vec![link("Card", false), link("Drive", true)], false);
+        note_links(&mut known, vec![link("Card", false), link("Drive", false), link("Other", false)], true);
+        let got: Vec<_> = known.iter().map(|l| (l.name.as_str(), l.loaded)).collect();
+        assert_eq!(got, [("Card", true), ("Drive", true), ("Other", false)]);
     }
 
     /// Stopping in the middle of the watch ends the scan at once, without a result.

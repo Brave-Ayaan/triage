@@ -10,7 +10,8 @@ static CHECK: Simple = Simple::new(
         explain: "On processors with fast (P) and slow (E) cores: where the programs you use ran. Windows only tells which core it \
                   prefers for each thread, so this is an estimate.",
         why: "A heavy program on the slow cores takes longer, although the fast ones are free.",
-        fix: "One click: tells Windows not to slow this program down to save power. Undo gives the choice back to Windows.",
+        fix: "One click: tells Windows not to slow this program down to save power. Windows mostly does that on battery, so when \
+              plugged in it may change nothing. Undo gives the choice back to Windows.",
         source: "https://learn.microsoft.com/windows/win32/procthread/quality-of-service",
     },
     run,
@@ -51,7 +52,7 @@ fn run(i: &Info, s: &Snapshot, cfg: &Config) -> Vec<Finding> {
         }
         return vec![f];
     };
-    let f = Finding::new(i, Severity::Info, format!("{} works mostly on the slow cores", a.name))
+    let f = Finding::new(i, Severity::Info, format!("{} may work mostly on the slow cores (estimate)", a.name))
         .impact("may take longer than needed (estimate)")
         .what("You used this program during the watch, but Windows preferred slow cores for most of its work.")
         .ev("work on slow cores", format!("{:.0}% (estimate)", share * 100.0))

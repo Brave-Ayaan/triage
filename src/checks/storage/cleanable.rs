@@ -27,7 +27,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
             .ev("safe", size(safe))
             .ev("check first", size(all - safe))
             .guided(
-                &["Press 3 to open the Cleaner.", "Look through the ticked items, then press c."],
+                &["Press 4 to open the Cleaner.", "Look through the ticked items, then press c."],
                 "Most files go to an undo area first. The preview marks what is permanent.",
                 None,
             ),

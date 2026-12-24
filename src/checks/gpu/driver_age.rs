@@ -16,7 +16,8 @@ static CHECK: Simple = Simple::new(
 );
 inventory::submit!(CheckEntry(&CHECK));
 
-fn link(name: &str) -> (&'static str, &'static str) {
+/// Where the drivers of a graphics chip come from.
+pub fn link(name: &str) -> (&'static str, &'static str) {
     let n = name.to_lowercase();
     if n.contains("nvidia") {
         ("NVIDIA", "https://www.nvidia.com/drivers")

@@ -114,6 +114,21 @@ pub fn user_folders() -> Vec<PathBuf> {
     ids.iter().filter_map(|id| crate::win::shell::folder(*id)).collect()
 }
 
+/// The same folders without those inside another one. People move Documents and Downloads to one
+/// place, and a file that is found twice would look like its own copy.
+pub fn outermost(all: Vec<PathBuf>) -> Vec<PathBuf> {
+    use super::delete::{inside, real_path};
+    let mut out: Vec<PathBuf> = Vec::new();
+    for p in all {
+        let p = real_path(&p).unwrap_or(p);
+        if !out.iter().any(|o| inside(&p, o)) {
+            out.retain(|o| !inside(o, &p));
+            out.push(p);
+        }
+    }
+    out
+}
+
 /// Replaces a file in one step, so a crash or a full disk leaves the old one intact.
 pub fn replace_file(file: &Path, text: &str) -> std::io::Result<()> {
     use std::io::Write;

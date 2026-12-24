@@ -24,6 +24,7 @@ pub fn snapshot() -> Snapshot {
     });
     pc.laptop |= battery.is_some();
     let elevated = win::security::elevated();
+    let crashes = driver_crashes();
     let mut s = Snapshot {
         taken: win::now(),
         elevated,
@@ -48,7 +49,8 @@ pub fn snapshot() -> Snapshot {
         store: store_apps(),
         settings: settings(),
         firmware_limits: firmware_limits(),
-        driver_crashes: driver_crashes(),
+        no_crash_log: crashes.is_err(),
+        driver_crashes: crashes.unwrap_or_default(),
         overlays: crate::checks::gpu::overlays::running(&win::procs::list(false).into_iter().map(|p| p.name).collect::<Vec<_>>()),
         ..Default::default()
     };
@@ -73,6 +75,12 @@ fn settings() -> Vec<(Setting, Value)> {
             v.push((s, x));
         }
     }
+    // Which programs are exempt from power throttling is only known for those Triage exempted.
+    let log = super::changes::Log::open(super::paths::Paths::find().changes(), String::new());
+    v.extend(log.active().iter().filter_map(|id| match &log.get(*id)?.kind {
+        super::changes::Kind::Setting { setting: s @ Setting::FullSpeed { .. }, new, .. } => Some((s.clone(), new.clone())),
+        _ => None,
+    }));
     v
 }
 
@@ -230,21 +238,21 @@ const DRIVER_STOPS: [(&str, &str); 4] = [
 
 /// "Display driver stopped responding and has recovered" (event 4101), and blue screens the display
 /// driver caused (event 1001 names the stop code).
-fn driver_crashes() -> Vec<(i64, String)> {
+fn driver_crashes() -> Result<Vec<(i64, String)>, win::events::EventError> {
     let month = "TimeCreated[timediff(@SystemTime) <= 2592000000]";
-    let read = |from: &str| win::events::query("System", &format!("*[System[{from} and {month}]]"), 100).unwrap_or_default();
-    let mut v: Vec<(i64, String)> = read("Provider[@Name='Display'] and EventID=4101")
+    let read = |from: &str| win::events::query("System", &format!("*[System[{from} and {month}]]"), 100);
+    let mut v: Vec<(i64, String)> = read("Provider[@Name='Display'] and EventID=4101")?
         .iter()
         .filter_map(|x| Some((win::events::time(x)?, "stopped responding and recovered".into())))
         .collect();
-    for x in read("Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and EventID=1001") {
+    for x in read("Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and EventID=1001")? {
         let low = x.to_lowercase();
         if let (Some(t), Some(s)) = (win::events::time(&x), DRIVER_STOPS.iter().find(|s| low.contains(s.0))) {
             v.push((t, s.1.into()));
         }
     }
     v.sort_by_key(|x| -x.0);
-    v
+    Ok(v)
 }
 
 /// Event 37: "the speed of processor n is being limited by system firmware". One line per moment,
@@ -252,7 +260,7 @@ fn driver_crashes() -> Vec<(i64, String)> {
 fn firmware_limits() -> Vec<(i64, u32)> {
     let filter = "*[System[Provider[@Name='Microsoft-Windows-Kernel-Processor-Power'] and EventID=37 and TimeCreated[timediff(@SystemTime) <= 604800000]]]";
     let mut v: Vec<(i64, u32)> = Vec::new();
-    for x in win::events::query("System", filter, 500).unwrap_or_default() {
+    for x in win::events::query("System", filter, 2000).unwrap_or_default() {
         let (Some(t), s) = (win::events::time(&x), win::events::number(&x, "CapDurationInSeconds").unwrap_or(0.0) as u32) else { continue };
         match v.last_mut() {
             Some(l) if l.0 - t < 5 => l.1 = l.1.max(s),
@@ -523,6 +531,9 @@ pub struct AdminReadings {
     pub boot: Option<Boot>,
     /// Programs that asked for a faster timer. Only measured when the user asked.
     pub timers: Option<Vec<(String, f32)>>,
+    /// Why that did not work.
+    #[serde(default)]
+    pub timer_error: String,
     pub costs: Vec<Cost>,
 }
 
@@ -640,6 +651,7 @@ fn package_of(path: &str) -> Option<String> {
 impl AdminReadings {
     pub fn merge(&self, s: &mut Snapshot) {
         s.timers = self.timers.clone().or(s.timers.take());
+        s.timer_error = self.timer_error.clone();
         s.boot = self.boot.clone().map_or(Reading::Unavailable, Reading::Ok);
         let exes: Vec<String> = s.startup.iter().filter(|i| i.on).map(|i| exe_of(&i.command)).collect();
         for i in &mut s.startup {

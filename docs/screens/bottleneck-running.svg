@@ -417,8 +417,7 @@
 <text x="10" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="435" fill="#3F3F46" textLength="10">│</text>
-<text x="30" y="435" fill="#A1A1AA" textLength="30" font-weight="bold">top</text>
-<text x="70" y="435" fill="#A1A1AA" textLength="40" font-weight="bold">core</text>
+<text x="30" y="435" fill="#A1A1AA" textLength="60" font-weight="bold">thread</text>
 <text x="390" y="435" fill="#86868E" textLength="10">▂</text>
 <text x="400" y="435" fill="#87878F" textLength="10">▂</text>
 <text x="410" y="435" fill="#888890" textLength="10">▂</text>
@@ -494,16 +493,15 @@
 <text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="555" fill="#71717A" textLength="70">busiest</text>
-<text x="110" y="555" fill="#71717A" textLength="40">core</text>
+<text x="110" y="555" fill="#71717A" textLength="60">thread</text>
 <text x="210" y="555" fill="#E5E7EB" textLength="30">72%</text>
 <text x="250" y="555" fill="#E5E7EB" textLength="20">on</text>
 <text x="280" y="555" fill="#E5E7EB" textLength="80">average,</text>
-<text x="370" y="555" fill="#E5E7EB" textLength="40">core</text>
-<text x="420" y="555" fill="#E5E7EB" textLength="10">4</text>
-<text x="440" y="555" fill="#E5E7EB" textLength="20">at</text>
-<text x="470" y="555" fill="#E5E7EB" textLength="30">its</text>
-<text x="510" y="555" fill="#E5E7EB" textLength="40">peak</text>
-<text x="560" y="555" fill="#E5E7EB" textLength="100">(estimate)</text>
+<text x="370" y="555" fill="#E5E7EB" textLength="30">its</text>
+<text x="410" y="555" fill="#E5E7EB" textLength="60">thread</text>
+<text x="480" y="555" fill="#E5E7EB" textLength="70">prefers</text>
+<text x="560" y="555" fill="#E5E7EB" textLength="40">core</text>
+<text x="610" y="555" fill="#E5E7EB" textLength="10">4</text>
 <text x="680" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="700" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="555" fill="#3F3F46" textLength="10">│</text>

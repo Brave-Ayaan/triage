@@ -1,50 +1,50 @@
   2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
  ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
-
- ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ RAM ───────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ──────────────────────────────┐
- │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                  ┌─ KEYS ───────────────────────────────────────────────────────────────┐             R 11 MB/s │ │ ▄▄      ▄▄                         │
- │ ▄▄█ █▄█                        61°C │ │ █▄█                  │                                                                      │▓           W 3.8 MB/s │ │  █       █                         │
- │ █▄▄   █ %                22 threads │ │ █▄█ %                │  MOVING                                                              │▓                      │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
- │                                     │ │                      │    1-9, 0            Switch tabs (0 is the Disk tab)                 │▓                      │ │  █      █      █      █      █     │
- │                                     │ │                      │    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓                      │ │ ██     ██     ██     ██     ██     │
- │       ▁          ▁          ▁       │ │                      │    page up/down      Move a page, or scroll a long text              │▓                      │ │ ██    ███    ███    ███    ███     │
- │      ▅█         ▅█         ▅█       │ │                      │    home, end         First or last line                              │▓                      │ │ ██   ████   ████   ████   ████   █ │
- │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    tab               Next part, area or view (tabs 2, 3 and 0)       │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
- │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│    enter             Open                                            │▓▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
- │                 Example Core 9 185X │ │                     R│    esc               Back, or cancel                                 │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
- └─────────────────────────────────────┘ └──────────────────────│    space             Tick, switch or pause                           │▓──────────────────────┘ └────────────────────────────────────┘
- ┌─ PROCESSOR CORES ────────────────────────────────────────────│    h                 History (on the Benchmark tab)                  │▓h ┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
- │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │    f, s, x           Changes list: undo fix, undo session, free…     │▓  │ │  s  Full scan                                    2 min │
- │                                                              │    ctrl+c            Stop what is running and quit                   │▓  │ │  S  Quick scan                                     5 s │
- │ ▁▁▁▁▁                         ▃▃▃▃▃                          │  EVERYWHERE                                                          │▓  │ │  c  Quick clean                                33.6 GB │
- │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    w                 What Triage is doing, opened or closed          │▓  │ │  b  Benchmark                                    1 min │
- │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    b                 Run the benchmark                               │▓  │ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9     1│    u                 Undo the last change                            │▓  │ │  e  Export report                                      │
- └──────────────────────────────────────────────────────────────│    U                 Changes and undo                                │▓──┘ └────────────────────────────────────────────────────────┘
- ┌─ APPS & PROCESSES ───────────────────────────────────────────│    /                 Filter the list                                 │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
- │   APP                                                        │    ?                 All keys                                        │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
- │                                                              │    q                 Quit                                            │▓  │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                  │  DASHBOARD                                                           │▓  │ │ ✓ 59 checks look fine                                  │
- │ ▸   Memory compression                                       │    k                 End the selected app (also on X-RAY)            │▓  │ │ 2  open in Doctor                                      │
- │ ▸   Code Editor                                              │    i                 What is this?                                   │▓  │ └────────────────────────────────────────────────────────┘
- │ ▸   Chat                                                     │    <                 Sort by the column to the left                  │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │    >                 Sort by the column to the right                 │▓  │ │ Nothing yet                                            │
- │ ▸   Terminal                                                 │  DOCTOR                                                              │▓  │ │                                                        │
- │ ▸   Desktop Window Manager                                   │    s                 Full scan                                       │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    f                 Fix the selected finding, or all safe ones      │▓  │ │                                                        │
- │ ▸   Music                                                    │    t                 Run the [online] network checks                 │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    A                 Rerun checks that need administrator rights     │▓  │ │                                                        │
+                                                                ┌─ KEYS ───────────────────────────────────────────────────────────────┐
+ ┌─ CPU ───────────────────────────────┐ ┌─ GPU ────────────────│                                                                      │▓──────────────────────┐ ┌─ NET ──────────────────────────────┐
+ │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                  │  MOVING                                                              │▓            R 11 MB/s │ │ ▄▄      ▄▄                         │
+ │ ▄▄█ █▄█                        61°C │ │ █▄█                  │    1-9, 0            Switch tabs (0 is the Disk tab)                 │▓           W 3.8 MB/s │ │  █       █                         │
+ │ █▄▄   █ %                22 threads │ │ █▄█ %                │    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓                      │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
+ │                                     │ │                      │    page up/down      Move a page, or scroll a long text              │▓                      │ │  █      █      █      █      █     │
+ │                                     │ │                      │    home, end         First or last line                              │▓                      │ │ ██     ██     ██     ██     ██     │
+ │       ▁          ▁          ▁       │ │                      │    tab               Next part, area or view (tabs 2, 3 and 0)       │▓                      │ │ ██    ███    ███    ███    ███     │
+ │      ▅█         ▅█         ▅█       │ │                      │    enter             Open                                            │▓                      │ │ ██   ████   ████   ████   ████   █ │
+ │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    esc               Back, or cancel                                 │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
+ │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│    space             Tick, switch or pause                           │▓▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
+ │                 Example Core 9 185X │ │                     R│    h                 History (on the Benchmark tab)                  │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────────────────────┘ └──────────────────────│    f, s, x           Changes list: undo fix, undo session, free…     │▓──────────────────────┘ └────────────────────────────────────┘
+ ┌─ PROCESSOR CORES ────────────────────────────────────────────│    ctrl+c            Stop what is running and quit                   │▓h ┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
+ │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │  EVERYWHERE                                                          │▓  │ │  s  Full scan                                    2 min │
+ │                                                              │    w                 What Triage is doing, opened or closed          │▓  │ │  S  Quick scan                                     5 s │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃                          │    b                 Run the benchmark                               │▓  │ │  c  Quick clean                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    u                 Undo the last change                            │▓  │ │  b  Benchmark                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    U                 Changes and undo                                │▓  │ │  u  Undo last change                                   │
+ │ 0     1     2     3     4     5     6     7     8     9     1│    /                 Filter the list                                 │▓  │ │  e  Export report                                      │
+ └──────────────────────────────────────────────────────────────│    ?                 All keys                                        │▓──┘ └────────────────────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ───────────────────────────────────────────│    q                 Quit                                            │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
+ │   APP                                                        │  DASHBOARD                                                           │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
+ │                                                              │    k                 End the selected app (also on X-RAY)            │▓  │ │ ! RAM below its rated speed                            │
+ │▶▸   Browser                                                  │    i                 What is this?                                   │▓  │ │ ✓ 59 checks look fine                                  │
+ │ ▸   Memory compression                                       │    <                 Sort by the column to the left                  │▓  │ │ 3  open in Doctor                                      │
+ │ ▸   Code Editor                                              │    >                 Sort by the column to the right                 │▓  │ └────────────────────────────────────────────────────────┘
+ │ ▸   Chat                                                     │  X-RAY                                                               │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                       │    p                 Stop the picture, or go on                      │▓  │ │ Nothing yet                                            │
+ │ ▸   Terminal                                                 │    g                 Show the other graphics chip                    │▓  │ │                                                        │
+ │ ▸   Desktop Window Manager                                   │  DOCTOR                                                              │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │    s                 Full scan                                       │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
+ │ ▸   Music                                                    │    f                 Fix the selected finding, or all safe ones      │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    t                 Run the [online] network checks                 │▓  │ │                                                        │
+ │                                                              │    A                 Rerun checks that need administrator rights     │▓  │ │                                                        │
  │                                                              │    o                 Open the link of a finding                      │▓  │ │                                                        │
  │                                                              │    B                 Find what limits a game: card, processor…       │▓  │ │                                                        │
- │                                                              │    d                 Show or hide technical details                  │▓  │ │                                                        │
- │                                                              │    e                 Export the report                               │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │  CLEANER                                                             │▓  │
- │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │                                                ▀▀▀
- │                                                              │    a                 Tick all safe items                             │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    n                 Tick nothing                                    │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │                                                                      │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
- │                                                              └──────────────────────────────────────────────────────────────────────┘▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
- │ enter expand   k end app   i what is this?   < > sort   / filt▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
- └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                             ▀▀▀▀▀▀▀▀▀
+ │                                                              │    d                 Show or hide technical details                  │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    e                 Export the report                               │▓  │
+ │                                                              │  CLEANER                                                             │▓  │                                                ▀▀▀
+ │                                                              │    c                 Quick clean, or clean what is ticked. Copies…   │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    a                 Tick all safe items                             │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    n                 Tick nothing                                    │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │                                                                      │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
+ └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀
   esc  close   j/k  move                                                                                                                                                                   triage 0.1.0

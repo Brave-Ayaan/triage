@@ -23,3 +23,6 @@ and the score counts up after a scan. *Reduce motion* in Settings switches all o
 
 The Clean screen explains the selected line: what it is, what happens when it goes, whether that can be undone, and what
 takes the most space in it. The map of the drive is only on the Disk screen now (`0`).
+
+A second review of everything since the first one: 75 findings, all fixed (`REVIEW.md`). The two that mattered most: a
+file in overlapping folders could be offered as its own duplicate, and a refused power exemption counted as done.

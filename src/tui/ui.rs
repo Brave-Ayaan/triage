@@ -497,8 +497,8 @@ impl<'a> Ui<'a> {
     /// A light that runs around a 2x2-pixel square.
     pub fn spinner(&mut self, x: u16, y: u16) {
         let t = self.t();
-        let at = if self.app.still() { 0.0 } else { (self.app.now % 800) as f32 / 800.0 };
-        if !self.app.still() {
+        let at = if self.lively() { (self.app.now % 800) as f32 / 800.0 } else { 0.0 };
+        if self.lively() {
             self.wake(self.app.now + 33);
         }
         for (i, (dx, dy)) in [(0, 0), (1, 0), (1, 1), (0, 1)].into_iter().enumerate() {

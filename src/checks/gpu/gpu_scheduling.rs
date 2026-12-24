@@ -8,7 +8,7 @@ static CHECK: Simple = Simple::new(
         area: Area::Gpu,
         name: "GPU scheduling",
         explain: "Hardware-accelerated GPU scheduling, a Windows option that lets a processor on the card plan its own work.",
-        why: "It can lower delay a little and is required for frame generation. Some older drivers are more stable without it.",
+        why: "It can lower delay a little and is required for NVIDIA's frame generation. Some older drivers are more stable without it.",
         fix: "One click, optional. Needs admin and a restart. Undo restores the old value.",
         source: "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/",
     },

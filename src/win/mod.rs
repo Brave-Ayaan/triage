@@ -62,6 +62,21 @@ impl Drop for Owned {
     }
 }
 
+/// What a console program of Windows printed. They write in the PC's old code page, not in UTF-8.
+pub fn console_text(b: &[u8]) -> String {
+    use windows::Win32::Globalization::*;
+    if b.is_empty() || b.is_ascii() {
+        return String::from_utf8_lossy(b).into();
+    }
+    // SAFETY: the first call asks for the size, and both slices carry their own length.
+    unsafe {
+        let n = MultiByteToWideChar(CP_OEMCP, MULTI_BYTE_TO_WIDE_CHAR_FLAGS(0), b, None);
+        let mut w = vec![0u16; n.max(0) as usize];
+        MultiByteToWideChar(CP_OEMCP, MULTI_BYTE_TO_WIDE_CHAR_FLAGS(0), b, Some(&mut w));
+        String::from_utf16_lossy(&w)
+    }
+}
+
 /// 100 ns ticks since 1601 to Unix seconds.
 pub fn filetime_to_unix(ft: u64) -> i64 {
     (ft / 10_000_000) as i64 - 11_644_473_600

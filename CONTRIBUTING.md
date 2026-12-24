@@ -20,7 +20,7 @@ Tests use temporary folders and made-up data. They never change the PC they run 
 
 1. A check only reads. A fix is a list of settings with their new values; the engine shows it, writes the old values
    to the changes log, applies it and undoes it. No check changes anything itself.
-2. Only `src/core/delete.rs` moves or deletes files. It never follows links and refuses system and protected folders.
+2. Only `src/core/delete.rs` moves or deletes the user's files. (Triage replaces and removes temporary files of its own elsewhere.) It never follows links and refuses system and protected folders.
 3. Every fix can be undone. What cannot be undone says so before it runs and is never ticked for the user.
    The one exception is the Delivery Optimization cache: Windows downloads it again when it needs to, so it is ticked.
 4. No drivers, no services, nothing in the background, no telemetry. The network is used only by checks marked

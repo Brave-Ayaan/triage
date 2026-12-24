@@ -21,10 +21,10 @@
  │ Heavy programs run on the fast cores. No app  │ │          │                                                                          │▓          │ │ Windows is on an SSD.                        │
  │ is slowed down to save power. Drivers use     │ │          │  ALSO                                                                    │▓          │ │                                              │
  ▶ 0.5% of the CPU. No restart needed (up 1 d 3  │ │          │    + Create a System Restore point first                                 │▓          │ │                                              │
- │ h). Power mode is Balanced, plugged in. No    │ │          │    + Benchmark before and after (about 2 min)                            │▓          │ │                                              │
- │ hidden setting limits the CPU. No throttling  │ │          │                                                                          │▓          │ │                                              │
- │ seen (the PC was not busy enough to tell).    │ │          │  UNDO                                                                    │▓          │ │                                              │
- │ The system timer rests.                       │ │          │  Settings: one click in Changes (U).                                     │▓          │ │                                              │
+ │ h). Power mode is Balanced, plugged in. None  │ │          │    + Benchmark before and after (about 2 min)                            │▓          │ │                                              │
+ │ of the hidden settings limits the CPU. No     │ │          │                                                                          │▓          │ │                                              │
+ │ throttling seen (the PC was not busy enough   │ │          │  UNDO                                                                    │▓          │ │                                              │
+ │ to tell). The system timer rests.             │ │          │  Settings: one click in Changes (U).                                     │▓          │ │                                              │
  │                                               │ │          │  Windows will ask for administrator approval.                            │▓          │ │                                              │
  │                                               │ │          │  Good to know: Slightly more power use and fan noise while the PC is     │▓          │ │                                              │
  │ 0 to fix                                      │ │ 1 to fix │  busy.                                                                   │▓          │ │ 5.0 GB cleanable                             │

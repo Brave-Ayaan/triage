@@ -74,10 +74,12 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     // Below 80% of the rated speed under load, or a clear limit for a few seconds, is not normal.
     let slow = held >= 5 && limit < 85.0 || perf < 80.0;
     let free: Vec<&SysSample> = w.samples.iter().filter(|x| x.cpu >= 70.0 && x.hold().is_none()).collect();
-    let saving = !p.on_ac || p.plan == power::POWER_SAVER || p.mode_ac == power::MODE_EFFICIENCY;
-    let capped = [power::MAX_STATE, power::MAX_STATE_FAST].iter().any(|id| {
+    let reported = w.samples.iter().any(|x| x.zone != (false, false));
+    // What Windows measured counts more than what the settings suggest.
+    let saving = p.saving() && !(reported && longest.is_some_and(|e| e.why == Hold::Heat));
+    let capped = [power::MAX_STATE, power::MAX_STATE_FAST, power::MAX_MHZ, power::MAX_MHZ_FAST].iter().any(|id| {
         let key = Setting::Processor { plan: p.plan.clone(), id: id.to_string(), ac: p.on_ac };
-        s.get(&key).and_then(Value::num).is_some_and(|n| (1..100).contains(&n))
+        s.get(&key).and_then(Value::num).is_some_and(|n| power::limits(id, n))
     });
     let title = match longest.filter(|_| slow) {
         _ if !slow && held > 0 => format!("Short speed limits only, {held} s in total"),
@@ -87,7 +89,8 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
                 _ if saving => "to save power",
                 _ if capped => "by a Windows setting",
                 Hold::Heat => "by heat",
-                Hold::Power => "by the power limit",
+                Hold::Power if reported => "by the power limit",
+                Hold::Power => "probably by the power limit",
             };
             format!("Held to {} for {} s {why}", ghz(e.ghz), e.seconds)
         }
@@ -118,7 +121,6 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if !slow {
         return vec![f];
     }
-    let reported = w.samples.iter().any(|x| x.zone != (false, false));
     let lost = match longest.filter(|e| free.len() >= 3 && e.ghz * 1000.0 < avg(&free, |x| x.mhz)) {
         Some(e) => {
             let best = avg(&free, |x| x.mhz) / 1000.0;
@@ -194,11 +196,15 @@ mod tests {
             }
         }
         let f = &sample::run("throttling", &s)[0];
-        assert_eq!(f.title, "Held to 3.1 GHz for 40 s by the power limit");
+        assert_eq!(f.title, "Held to 3.1 GHz for 40 s probably by the power limit");
         assert!(f.impact.starts_with("26% slower than the 4.2 GHz") && f.what.contains("estimate"), "{}", f.impact);
         s.watch.as_mut().unwrap().samples[10..50].iter_mut().for_each(|x| x.zone.0 = true);
         let f = &sample::run("throttling", &s)[0];
         assert!(f.title.ends_with("by heat") && f.what.contains("reports"));
+        (s.power.on_ac, s.power.battery) = (false, true);
+        let f = &sample::run("throttling", &s)[0];
+        assert!(f.severity == Severity::Warn && f.title.ends_with("by heat"), "heat is heat on battery too");
+        s.power.on_ac = true;
         let key = Setting::Processor { plan: s.power.plan.clone(), id: power::MAX_STATE.into(), ac: true };
         s.settings.retain(|(k, _)| *k != key);
         s.settings.push((key, Value::Dword(74)));

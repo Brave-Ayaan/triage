@@ -99,7 +99,6 @@ pub fn message_box(title: &str, text: &str) -> bool {
     unsafe { MessageBoxW(None, PCWSTR(m.as_ptr()), PCWSTR(t.as_ptr()), MB_YESNO | MB_ICONINFORMATION) == IDYES }
 }
 
-/// Copies text by piping it to Windows' own `clip`.
 /// The program a shortcut file starts.
 pub fn shortcut_target(file: &Path) -> Option<String> {
     use windows::Win32::System::Com::*;
@@ -117,6 +116,7 @@ pub fn shortcut_target(file: &Path) -> Option<String> {
     Some(unwide(&buf)).filter(|t| !t.is_empty())
 }
 
+/// Copies text by piping it to Windows' own `clip`.
 pub fn copy_text(text: &str) -> Result<(), String> {
     use std::io::Write;
     use std::process::{Command, Stdio};
@@ -135,6 +135,17 @@ pub fn copy_text(text: &str) -> Result<(), String> {
 /// Full path of a program in System32, so a planted copy elsewhere is never started.
 pub fn system_exe(name: &str) -> PathBuf {
     folder(FOLDERID_System).unwrap_or(r"C:\Windows\System32".into()).join(name)
+}
+
+/// A program of Windows with only the variables it needs. Any program of the user can set variables
+/// such as COR_PROFILER, which make .NET load its code, and administrator steps must not take them.
+pub fn clean_command(name: &str) -> std::process::Command {
+    let system = system_exe("");
+    let windows = system.parent().map(Path::to_path_buf).unwrap_or_default();
+    let mut c = std::process::Command::new(system_exe(name));
+    c.env_clear().env("SystemRoot", &windows).env("windir", &windows).env("PATH", &system).env("PATHEXT", ".COM;.EXE");
+    c.env("SystemDrive", windows.to_string_lossy().chars().take(2).collect::<String>());
+    c
 }
 
 /// Only load DLLs from System32 from now on.

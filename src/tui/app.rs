@@ -374,7 +374,7 @@ pub struct App {
     pub found_new: Vec<Found>,
     pub measured: i64,
     pub measuring: bool,
-    measure_ctl: (u32, &'static Control),
+    pub measure_ctl: (u32, &'static Control),
     map_ctl: &'static Control,
     clean_after: bool,
     pub ticked: HashSet<(&'static str, PathBuf)>,
@@ -816,6 +816,8 @@ impl App {
             let mut end = Finished::default();
             match elevate::run(&cfg, vec![elevate::Action::Read { timers: true }], ctl, &mut |_| ()) {
                 Ok(r) => {
+                    // The rest may be from last week, and all of it will count as read now.
+                    s.refresh(&cfg);
                     if let Some(a) = r.readings {
                         a.merge(&mut s.snapshot);
                     }
@@ -837,6 +839,7 @@ impl App {
         let Some(ctl) = self.start(JobKind::Online, "asking DNS servers [online]") else { return };
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
+            s.refresh(&cfg);
             scan::go_online(&mut s, &cfg, ctl);
             let error = s.save(&paths).err();
             let _ = tx.send(Msg::Done(Box::new(Finished { scan: Some(s), error, ..Default::default() })));
@@ -1032,7 +1035,7 @@ impl App {
             Msg::Input(Event::Key(k)) if k.kind == KeyEventKind::Release => self.down = None,
             Msg::Input(Event::Key(k)) => {
                 // Windows repeats a held key as if it were pressed again and again.
-                self.held = self.down.is_some_and(|(c, at)| c == k.code && self.now - at < 700);
+                self.held = self.down.is_some_and(|(c, at)| c == k.code && self.now - at < 1100);
                 self.down = Some((k.code, self.now));
                 self.poke = self.now;
                 self.key(k);
@@ -1080,14 +1083,17 @@ impl App {
             Msg::Mapping(c, s) => self.mapping = Some((c, s)),
             Msg::Map(c, m) => {
                 self.mapping = None;
+                let shown = self.drive_letter() == Some(c);
                 if let Some(m) = m {
                     self.note(format!("Added up {c}: {} in folders", size(m.root.bytes())));
                     self.maps.insert(c, *m);
-                    self.sel[DISK] = 0;
-                    self.place = Place::Kinds;
+                    if shown {
+                        self.sel[DISK] = 0;
+                        self.place = Place::Kinds;
+                    }
                 }
-                // The user may have switched to another drive meanwhile.
-                if self.tab == DISK {
+                // The user may have switched to another drive meanwhile. One that was stopped stays stopped.
+                if self.tab == DISK && !shown {
                     self.map_drive(false);
                 }
             }
@@ -1142,7 +1148,9 @@ impl App {
         // Triage reads nothing while another tab is open. Old readings would look like recent ones.
         if self.now.saturating_sub(self.live_at) > self.cfg.dash.refresh_ms as u64 * 2 + 2_000 {
             self.live.clear();
-            self.xray.clear();
+            if self.xray.paused.is_none() {
+                self.xray.clear();
+            }
         }
         self.live_at = self.now;
         self.live.push_back(s.sys.clone());
@@ -1153,7 +1161,9 @@ impl App {
         self.procs = s.procs.len();
         self.apps = group(&s.procs);
         let on = self.xray.order.get(self.sel[XRAY]).cloned();
-        self.xray.sample(&s, &self.apps, total, self.now);
+        if self.xray.paused.is_none() {
+            self.xray.sample(&s, &self.apps, total, self.now);
+        }
         // The selection stays on the app. Without a choice of the user's it stays at the top.
         let at = self.xray.order.iter().position(|n| Some(n) == on.as_ref()).filter(|_| self.touched);
         self.sel[XRAY] = at.unwrap_or(0);
@@ -1252,11 +1262,18 @@ impl App {
     fn done(&mut self, d: Finished) {
         let Some(j) = self.job.take() else { return };
         self.admin |= elevate::active() && self.tx.is_some();
+        let before = self.log.records.iter().map(|r| r.id).max().unwrap_or(0);
+        if self.quitting && j.kind == JobKind::Apply {
+            self.log = Log::open(self.paths.changes(), self.log.session.clone());
+            let screens = ops::new_refresh(&self.log, before);
+            if !screens.is_empty() {
+                return self.start_undo(screens);
+            }
+        }
         if self.quitting || (j.kind == JobKind::Remove && d.error.is_none()) {
             self.quit = true;
             return;
         }
-        let before = self.log.records.iter().map(|r| r.id).max().unwrap_or(0);
         // The list of changes may be open: its selection stays on the same line.
         let line = match self.modal {
             Some(Modal::Changes(i)) => super::modal::change_ids(self).get(i).copied(),
@@ -1271,6 +1288,8 @@ impl App {
             return self.say(sentence(&e));
         }
         if let Some(s) = d.scan {
+            // Whatever is still being read is older than this.
+            self.reading += 1;
             self.set_facts(s.snapshot.clone());
             self.set_scan(s);
             self.report_at = self.now;
@@ -1336,10 +1355,8 @@ impl App {
                 other: None,
             }));
         }
-        self.found = None;
-        if self.tab == CLEAN {
-            self.measure();
-        }
+        // Also stops a measurement that began before this.
+        self.forget_found();
         self.refresh();
     }
 
@@ -1436,6 +1453,15 @@ impl App {
 
     /// Stops what is running and quits when it has ended. A second request quits at once.
     fn stop_and_quit(&mut self) {
+        // Nobody confirmed that the new refresh rate works, so the old one comes back first.
+        if self.job.is_none()
+            && !self.quitting
+            && let Some((ids, _)) = self.keep.take()
+        {
+            self.start_undo(ids);
+            self.quitting = true;
+            return;
+        }
         match &self.job {
             Some(j) if !self.quitting => {
                 j.ctl.cancel.store(true, Relaxed);
@@ -2141,6 +2167,9 @@ impl App {
 
     fn pause(&mut self) {
         let Some(j) = &mut self.job else { return };
+        if elevate::busy() && !j.ctl.pause.load(Relaxed) {
+            return self.say("Administrator steps cannot pause. Esc stops them after the current one");
+        }
         let paused = !j.ctl.pause.fetch_xor(true, Relaxed);
         j.idle = match j.idle {
             (Some(s), n) => (None, n + self.now - s),
@@ -2212,6 +2241,9 @@ impl App {
             Action::WhatIsThis => self.what_is_this(),
             Action::Pause if self.tab == XRAY => {
                 self.xray.paused = if self.xray.paused.is_some() { None } else { Some(self.now) };
+                if self.xray.paused.is_none() {
+                    self.xray.resume();
+                }
             }
             Action::NextGpu if self.tab == XRAY => {
                 let n = self.facts.as_ref().map_or(0, |f| f.gpus.len());
@@ -2242,7 +2274,7 @@ impl App {
                 then: Then::Quit,
                 other: None,
             })),
-            Action::Quit => self.quit = true,
+            Action::Quit => self.stop_and_quit(),
             _ => {}
         }
     }
@@ -2442,6 +2474,7 @@ impl App {
                     Some(e) => format!("Could not end all of {name}: {e}"),
                 });
             }
+            Then::KeepDays(n) => self.set_config("cleaner", "undo_days", n as i64),
             Then::FreeUndo => self.start_free(false),
             Then::RemoveAll => self.start_free(true),
         }

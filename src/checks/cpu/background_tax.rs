@@ -88,12 +88,23 @@ const KINDS: [(&str, &[&str]); 7] = [
     ),
 ];
 
+/// Whether a program goes by this name. Some names are also parts of other words, such as "eset" in
+/// "reset", "logi" in "technologies" and "intel" in "intellij".
+fn named(text: &str, n: &str) -> bool {
+    if !["avg", "eset", "opera", "intel", "logi"].contains(&n) {
+        return text.contains(n);
+    }
+    let edge = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric());
+    let whole = |i: usize| edge(text[..i].chars().next_back()) && (n == "logi" || edge(text[i + n.len()..].chars().next()));
+    text.match_indices(n).any(|(i, _)| whole(i))
+}
+
 fn kind(a: &AppWatch) -> &'static str {
     let path = a.path.to_lowercase();
     // The folder says who made it, the user's own folders do not.
     let place = path.strip_prefix(r"c:\program files").unwrap_or(file_name(&path));
     let text = format!("{} {place}", a.name.to_lowercase());
-    KINDS.iter().find(|k| k.1.iter().any(|n| text.contains(n))).map_or("other, mostly Windows itself", |k| k.0)
+    KINDS.iter().find(|k| k.1.iter().any(|n| named(&text, n))).map_or("other, mostly Windows itself", |k| k.0)
 }
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
@@ -170,5 +181,19 @@ mod tests {
         assert_eq!(kinds, ["security", "lights, mice and keyboards", "other, mostly Windows itself"]);
         let Fix::Guided { steps, .. } = &f.fix else { panic!() };
         assert!(steps[0].contains("never changes security"));
+    }
+
+    #[test]
+    fn a_name_inside_another_word_does_not_count() {
+        for (text, n, want) in [
+            ("dell technologies", "logi", false),
+            ("logitech g hub", "logi", true),
+            ("intellij idea", "intel", false),
+            (r"intel(r) graphics \intel\", "intel", true),
+            ("preset manager", "eset", false),
+            ("googleupdate", "update", true),
+        ] {
+            assert_eq!(named(text, n), want, "{text}");
+        }
     }
 }

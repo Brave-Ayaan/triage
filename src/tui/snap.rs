@@ -76,6 +76,7 @@ fn procs() -> Vec<ProcRow> {
                 vram: ((gpu * part * 1.2e8) as u64, 0),
                 spill: 0,
                 cores: if cpu * part >= 0.2 { vec![(pid as usize / 4 % 22, cpu * part * 22.0)] } else { vec![] },
+                thread: None,
                 eco: false,
                 title,
             });
@@ -254,6 +255,7 @@ fn app(t: &TempDir) -> App {
     for i in 0..60 {
         let cores = (0..22).map(|c| ((c * 37 + i as usize * 7) % 60) as f32).collect();
         a.sample(Sample {
+            card: 0,
             focus: 0,
             sys: SysSample { net_bps: (i % 7) as f32 * 4e5, ..reading(i, 22.4 + (i % 9) as f32 / 30.0) },
             cores,
@@ -442,7 +444,7 @@ fn xray() {
     check("xray", &a);
     // Too small for the board: the same parts as a list, and a hint.
     let small = text(&draw(&a, (109, 40)));
-    assert!(small.contains("Widen the window for the board view") && !small.contains("FINS"));
+    assert!(small.contains("for the board view") && !small.contains("FINS"));
     assert!(text(&draw(&a, (110, 32))).contains("FINS"));
     // A selected app lights the parts it uses, and the picture settles.
     press(&mut a, "↓");
@@ -934,8 +936,8 @@ fn a_late_measurement_opens_nothing_over_a_window() {
     a.found = None;
     a.act(Action::Clean);
     a.open(Modal::Help(0));
-    a.update(Msg::Measured(0, Some(found())));
-    assert!(matches!(a.modal, Some(Modal::Help(_))));
+    a.update(Msg::Measured(a.measure_ctl.0, Some(found())));
+    assert!(a.found.is_some() && matches!(a.modal, Some(Modal::Help(_))));
 }
 
 #[test]
@@ -1254,9 +1256,20 @@ fn every_look_draws() {
             a.try_theme(&theme);
             for tab in 0..TABS.len() {
                 a.go(tab);
-                draw(&a, SIZES[tab % 4]);
+                // The board of X-RAY only shows in large windows.
+                draw(&a, if tab == XRAY { SIZES[2] } else { SIZES[tab % 4] });
             }
         }
+    }
+    // A console without font fallback: none of the characters it lacks may be left.
+    (a.basic, a.cfg.look.transparent) = (true, true);
+    a.apply_look();
+    for tab in 0..TABS.len() {
+        a.go(tab);
+        settle(&mut a);
+        let b = draw(&a, (120, 36));
+        let bad = b.content.iter().find(|c| "┃╿▕◯◀┏┓┗┛━▶✓".contains(c.symbol()));
+        assert!(bad.is_none(), "tab {tab}: {bad:?}");
     }
 }
 
@@ -1315,6 +1328,76 @@ fn still_screens_do_not_wake_up() {
     a.depth = Depth::None;
     a.go(DOCTOR);
     assert!(draw(&a, (120, 36)).content.iter().all(|c| c.fg == Color::Reset && c.bg == Color::Reset));
+}
+
+/// Paused, with a look at another tab in between: the picture is still there.
+#[test]
+fn a_paused_board_stays() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(XRAY);
+    press(&mut a, "p1");
+    a.now += 10_000;
+    a.sample(Sample::default());
+    press(&mut a, "2");
+    assert!(a.xray.paused.is_some() && a.xray.board.is_some());
+}
+
+/// With reduced motion a new reading does not move the dots or the fan.
+#[test]
+fn reduced_motion_holds_the_board_still() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.cfg.look.reduce_motion = true;
+    a.go(XRAY);
+    let same = Sample { sys: reading(3, 20.0), board: Some(board()), procs: procs(), ..Default::default() };
+    let mut picture = || {
+        a.now += 1370;
+        a.sample(same.clone());
+        // The dots and the fan are on the board, left of the list with its smoothed order.
+        let b = draw(&a, (120, 36));
+        (0..36).flat_map(|y| (0..70).map(move |x| (x, y))).map(|p| (b[p].symbol().to_string(), b[p].fg)).collect::<Vec<_>>()
+    };
+    (0..3).for_each(|_| drop(picture()));
+    assert_eq!(picture(), picture());
+}
+
+/// A window only just wide enough for two columns still shows whole names.
+#[test]
+fn names_fit_beside_the_side_panels() {
+    let t = TempDir::new();
+    let b = text(&draw(&app(&t), (100, 30)));
+    assert!(["Browser", "Code Editor"].iter().all(|n| b.contains(n)), "{b}");
+}
+
+/// 52 cores of two kinds on the smallest board, and 64 of one kind: every core is there.
+#[test]
+fn many_cores_fit_the_board() {
+    let t = TempDir::new();
+    for (fast, slow) in [(16, 36), (64, 0), (4, 4)] {
+        let mut a = app(&t);
+        a.go(XRAY);
+        let n = fast + slow;
+        let f = a.facts.as_mut().unwrap();
+        (f.cpu.fast, f.cpu.core) = ((0..n).map(|i| i < fast).collect(), (0..n as u16).collect());
+        a.sample(Sample { cores: vec![50.0; n], board: Some(board()), procs: procs(), ..Default::default() });
+        for size in [(110, 32), (120, 36), (200, 50)] {
+            draw(&a, size);
+        }
+    }
+}
+
+/// Quitting with a refresh rate nobody confirmed puts the old one back first.
+#[test]
+fn quitting_does_not_keep_an_unconfirmed_refresh_rate() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let id = a.log.active()[0];
+    a.keep = Some((vec![id], a.now + 10_000));
+    a.act(Action::Quit);
+    assert!(!a.quit && a.job.as_ref().is_some_and(|j| j.kind == JobKind::Undo), "it is put back first");
+    a.update(Msg::Done(Box::default()));
+    assert!(a.quit);
 }
 
 /// The numbers in PERF.md: `cargo test --release frame_time -- --ignored --nocapture`.

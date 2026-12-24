@@ -23,7 +23,7 @@
  │                                                                             │ │ ! Display runs at 60 Hz of its…    │
  │▶▾   Browser                  26    11.6% ▪▪▪▪··   5.3G ▪▪▪▪··  3%     1.0   │ │ ! RAM below its rated speed        │
  │   │ Weather – Browser         1     4.6% ▪▪····   2.1G ▪▪····  1%     0.4   │ │ ✓ 59 checks look fine              │
- │   │ A long video about old…   1     2.3% ▪·····   1.1G ▪·····  1%     0.2   │ │ 2  open in Doctor                  │
+ │   │ A long video about old…   1     2.3% ▪·····   1.1G ▪·····  1%     0.2   │ │ 3  open in Doctor                  │
  │                                                                             │ └────────────────────────────────────┘
  │ enter expand   k end app   i what is this?   < > sort   / filter            │
  └─────────────────────────────────────────────────────────────────────────────┘

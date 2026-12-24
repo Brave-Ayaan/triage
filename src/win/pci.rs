@@ -85,7 +85,15 @@ pub fn links() -> Vec<PciLink> {
         };
         (l.speed > 0 && l.width > 0 && l.max_speed > 0 && l.max_width > 0).then_some(l)
     };
-    nodes().into_iter().filter_map(link).collect()
+    let mut v: Vec<PciLink> = nodes().into_iter().filter_map(link).collect();
+    // Drives on Windows' own driver all have the same name.
+    for i in 1..v.len() {
+        let before = v[..i].iter().filter(|l| l.name == v[i].name || l.name.starts_with(&format!("{} (", v[i].name))).count();
+        if before > 0 {
+            v[i].name += &format!(" ({})", before + 1);
+        }
+    }
+    v
 }
 
 /// (name, unix time) of the last driver installation of every graphics chip.

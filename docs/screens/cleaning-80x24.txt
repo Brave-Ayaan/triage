@@ -11,7 +11,7 @@
 │      [ ] Steam shader cache                                 check    400 MB  │
 │ ▾ [■] DEVELOPER                                                     27.7 GB  │
 │                                                                    ↓ 7 more  │
-│ TICKED 33.6 GB of 40.4 GB · undo for 7 days                                  │
+│ TICKED 33.6 GB of 40.4 GB · undo 7 days, 1 for good                          │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ CLEANING ───────────────────────────────────────────────── c again to pause ┐
 │                                                                              │

@@ -27,6 +27,11 @@ impl Home {
             .env("ProgramData", self.0.join("ProgramData"))
             .env("TEMP", self.0.join("Temp"))
             .env("TMP", self.0.join("Temp"))
+            // Real caches that were moved with these must stay out of the tests.
+            .env_remove("CARGO_HOME")
+            .env_remove("GOPATH")
+            .env_remove("npm_config_cache")
+            .env_remove("PIP_CACHE_DIR")
             .stdin(std::process::Stdio::null())
             .output()
             .unwrap()

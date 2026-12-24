@@ -3,6 +3,7 @@
 use super::split;
 use crate::core::changes;
 use crate::core::config::Config;
+use crate::core::delete::batch_time;
 use crate::core::fmt::{count, size};
 use crate::core::ops;
 use crate::tui::app::{App, SETTINGS, START_TABS};
@@ -250,6 +251,29 @@ pub fn change(app: &mut App, d: i32) {
         && let Err(e) = ops::set_reminder(v == toml::Value::Boolean(true))
     {
         return app.say(format!("The reminder could not be changed: {e}"));
+    }
+    // The next start empties everything that is older.
+    if o.key == ("cleaner", "undo_days")
+        && let Some(days) = v.as_integer().and_then(|n| u32::try_from(n).ok())
+    {
+        let old = |b: &str| batch_time(b).is_some_and(|t| app.clock - t > days as i64 * 86_400);
+        let ends: Vec<u64> = ops::waiting(&app.log).into_iter().filter(|w| old(&w.0)).map(|w| w.2).collect();
+        if !ends.is_empty() {
+            return app.open(Modal::Confirm(Confirm {
+                title: "KEEP CLEANED FILES FOR LESS TIME?".into(),
+                lines: vec![
+                    format!(
+                        "{} ({}) then ends for good: older than {days} days.",
+                        count(ends.len() as u64, "clean"),
+                        size(ends.iter().sum())
+                    ),
+                    "The cleaned files in it can no longer be restored.".into(),
+                ],
+                yes: "keep them for less time",
+                then: Then::KeepDays(days),
+                other: None,
+            }));
+        }
     }
     app.set_config(o.key.0, o.key.1, v);
 }

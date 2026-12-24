@@ -195,27 +195,30 @@ fn third_party_licences_are_current() {
         .unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     let all: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
-    let nodes = all["resolve"]["nodes"].as_array().unwrap();
-    let me = all["resolve"]["root"].as_str().unwrap();
-    let (mut ids, mut next) = (std::collections::BTreeSet::new(), vec![me]);
-    while let Some(id) = next.pop() {
-        if ids.insert(id) {
-            let deps = nodes.iter().find(|n| n["id"] == id).unwrap()["deps"].as_array().unwrap();
-            // Kind null is a normal dependency. Build and test tools are not part of the exe.
-            let normal = deps.iter().filter(|d| d["dep_kinds"].as_array().unwrap().iter().any(|k| k["kind"].is_null()));
-            next.extend(normal.map(|d| d["pkg"].as_str().unwrap()));
-        }
-    }
-    ids.remove(me);
-    let mut packages: Vec<_> = all["packages"].as_array().unwrap().iter().filter(|p| ids.contains(p["id"].as_str().unwrap())).collect();
+    // `metadata` also lists optional packages that no feature turns on. `tree` lists what is built.
+    let tree = std::process::Command::new(std::env::var("CARGO").unwrap_or("cargo".into()))
+        .args(["tree", "--locked", "--offline", "-e", "normal", "--prefix", "none", "--format", "{p}"])
+        .args(["--target", "x86_64-pc-windows-msvc"])
+        .current_dir(root())
+        .output()
+        .unwrap();
+    assert!(tree.status.success(), "{}", String::from_utf8_lossy(&tree.stderr));
+    let built: std::collections::BTreeSet<String> = String::from_utf8_lossy(&tree.stdout)
+        .lines()
+        .filter_map(|l| l.split_once(" v").map(|(n, v)| format!("{n} {}", v.split(' ').next().unwrap_or(""))))
+        .collect();
+    let label = |p: &serde_json::Value| format!("{} {}", p["name"].as_str().unwrap(), p["version"].as_str().unwrap());
+    let mut packages: Vec<_> =
+        all["packages"].as_array().unwrap().iter().filter(|p| p["name"] != "triage" && built.contains(&label(p))).collect();
     packages.sort_by_key(|p| p["name"].as_str());
     let (mut list, mut texts) = (String::new(), std::collections::BTreeMap::<String, Vec<String>>::new());
     for p in packages {
-        let name = format!("{} {}", p["name"].as_str().unwrap(), p["version"].as_str().unwrap());
+        let name = label(p);
         let _ = writeln!(list, "- {name} ({})", p["license"].as_str().unwrap_or("see below"));
         let dir = Path::new(p["manifest_path"].as_str().unwrap()).parent().unwrap();
         let mut found: Vec<_> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).filter(|f| f.is_file()).collect();
         found.sort();
+        let before = texts.values().map(Vec::len).sum::<usize>();
         for f in found {
             let file = f.file_name().unwrap().to_string_lossy().to_uppercase();
             if ["LICENSE", "LICENCE", "COPYING", "NOTICE", "UNLICENSE", "COPYRIGHT"].iter().any(|x| file.starts_with(x)) {
@@ -223,6 +226,7 @@ fn third_party_licences_are_current() {
                 texts.entry(text.trim().to_string()).or_default().push(name.clone());
             }
         }
+        assert!(texts.values().map(Vec::len).sum::<usize>() > before, "{name} comes without its licence text");
     }
     let mut new = format!("The Triage exe contains these open source packages. Thank you.\n\n{list}");
     for (text, names) in &texts {

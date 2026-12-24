@@ -9,7 +9,8 @@ static CHECK: Simple = Simple::new(
         name: "PCI Express link",
         explain: "Whether the graphics card and NVMe drives use the full speed and all lanes of their connection. Only judged while \
                   the device works, because an idle link slows down on purpose. NVIDIA's driver reports the link as it is now. \
-                  For other devices Windows gives the link it saw when the device started.",
+                  For NVMe drives Windows gives the link it saw when the drive started, and with several drives none is judged. \
+                  Other graphics cards are not judged: many have a bridge of their own that hides the slot.",
         why: "On fewer or slower lanes, new pictures, textures and files take longer to arrive.",
         fix: "Guided: seat the card or drive again, or set the slot in the firmware. On laptops the wiring is fixed.",
         source: "https://learn.microsoft.com/windows-hardware/drivers/ddi/ntddk/ns-ntddk-_pci_express_link_capabilities_register",
@@ -46,14 +47,17 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         let slow = l.speed < l.max_speed || l.width < l.max_width;
         // Laptop makers connect the card with fewer lanes than it could take. Nobody can change that.
         let wired = s.pc.laptop && l.gpu && l.speed >= l.max_speed;
+        let hidden = l.gpu && !l.live;
         let state = match (l.loaded, slow) {
+            _ if hidden => ", not judged: the card may hide its slot",
+            (false, _) if !l.gpu => ", not judged",
             (false, _) => ", idle, so not judged",
             (_, false) => ", full speed",
             (_, true) if wired => ", as the laptop maker wired it",
             _ => ", below its best",
         };
         fine.push((l.name.clone(), format!("{now} of {max}{state}")));
-        if !l.loaded || !slow || wired {
+        if !l.loaded || !slow || wired || hidden {
             continue;
         }
         let share = speed(l.speed, l.width) / speed(l.max_speed, l.max_width).max(0.001);
@@ -75,8 +79,8 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         };
         out.push(
             Finding::new(i, Severity::Info, format!("{what} runs at {:.0}% of its link speed", share * 100.0))
-                .impact(format!("{now} instead of {max} (read under load)"))
-                .what("Under load the connection was slower than the device allows. The slot or the PC may not offer more.")
+                .impact(format!("{now} instead of {max} ({})", if l.live { "read under load" } else { "when the drive started" }))
+                .what("The connection is slower than the device allows. The slot or the PC may not offer more.")
                 .ev("device", l.name.clone())
                 .ev("link", now)
                 .ev("best possible", max)
@@ -85,7 +89,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         );
     }
     if out.is_empty() {
-        let judged = w.links.iter().any(|l| l.loaded);
+        let judged = w.links.iter().any(|l| l.loaded && (l.live || !l.gpu));
         let title = if judged { "Links under load run as they should" } else { "Nothing worked hard enough to judge the links" };
         out.push(Finding::new(i, Severity::Fine, title));
     }
@@ -110,6 +114,7 @@ mod tests {
             max_speed: 4,
             max_width: if gpu { 16 } else { 4 },
             loaded,
+            live: gpu,
         };
         let mut s = sample::healthy();
         let mut check = |laptop, links| {
@@ -121,6 +126,8 @@ mod tests {
         assert_eq!(check(true, vec![link(true, 4, 8, true)])[0].severity, Severity::Fine, "laptop wiring");
         let f = check(false, vec![link(true, 4, 8, true), link(false, 3, 4, true)]);
         assert!(f.len() == 2 && f[0].title.contains("50%") && f[1].title.contains("drive"));
+        let f = check(false, vec![PciLink { live: false, ..link(true, 4, 8, true) }]);
+        assert!(f.len() == 1 && f[0].severity == Severity::Fine, "a card behind its own bridge says nothing about the slot");
         assert_eq!(check(false, vec![])[0].severity, Severity::Skipped);
     }
 }

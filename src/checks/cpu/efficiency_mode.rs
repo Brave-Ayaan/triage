@@ -10,7 +10,8 @@ static CHECK: Simple = Simple::new(
         explain: "Programs Windows runs in efficiency mode (slower, on the small cores).",
         why: "It saves power for background work, but makes a program you care about slow.",
         fix: "One click: tells Windows never to slow this program down to save power (powercfg /powerthrottling). Undo gives the \
-              choice back to Windows. Programs that slow themselves down are guided.",
+              choice back to Windows. It does not help when the program asked for efficiency mode itself, or Task Manager set \
+              it. When the program is still slow afterwards, the steps for that follow.",
         source: "https://learn.microsoft.com/windows/win32/procthread/quality-of-service",
     },
     run,
@@ -39,7 +40,8 @@ pub fn full_speed(f: Finding, s: &Snapshot, a: &AppWatch, optional: bool) -> Fin
         new_text: "never slowed down".into(),
         old_text: "Windows decides".into(),
     };
-    let note = "Uses more battery while this program works. It counts from the program's next start.";
+    let note = "Uses more battery while this program works. It counts from the program's next start, and does not help when the \
+                program chose efficiency mode itself.";
     if optional { f.toggle(change, note) } else { f.one_click(vec![change], note) }
 }
 
@@ -91,6 +93,10 @@ mod tests {
         cfg.games.list = vec!["BROWSER".into()];
         let f = &CHECK.run(&s, &cfg)[0];
         assert!(f.severity == Severity::Warn && matches!(f.fix, Fix::OneClick { .. }));
+        // Already exempt, and still slow: the program does it itself.
+        let exe = s.watch.as_ref().unwrap().apps[0].path.clone();
+        s.settings.push((Setting::FullSpeed { exe }, Value::Dword(1)));
+        assert!(matches!(CHECK.run(&s, &cfg)[0].fix, Fix::Guided { .. }));
         // Windows' own programs take no exemption.
         s.watch.as_mut().unwrap().apps[0].path = crate::win::shell::system_exe("browser.exe").to_string_lossy().into();
         assert!(matches!(CHECK.run(&s, &cfg)[0].fix, Fix::Guided { .. }));

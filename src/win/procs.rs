@@ -266,7 +266,6 @@ pub fn window_titles() -> HashMap<u32, String> {
     map
 }
 
-/// How many logical processors the PC has, also above 64.
 /// Milliseconds between two ticks of the system timer now, and at rest.
 pub fn timer() -> Option<(f32, f32)> {
     let (mut slow, mut fast, mut now) = (0, 0, 0);
@@ -275,6 +274,7 @@ pub fn timer() -> Option<(f32, f32)> {
     (ok && now > 0).then_some((now as f32 / 1e4, slow as f32 / 1e4))
 }
 
+/// How many logical processors the PC has, also above 64.
 pub fn processors() -> u32 {
     // SAFETY: a plain number in, a plain number out.
     unsafe { GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) }.max(1)

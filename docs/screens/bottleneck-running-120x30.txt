@@ -19,7 +19,7 @@
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌─ EVIDENCE ─────────────────────────────── seconds with work only ┐ ┌─ WHAT USUALLY HELPS ──────────────────────────┐
  │ graphics card     83% on average                                 │ │ Tips follow with the verdict.                 │
- │ busiest core      72% on average, core 4 at its peak (estimate)  │ │                                               │
+ │ busiest thread    72% on average, its thread prefers core 4      │ │                                               │
  │ whole processor   30% on average                                 │ │                                               │
  │ card clock        2000 of 2500 MHz                               │ │                                               │
  │ card temperature  70 °C at most                                  │ │                                               │

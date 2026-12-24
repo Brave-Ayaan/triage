@@ -1,7 +1,7 @@
 //! Live tiles, the grouped app list, shortcuts and the top findings.
 
 use super::{columns, facts, rows, split};
-use crate::core::fmt::{dec, size, span, whole};
+use crate::core::fmt::{dec, size, span};
 use crate::core::model::Severity;
 use crate::core::prelude::short_name;
 use crate::core::snapshot::{GB, MB, SysSample};
@@ -101,7 +101,7 @@ fn facts_of(a: &App, i: usize, s: &SysSample) -> ([Fact; 3], String) {
         2 => {
             let m = &f.ram.modules;
             let comp = if s.compressed > 0 { same(format!("{} comp", gb(s.compressed))) } else { none() };
-            let kind = m.first().map_or(String::new(), |x| format!("{} {} · {} × {}", x.kind, x.rated, m.len(), whole(x.size)));
+            let kind = m.first().map_or(String::new(), |x| format!("{} {} · {}", x.kind, x.rated, f.ram.sizes()));
             let all = format!("of {} GB", dec(f.ram.total as f64 / GB as f64, 0));
             ([same(format!("{} GB", gb(s.mem_used))), same(all), comp], kind)
         }
@@ -242,6 +242,8 @@ fn cores(ui: &mut Ui, r: Rect) {
     } else {
         format!("average {:.0}%   busiest: core {} at {:.0}%", average(&now), busiest.0, busiest.1)
     };
+    let room = (w.saturating_sub(gap) / each) as usize;
+    let text = if room < now.len() { format!("{text}   {room} of {} shown", now.len()) } else { text };
     ui.text_in(x, inner.y, w, &text, fg(t.soft));
     for (k, v) in now.iter().enumerate() {
         let at = place(k as u16);
@@ -315,8 +317,10 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
     // Column ends, from the right edge.
     let e = inner.right();
     let (disk, gpu) = if wide { (e - 3, e - 11) } else { (e, e) };
+    // A name needs more room than the small bars.
+    let bars = !wide || inner.width >= 70;
     let (ram_bar, cpu_bar) = if wide { (e - 21, e - 35) } else { (e - 15, e - 29) };
-    let (ram, cpu) = (ram_bar - 1, cpu_bar - 1);
+    let (ram, cpu) = if bars { (ram_bar - 1, cpu_bar - 1) } else { (e - 17, e - 25) };
     let num = cpu - 9;
     let name = inner.x + if wide { 5 } else { 2 };
     let ends = [num, cpu, ram, gpu, disk];
@@ -387,9 +391,11 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
         let ink = |hot: bool| fg(if hot { t.text } else { t.dim });
         ui.right(num, y, n.to_string(), fg(t.dim));
         ui.right(cpu, y, format!("{}%", dec(c as f64, 1)), ink(c >= 1.0));
-        ui.mini(cpu_bar, y, c / 20.0);
+        if bars {
+            ui.mini(cpu_bar, y, c / 20.0);
+            ui.mini(ram_bar, y, m as f32 / total * 4.0);
+        }
         ui.right(ram, y, format!("{}G", gb(m)), ink(m > GB / 2));
-        ui.mini(ram_bar, y, m as f32 / total * 4.0);
         if wide {
             ui.right(gpu, y, format!("{g:.0}%"), ink(g >= 1.0));
             ui.right(disk, y, dec(d as f64 / MB as f64, 1), ink(d >= 1e5));
@@ -466,7 +472,7 @@ fn findings(ui: &mut Ui, r: Rect) {
         ui.text(inner.x + 1, y, "✓", fg(t.green));
         ui.text_in(inner.x + 3, y, inner.width - 4, &format!("{fine} checks look fine"), fg(t.soft));
     }
-    ui.text(inner.x + 1, inner.bottom() - 1, "2  open in Doctor", fg(t.dim));
+    ui.text(inner.x + 1, inner.bottom() - 1, format!("{}  open in Doctor", crate::tui::app::tab_key(crate::tui::app::DOCTOR)), fg(t.dim));
 }
 
 fn medi(ui: &mut Ui, r: Rect) {

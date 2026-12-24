@@ -122,10 +122,16 @@ fn tree(ui: &mut Ui, r: Rect, wide: bool) {
     let bytes = app.ticked_bytes();
     let all: u64 = found.iter().map(|f| f.bytes()).sum();
     let days = app.cfg.cleaner.undo_days;
+    let ticked = |f: &&Found| f.items.iter().any(|i| app.ticked.contains(&(f.rule, i.path.clone())));
+    let gone: Vec<_> = found.iter().filter(|f| f.info().method != Method::Move).filter(ticked).map(|f| f.info().name).collect();
     if !wide {
+        let undo = match gone.len() {
+            0 => format!("undo for {days} days"),
+            n => format!("undo {days} days, {n} for good"),
+        };
         let x = ui.text(inner.x + 1, y, "TICKED ", bold(t.dim));
         let x = ui.text(x, y, size(bytes), bold(t.accent));
-        ui.text_in(x, y, end.saturating_sub(x), &format!(" of {} · undo for {days} days", size(all)), fg(t.dim));
+        ui.text_in(x, y, end.saturating_sub(x), &format!(" of {} · {undo}", size(all)), fg(t.dim));
         return;
     }
     ui.text(inner.x + 1, y - 1, "─".repeat(inner.width as usize - 2), fg(t.border));
@@ -137,8 +143,6 @@ fn tree(ui: &mut Ui, r: Rect, wide: bool) {
     let x = ui.text(x + 1, y + 2, part, bold(t.accent)) + 1;
     let w = end.saturating_sub(x);
     ui.text_in(x, y + 1, w, &format!("of {} found", size(all)), fg(t.text));
-    let ticked = |f: &&Found| f.items.iter().any(|i| app.ticked.contains(&(f.rule, i.path.clone())));
-    let gone: Vec<_> = found.iter().filter(|f| f.info().method != Method::Move).filter(ticked).map(|f| f.info().name).collect();
     let undo = match gone.as_slice() {
         [] => format!("goes to the undo area for {days} days"),
         [one] => format!("undo for {days} days, not for {one}"),

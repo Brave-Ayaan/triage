@@ -25,7 +25,7 @@
  │   APP                                                      │   ✗  Sends nothing anywhere. Runs only while it is open                  │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                            │                                                                          │▓│ │ ! RAM below its rated speed                            │
  │▶▸   Browser                                                │  THE MAIN KEYS                                                           │▓│ │ ✓ 59 checks look fine                                  │
- │ ▸   Memory compression                                     │    s         scan this PC (reads only, changes nothing)                  │▓│ │ 2  open in Doctor                                      │
+ │ ▸   Memory compression                                     │    s         scan this PC (reads only, changes nothing)                  │▓│ │ 3  open in Doctor                                      │
  │ ▸   Code Editor                                            │    1-9       switch tabs                                                 │▓│ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                   │    arrows    move, and enter to open                                     │▓│ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
  │ ▸   Microsoft Defender                                     │    ?         every key                                                   │▓│ │ Nothing yet                                            │

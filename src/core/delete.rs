@@ -107,7 +107,15 @@ pub fn real_path(path: &Path) -> Res<PathBuf> {
 }
 
 fn lower(p: &Path) -> String {
-    p.to_string_lossy().trim_end_matches('\\').to_lowercase()
+    let s = p.to_string_lossy();
+    // `walk` gives long-path names, which mean the same place.
+    let s = s.strip_prefix(r"\\?\UNC\").map_or(s.strip_prefix(r"\\?\").unwrap_or(&s).to_string(), |r| format!(r"\\{r}"));
+    s.trim_end_matches('\\').to_lowercase()
+}
+
+/// Whether two paths are written for the same place.
+pub fn same(a: &Path, b: &Path) -> bool {
+    lower(a) == lower(b)
 }
 
 /// True when `p` is `base` or anything inside it. Case is ignored, as Windows does.
@@ -684,6 +692,7 @@ mod tests {
     fn similar_names_are_not_inside() {
         assert!(inside(Path::new(r"C:\a\B"), Path::new(r"c:\A")));
         assert!(!inside(Path::new(r"C:\abc"), Path::new(r"C:\ab")));
+        assert!(inside(Path::new(r"\\?\C:\Me\OneDrive\x"), Path::new(r"C:\me\onedrive")), "as `walk` writes them");
         assert!(!inside(Path::new(r"C:\a"), Path::new("")));
     }
 

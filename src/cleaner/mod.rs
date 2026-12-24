@@ -94,10 +94,13 @@ pub struct Item {
 impl Item {
     /// Looks at the item again right before it moves. Returns its size now.
     pub fn recheck(&self, info: &RuleInfo) -> Result<u64, String> {
-        if let Some(t) = &self.twin
-            && !same_content(t, &self.path, &|| true)
-        {
-            return Err("the copy to keep has changed or is gone".into());
+        if let Some(t) = &self.twin {
+            if crate::win::disks::file_id(t).is_none_or(|id| Some(id) == crate::win::disks::file_id(&self.path)) {
+                return Err("the copy to keep is gone, or is this same file".into());
+            }
+            if !same_content(t, &self.path, &|| true) {
+                return Err("the copy to keep has changed or is gone".into());
+            }
         }
         let (bytes, _, touched) = measure(&self.path, &|| true).ok_or("it is gone already")?;
         if info.by_age() && touched.max(dev::project_touched(&self.path)) > self.touched {
@@ -150,7 +153,7 @@ impl Ctx {
             windows: env_dir("SystemRoot"),
             program_files: vec![env_dir("ProgramFiles"), env_dir("ProgramFiles(x86)")],
             downloads: crate::win::shell::downloads().unwrap_or(env_dir("USERPROFILE").join("Downloads")),
-            folders: paths::user_folders(),
+            folders: paths::outermost(paths::user_folders()),
             in_use: collect::programs_in_use(),
             dev_roots: cfg.cleaner.extra_folders.iter().map(|p| paths::full(p)).collect(),
             steam: (!steam.is_empty()).then(|| steam.replace('/', "\\").into()),
@@ -219,7 +222,7 @@ impl Ctx {
         let limit = self.now - 30 * 86_400;
         let has = |n: &str| endings.iter().any(|e| n.to_lowercase().ends_with(e));
         let all = self.contents(&self.downloads).into_iter();
-        all.filter(|i| i.touched < limit && i.path.is_file() && has(&i.label) && !self.used(&i.path)).collect()
+        all.filter(|i| i.touched < limit && i.path.is_file() && has(&i.label) && !self.used(&i.path) && !synced(&i.path)).collect()
     }
 
     /// Everything directly inside a folder, as separate items.

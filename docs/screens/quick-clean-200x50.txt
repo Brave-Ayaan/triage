@@ -25,7 +25,7 @@
  │   APP                                                      │    - node_modules                         933 files              6.2 GB  │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                            │    - Rust target\                         933 files             17.8 GB  │▓│ │ ! RAM below its rated speed                            │
  │▶▸   Browser                                                │    - cargo registry cache                 300 files              2.6 GB  │▓│ │ ✓ 59 checks look fine                                  │
- │ ▸   Memory compression                                     │      ──────────────────────────────────────────────────────────────────  │▓│ │ 2  open in Doctor                                      │
+ │ ▸   Memory compression                                     │      ──────────────────────────────────────────────────────────────────  │▓│ │ 3  open in Doctor                                      │
  │ ▸   Code Editor                                            │      total                                                      33.6 GB  │▓│ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                   │                                                                          │▓│ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
  │ ▸   Microsoft Defender                                     │  UNDO                                                                    │▓│ │ Nothing yet                                            │

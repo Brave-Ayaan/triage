@@ -48,7 +48,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
                 .meter("used", used, format!("{:.0}%", used * 100.0))
                 .guided(
                     &[
-                        "Press 3 for the Cleaner and look through what can go.",
+                        "Press 4 for the Cleaner and look through what can go.",
                         "Move videos and other large files to another drive.",
                         "Uninstall games you no longer play.",
                     ],

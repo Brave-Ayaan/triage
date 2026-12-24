@@ -301,6 +301,11 @@ struct DiskTest {
 
 const BLOCK: usize = 8 << 20;
 
+/// The test must not fill the drive.
+fn room(free: u64, size: u64) -> Result<(), String> {
+    if free >= size * 4 { Ok(()) } else { Err(format!("the disk test needs {} of free space", super::fmt::size(size * 4))) }
+}
+
 impl DiskTest {
     fn new(paths: &Paths, size: u64) -> Result<Self, String> {
         use std::os::windows::fs::OpenOptionsExt;
@@ -309,10 +314,8 @@ impl DiskTest {
         const DELETE_ON_CLOSE: u32 = 0x0400_0000;
         let err = |e: std::io::Error| format!("the disk test could not start: {e}");
         std::fs::create_dir_all(&paths.data).map_err(err)?;
-        let free = win::disks::space(&paths.data.display().to_string()).map_or(u64::MAX, |s| s.1);
-        if free < size * 4 {
-            return Err(format!("the disk test needs {} of free space", super::fmt::size(size * 4)));
-        }
+        let free = win::disks::space(&paths.data.display().to_string()).map_or(u64::MAX, |s| s.0);
+        room(free, size)?;
         // Windows deletes the file when it closes, even after a crash.
         let file = std::fs::OpenOptions::new()
             .read(true)
@@ -513,5 +516,10 @@ mod tests {
 
     fn p_of(t: &crate::testutil::TempDir) -> Paths {
         Paths { config: t.path().into(), data: t.path().join("e") }
+    }
+
+    #[test]
+    fn a_full_drive_is_left_alone() {
+        assert!(room(600 << 20, 512 << 20).is_err() && room(3 << 30, 512 << 20).is_ok());
     }
 }

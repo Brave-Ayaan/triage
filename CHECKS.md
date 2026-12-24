@@ -47,7 +47,7 @@ How much of the processor went to programs that have no window and that you did 
 On processors with fast (P) and slow (E) cores: where the programs you use ran. Windows only tells which core it prefers for each thread, so this is an estimate.
 
 - **Why it matters:** A heavy program on the slow cores takes longer, although the fast ones are free.
-- **Fix and undo:** One click: tells Windows not to slow this program down to save power. Undo gives the choice back to Windows.
+- **Fix and undo:** One click: tells Windows not to slow this program down to save power. Windows mostly does that on battery, so when plugged in it may change nothing. Undo gives the choice back to Windows.
 - **Source:** <https://learn.microsoft.com/windows/win32/procthread/quality-of-service>
 
 ### Efficiency mode
@@ -57,7 +57,7 @@ On processors with fast (P) and slow (E) cores: where the programs you use ran. 
 Programs Windows runs in efficiency mode (slower, on the small cores).
 
 - **Why it matters:** It saves power for background work, but makes a program you care about slow.
-- **Fix and undo:** One click: tells Windows never to slow this program down to save power (powercfg /powerthrottling). Undo gives the choice back to Windows. Programs that slow themselves down are guided.
+- **Fix and undo:** One click: tells Windows never to slow this program down to save power (powercfg /powerthrottling). Undo gives the choice back to Windows. It does not help when the program asked for efficiency mode itself, or Task Manager set it. When the program is still slow afterwards, the steps for that follow.
 - **Source:** <https://learn.microsoft.com/windows/win32/procthread/quality-of-service>
 
 ### Driver interrupts
@@ -94,7 +94,7 @@ The Windows power plan and power mode for the current power source.
 
 `processor_settings`
 
-Settings of the active power plan that Windows does not show: boost mode, highest and lowest speed, cores that stay awake, and the energy preference, for mains and battery.
+Settings of the active power plan that Windows does not show: boost mode, highest and lowest speed, highest clock, cores that stay awake, and the energy preference, for mains and battery.
 
 - **Why it matters:** Without boost, or with a highest speed below 100%, the processor never reaches the speed you paid for. Tuning programs and old guides like to change these and leave them behind.
 - **Fix and undo:** One click: allows boost and full speed again while plugged in. Undo puts the exact old numbers back. On battery nothing is changed.
@@ -188,7 +188,7 @@ Windows gives the game in front priority and holds back updates while you play.
 
 Hardware-accelerated GPU scheduling, a Windows option that lets a processor on the card plan its own work.
 
-- **Why it matters:** It can lower delay a little and is required for frame generation. Some older drivers are more stable without it.
+- **Why it matters:** It can lower delay a little and is required for NVIDIA's frame generation. Some older drivers are more stable without it.
 - **Fix and undo:** One click, optional. Needs admin and a restart. Undo restores the old value.
 - **Source:** <https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/>
 
@@ -198,7 +198,7 @@ Hardware-accelerated GPU scheduling, a Windows option that lets a processor on t
 
 Running programs that can draw over games: chat, launchers, recorders and tuning tools. Triage sees that a program runs, not whether its overlay is switched on, and it can only measure the program itself, not what the overlay costs inside a game.
 
-- **Why it matters:** Every overlay hooks into the game's picture. Several at once can cost frames, cause stutter or crash games.
+- **Why it matters:** Most overlays hook into the game's picture. Several at once can cost frames, cause stutter or crash games.
 - **Fix and undo:** One click: turns off Windows' own game captures (Game DVR). Undo puts it back. Others are guided.
 - **Source:** <https://support.microsoft.com/windows/record-game-clips-on-your-windows-device-2f477001-54d4-1276-9144-b0416a307f3c>
 
@@ -206,7 +206,7 @@ Running programs that can draw over games: chat, launchers, recorders and tuning
 
 `pcie_link` · full scan only
 
-Whether the graphics card and NVMe drives use the full speed and all lanes of their connection. Only judged while the device works, because an idle link slows down on purpose. NVIDIA's driver reports the link as it is now. For other devices Windows gives the link it saw when the device started.
+Whether the graphics card and NVMe drives use the full speed and all lanes of their connection. Only judged while the device works, because an idle link slows down on purpose. NVIDIA's driver reports the link as it is now. For NVMe drives Windows gives the link it saw when the drive started, and with several drives none is judged. Other graphics cards are not judged: many have a bridge of their own that hides the slot.
 
 - **Why it matters:** On fewer or slower lanes, new pictures, textures and files take longer to arrive.
 - **Fix and undo:** Guided: seat the card or drive again, or set the slot in the firmware. On laptops the wiring is fixed.

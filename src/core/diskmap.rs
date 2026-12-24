@@ -440,6 +440,7 @@ fn walk(starts: Vec<Start>, keep: u32, each: &mut dyn FnMut(&Sizes) -> bool) -> 
     let queue = Mutex::new(Queue { todo: starts.into_iter().zip(0..).collect(), ..Default::default() });
     let more = Condvar::new();
     // Files with several names count once. Split up, so the threads rarely wait for each other.
+    // Some file systems have no numbers and say 0 or -1.
     let seen: Vec<Mutex<HashSet<i64>>> = (0..64).map(|_| Mutex::default()).collect();
     fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
         m.lock().unwrap_or_else(PoisonError::into_inner)
@@ -486,7 +487,7 @@ fn walk(starts: Vec<Start>, keep: u32, each: &mut dyn FnMut(&Sizes) -> bool) -> 
                                 let start = Start { path: s.path.join(&e.name), kind, depth: s.depth + 1 };
                                 kids.push((start, e.name));
                             }
-                        } else if e.bytes > 0 && lock(&seen[(e.id as usize) % 64]).insert(e.id) {
+                        } else if e.bytes > 0 && ([0, -1].contains(&e.id) || lock(&seen[(e.id as usize) % 64]).insert(e.id)) {
                             by[file(&e.name, kind, s.depth) as usize] += e.bytes;
                         }
                     }
@@ -556,6 +557,7 @@ pub fn measure(root: &Path, ctl: &Control, each: &mut dyn FnMut(&Sizes)) -> Opti
         !ctl.cancelled()
     })?;
     let mut locked = std::mem::take(&mut w.locked);
+    let mut all = locked.len();
     if !locked.is_empty() && elevate::active() {
         locked.truncate(3000);
         let ask = elevate::Action::Sizes(locked.iter().map(|l| l.0.clone()).collect());
@@ -564,11 +566,16 @@ pub fn measure(root: &Path, ctl: &Control, each: &mut dyn FnMut(&Sizes)) -> Opti
         {
             for ((_, node), by) in locked.drain(..).zip(r.sizes) {
                 by.iter().enumerate().for_each(|(i, b)| w.nodes[node].by[i] += b);
+                all -= 1;
             }
         }
     }
+    // Without the administrators' part the map would look finished.
+    if ctl.cancelled() {
+        return None;
+    }
     let (free, total) = crate::win::disks::space(&root.display().to_string()).unwrap_or_default();
-    Some(Map { taken: crate::win::now(), total, free, locked: locked.len(), root: tree(w.nodes) })
+    Some(Map { taken: crate::win::now(), total, free, locked: all, root: tree(w.nodes) })
 }
 
 /// Adds every folder to its parent and keeps what is large enough to see.

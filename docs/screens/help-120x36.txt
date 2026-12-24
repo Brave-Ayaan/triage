@@ -27,9 +27,9 @@
  │ ▸   Chat             │    i                 What is this?                                   │▓─────────────────────┘
  │ ▸   Microsoft Defende│    <                 Sort by the column to the left                  │▓
  │ ▸   Terminal         │    >                 Sort by the column to the right                 │▓           ▀▀▀
- │ ▸   Desktop Window Ma│  DOCTOR                                                              │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer │    s                 Full scan                                       │▓──╮   ██▄█▄█▄█▄████
- │ ▸   Cloud Drive      │    S                 Quick scan, without the 60-second watch         │▓x │   █████▄▄▄▄███▄
+ │ ▸   Desktop Window Ma│  X-RAY                                                               │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer │    p                 Stop the picture, or go on                      │▓──╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive      │    g                 Show the other graphics chip                    │▓x │   █████▄▄▄▄███▄
  │                      │                                                              ↓ more  │▓┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓        ▀▀▀▀▀▀▀▀▀

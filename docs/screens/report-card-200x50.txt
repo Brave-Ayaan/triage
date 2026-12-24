@@ -21,10 +21,10 @@
  │ Heavy programs run on the fast cores. No app  │ │                                               │ │                                               │ │ Windows is on an SSD.                        │
  │ is slowed down to save power. Drivers use     │ │                                               │ │                                               │ │                                              │
  │ 0.5% of the CPU. No restart needed (up 1 d 3  │ │                                               │ ▶                                               │ │                                              │
- │ h). Power mode is Balanced, plugged in. No    │ │                                               │ │                                               │ │                                              │
- │ hidden setting limits the CPU. No throttling  │ │                                               │ │                                               │ │                                              │
- │ seen (the PC was not busy enough to tell).    │ │                                               │ │                                               │ │                                              │
- │ The system timer rests.                       │ │                                               │ │                                               │ │                                              │
+ │ h). Power mode is Balanced, plugged in. None  │ │                                               │ │                                               │ │                                              │
+ │ of the hidden settings limits the CPU. No     │ │                                               │ │                                               │ │                                              │
+ │ throttling seen (the PC was not busy enough   │ │                                               │ │                                               │ │                                              │
+ │ to tell). The system timer rests.             │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
  │ 0 to fix                                      │ │ 1 to fix · one click                          │ │ 1 to fix · guided                             │ │ 5.0 GB cleanable                             │

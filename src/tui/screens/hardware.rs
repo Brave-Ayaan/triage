@@ -136,7 +136,7 @@ fn card(ui: &Ui, i: usize, s: &Snapshot) -> Vec<Line> {
                 (n, None) => (format!("{n} modules"), t.bright),
             };
             let all: u64 = m.iter().map(|m| m.size).sum();
-            let mut top = main(format!("{} {} · {} × {} · ", whole(all), first.kind, m.len(), whole(first.size)));
+            let mut top = main(format!("{} {} · {} · ", whole(all), first.kind, s.ram.sizes()));
             top.push(channels);
             let slow = first.configured > 0 && first.speed() < first.rated;
             let mut speed = sub(format!("rated {} MT/s · ", first.rated));

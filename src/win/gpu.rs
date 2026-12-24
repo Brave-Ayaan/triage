@@ -23,7 +23,10 @@ pub fn is_dedicated(name: &str, vram: u64) -> bool {
         return n.contains("arc") && vram >= 3 * GB;
     }
     // AMD integrated graphics are plain "Radeon Graphics" or an "M" part without its own memory.
-    vram >= 3 * GB && !n.ends_with("radeon(tm) graphics")
+    // Those since 2023 have a number: "Radeon 780M Graphics", "Radeon 8060S Graphics".
+    let part = n.strip_suffix(" graphics").and_then(|n| n.rsplit(' ').next()).unwrap_or("");
+    let built_in = part.strip_suffix(['m', 's']).is_some_and(|d| d.len() >= 3 && d.chars().all(|c| c.is_ascii_digit()));
+    vram >= 3 * GB && !n.ends_with("radeon(tm) graphics") && !built_in
 }
 
 /// `HH-DD-YYYY` or `M-D-YYYY` as Windows stores driver dates.
@@ -248,6 +251,9 @@ mod tests {
         assert!(!is_dedicated("Intel(R) Arc(TM) 140V GPU", GB / 8));
         assert!(!is_dedicated("Intel(R) Graphics", GB / 8));
         assert!(!is_dedicated("AMD Radeon(TM) Graphics", 4 * GB));
+        assert!(!is_dedicated("AMD Radeon(TM) 780M Graphics", 4 * GB));
+        assert!(!is_dedicated("AMD Radeon(TM) 8060S Graphics", 16 * GB));
+        assert!(is_dedicated("AMD Radeon RX 7600S", 8 * GB));
     }
 
     #[test]

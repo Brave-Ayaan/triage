@@ -23,7 +23,7 @@
  │                                                                             │ │ ! Display runs at 60 Hz of its…    │
  │▶▸   Browser                  26    11.6% ▪▪▪▪··   5.3G ▪▪▪▪··  3%     1.0   │ │ ! RAM below its rated speed        │
  │ ▸   Memory compression        1     0.0% ······   1.2G ▪·····  0%     0.0   │ │ ✓ 59 checks look fine              │
- │ ▸   Code Editor               4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │ │ 2  open in Doctor                  │
+ │ ▸   Code Editor               4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │ │ 3  open in Doctor                  │
  │                                                                             │ └────────────────────────────────────┘
  │ enter expand   k end app   i what is this?   < > sort   / filter            │
  └─────────────────────────────────────────────────────────────────────────────┘

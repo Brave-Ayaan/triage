@@ -128,11 +128,21 @@ pub fn list() -> Vec<Disk> {
 
 /// How many names (hard links) a file has.
 pub fn links(path: &std::path::Path) -> Option<u32> {
+    Some(file_info(path)?.nNumberOfLinks)
+}
+
+/// The drive and the number of a file. Two paths with the same ones are one file.
+pub fn file_id(path: &std::path::Path) -> Option<(u32, u32, u32)> {
+    let i = file_info(path)?;
+    Some((i.dwVolumeSerialNumber, i.nFileIndexHigh, i.nFileIndexLow))
+}
+
+fn file_info(path: &std::path::Path) -> Option<BY_HANDLE_FILE_INFORMATION> {
     let o = crate::core::delete::open_no_follow(path).ok()?;
     let mut i = BY_HANDLE_FILE_INFORMATION::default();
     // SAFETY: open handle and a valid out pointer.
     unsafe { GetFileInformationByHandle(o.handle(), &mut i).ok()? };
-    Some(i.nNumberOfLinks)
+    Some(i)
 }
 
 /// Free and total bytes of the volume holding `path`.

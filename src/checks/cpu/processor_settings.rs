@@ -1,14 +1,14 @@
 //! Processor settings Windows hides from its own settings pages.
 
 use crate::core::prelude::*;
-use crate::win::power::{self, BOOST, MAX_STATE, MAX_STATE_FAST, PROCESSOR};
+use crate::win::power::{self, BOOST, MAX_MHZ, MAX_MHZ_FAST, MAX_STATE_FAST, PROCESSOR, limits};
 
 static CHECK: Simple = Simple::new(
     Info {
         id: "processor_settings",
         area: Area::Cpu,
         name: "Hidden processor settings",
-        explain: "Settings of the active power plan that Windows does not show: boost mode, highest and lowest speed, cores that \
+        explain: "Settings of the active power plan that Windows does not show: boost mode, highest and lowest speed, highest clock, cores that \
                   stay awake, and the energy preference, for mains and battery.",
         why: "Without boost, or with a highest speed below 100%, the processor never reaches the speed you paid for. Tuning \
               programs and old guides like to change these and leave them behind.",
@@ -33,6 +33,8 @@ fn text(id: &str, n: u32) -> String {
         (BOOST, 2 | 4) => "on (aggressive)".into(),
         (BOOST, n) => format!("mode {n}"),
         ("36687f9e-e3a5-4dbf-b1dc-15eb381c6863", n) => n.to_string(),
+        (MAX_MHZ | MAX_MHZ_FAST, 0) => "no limit".into(),
+        (MAX_MHZ | MAX_MHZ_FAST, n) => format!("{n} MHz"),
         (_, n) => format!("{n}%"),
     }
 }
@@ -45,12 +47,15 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     }
     // Only the fast cores of a processor with two kinds have the second limit.
     let mixed = s.cpu.fast_cores < s.cpu.cores;
-    let used = || PROCESSOR.iter().filter(|p| p.0 != MAX_STATE_FAST || mixed);
-    let limits = |id: &str, n: u32| id == BOOST && n == 0 || [MAX_STATE, MAX_STATE_FAST].contains(&id) && n < 100;
+    let used = || PROCESSOR.iter().filter(|p| ![MAX_STATE_FAST, MAX_MHZ_FAST].contains(&p.0) || mixed);
     let mut changes = Vec::new();
     for (id, name) in used() {
         let Some(n) = get(id, true).filter(|n| limits(id, *n)) else { continue };
-        let new = if *id == BOOST { 1 } else { 100 };
+        let new = match *id {
+            BOOST => 1,
+            MAX_MHZ | MAX_MHZ_FAST => 0,
+            _ => 100,
+        };
         changes.push(Change {
             label: format!("Processor {name} (plugged in)"),
             setting: key(id, true),
@@ -63,7 +68,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let (sev, title) = match (changes.is_empty(), battery) {
         (false, _) => (Severity::Warn, "A hidden setting limits the CPU while plugged in"),
         (_, true) => (Severity::Fine, "Hidden settings limit the CPU on battery only"),
-        _ => (Severity::Fine, "No hidden setting limits the CPU"),
+        _ => (Severity::Fine, "None of the hidden settings limits the CPU"),
     };
     let mut f = Finding::new(i, sev, title);
     for (id, name) in used() {
@@ -85,6 +90,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
 mod tests {
     use super::*;
     use crate::core::sample;
+    use crate::win::power::MAX_STATE;
 
     #[test]
     fn only_limits_on_mains_are_flagged() {
@@ -100,10 +106,11 @@ mod tests {
         assert!(f.severity == Severity::Fine && f.fix == Fix::None && f.title.contains("battery only"));
         set(&mut s, MAX_STATE, true, 99);
         set(&mut s, BOOST, true, 0);
+        set(&mut s, MAX_MHZ, true, 3000);
         let f = &sample::run("processor_settings", &s)[0];
         let Fix::OneClick { changes, .. } = &f.fix else { panic!("{f:?}") };
         let got: Vec<_> = changes.iter().map(|c| (c.old_text.as_str(), c.new_text.as_str())).collect();
-        assert_eq!(got, [("off", "on"), ("99%", "100%")], "the preview shows both numbers");
+        assert_eq!(got, [("off", "on"), ("99%", "100%"), ("3000 MHz", "no limit")], "the preview shows both numbers");
         assert!(changes.iter().all(|c| matches!(c.setting, Setting::Processor { ac: true, .. })));
         s.settings.clear();
         assert_eq!(sample::run("processor_settings", &s)[0].severity, Severity::Skipped);

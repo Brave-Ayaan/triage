@@ -38,6 +38,9 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     }
     let Some(users) = &s.timers else {
         if f.severity == Severity::Info {
+            if !s.timer_error.is_empty() {
+                f = f.ev("last try", s.timer_error.clone());
+            }
             f.what = "Press A to let Windows measure for 10 seconds which program asks for it. That needs administrator rights.".into();
             f.needs_admin = true;
         }

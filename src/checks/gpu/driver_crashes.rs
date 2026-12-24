@@ -23,6 +23,9 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let Some(g) = s.dedicated_gpu().or(s.gpus.first()) else {
         return Finding::skipped(i, "Windows lists no graphics chip.");
     };
+    if s.no_crash_log {
+        return Finding::skipped(i, "Windows did not let Triage read its System log.");
+    }
     let n = s.driver_crashes.len();
     let changed = |f: Finding| {
         let when = if g.changed > 0 { locale::date(g.changed) } else { "n/a".into() };
@@ -49,17 +52,10 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     for (t, what) in s.driver_crashes.iter().take(5) {
         f = f.ev(format!("{} {}", locale::day(*t), locale::time(*t, "")), what.clone());
     }
-    let name = g.name.to_lowercase();
-    let page = if name.contains("nvidia") {
-        "https://www.nvidia.com/drivers"
-    } else if name.contains("amd") || name.contains("radeon") {
-        "https://www.amd.com/support"
-    } else {
-        "https://www.intel.com/content/www/us/en/download-center/home.html"
-    };
+    let (_, page) = super::driver_age::link(&g.name);
     vec![f.guided(
         &[
-            "Remove overclocking and undervolting of the card first: it is the most common cause.",
+            "Remove overclocking and undervolting of the card first: it is a common cause.",
             "Check the temperature while you play. Heat and a weak charger or power supply also cause it.",
             "If it began after a driver change, install the version before it. Otherwise install the newest one.",
         ],

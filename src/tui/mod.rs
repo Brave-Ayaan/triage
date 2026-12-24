@@ -319,7 +319,10 @@ fn whole(ui: &mut Ui, area: Rect) {
         }
     }
     tabs(ui, area);
-    activity::draw(ui, area);
+    // It would hide a question whose keys still work.
+    if app.modal.is_none() {
+        activity::draw(ui, area);
+    }
     strip(ui, area);
     footer(ui, area);
 }

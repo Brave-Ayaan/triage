@@ -10,7 +10,7 @@ static CHECK: Simple = Simple::new(
         explain: "Running programs that can draw over games: chat, launchers, recorders and tuning tools. Triage sees that a \
                   program runs, not whether its overlay is switched on, and it can only measure the program itself, not what \
                   the overlay costs inside a game.",
-        why: "Every overlay hooks into the game's picture. Several at once can cost frames, cause stutter or crash games.",
+        why: "Most overlays hook into the game's picture. Several at once can cost frames, cause stutter or crash games.",
         fix: "One click: turns off Windows' own game captures (Game DVR). Undo puts it back. Others are guided.",
         source: "https://support.microsoft.com/windows/record-game-clips-on-your-windows-device-2f477001-54d4-1276-9144-b0416a307f3c",
     },

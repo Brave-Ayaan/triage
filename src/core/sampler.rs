@@ -114,10 +114,14 @@ pub struct ProcRow {
     /// Where its busy threads are meant to run: (logical processor, percent of one processor).
     /// Only with `Board`.
     pub cores: Vec<(usize, f32)>,
+    /// Its busiest thread, in the same form.
+    pub thread: Option<(usize, f32)>,
 }
 
 #[derive(Clone, Debug, Default)]
 pub struct Sample {
+    /// The graphics chip `sys.card` is about.
+    pub card: u64,
     pub sys: SysSample,
     /// Use of each logical processor in percent.
     pub cores: Vec<f32>,
@@ -150,6 +154,8 @@ pub struct Sampler {
     board: Option<Query>,
     /// Processor time of every thread at the last `Board`.
     threads: HashMap<u32, u64>,
+    /// When they were read.
+    threaded: Instant,
     battery: Option<Power>,
     prev: HashMap<(u32, i64), Work>,
     known: HashMap<(u32, i64), Known>,
@@ -212,6 +218,7 @@ impl Sampler {
             sensor: card.and_then(|g| Sensor::open(g.luid)),
             board: None,
             threads: HashMap::new(),
+            threaded: Instant::now(),
             battery: None,
             prev: HashMap::new(),
             known: HashMap::new(),
@@ -237,6 +244,7 @@ impl Sampler {
             self.board = Query::new(&BOARD);
             self.board.as_ref()?.collect();
             self.threads = procs::list(true).into_iter().flat_map(|p| p.threads).collect();
+            self.threaded = Instant::now();
             std::thread::sleep(std::time::Duration::from_millis(150));
         }
         if self.battery.is_none() || self.ticks.is_multiple_of(10) {
@@ -252,9 +260,10 @@ impl Sampler {
         q.collect();
         let sum = |i: &[usize]| i.iter().map(|i| q.value(*i).map(|v| v as u64)).sum::<Option<u64>>();
         let rails: Vec<(String, f32)> = q.array(3).into_iter().map(|(n, mw)| (n, mw as f32 / 1000.0)).collect();
-        let reasons = q.array(12).iter().fold(0, |a, x| a | x.1 as u32);
         // A zone at its full limit slows nothing down, whatever its reason says.
-        let slowed = q.array(13).iter().any(|x| x.1 > 0.0 && x.1 < 100.0);
+        let limits: HashMap<String, f64> = q.array(13).into_iter().collect();
+        let slowed = |n: &String| limits.get(n).is_some_and(|l| *l > 0.0 && *l < 100.0);
+        let reasons = q.array(12).iter().filter(|x| slowed(&x.0)).fold(0, |a, x| a | x.1 as u32);
         let shared: HashMap<String, f64> = q.array(9).into_iter().collect();
         let mut vram: Vec<(u64, u64, u64)> = Vec::new();
         for (n, own) in q.array(8) {
@@ -266,7 +275,8 @@ impl Sampler {
             }
         }
         let mut by_pid: HashMap<u32, (u64, u64)> = HashMap::new();
-        for (n, x) in q.array(10) {
+        // Programs on the built-in chip have memory of their own there, which is not the card's.
+        for (n, x) in q.array(10).into_iter().filter(|x| parse_luid(&x.0) == Some(self.card)) {
             parse_pid(&n).into_iter().for_each(|p| by_pid.entry(p).or_default().0 += x as u64);
         }
         let mut spill: HashMap<u32, u64> = HashMap::new();
@@ -290,7 +300,7 @@ impl Sampler {
             spill,
             // On battery, asking would wake a sleeping card.
             fan_rpm: self.sensor.as_ref().filter(|_| power::status().ACLineStatus != 0).and_then(Sensor::fan),
-            zone: (slowed && reasons & 1 != 0, slowed && reasons & 2 != 0),
+            zone: (reasons & 1 != 0, reasons & 2 != 0),
             battery: self.battery,
         };
         Some((b, by_pid))
@@ -361,7 +371,9 @@ impl Sampler {
             }
             s.gpu = engines.values().fold(0.0f32, |a, b| a.max(b.0)).min(100.0);
             let mine = engines.iter().filter(|e| e.0.0 == self.card);
-            s.card = mine.fold(0.0f32, |a, b| a.max(b.1.0)).min(100.0);
+            let most = |all: &mut dyn Iterator<Item = f32>| all.fold(0.0f32, f32::max).min(100.0);
+            s.card = most(&mut mine.clone().map(|e| e.1.0));
+            s.card_3d = most(&mut mine.filter(|e| draws(e.1.1)).map(|e| e.1.0));
             // A chip can have several engines of one kind. The busiest one counts.
             for ((luid, _), (pct, kind)) in engines.into_iter().filter(|_| detail) {
                 match kinds.iter_mut().find(|k| k.0 == luid && k.1 == kind) {
@@ -412,6 +424,8 @@ impl Sampler {
         let dt = self.listed.elapsed().as_secs_f32().max(0.05);
         self.listed = Instant::now();
         let list = procs::list(detail);
+        let since = self.threaded.elapsed().as_secs_f32().max(0.05);
+        self.threaded = Instant::now();
         let old = if detail { std::mem::take(&mut self.threads) } else { HashMap::new() };
         self.ticks += 1;
         let refresh = self.ticks % 10 == 1;
@@ -421,7 +435,8 @@ impl Sampler {
             let key = (p.pid, p.created);
             let now = p.work();
             let (cpu, [read_bps, write_bps, other_bps]) = rates(&self.prev, key, now, dt, self.cores);
-            let busy = busy_threads(&old, &p.threads, dt);
+            let busy = busy_threads(&old, &p.threads, since);
+            let thread = busy.first().and_then(|(id, pct)| Some((procs::ideal_core(*id)?, *pct)));
             let mut runs: Vec<(usize, f32)> = Vec::new();
             for (core, pct) in busy.into_iter().filter_map(|(id, pct)| Some((procs::ideal_core(id)?, pct))) {
                 match runs.iter_mut().find(|r| r.0 == core) {
@@ -471,6 +486,7 @@ impl Sampler {
                 vram: vram.get(&p.pid).copied().unwrap_or_default(),
                 spill: board.as_ref().and_then(|b| b.spill.get(&p.pid)).copied().unwrap_or(0),
                 cores: runs,
+                thread,
                 title: titles.get(&p.pid).cloned(),
                 exe: p.name,
             });
@@ -481,8 +497,14 @@ impl Sampler {
         let free = crate::win::disks::space(&system).map_or(0, |x| x.0);
         // SAFETY: no arguments.
         let uptime_s = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() } / 1000;
-        Sample { focus: procs::focused(), sys: s, cores, down_bps, up_bps, free, uptime_s, procs: out, board }
+        Sample { card: self.card, focus: procs::focused(), sys: s, cores, down_bps, up_bps, free, uptime_s, procs: out, board }
     }
+}
+
+/// Whether an engine of a graphics chip draws or computes, and does not play video or copy.
+fn draws(kind: &str) -> bool {
+    let k = kind.to_lowercase();
+    k == "3d" || k.contains("compute") || k.contains("cuda")
 }
 
 /// Watts of all processor packages. The other meters are parts of these, or parts of the PC.
@@ -585,6 +607,16 @@ impl AppRow {
         let mut m = HashMap::new();
         self.procs.iter().flat_map(|p| &p.cores).for_each(|c| *m.entry(c.0).or_default() += c.1);
         m
+    }
+
+    /// Its busiest thread: (logical processor it prefers, percent of one processor).
+    pub fn thread(&self) -> Option<(usize, f32)> {
+        self.procs.iter().filter_map(|p| p.thread).max_by(|a, b| a.1.total_cmp(&b.1))
+    }
+
+    /// The graphics chip it draws on.
+    pub fn chip(&self) -> u64 {
+        self.procs.iter().max_by(|a, b| a.gpu_3d.total_cmp(&b.gpu_3d)).map_or(0, |p| p.gpu_luid)
     }
 
     /// The engine of the graphics chip it uses most.

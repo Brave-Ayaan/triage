@@ -1,7 +1,6 @@
 //! Graphics clocks that do not follow the work.
 
 use crate::core::prelude::*;
-use crate::win::power;
 
 static CHECK: Simple = Simple::new(
     Info {
@@ -40,14 +39,13 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         let mhz = x.gpu_clock.map(|c| format!("{:.0} of {:.0} MHz", c.0, c.1));
         [state, mhz].into_iter().flatten().collect::<Vec<_>>().join(", ")
     };
-    let busy: Vec<_> = known.iter().filter(|k| k.0.card >= 50.0).collect();
+    let busy: Vec<_> = known.iter().filter(|k| k.0.card_3d >= 50.0).collect();
+    // Playing video keeps other parts busy while the clocks rest, so only drawing counts as work.
     // Heat and power have their own check, and slow a card down for a good reason.
     let capped = |x: &SysSample| x.nvidia.as_ref().and_then(|n| n.reasons).is_some_and(|r| r & 0xEC != 0);
     let stuck: Vec<_> = busy.iter().filter(|k| k.1 && !capped(k.0)).collect();
     if busy.len() >= 5 && stuck.len() * 10 >= busy.len() * 7 {
-        let p = &s.power;
-        let saving = !p.on_ac || p.plan == power::POWER_SAVER || p.mode_ac == power::MODE_EFFICIENCY;
-        let (what, first) = if saving {
+        let (what, first) = if s.power.saving() {
             (
                 "Windows is saving power now, which is the likely cause.",
                 "Plug the PC in, and use the fix of \"Power plan and mode\" under CPU if it is offered.",
@@ -85,7 +83,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
             .what("Nothing used the card, but it kept running fast. A program that stays connected to it, or a setting of its driver, is the likely cause. Reading the card can wake it as well.")
             .ev("while idle", speed(awake[0].0));
         for a in users.iter().take(4) {
-            f = f.ev(a.name.clone(), format!("{} on graphics chips", size(a.vram.0)));
+            f = f.ev(a.name.clone(), format!("{} on the card", size(a.vram.0)));
         }
         return vec![f.guided(
             &[
@@ -118,7 +116,7 @@ mod tests {
         s.watch.as_mut().unwrap().apps[0].vram.0 = 400 * MB;
         let set = |s: &mut Snapshot, card, state: Option<u32>, clock| {
             for x in &mut s.watch.as_mut().unwrap().samples {
-                (x.card, x.gpu_clock) = (card, clock);
+                (x.card, x.card_3d, x.gpu_clock) = (card, card, clock);
                 x.nvidia.as_mut().unwrap().state = state;
                 x.nvidia.as_mut().unwrap().reasons = Some(0);
             }
@@ -135,6 +133,9 @@ mod tests {
             set(&mut s, card, state, clock);
             assert_eq!(sample::run("stuck_clocks", &s)[0].severity, sev, "{card} {state:?} {clock:?}");
         }
+        set(&mut s, 80.0, Some(8), None);
+        s.watch.as_mut().unwrap().samples.iter_mut().for_each(|x| x.card_3d = 2.0);
+        assert_eq!(sample::run("stuck_clocks", &s)[0].severity, Severity::Fine, "only playing video");
         set(&mut s, 0.0, Some(0), None);
         s.watch.as_mut().unwrap().apps[0].vram.0 = 0;
         assert_eq!(sample::run("stuck_clocks", &s)[0].severity, Severity::Fine, "maybe Triage itself woke it");

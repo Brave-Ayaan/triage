@@ -137,6 +137,7 @@ pub fn run(args: &[String]) -> i32 {
     {
         return usage(&format!("{cmd} does not know what to do with {x}"));
     }
+    FINISH.store(matches!(cmd, "fix" | "undo" | "clean" | "uninstall"), std::sync::atomic::Ordering::Relaxed);
     if cmd == "report" && a.value("--html").is_some() == a.value("--md").is_some() {
         return usage("report needs --html FILE or --md FILE");
     }
@@ -203,10 +204,13 @@ fn status(text: &str) {
     }
 }
 
+/// Set by commands that change something. They finish even when nobody reads along.
+static FINISH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// One line on stdout. When the reader is gone (`triage changes | more`, then q) there is nobody
 /// left to tell, so it ends quietly.
 fn out(line: &str) {
-    if writeln!(std::io::stdout(), "{line}").is_err() {
+    if writeln!(std::io::stdout(), "{line}").is_err() && !FINISH.load(std::sync::atomic::Ordering::Relaxed) {
         std::process::exit(OK);
     }
 }
@@ -341,7 +345,10 @@ impl Cli {
         let code = show(&o);
         let screens = ops::new_refresh(&log, before);
         if !screens.is_empty() {
-            if a.has("--yes") || in_time("Keep this refresh rate? Without an answer it goes back.") {
+            // Also with --yes: a screen that stays black must not come back black after a restart.
+            if !std::io::stdin().is_terminal() {
+                out("Nobody could say whether the picture is there, so the new refresh rate only lasts until you sign out.");
+            } else if in_time("Keep this refresh rate? Without an answer it goes back.") {
                 ops::keep_refresh(&log, &screens)?;
             } else {
                 show(&ops::undo(&mut RealSystem, &self.paths, &self.cfg, &mut log, &screens, Control::new(), &mut print_progress));

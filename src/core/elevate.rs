@@ -168,7 +168,12 @@ pub fn allowed(s: &Setting, v: &Value) -> bool {
                 && v.text().is_some_and(|t| dns_list(t).all(|x| x.parse::<std::net::Ipv4Addr>().is_ok()))
         }
         Setting::Processor { plan, id, .. } => {
-            let max = if id == win::power::BOOST { 6 } else { 100 };
+            let max = match id.as_str() {
+                win::power::BOOST => 6,
+                // Megahertz.
+                win::power::MAX_MHZ | win::power::MAX_MHZ_FAST => 20_000,
+                _ => 100,
+            };
             win::power::parse_guid(plan).is_some() && win::power::PROCESSOR.iter().any(|p| p.0 == id) && v.num().is_some_and(|n| n <= max)
         }
         // A program file on this PC that is not part of Windows.
@@ -252,7 +257,10 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
         Action::Read { timers } => {
             let mut r = collect::admin_readings();
             if *timers {
-                r.timers = fix::private_temp().and_then(|dir| win::power::timer_users(&dir)).ok();
+                match fix::private_temp().and_then(|dir| win::power::timer_users(&dir)) {
+                    Ok(v) => r.timers = Some(v),
+                    Err(e) => r.timer_error = e,
+                }
             }
             go(Some(Reply::Readings(Box::new(r))));
             ok("read")
@@ -342,7 +350,9 @@ pub fn helper(token: &str, parent: u32) -> Result<(), String> {
         Err(e) => {
             // The reason must reach the user, so it answers the first request.
             let _ = wire.recv::<Ask>();
-            return wire.send(&Reply::Done(Done { message: e, ..Default::default() }));
+            wire.send(&Reply::Done(Done { message: e, ..Default::default() }))?;
+            wire.delivered();
+            return Ok(());
         }
     };
     serve(&mut wire, &mut RealSystem, &area);
@@ -358,6 +368,12 @@ unsafe impl Send for Link {}
 
 static LINK: Mutex<Option<Link>> = Mutex::new(None);
 static ACTIVE: AtomicBool = AtomicBool::new(false);
+static BUSY: AtomicBool = AtomicBool::new(false);
+
+/// Whether administrator steps run right now. They can be stopped, not paused.
+pub fn busy() -> bool {
+    BUSY.load(Relaxed)
+}
 
 /// Whether administrator steps can run without another Windows prompt.
 pub fn active() -> bool {
@@ -418,9 +434,10 @@ fn talk(wire: &mut Wire, q: Request, ctl: &Control, each: &mut dyn FnMut(&Reply)
 /// Runs steps as administrator and waits for them. Called off the UI thread. An error means that
 /// nothing was started. Steps without a result in `done` may or may not have happened.
 pub fn run(cfg: &Config, actions: Vec<Action>, ctl: &Control, each: &mut dyn FnMut(&Reply)) -> Result<Results, String> {
-    if cfg.broken && actions.iter().any(|a| a.changes() && !matches!(a, Action::Restore { .. })) {
+    if cfg.broken && actions.iter().any(Action::changes) {
         return Err("config.toml has a mistake, so your protected folders are unknown. Repair it first".into());
     }
+    let last = actions.contains(&Action::RemoveAll);
     let q = Request { actions, protected: cfg.cleaner.protected.clone(), undo_days: cfg.cleaner.undo_days };
     if security::elevated() {
         // Already administrator: no helper needed.
@@ -438,8 +455,11 @@ pub fn run(cfg: &Config, actions: Vec<Action>, ctl: &Control, each: &mut dyn FnM
     let mut link = LINK.lock().unwrap_or_else(PoisonError::into_inner);
     open(&mut link)?;
     let l = link.as_mut().ok_or("the helper is not there")?;
+    BUSY.store(true, Relaxed);
     let r = talk(&mut l.wire, q, ctl, each);
-    if r.lost.is_some() {
+    BUSY.store(false, Relaxed);
+    // The helper checked its folder when it started. Without the folder a new one has to begin.
+    if r.lost.is_some() || last {
         *link = None;
         ACTIVE.store(false, Relaxed);
     }

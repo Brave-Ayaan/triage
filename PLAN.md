@@ -23,6 +23,8 @@ Everything applied -> changes.jsonl -> undo
 | `src/core/collect.rs`, `sampler.rs`, `scan.rs` | fill a snapshot; 1 s sampler; scan with progress, pause and cancel |
 | `src/core/settings.rs` | `Setting`, `Value`, `System` trait, `RealSystem`, `MockSystem` |
 | `src/core/fix.rs`, `changes.rs` | one generic apply/undo engine, the changes log |
+| `src/core/ops.rs` | carries out what was approved, for the app and the command line alike |
+| `src/core/diskmap.rs` | adds up a drive by kind of file and folder |
 | `src/core/delete.rs` | the audited deletion module: guard, quarantine, restore, purge |
 | `src/core/elevate.rs` | plan file, launch through UAC, validation, helper |
 | `src/core/config.rs`, `paths.rs` | layered TOML config, portable mode |
@@ -73,6 +75,8 @@ Anything the user did not cause stays for some seconds before the next text.
 you untick each step.
 
 ## Checks
+
+The first plan. `CHECKS.md` is written from the code and lists every check and rule there is now.
 
 - **CPU:** background_hogs, power_mode, throttling, interrupts, efficiency_mode, pending_update
 - **GPU:** app_preference, refresh_rate, background_gpu, throttle_reasons, gpu_scheduling, game_mode, game_dvr, driver_age

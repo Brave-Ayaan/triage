@@ -24,15 +24,16 @@ const PROGRAM: [&str; 16] =
     ["exe", "dll", "sys", "ocx", "drv", "com", "scr", "msi", "lib", "obj", "pdb", "rlib", "rmeta", "node", "pyd", "jar"];
 
 /// Folders where the same file in two places is on purpose: projects, tools and programs.
-fn on_purpose(dir: &Path) -> bool {
+fn on_purpose(dir: &Path, root: bool) -> bool {
     if name(dir).starts_with('.') {
         return true;
     }
+    // One installer in Downloads does not make all of Downloads a program.
     let ending = |n: &str, list: &[&str]| n.rsplit_once('.').is_some_and(|(_, e)| list.contains(&e.to_lowercase().as_str()));
     entries(dir)
         .iter()
         .map(|p| name(p))
-        .any(|n| dev::PROJECT_FILES.contains(&n.as_str()) || ending(&n, &["sln", "csproj", "vcxproj", "exe"]))
+        .any(|n| dev::PROJECT_FILES.contains(&n.as_str()) || ending(&n, &["sln", "csproj", "vcxproj"]) || !root && ending(&n, &["exe"]))
 }
 
 impl CleanRule for Rule {
@@ -54,13 +55,13 @@ impl CleanRule for Rule {
         }
         let mut out = Vec::new();
         for mut group in by_size.into_values().filter(|g| g.len() > 1) {
-            group.retain(|(root, p)| {
-                let root = root.to_string_lossy().to_lowercase();
+            group.retain(|(base, p)| {
+                let root = base.to_string_lossy().to_lowercase();
                 let mut up = p.ancestors().skip(1).take_while(|a| {
                     let a = a.to_string_lossy().to_lowercase();
                     a.trim_start_matches(r"\\?\").starts_with(&root)
                 });
-                let skip = up.any(|a| *keep_out.entry(a.into()).or_insert_with(|| on_purpose(a)));
+                let skip = up.any(|a| *keep_out.entry(a.into()).or_insert_with(|| on_purpose(a, crate::core::delete::same(a, base))));
                 // A hard link is a second name for one file, so removing it frees nothing.
                 !skip && !synced(p) && crate::win::disks::links(p) == Some(1)
             });
@@ -111,6 +112,29 @@ mod tests {
         assert!(v[0].recheck(&INFO).unwrap_err().contains("copy to keep"));
         std::fs::remove_file(&first).unwrap();
         assert!(v[0].recheck(&INFO).is_err());
+    }
+
+    /// Downloads moved into Documents: the one file there is no copy of itself.
+    #[test]
+    fn a_file_is_never_its_own_copy() {
+        let t = TempDir::new();
+        let f = t.file(r"home\Documents\Downloads\big.zip", MIN as usize);
+        let docs = t.path().join(r"home\Documents");
+        let mut ctx = Ctx::test(t.path());
+        ctx.folders = crate::core::paths::outermost(vec![docs.join("Downloads"), docs.clone(), docs.clone()]);
+        assert_eq!(ctx.folders, std::slice::from_ref(&docs));
+        assert_eq!(Rule.find(&ctx).len(), 0);
+        let item = ctx.item(&docs, &f, "x").map(|i| Item { twin: Some(f.clone()), ..i }).unwrap();
+        assert!(item.recheck(&INFO).is_err() && f.exists());
+    }
+
+    #[test]
+    fn an_installer_beside_them_does_not_hide_copies() {
+        let t = TempDir::new();
+        for n in ["setup.exe", "film.mkv", "film (1).mkv"] {
+            t.file(&format!(r"home\Downloads\{n}"), MIN as usize);
+        }
+        assert_eq!(Rule.find(&Ctx::test(t.path())).len(), 1);
     }
 
     #[test]

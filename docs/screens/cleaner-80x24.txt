@@ -19,6 +19,6 @@
 │ ▾ [ ] DOWNLOADS                                                      3.1 GB  │
 │      [ ] Old installers                                     check    2.0 GB  │
 │                                                                    ↓ 1 more  │
-│ TICKED 33.6 GB of 40.4 GB · undo for 7 days                                  │
+│ TICKED 33.6 GB of 40.4 GB · undo 7 days, 1 for good                          │
 └──────────────────────────────────────────────────────────────────────────────┘
   c  clean ticked   space  tick   a  all safe   n  none   U  undo   ?  help

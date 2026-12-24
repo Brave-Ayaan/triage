@@ -11,7 +11,7 @@ use ratatui::style::Color;
 fn ink(t: &Theme, v: Verdict) -> Color {
     match v {
         Verdict::Gpu | Verdict::Cap => t.green,
-        Verdict::Heat | Verdict::Vram => t.pink,
+        Verdict::Heat | Verdict::Vram | Verdict::Chip => t.pink,
         Verdict::Power => t.amber,
         Verdict::Cpu => t.blue,
         Verdict::Idle | Verdict::Mixed => t.soft,
@@ -26,7 +26,7 @@ pub fn draw(ui: &mut Ui, r: Rect, s: &Session) {
     let (top, rest) = rows(r, 6, 0);
     // Two graphs below the lanes when there is room.
     let graphs = rest.height >= 24;
-    let (mid, low) = rows(rest, if graphs { 16 } else { 10 }, 0);
+    let (mid, low) = rows(rest, lanes(s).len() as u16 + if graphs { 9 } else { 3 }, 0);
     answer(ui, top, s);
     timeline(ui, mid, s, graphs);
     let (a, b) = split(low, low.width * 58 / 100);
@@ -66,6 +66,12 @@ fn answer(ui: &mut Ui, r: Rect, s: &Session) {
     }
 }
 
+/// The other chip only gets a lane when it matters: most PCs have one.
+fn lanes(s: &Session) -> Vec<Verdict> {
+    let used = |v| s.moments.iter().any(|m| m.verdict == v);
+    Verdict::LANES.into_iter().filter(|v| *v != Verdict::Chip || used(*v)).collect()
+}
+
 fn timeline(ui: &mut Ui, r: Rect, s: &Session, graphs: bool) {
     let t = ui.t();
     let inner = ui.panel(r, "SECOND BY SECOND", "one step a second");
@@ -73,7 +79,8 @@ fn timeline(ui: &mut Ui, r: Rect, s: &Session, graphs: bool) {
     let w = inner.width.saturating_sub(13);
     let total = s.seconds.max(s.moments.len()).max(1);
     let col = |at: usize| (at * w as usize / total) as u16;
-    for (k, v) in Verdict::LANES.into_iter().enumerate() {
+    let lanes = lanes(s);
+    for (k, v) in lanes.iter().copied().enumerate() {
         let y = inner.y + k as u16;
         let used = s.moments.iter().any(|m| m.verdict == v);
         ui.text(inner.x + 1, y, v.word(), if used { bold(ink(t, v)) } else { fg(t.dim) });
@@ -86,11 +93,11 @@ fn timeline(ui: &mut Ui, r: Rect, s: &Session, graphs: bool) {
             }
         }
     }
-    let mut y = inner.y + 7;
+    let mut y = inner.y + lanes.len() as u16;
     if graphs {
         let filled = col(s.moments.len());
         type Get = fn(&Moment) -> f32;
-        let get: [(&str, Get); 2] = [("card", |m| m.card), ("top core", |m| m.core.0)];
+        let get: [(&str, Get); 2] = [("card", |m| m.card), ("thread", |m| m.core.0)];
         for (name, get) in get {
             let v: Vec<f32> = (0..filled).filter_map(|c| s.moments.get(c as usize * total / w.max(1) as usize)).map(get).collect();
             ui.text(inner.x + 1, y + 1, name, bold(t.soft));

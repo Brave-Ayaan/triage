@@ -57,9 +57,15 @@ pub struct Snapshot {
     /// administrators can ask, so it is read on request.
     #[serde(default)]
     pub timers: Option<Vec<(String, f32)>>,
+    /// Why the last attempt to read them failed.
+    #[serde(default)]
+    pub timer_error: String,
     /// Display driver crashes of the last 30 days: (when, what Windows recorded).
     #[serde(default)]
     pub driver_crashes: Vec<(i64, String)>,
+    /// The log they come from could not be read.
+    #[serde(default)]
+    pub no_crash_log: bool,
     /// Running programs that can draw over games, by the ids of the overlay check.
     #[serde(default)]
     pub overlays: Vec<String>,
@@ -185,6 +191,18 @@ pub struct Module {
 }
 
 impl Ram {
+    /// "2 × 16 GB", or "8 + 16 GB" when the modules differ.
+    pub fn sizes(&self) -> String {
+        use super::fmt::whole;
+        let m = &self.modules;
+        match m.first() {
+            Some(x) if m.iter().all(|y| y.size == x.size) => format!("{} × {}", m.len(), whole(x.size)),
+            _ => {
+                let all: Vec<_> = m.iter().map(|x| (x.size / GB).to_string()).collect();
+                format!("{} GB", all.join(" + "))
+            }
+        }
+    }
     /// How many channels the memory uses. `None` when the PC does not name them all.
     pub fn channels(&self) -> Option<usize> {
         let mut v: Vec<_> = self.modules.iter().map(|m| m.channel.as_str()).collect();
@@ -253,6 +271,22 @@ pub struct Power {
     pub mode_dc: String,
     /// Positive while charging, negative while discharging. `None` when Windows does not know.
     pub rate_mw: Option<i32>,
+}
+
+impl Power {
+    /// The power mode of the current power source.
+    pub fn mode(&self) -> &str {
+        if self.on_ac { &self.mode_ac } else { &self.mode_dc }
+    }
+    /// Whether Windows saves power now, so that a slow processor or card is meant to be slow. It only
+    /// follows the mode under Balanced: under other plans an old value may still be there.
+    pub fn saving(&self) -> bool {
+        use crate::win::power::*;
+        let balanced = self.plan == BALANCED;
+        self.plan == POWER_SAVER
+            || balanced && self.mode() == MODE_EFFICIENCY
+            || !self.on_ac && !(balanced && self.mode() == MODE_PERFORMANCE)
+    }
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -408,6 +442,9 @@ pub struct PciLink {
     pub max_width: u32,
     /// Read while the device worked. An idle link slows down on purpose.
     pub loaded: bool,
+    /// The driver told the link of this moment. Otherwise it is the one Windows saw when the device started.
+    #[serde(default)]
+    pub live: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -421,6 +458,9 @@ pub struct SysSample {
     /// The dedicated card alone, or the only chip.
     #[serde(default)]
     pub card: f32,
+    /// The same, without its video and copy engines: only what draws and computes.
+    #[serde(default)]
+    pub card_3d: f32,
     pub disk: f32,
     pub net: f32,
     pub mhz: f32,
@@ -491,10 +531,13 @@ impl SysSample {
     /// Why the processor is held back now. Windows names a reason only for thermal zones, so
     /// without one this goes by the temperature, and everything that is not heat counts as power.
     pub fn hold(&self) -> Option<Hold> {
+        // A zone can belong to the battery or the case. It only matters when the processor is limited.
+        if self.limit() >= 97.0 {
+            return None;
+        }
         match self.zone {
             (true, _) => Some(Hold::Heat),
             (_, true) => Some(Hold::Power),
-            _ if self.limit() >= 97.0 => None,
             _ if self.temp_c.is_some_and(|t| t >= 90.0) => Some(Hold::Heat),
             _ => Some(Hold::Power),
         }

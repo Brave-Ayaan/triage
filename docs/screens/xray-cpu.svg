@@ -1362,12 +1362,10 @@
 <text x="670" y="255" fill="#71717A" textLength="30" font-weight="bold">WHO</text>
 <text x="710" y="255" fill="#71717A" textLength="60" font-weight="bold">WORKS,</text>
 <text x="780" y="255" fill="#71717A" textLength="30" font-weight="bold">AND</text>
-<text x="820" y="255" fill="#71717A" textLength="50" font-weight="bold">WHERE</text>
-<text x="880" y="255" fill="#71717A" textLength="70" font-weight="bold">WINDOWS</text>
-<text x="960" y="255" fill="#71717A" textLength="70" font-weight="bold">PREFERS</text>
-<text x="1040" y="255" fill="#71717A" textLength="20" font-weight="bold">TO</text>
-<text x="1070" y="255" fill="#71717A" textLength="30" font-weight="bold">RUN</text>
-<text x="1110" y="255" fill="#71717A" textLength="30" font-weight="bold">IT…</text>
+<text x="820" y="255" fill="#71717A" textLength="20" font-weight="bold">ON</text>
+<text x="850" y="255" fill="#71717A" textLength="50" font-weight="bold">WHICH</text>
+<text x="910" y="255" fill="#71717A" textLength="50" font-weight="bold">CORES</text>
+<text x="970" y="255" fill="#71717A" textLength="100" font-weight="bold">(ESTIMATE)</text>
 <text x="1180" y="255" fill="#FAFAFA" textLength="10">│</text>
 <text x="10" y="275" fill="#FAFAFA" textLength="10">│</text>
 <text x="670" y="275" fill="#E5E7EB" textLength="70">Browser</text>

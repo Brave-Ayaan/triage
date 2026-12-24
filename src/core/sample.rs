@@ -26,7 +26,7 @@ fn app(name: &str, procs: u32, cpu: f32, gb: f32) -> AppWatch {
 /// The processor settings of the Balanced plan as Windows ships them.
 fn processor() -> impl Iterator<Item = (Setting, Value)> {
     let of = |ac: bool| {
-        let v = if ac { [2, 100, 100, 5, 50, 25] } else { [2, 100, 100, 5, 10, 50] };
+        let v = if ac { [2, 100, 100, 0, 0, 5, 50, 25] } else { [2, 100, 100, 0, 0, 5, 10, 50] };
         crate::win::power::PROCESSOR
             .iter()
             .zip(v)
@@ -69,6 +69,7 @@ pub fn healthy() -> Snapshot {
             cpu: if (40..44).contains(&i) { 62.0 } else { 14.0 + (i % 7) as f32 },
             gpu: 8.0,
             card: 8.0,
+            card_3d: 8.0,
             disk: 3.0,
             net: 2.0,
             mhz: 4800.0,

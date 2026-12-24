@@ -91,6 +91,11 @@ impl Wire {
         self.f.write_all(&text).map_err(|_| "the connection to the helper ended".into())
     }
 
+    /// Waits until the other end has read everything. Closing at once would drop the rest.
+    pub fn delivered(&self) {
+        let _ = self.f.sync_all();
+    }
+
     /// A message if one is there. Never waits: a pipe handle does one thing at a time, so a thread
     /// that waits for a message could not send one.
     pub fn poll<T: DeserializeOwned>(&mut self) -> Result<Option<T>, String> {

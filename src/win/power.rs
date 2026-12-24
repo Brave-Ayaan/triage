@@ -68,11 +68,27 @@ pub const MAX_STATE: &str = "bc5038f7-23e0-4960-96da-33abaf5935ec";
 /// The same for the fast cores of a processor with two kinds.
 pub const MAX_STATE_FAST: &str = "bc5038f7-23e0-4960-96da-33abaf5935ed";
 
+/// The highest speed in megahertz, 0 for no limit.
+pub const MAX_MHZ: &str = "75b0ae3f-bce0-45a7-8c89-c9611c25e100";
+pub const MAX_MHZ_FAST: &str = "75b0ae3f-bce0-45a7-8c89-c9611c25e101";
+
+/// Whether this value of a setting keeps the processor from its full speed.
+pub fn limits(id: &str, n: u32) -> bool {
+    match id {
+        BOOST => n == 0,
+        MAX_STATE | MAX_STATE_FAST => n < 100,
+        MAX_MHZ | MAX_MHZ_FAST => n > 0,
+        _ => false,
+    }
+}
+
 /// The processor settings Windows hides, with the names its documentation uses.
-pub const PROCESSOR: [(&str, &str); 6] = [
+pub const PROCESSOR: [(&str, &str); 8] = [
     (BOOST, "boost mode"),
     (MAX_STATE, "highest speed allowed"),
     (MAX_STATE_FAST, "highest speed allowed, fast cores"),
+    (MAX_MHZ, "highest clock"),
+    (MAX_MHZ_FAST, "highest clock, fast cores"),
     ("893dee8e-2bef-41e0-89c6-b55d0929964c", "lowest speed"),
     ("0cc5b647-c1df-4637-891a-dec35c318583", "cores that stay awake, at least"),
     ("36687f9e-e3a5-4dbf-b1dc-15eb381c6863", "energy preference (0 fast, 100 saving)"),
@@ -112,7 +128,7 @@ pub fn set_processor(plan: &str, id: &str, ac: bool, v: u32) -> Result<(), Strin
 
 fn powercfg() -> std::process::Command {
     use std::os::windows::process::CommandExt;
-    let mut c = std::process::Command::new(super::shell::system_exe("powercfg.exe"));
+    let mut c = super::shell::clean_command("powercfg.exe");
     const NO_WINDOW: u32 = 0x0800_0000;
     c.creation_flags(NO_WINDOW).stdin(std::process::Stdio::null());
     c
@@ -123,8 +139,14 @@ fn powercfg() -> std::process::Command {
 pub fn set_full_speed(exe: &str, on: bool) -> Result<(), String> {
     let run = |a: &[&str]| powercfg().arg("/powerthrottling").args(a).output().map_err(|e| e.to_string());
     // An entry the user made must survive an undo, so Triage does not make it its own.
-    if on && String::from_utf8_lossy(&run(&["list"])?.stdout).to_lowercase().contains(&exe.to_lowercase()) {
-        return Err("Windows already leaves this program at full speed".into());
+    if on {
+        let list = run(&["list"])?;
+        if !list.status.success() {
+            return Err("Windows did not say which programs it already leaves at full speed".into());
+        }
+        if super::console_text(&list.stdout).to_lowercase().contains(&exe.to_lowercase()) {
+            return Err("Windows already leaves this program at full speed".into());
+        }
     }
     let o = run(&[if on { "disable" } else { "reset" }, "/path", exe])?;
     if o.status.success() { Ok(()) } else { Err(format!("powercfg stopped with {}", o.status)) }

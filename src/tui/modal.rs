@@ -55,6 +55,8 @@ pub enum Then {
     /// Turns off a program that starts with Windows.
     Startup(Box<crate::core::snapshot::StartupItem>),
     EndApp(String, Vec<(u32, i64)>),
+    /// Cleaned files are kept for fewer days, which ends the undo of some.
+    KeepDays(u32),
     FreeUndo,
     RemoveAll,
 }
@@ -121,7 +123,7 @@ impl Preview {
 impl Then {
     /// Cannot be undone, so it needs a key of its own instead of enter.
     pub fn for_good(&self) -> bool {
-        matches!(self, Then::EndApp(..) | Then::FreeUndo | Then::RemoveAll)
+        matches!(self, Then::EndApp(..) | Then::KeepDays(_) | Then::FreeUndo | Then::RemoveAll)
     }
 }
 
@@ -331,7 +333,7 @@ fn export(app: &App, html: bool, redact: bool) -> Result<String, String> {
 fn help_lines(app: &App) -> Vec<(String, String)> {
     let mut v = vec![(String::new(), "MOVING".to_string())];
     v.extend(FIXED.iter().map(|(k, d)| (k.to_string(), d.to_string())));
-    for g in ["Everywhere", "Dashboard", "Doctor", "Cleaner"] {
+    for g in ["Everywhere", "Dashboard", "X-RAY", "Doctor", "Cleaner"] {
         v.push((String::new(), g.to_uppercase()));
         let own = KEYS.iter().filter(|k| k.3 == g);
         v.extend(own.map(|k| (app.keys.label(k.0).to_string(), if app.details { format!("{} [{}]", k.4, k.1) } else { k.4.to_string() })));

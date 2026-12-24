@@ -120,7 +120,7 @@ impl State {
         let plugged = b.battery.is_none_or(|p| p.plugged);
         let speeds = [
             watt_speed(battery),
-            if plugged { watt_speed(b.cpu_w.unwrap_or(10.0)) } else { 0.0 },
+            if plugged { b.cpu_w.map_or(0.0, watt_speed) } else { 0.0 },
             load_speed(s.sys.cpu),
             load_speed(s.sys.card),
             byte_speed(s.sys.read_bps + s.sys.write_bps),
@@ -128,6 +128,12 @@ impl State {
         ];
         self.flows.iter_mut().zip(speeds).for_each(|(f, v)| f.set(v, now));
         self.fan.set(fan_speed(hottest(&s.sys).map(|h| h.1)), now);
+    }
+
+    /// The time between was not measured, so the graphs start again.
+    pub fn resume(&mut self) {
+        self.heat.clear();
+        self.net.clear();
     }
 
     /// Forgets the past, because nothing was read for a while.
@@ -421,14 +427,15 @@ pub fn line(a: &App, p: Part) -> (&'static str, String, Option<f32>) {
         }
         Part::Drive => {
             let text = format!("read {} · write {} MB/s · {} free", speed(s.read_bps), speed(s.write_bps), size(a.free));
-            ("SSD", text, Some(s.disk / 100.0))
+            let ssd = f.and_then(|f| f.system_disk()).is_none_or(|d| d.ssd != Some(false));
+            (if ssd { "SSD" } else { "DRIVE" }, text, Some(s.disk / 100.0))
         }
         Part::Net => {
             let n: u32 = a.apps.iter().map(|x| x.conns).sum();
             (net_name(a), format!("▼ {} · ▲ {} MB/s · {n} connections", speed(a.down_bps), speed(a.up_bps)), None)
         }
         Part::Battery => match b.battery {
-            Some(p) => ("BATTERY", format!("{}% · {}", p.pct, rate_text(p.rate_mw, p.plugged)), Some(p.pct as f32 / 100.0)),
+            Some(p) => ("BATTERY", format!("{}% · {}", p.pct, rate_text(p.rate_mw, p.plugged, p.pct)), Some(p.pct as f32 / 100.0)),
             None => ("BATTERY", "none".into(), None),
         },
         Part::Vrm => ("POWER", format!("{} to the CPU", na(b.cpu_w)), b.cpu_w.map(|w| w / 120.0)),
@@ -445,9 +452,12 @@ pub fn net_name(a: &App) -> &'static str {
     if wifi { "WI-FI" } else { "NETWORK" }
 }
 
-pub fn rate_text(mw: Option<i32>, plugged: bool) -> String {
+/// Many laptops stop charging early to spare the battery, so no current does not mean full.
+pub fn rate_text(mw: Option<i32>, plugged: bool, pct: u8) -> String {
     match mw {
-        Some(0) if plugged => "full, on the charger".into(),
+        Some(0) if plugged && pct >= 95 => "full, on the charger".into(),
+        Some(0) if plugged => "not charging".into(),
+        Some(0) => "0 W".into(),
         Some(r) => format!("{}{} W", if r > 0 { "+" } else { "-" }, dec(r.abs() as f64 / 1000.0, 0)),
         None => "W n/a".into(),
     }
@@ -478,7 +488,7 @@ fn list(ui: &mut Ui, r: Rect, wide: bool) {
         ui.text_in(inner.x + 19, y, inner.width.saturating_sub(20), &text, fg(t.text));
         ui.hit(row, Hit::Part(*p as usize));
     }
-    ui.text_in(inner.x + 2, inner.bottom() - 1, inner.width - 3, "Widen the window for the board view", fg(t.dim));
+    ui.text_in(inner.x + 2, inner.bottom() - 1, inner.width - 3, "Make the window at least 110 × 32 for the board view", fg(t.dim));
     busiest(ui, below, if wide { 2 } else { 1 });
 }
 
@@ -591,7 +601,7 @@ fn zoom(ui: &mut Ui, r: Rect, p: Part) {
                     format!("{}%{on}", dec(x.cpu as f64, 1))
                 },
             );
-            who(ui, right, y + 1, "WHO WORKS, AND WHERE WINDOWS PREFERS TO RUN IT (ESTIMATE)", &list);
+            who(ui, right, y + 1, "WHO WORKS, AND ON WHICH CORES (ESTIMATE)", &list);
         }
         Part::Gpu => {
             let list = facts(a).map(|f| f.gpus.as_slice()).unwrap_or_default();
@@ -690,7 +700,13 @@ fn zoom(ui: &mut Ui, r: Rect, p: Part) {
             ui.text(l.x + pixel::big_width(&p.pct.to_string()) + 1, l.y + 2, "%", bold(t.soft));
             ui.bar(l.x, l.y + 4, l.width, p.pct as f32 / 100.0, t.green);
             fact(ui, right, &mut y, "Charger", if p.plugged { "plugged in" } else { "not plugged in" });
-            fact(ui, right, &mut y, if p.plugged { "Into the battery" } else { "Out of the battery" }, &rate_text(p.rate_mw, p.plugged));
+            fact(
+                ui,
+                right,
+                &mut y,
+                if p.plugged { "Into the battery" } else { "Out of the battery" },
+                &rate_text(p.rate_mw, p.plugged, p.pct),
+            );
             if let Some(c) = facts(a).and_then(|f| f.battery.as_ref()).filter(|c| !c.relative && c.design_mwh > 0) {
                 let wh = |m: u32| format!("{} Wh", m / 1000);
                 fact(ui, right, &mut y, "Holds when full", &format!("{} of {} when new", wh(c.full_mwh), wh(c.design_mwh)));

@@ -69,6 +69,8 @@ fn shown(s: &Scan, keep: bool) -> (Vec<(&'static str, String)>, Vec<Finding>) {
     if !keep {
         let x = Secrets::real(s);
         h.iter_mut().for_each(|v| v.1 = x.remove(&v.1));
+        // These two are secret whatever they look like. `remove` leaves short ones alone.
+        h.retain(|v| !matches!(v.0, "Computer name" | "Serial number"));
         f.iter_mut().for_each(|f| x.finding(f));
     }
     (h, f)
@@ -349,6 +351,15 @@ mod tests {
         assert_eq!(x.remove("2001:db8:: 10.0.0.1-10.0.0.9 node:10.0.0.1"), "[IP address] [IP address]-[IP address] node:[IP address]");
         let same = "driver 32.0.15.9144 at 2:14, v0.1.0, version 1.2.3.4";
         assert_eq!(x.remove(&format!("10.0.0.7:53 {same}")), format!("[IP address] {same}"));
+    }
+
+    /// In its own row a short name would stand there alone.
+    #[test]
+    fn a_short_computer_name_is_removed() {
+        let mut s = scan();
+        (s.snapshot.pc.name, s.snapshot.pc.serial) = ("NUC".into(), "A7Q".into());
+        assert!([markdown(&s, false), html(&s, false)].iter().all(|t| !t.contains("NUC") && !t.contains("A7Q")));
+        assert!(markdown(&s, true).contains("NUC"));
     }
 
     /// A short name or a filler serial number must not chew up the report.

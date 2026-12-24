@@ -19,6 +19,8 @@ const ENOUGH: usize = 5;
 pub enum Verdict {
     /// Nothing was drawing.
     Idle,
+    /// It draws, but not on the graphics card.
+    Chip,
     Gpu,
     Power,
     Heat,
@@ -31,12 +33,13 @@ pub enum Verdict {
 
 impl Verdict {
     /// In the order of the lanes on the screen.
-    pub const LANES: [Verdict; 7] =
-        [Verdict::Gpu, Verdict::Power, Verdict::Heat, Verdict::Vram, Verdict::Cpu, Verdict::Cap, Verdict::Mixed];
+    pub const LANES: [Verdict; 8] =
+        [Verdict::Chip, Verdict::Gpu, Verdict::Power, Verdict::Heat, Verdict::Vram, Verdict::Cpu, Verdict::Cap, Verdict::Mixed];
 
     pub fn word(self) -> &'static str {
         match self {
             Verdict::Idle => "idle",
+            Verdict::Chip => "wrong chip",
             Verdict::Gpu => "graphics",
             Verdict::Power => "power",
             Verdict::Heat => "heat",
@@ -49,24 +52,28 @@ impl Verdict {
     pub fn title(self) -> &'static str {
         match self {
             Verdict::Idle => "Nothing was drawing",
+            Verdict::Chip => "It does not use the graphics card",
             Verdict::Gpu => "The graphics card sets the pace",
             Verdict::Power => "The graphics card is held back by its power limit",
             Verdict::Heat => "The graphics card is held back by heat",
             Verdict::Vram => "The graphics memory is full",
             Verdict::Cpu => "The processor sets the pace",
-            Verdict::Cap => "The frame rate is capped, or V-Sync is on",
+            Verdict::Cap => "Probably a frame cap or V-Sync",
             Verdict::Mixed => "No single limit",
         }
     }
     pub fn means(self) -> &'static str {
         match self {
             Verdict::Idle => "Start the game or program, press the key again, and switch to it. Triage goes on measuring behind it.",
-            Verdict::Gpu => "It worked at full load without being held back. That is how it should be: the card is fully used.",
+            Verdict::Chip => "The program draws on the slower chip built into the processor, while the graphics card rests.",
+            Verdict::Gpu => "Most of the time it worked at full load without being held back. That is how it should be.",
             Verdict::Power => "It worked at full load and reached the power it is allowed to use. On laptops that is normal in games.",
             Verdict::Heat => "It lowered its speed to stay cool enough. With better cooling it would run faster.",
             Verdict::Vram => "What does not fit goes to the PC's slower memory. That often causes stutter.",
             Verdict::Cpu => "The graphics card waited, while one core or the whole processor worked at its limit.",
-            Verdict::Cap => "Card and processor had time to spare and worked at a steady pace. If the picture is smooth, all is well.",
+            Verdict::Cap => {
+                "Card and processor had time to spare and worked at a steady pace. This is an estimate. If the picture is smooth, all is well."
+            }
             Verdict::Mixed => {
                 "The limit changed, or neither card nor processor was at its limit. Loading, menus and the network look like this."
             }
@@ -75,6 +82,10 @@ impl Verdict {
     pub fn helps(self) -> &'static [&'static str] {
         match self {
             Verdict::Idle => &[],
+            Verdict::Chip => &[
+                "Look at \"App graphics preference\" in the Doctor: it can send the program to the card.",
+                "On some laptops a display plugged into the card's own port is faster too.",
+            ],
             Verdict::Gpu => &["Lower the resolution, shadows or ray tracing.", "Turn on DLSS, FSR or XeSS if the game has it."],
             Verdict::Power => &[
                 "Laptop: plug in the original charger and choose the maker's fast mode.",
@@ -140,10 +151,12 @@ impl Session {
         // The desktop itself draws whatever the others show.
         let draws = apps.iter().filter(|a| a.gpu_3d >= 1.0 && !a.path.to_lowercase().ends_with(r"\dwm.exe"));
         let app = draws.max_by(|a, b| a.gpu_3d.total_cmp(&b.gpu_3d));
-        let own = app.and_then(|a| a.cores().into_iter().max_by(|a, b| a.1.total_cmp(&b.1)));
+        // One thread cannot use more than one core, so the busiest thread is what can be at its limit.
+        let own = app.and_then(|a| a.thread());
+        let elsewhere = app.is_some_and(|a| a.gpu_3d >= 10.0 && a.chip() != s.card);
         let mut m = Moment {
             verdict: Verdict::Idle,
-            card: s.sys.card,
+            card: s.sys.card_3d,
             cpu: s.sys.cpu,
             core: own.map_or((s.sys.top_core.0, s.sys.top_core.1 as usize), |c| (c.1.min(100.0), c.0)),
             clock: s.sys.gpu_clock,
@@ -153,7 +166,7 @@ impl Session {
             power: s.sys.gpu_power,
             app: app.map(|a| a.name.clone()),
         };
-        m.verdict = self.judge(&m);
+        m.verdict = if elsewhere && self.vram >= GB && m.card < 50.0 { Verdict::Chip } else { self.judge(&m) };
         self.moments.push(m);
     }
 
@@ -185,7 +198,7 @@ impl Session {
         // A cap shows as an even load with a card that does not need its full speed.
         let last: Vec<f32> = self.moments.iter().rev().take(4).map(|x| x.card).chain([m.card]).collect();
         let (low, high) = last.iter().fold((f32::MAX, 0.0f32), |(l, h), v| (l.min(*v), h.max(*v)));
-        let relaxed = m.clock.is_none_or(|c| c.0 < c.1 * 0.9);
+        let relaxed = m.clock.is_some_and(|c| c.0 < c.1 * 0.9);
         if last.len() == 5 && high - low <= 12.0 && relaxed { Verdict::Cap } else { Verdict::Mixed }
     }
 
@@ -227,7 +240,7 @@ impl Session {
         v.push(("program", self.app().map_or(na(), Into::into)));
         v.push(("graphics card", format!("{} on average", pct(avg(&|m| Some(m.card))))));
         let top = on.iter().max_by(|a, b| a.core.0.total_cmp(&b.core.0)).map_or(0, |m| m.core.1);
-        v.push(("busiest core", format!("{} on average, core {top} at its peak (estimate)", pct(avg(&|m| Some(m.core.0))))));
+        v.push(("busiest thread", format!("{} on average, its thread prefers core {top}", pct(avg(&|m| Some(m.core.0))))));
         v.push(("whole processor", format!("{} on average", pct(avg(&|m| Some(m.cpu))))));
         let most = on.iter().filter_map(|m| m.clock).map(|c| c.1).fold(0.0, f32::max);
         v.push(("card clock", avg(&|m| Some(m.clock?.0)).map_or(na(), |c| format!("{c:.0} of {most:.0} MHz"))));
@@ -289,11 +302,12 @@ pub mod tests {
 
     pub fn second(card: f32, core: f32, reasons: Option<u64>) -> Sample {
         let game =
-            ProcRow { app: "Game".into(), path: r"D:\Game\game.exe".into(), gpu_3d: card, cores: vec![(4, core)], ..Default::default() };
+            ProcRow { app: "Game".into(), path: r"D:\Game\game.exe".into(), gpu_3d: card, thread: Some((4, core)), ..Default::default() };
         let desktop = ProcRow { app: "Desktop".into(), path: r"C:\Windows\System32\dwm.exe".into(), gpu_3d: 99.0, ..Default::default() };
         Sample {
             sys: SysSample {
                 card,
+                card_3d: card,
                 cpu: 30.0,
                 gpu_temp: Some(70.0),
                 gpu_power: Some(60.0),
@@ -324,6 +338,18 @@ pub mod tests {
         assert_eq!(of(&|_| second(50.0, 40.0, Some(0))), Verdict::Cap);
         assert_eq!(of(&|i| second(if i % 2 == 0 { 20.0 } else { 70.0 }, 40.0, Some(0))), Verdict::Mixed, "not steady");
         assert_eq!(of(&|_| second(3.0, 97.0, Some(0))), Verdict::Idle, "nobody draws");
+        let on_the_other_chip = |_| {
+            let mut s = second(60.0, 40.0, Some(0));
+            (s.sys.card, s.sys.card_3d, s.card) = (0.0, 0.0, 7);
+            s
+        };
+        assert_eq!(of(&on_the_other_chip), Verdict::Chip);
+        let video = |_| {
+            let mut s = second(0.0, 40.0, Some(0));
+            s.sys.card = 95.0;
+            s
+        };
+        assert_eq!(of(&video), Verdict::Idle, "playing video is not drawing");
         assert_eq!(
             of(&|_| {
                 let mut s = second(98.0, 40.0, Some(0x04));

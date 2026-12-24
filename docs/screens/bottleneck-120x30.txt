@@ -3,7 +3,7 @@
 
  ┌─ WHAT LIMITS THE SPEED? ────────────────────────────────────────────────────────────────────────────── 1:00 / 1:00 ┐
  │ The graphics card sets the pace · 56% of the time · Game                                                           │
- │ It worked at full load without being held back. That is how it should be: the card is fully used.                  │
+ │ Most of the time it worked at full load without being held back. That is how it should be.                         │
  │                                                                                                                    │
  │                                                                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -19,7 +19,7 @@
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌─ EVIDENCE ─────────────────────────────── seconds with work only ┐ ┌─ WHAT USUALLY HELPS ──────────────────────────┐
  │ graphics card     91% on average                                 │ │ ■ Lower the resolution, shadows or ray        │
- │ busiest core      64% on average, core 4 at its peak (estimate)  │ │   tracing.                                    │
+ │ busiest thread    64% on average, its thread prefers core 4      │ │   tracing.                                    │
  │ whole processor   30% on average                                 │ │ ■ Turn on DLSS, FSR or XeSS if the game has   │
  │ card clock        2222 of 2500 MHz                               │ │   it.                                         │
  │ card temperature  70 °C at most                                  │ │                                               │

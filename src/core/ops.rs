@@ -9,7 +9,7 @@ use super::fix::{self, Outcome, Undo};
 use super::model::Change;
 use super::paths::{Paths, admin_root};
 use super::scan::Control;
-use super::settings::System;
+use super::settings::{Setting, System, Value};
 use crate::cleaner::{self, Item, Method};
 use crate::win;
 use std::os::windows::process::CommandExt;
@@ -108,6 +108,20 @@ pub fn apply(
 ///
 /// Everything is logged before the helper starts, so it can be undone even if Triage or the helper
 /// stops halfway.
+/// What became of a setting whose step did not report success: whether it changed all the same, and
+/// whether nobody knows. `cut`: the helper started, and ended before it answered.
+fn after_failure(sys: &dyn System, setting: &Setting, value: &Value, cut: bool) -> (bool, bool) {
+    // Windows does not tell normal users about this one, so `read` answers from Triage's own log,
+    // where the step is already noted. That says nothing about what happened.
+    if matches!(setting, Setting::FullSpeed { .. }) {
+        return (false, cut);
+    }
+    match sys.read(setting) {
+        Ok(v) => (v == *value, false),
+        Err(_) => (false, cut),
+    }
+}
+
 fn apply_admin(sys: &mut dyn System, cfg: &Config, log: &mut Log, job: &Job, ctl: &Control, each: &mut dyn FnMut(Progress)) -> bool {
     let now = win::now();
     let mut steps: Vec<(String, Action, Option<u32>)> = Vec::new();
@@ -178,8 +192,7 @@ fn apply_admin(sys: &mut dyn System, cfg: &Config, log: &mut Log, job: &Job, ctl
         match (&action, of) {
             (Action::Set { setting, value }, Some(of)) => {
                 // Only what really did not change is struck off the undo list.
-                let changed = !o.ok && sys.read(setting).is_ok_and(|v| v == *value);
-                let unknown = !o.ok && started && d.is_none() && !changed && sys.read(setting).is_err();
+                let (changed, unknown) = after_failure(sys, setting, value, started && d.is_none());
                 if o.ok || changed {
                     o = Outcome::ok(&o.label, texts[i].clone(), 0);
                 } else if !unknown {
@@ -280,7 +293,13 @@ pub fn undo(
         return out;
     }
     each(Progress::Now(if elevate::active() { "administrator steps" } else { "waiting for the Windows prompt" }.into()));
-    let r = elevate::run(cfg, admin.iter().map(|a| a.1.clone()).collect(), ctl, &mut |_| ());
+    // Putting something back must work with a damaged settings file too. How long other files are
+    // kept is unknown then, so nothing else is emptied.
+    let mut cfg = cfg.clone();
+    if std::mem::take(&mut cfg.broken) {
+        cfg.cleaner.undo_days = u32::MAX;
+    }
+    let r = elevate::run(&cfg, admin.iter().map(|a| a.1.clone()).collect(), ctl, &mut |_| ());
     let (r, lost) = match r {
         Ok(r) => {
             let l = r.lost.clone().unwrap_or("it did not run".into());
@@ -373,16 +392,16 @@ fn schtasks(args: &[&str]) -> Result<(), String> {
 pub fn set_reminder(on: bool) -> Result<(), String> {
     if !on {
         // Already gone counts as done.
-        let _ = schtasks(&["/Delete", "/TN", TASK, "/F"]);
-        return Ok(());
+        let gone = schtasks(&["/Delete", "/TN", TASK, "/F"]).is_ok() || schtasks(&["/Query", "/TN", TASK]).is_err();
+        return if gone { Ok(()) } else { Err(format!("Windows kept the task \"{TASK}\". Delete it in Task Scheduler")) };
     }
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let run = format!("\"{}\" remind", exe.display());
     schtasks(&["/Create", "/TN", TASK, "/TR", &run, "/SC", "MONTHLY", "/D", "1", "/ST", "12:00", "/F"])
 }
 
-/// Makes the task match the settings file, which people also edit by hand. The task of another
-/// copy of Triage stays.
+/// Makes the task match the settings file, which people also edit by hand. When
+/// the reminder is off, the task of another copy of Triage stays.
 pub fn sync_reminder(cfg: &Config) {
     if cfg.broken {
         return;
@@ -392,7 +411,7 @@ pub fn sync_reminder(cfg: &Config) {
         .creation_flags(NO_WINDOW)
         .output();
     let (Ok(o), Ok(exe)) = (o, std::env::current_exe()) else { return };
-    let task = String::from_utf8_lossy(&o.stdout).replace("&amp;", "&").to_lowercase();
+    let task = win::console_text(&o.stdout).replace("&amp;", "&").to_lowercase();
     let ours = o.status.success() && task.contains(&exe.display().to_string().to_lowercase());
     // A copy that was moved has a task that starts nothing, so it is written again.
     if ours != cfg.reminder.monthly {
@@ -414,13 +433,12 @@ pub fn remove_everything(paths: &Paths, cfg: &Config, log: &mut Log) -> Result<(
             None => return Err(r.lost.unwrap_or("the elevated step did not run".into())),
         }
     }
-    remove_files(paths, log)
+    remove_files(paths, log, &cleaner::area(paths))
 }
 
 /// The part of it in the user's own folders. The reminder and the administrators' folder belong to
 /// the whole PC, so tests may only run this.
-fn remove_files(paths: &Paths, log: &Log) -> Result<(), String> {
-    let area = cleaner::area(paths);
+fn remove_files(paths: &Paths, log: &Log, area: &super::delete::UndoArea) -> Result<(), String> {
     for (batch, elevated, _) in waiting(log) {
         if !elevated {
             area.purge(&batch)?;
@@ -479,13 +497,28 @@ pub fn tidy(paths: &Paths, cfg: &Config) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::core::settings::{MockSystem, Setting, Value};
+    use crate::core::settings::MockSystem;
     use crate::testutil::{TempDir, age};
 
     fn setup() -> (TempDir, Paths, Config) {
         let t = TempDir::new();
         let p = Paths { config: t.path().join("config"), data: t.path().join("data") };
         (t, p, Config::default())
+    }
+
+    /// Windows does not say which programs are exempt, so a refused step must not count as done.
+    #[test]
+    fn a_refused_step_is_not_taken_for_a_change() {
+        let mut sys = MockSystem::default();
+        let one = Value::Dword(1);
+        let exempt = Setting::FullSpeed { exe: r"C:\a.exe".into() };
+        // As `read` answers while the step is in the log.
+        sys.write(&exempt, &one).unwrap();
+        assert_eq!(after_failure(&sys, &exempt, &one, false), (false, false), "declined, or refused by Windows");
+        assert_eq!(after_failure(&sys, &exempt, &one, true), (false, true), "it may have happened");
+        sys.write(&Setting::PowerPlan, &one).unwrap();
+        assert_eq!(after_failure(&sys, &Setting::PowerPlan, &one, true), (true, false));
+        assert_eq!(after_failure(&sys, &Setting::PowerPlan, &Value::Dword(2), true), (false, false));
     }
 
     #[test]
@@ -495,7 +528,8 @@ mod tests {
             std::fs::create_dir_all(t.path().join(f).parent().unwrap()).unwrap();
             std::fs::write(t.path().join(f), "").unwrap();
         }
-        remove_files(&p, &Log::open(p.changes(), String::new())).unwrap();
+        let area = crate::core::delete::UndoArea { root: p.undo(), others: vec![] };
+        remove_files(&p, &Log::open(p.changes(), String::new()), &area).unwrap();
         assert!(!p.config.exists() && !p.data.exists() && t.path().join(r"other\keep.txt").exists());
     }
 

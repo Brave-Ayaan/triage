@@ -133,7 +133,8 @@ pub fn undo(sys: &mut dyn System, area: &UndoArea, log: &mut Log, id: u32, now: 
 }
 
 /// Shown when a batch cannot be found.
-pub const MISSING: &str = "the files are not in the undo area. If they were on an external drive, connect it and try again";
+pub const MISSING: &str =
+    "the files are not in the undo area. If they were on an external drive, connect it and try again. They may also be back already";
 
 /// Moves one rule's items to the undo area. Returns (count, bytes, problems).
 pub fn move_items(
@@ -170,19 +171,19 @@ pub fn move_message(n: u32, bad: &[String]) -> String {
 
 /// Runs Windows' own cleanup tools. These are permanent.
 pub fn run_command(m: Method) -> Result<(), String> {
-    use std::process::{Command, Stdio};
+    use std::process::Stdio;
     let mut c = match m {
         Method::Move => return Err("this rule moves files".into()),
         Method::RecycleBin => return delete::empty_recycle_bin(),
         Method::Dism => {
-            let mut c = Command::new(win::shell::system_exe("dism.exe"));
+            let mut c = win::shell::clean_command("dism.exe");
             c.args(["/Online", "/Cleanup-Image", "/StartComponentCleanup", "/Quiet", "/NoRestart"]);
             let dir = private_temp()?;
             c.env("TEMP", &dir).env("TMP", &dir);
             c
         }
         Method::DeliveryOptimization => {
-            let mut c = Command::new(win::shell::system_exe(r"WindowsPowerShell\v1.0\powershell.exe"));
+            let mut c = win::shell::clean_command(r"WindowsPowerShell\v1.0\powershell.exe");
             // PowerShell looks for modules in the user's own folder first. Here it may only look in
             // System32, or any program could plant a module that then runs as administrator.
             c.env("PSModulePath", win::shell::system_exe(r"WindowsPowerShell\v1.0\Modules"));

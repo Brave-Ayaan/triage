@@ -101,7 +101,8 @@ struct Now<'a> {
     app: Option<&'a AppRow>,
     /// How far the glow is, from 0 to 1.
     lit: f32,
-    ms: u64,
+    /// The time the picture shows. `None` when nothing may move.
+    ms: Option<u64>,
 }
 
 /// The outline of a part and its see-through body.
@@ -148,7 +149,8 @@ pub fn draw(ui: &mut Ui, r: Rect) {
         glow: app.map(lights).unwrap_or_default(),
         app,
         lit,
-        ms: if a.still() { 0 } else { a.xray.now(a.now) },
+        // Behind another window nobody watches, and a game may need the time.
+        ms: (!a.still()).then(|| a.xray.now(a.away.unwrap_or(a.now))),
     };
     let p = places(r);
     let shown = parts(a);
@@ -169,6 +171,7 @@ pub fn draw(ui: &mut Ui, r: Rect) {
     ui.text(i.x, i.bottom() - 1, "◯", fg(t.faint));
     ui.right(i.right() - 2, r.bottom(), live, fg(t.faint));
     if !a.still()
+        && a.away.is_none()
         && let Some(at) = a.xray.next_step(a.now)
     {
         ui.wake(at);
@@ -195,7 +198,7 @@ fn trace(ui: &mut Ui, n: &Now, points: &[(u16, u16)], kind: Trace, back: bool, a
     };
     // More data or watts: faster dots, closer together.
     let every = (12.0 - flow.speed * 0.6).round();
-    let moved = flow.pos(n.ms);
+    let moved = n.ms.map_or(0.0, |ms| flow.pos(ms));
     for (i, &(x, y)) in path.iter().enumerate() {
         if !area.contains((x, y).into()) {
             continue;
@@ -290,7 +293,7 @@ fn cooler(ui: &mut Ui, n: &Now, p: &Places) {
     let focus = a.xray.part == Some(Part::Fan);
     let (ring, metal, ground) = (if focus { t.bright } else { t.faint }, t.soft, board_color(t));
     let radius = p.fan.height as f32;
-    let turned = a.xray.fan.pos(n.ms) % 4.0;
+    let turned = n.ms.map_or(0.0, |ms| a.xray.fan.pos(ms) % 4.0);
     for px in 0..p.fan.width {
         for py in 0..p.fan.height * 2 {
             let (x, y) = (px as f32 + 0.5 - radius, py as f32 + 0.5 - radius);
@@ -317,7 +320,7 @@ fn cooler(ui: &mut Ui, n: &Now, p: &Places) {
     ui.hit(p.fan, Hit::Part(Part::Fan as usize));
     let x = p.cpu.right() + 3;
     let room = p.fins.x.saturating_sub(x + 1);
-    let rpm = n.b.fan_rpm.map_or("FAN · rpm n/a".into(), |r| format!("FAN · {r} rpm"));
+    let rpm = n.b.fan_rpm.map_or("FAN · rpm n/a".into(), |r| format!("GPU FAN · {r} rpm"));
     ui.text_in(x, p.fan.bottom(), room, &rpm, fg(if focus { t.bright } else { t.dim }));
     let (text, c) = match hottest(&n.s) {
         Some((name, v)) => (format!("hottest: {name} {}", a.degrees(v)), if v >= 85.0 { t.pink } else { t.amber }),
@@ -325,9 +328,10 @@ fn cooler(ui: &mut Ui, n: &Now, p: &Places) {
     };
     ui.text_in(x, p.fan.bottom() + 1, room, &text, bold(c));
     // The socket of the charger, at the edge of the board.
-    if let Some(b) = n.b.battery {
-        let text = if b.plugged { "plugged in ◀" } else { "on battery" };
-        ui.right(p.dc.right() - 2, p.dc.y, text, fg(if b.plugged { t.green } else { t.dim }));
+    {
+        let plugged = n.b.battery.is_none_or(|b| b.plugged);
+        let text = if plugged { "plugged in ◀" } else { "on battery" };
+        ui.right(p.dc.right() - 2, p.dc.y, text, fg(if plugged { t.green } else { t.dim }));
         for y in p.dc.y..p.dc.y + 2 {
             ui.text(p.dc.right() - 1, y, "█", fg(t.soft));
         }
@@ -344,7 +348,8 @@ fn cells_of_battery(ui: &mut Ui, n: &Now, r: Rect) {
         ui.text(i.x + 1 + k * 2, i.y, "█", fg(if k < full { c } else { t.surface }));
     }
     let rate = match b.rate_mw {
-        Some(0) => "full".into(),
+        Some(0) if b.plugged && b.pct >= 95 => "full".into(),
+        Some(0) => "0 W".into(),
         Some(m) => format!("{:+.0} W", m as f32 / 1000.0),
         None => "W n/a".into(),
     };
@@ -398,7 +403,7 @@ fn processor(ui: &mut Ui, n: &Now, r: Rect) {
     let small_rows = (small.len() as u16).div_ceil(row);
     let high = die.height.saturating_sub(small_rows + (small_rows > 0) as u16);
     // Large cells with their numbers if they fit, else small ones.
-    let per = if big.len() <= 4 { big.len() as u16 } else { (big.len() as u16).div_ceil(high / 2).max(4) };
+    let per = if big.len() <= 4 { big.len() as u16 } else { (big.len() as u16).div_ceil((high / 2).max(1)).max(4) };
     let each = w / per;
     let glow = |c: Color| mix(c, t.accent, n.lit * 0.8);
     if each >= 5 {
@@ -420,10 +425,13 @@ fn processor(ui: &mut Ui, n: &Now, r: Rect) {
             ui.right(x + each - 1, y + step - 1, number, fg(color));
         }
     } else {
-        let per = w / 3;
+        // Many cores: smaller cells without empty rows, so that none is missing.
+        let dense = big.len() as u16 > w / 3 * high.div_ceil(2);
+        let (wide, step) = if dense { (2, 1) } else { (3, 2) };
+        let per = w / wide;
         for (k, c) in big.iter().enumerate() {
-            let (x, y) = (x0 + k as u16 % per * 3, die.y + k as u16 / per * 2);
-            if y < die.bottom() {
+            let (x, y) = (x0 + k as u16 % per * wide, die.y + k as u16 / per * step);
+            if y < die.y + high {
                 let color = if limited(c) {
                     t.amber
                 } else if mine(c) {
@@ -431,7 +439,7 @@ fn processor(ui: &mut Ui, n: &Now, r: Rect) {
                 } else {
                     heat(t, c.load)
                 };
-                ui.text(x, y, "██", fg(color));
+                ui.text(x, y, if dense { "█" } else { "██" }, fg(color));
             }
         }
     }
@@ -536,10 +544,7 @@ fn memory(ui: &mut Ui, n: &Now, r: Rect) {
     let Some(f) = facts(a).filter(|f| f.ram.total > 0) else { return };
     let focus = a.xray.part == Some(Part::Ram);
     let m = &f.ram.modules;
-    let title = match m.first() {
-        Some(x) => format!("RAM · {} × {} GB", m.len(), x.size / GB),
-        None => "RAM".into(),
-    };
+    let title = if m.is_empty() { "RAM".into() } else { format!("RAM · {}", f.ram.sizes()) };
     let lit = n.glow.contains(&Part::Ram);
     let c = if focus {
         t.bright
@@ -621,7 +626,7 @@ fn drive(ui: &mut Ui, n: &Now, r: Rect) {
     }
     let busy = n.s.read_bps + n.s.write_bps >= 1e4;
     // The light goes on and off while the drive works.
-    let on = busy && (ui.app.still() || (n.ms / 332).is_multiple_of(2));
+    let on = busy && (n.ms.is_none_or(|ms| (ms / 332).is_multiple_of(2)));
     ui.text(i.x + 1, i.bottom() - 1, "●", fg(if on { t.amber } else { t.border }));
     let health = f.and_then(|f| f.system_disk()).and_then(|d| d.health.as_ref()).map(|h| 100u32.saturating_sub(h.used_pct));
     let text = format!("{} free{}", size(a.free), health.map_or(String::new(), |h| format!(" · {h}%")));
