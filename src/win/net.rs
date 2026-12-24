@@ -64,6 +64,22 @@ pub fn connections() -> HashMap<u32, u32> {
     count
 }
 
+/// The other ends of a process' TCP connections. UDP has none that Windows knows.
+pub fn remotes(pid: u32) -> Vec<(std::net::IpAddr, u16)> {
+    let port = |p: u32| u16::from_be(p as u16);
+    let mut out: Vec<(std::net::IpAddr, u16)> = Vec::new();
+    // SAFETY: every row type matches the table class and address family it is read from.
+    unsafe {
+        let tcp = |af| move |p, n: *mut u32| GetExtendedTcpTable(p, n, false, af, TCP_TABLE_OWNER_PID_CONNECTIONS, 0);
+        let v4 = table::<MIB_TCPROW_OWNER_PID>(tcp(AF_INET.0 as u32));
+        out.extend(v4.iter().filter(|r| r.dwOwningPid == pid).map(|r| (r.dwRemoteAddr.to_ne_bytes().into(), port(r.dwRemotePort))));
+        let v6 = table::<MIB_TCP6ROW_OWNER_PID>(tcp(AF_INET6.0 as u32));
+        out.extend(v6.iter().filter(|r| r.dwOwningPid == pid).map(|r| (r.ucRemoteAddr.into(), port(r.dwRemotePort))));
+    }
+    out.retain(|r| !r.0.is_loopback() && !r.0.is_unspecified());
+    out
+}
+
 /// A table that starts with its number of rows.
 ///
 /// # Safety

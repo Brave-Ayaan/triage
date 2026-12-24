@@ -723,7 +723,15 @@
 <text x="290" y="555" fill="#0E0E10" textLength="10" font-weight="bold">i</text>
 <text x="470" y="555" fill="#E5E7EB" textLength="40">What</text>
 <text x="520" y="555" fill="#E5E7EB" textLength="20">is</text>
-<text x="550" y="555" fill="#E5E7EB" textLength="50">this?</text>
+<text x="550" y="555" fill="#E5E7EB" textLength="50">this,</text>
+<text x="610" y="555" fill="#E5E7EB" textLength="30">why</text>
+<text x="650" y="555" fill="#E5E7EB" textLength="40">does</text>
+<text x="700" y="555" fill="#E5E7EB" textLength="20">it</text>
+<text x="730" y="555" fill="#E5E7EB" textLength="40">run,</text>
+<text x="780" y="555" fill="#E5E7EB" textLength="30">how</text>
+<text x="820" y="555" fill="#E5E7EB" textLength="20">to</text>
+<text x="850" y="555" fill="#E5E7EB" textLength="40">stop</text>
+<text x="900" y="555" fill="#E5E7EB" textLength="30">it…</text>
 <text x="950" y="555" fill="#DF8CA3" textLength="10">│</text>
 <text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="575" fill="#494950" textLength="10">▸</text>

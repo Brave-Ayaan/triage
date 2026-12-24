@@ -46,6 +46,8 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
 - **X-RAY:** the PC as an x-ray of an open laptop. Every part shows what it does right now, dots on the traces follow the
   real data and watts, and a selected app lights the parts it uses. Needs a window of 110 × 32; smaller ones get a list
+- **Process detective (key `i` on an app):** who started a program and why it runs, its signature, command line, open
+  files and connections, and the switch that keeps it from starting again
 - **Bottleneck finder (key `B`):** start it, switch to your game, and play for a minute. It says whether the graphics
   card, the processor, heat, power, graphics memory or a frame limit sets the pace, second by second
 - **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
@@ -61,6 +63,7 @@ triage scan --quick --json
 triage clean developer --older-than 90d      only shows what can go; --yes moves it
 triage undo --last
 triage bottleneck --seconds 60               play while it measures
+triage what chrome                           why a program runs, what it does, how to stop it
 triage baseline save                         remember how the PC is set up while it is fast
 triage baseline diff                         everything that changed since, most likely causes first
 triage report --html report.html

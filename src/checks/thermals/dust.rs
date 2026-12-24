@@ -57,38 +57,48 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let new: Vec<_> = same.iter().rev().filter(|b| last.time - b.time < 2 * WEEKS && b.time - first.time >= WEEKS).take(3).collect();
     let get = |v: &[&&Bench], f: fn(&Heat) -> Option<f32>| middle(v.iter().filter_map(|b| f(b.heat.as_ref()?)));
 
-    let mut worst: Option<(f32, String)> = None;
+    let mut worst: Option<(f32, String, bool)> = None;
     let mut ev = Vec::new();
     // Windows does not say what its own sensor sits on, so it is not called the processor's.
     type Get = fn(&Heat) -> Option<f32>;
     let parts: [(&str, Get, Get); 2] = [("processor work", |h| h.cpu_c, |h| h.cpu_mhz), ("graphics work", |h| h.gpu_c, |h| h.gpu_mhz)];
     for (name, temp, clock) in parts {
-        let (Some(a), Some(b)) = (get(&old, temp), get(&new, temp)) else { continue };
-        ev.push((format!("{name}, temperature"), format!("{a:.0} → {b:.0} °C")));
+        let heat = get(&old, temp).zip(get(&new, temp));
+        if let Some((a, b)) = heat {
+            ev.push((format!("{name}, temperature"), format!("{a:.0} → {b:.0} °C")));
+        }
         let mut slower = 0.0;
-        if let (Some(x), Some(y)) = (get(&old, clock), get(&new, clock)) {
+        if let Some((x, y)) = get(&old, clock).zip(get(&new, clock)) {
             ev.push((format!("{name}, clock"), format!("{:.2} → {:.2} GHz", x / 1000.0, y / 1000.0)));
             slower = 1.0 - y / x.max(1.0);
         }
-        let hot = b - a;
+        // Many PCs show no processor temperature without a driver. Then only the clock can tell, and it
+        // has to fall further before that means something.
+        let hot = heat.map_or(0.0, |(a, b)| b - a);
         let text = if hot >= HOTTER {
             format!("{hot:.0} °C hotter than in {} at the same {name}", month(first.time))
-        } else if slower >= SLOWER && hot >= -2.0 {
+        } else if heat.is_some() && slower >= SLOWER && hot >= -2.0 {
             format!("{:.0}% slower than in {} at the same {name} and heat", slower * 100.0, month(first.time))
+        } else if heat.is_none() && slower >= 2.0 * SLOWER {
+            format!("{:.0}% slower than in {} at the same {name}", slower * 100.0, month(first.time))
         } else {
             continue;
         };
         let size = (hot / HOTTER).max(slower / SLOWER);
         if worst.as_ref().is_none_or(|w| size > w.0) {
-            worst = Some((size, text));
+            worst = Some((size, text, heat.is_some()));
         }
     }
     if ev.is_empty() {
-        return Finding::skipped(i, "Your benchmarks have no temperature under load, because this PC offers none without a driver.");
+        return Finding::skipped(i, "Your benchmarks have no temperature under load, and no clocks either.");
     }
     let mut f = match worst {
-        Some((_, text)) => Finding::new(i, Severity::Warn, text)
-            .what("Dusty vents, dried thermal paste or a blocked fan are the usual causes. A new driver or a warmer room can look the same.")
+        Some((_, text, sure)) => Finding::new(i, if sure { Severity::Warn } else { Severity::Info }, text)
+            .what(if sure {
+                "Dusty vents, dried thermal paste or a blocked fan are the usual causes. A new driver or a warmer room can look the same."
+            } else {
+                "This PC shows no temperature for this part, so heat is only the most likely cause. Dusty vents, dried thermal paste or a blocked fan slow a PC down like this. Other programs running during the benchmark can too."
+            })
             .impact("measured with the benchmark")
             .guided(
                 &[
@@ -154,6 +164,10 @@ mod tests {
         for b in [warm, battery] {
             assert_eq!(of(vec![at(0, 80.0, 4000.0), b]).severity, Severity::Skipped);
         }
+        // Without a temperature only a clear loss counts, and as a hint.
+        let blind = |day, mhz| Bench { heat: Some(Heat { cpu_mhz: Some(mhz), ..Default::default() }), ..at(day, 0.0, 0.0) };
+        assert_eq!(of(vec![blind(0, 3000.0), blind(100, 2700.0)]).severity, Severity::Fine);
+        assert_eq!(of(vec![blind(0, 3000.0), blind(100, 2400.0)]).severity, Severity::Info);
         // One odd run between normal ones does not count.
         let v = vec![at(0, 80.0, 4000.0), at(99, 81.0, 4000.0), at(100, 81.0, 4000.0), at(101, 92.0, 4000.0)];
         assert_eq!(of(v).severity, Severity::Fine);

@@ -5,6 +5,7 @@ pub mod changes;
 pub mod collect;
 pub mod config;
 pub mod delete;
+pub mod detective;
 pub mod diskmap;
 pub mod elevate;
 pub mod fix;

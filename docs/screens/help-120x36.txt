@@ -25,7 +25,7 @@
  │ ▸   Memory compressio│    q                 Quit                                            │▓ok fine              │
  │ ▸   Code Editor      │  DASHBOARD                                                           │▓tor                  │
  │ ▸   Chat             │    k                 End the selected app (also on X-RAY)            │▓─────────────────────┘
- │ ▸   Microsoft Defende│    i                 What is this?                                   │▓
+ │ ▸   Microsoft Defende│    i                 What is this, why does it run, how to stop it…  │▓
  │ ▸   Terminal         │    <                 Sort by the column to the left                  │▓           ▀▀▀
  │ ▸   Desktop Window Ma│    >                 Sort by the column to the right                 │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
  │ ▸   Windows Explorer │  X-RAY                                                               │▓──╮   ██▄█▄█▄█▄████

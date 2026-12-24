@@ -83,6 +83,19 @@ impl Page {
         }
     }
 
+    /// The same page for the command line.
+    pub fn plain(&self) -> Vec<String> {
+        let left = self.label() as usize;
+        let mut out = vec![self.title.clone()];
+        out.extend(self.lines.iter().map(|l| match l {
+            Line::Gap => String::new(),
+            Line::Head(s) => s.clone(),
+            Line::Text(s, _) => format!("  {s}"),
+            Line::Fact(a, b, _, _) => format!("  {a}{}  {b}", " ".repeat(left.saturating_sub(width(a) as usize))),
+        }));
+        out
+    }
+
     /// The size it wants on a screen of this width.
     pub fn wanted(&self, screen: u16) -> (u16, u16) {
         let w = 110.min(screen.saturating_sub(4));

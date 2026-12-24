@@ -762,6 +762,47 @@ fn since_the_baseline() {
     assert!(a.tab == STARTUP && a.startup_items()[a.sel[STARTUP]].name == now.startup[0].name);
 }
 
+/// The full story of a program, with the way to stop it. What Windows needs is never offered to end.
+#[test]
+fn process_detective() {
+    use crate::core::detective::{Remote, Story, Usage, Why};
+    use crate::win::{detail::OpenFile, trust::Signature};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let item = a.facts.as_ref().unwrap().startup.iter().find(|i| i.on).unwrap().clone();
+    let file = |path: &str, moved| OpenFile { path: path.into(), moved, written: NOW - 400 };
+    let mut s = Story {
+        pid: 4120,
+        name: "Chat.exe".into(),
+        title: "Chat".into(),
+        publisher: "Example Software Inc.".into(),
+        signature: Signature::Valid("Example Software Inc.".into()),
+        path: r"C:\Apps\Chat\Chat.exe".into(),
+        command: r#""C:\Apps\Chat\Chat.exe" --start-minimized"#.into(),
+        package: None,
+        started: NOW - 3 * 3600,
+        parents: vec![(900, "explorer.exe".into())],
+        helpers: 5,
+        why: Why::Startup(item.name.clone(), item.place.clone()),
+        startup: Some((item.name.clone(), true, item.setting.clone())),
+        usage: Usage { seconds: 60, cpu: 1.4, mem: 420 * MB, disk_bps: 3e5, gpu: 0.0 },
+        files: Some(vec![file(r"C:\Apps\Chat\cache.db", 65_536), file(r"C:\Apps\Chat\log.txt", 0)]),
+        remotes: vec![
+            Remote { address: "203.0.113.7".into(), port: 443, name: Some("gateway.example.com".into()) },
+            Remote { address: "198.51.100.20".into(), port: 443, name: None },
+        ],
+        critical: false,
+    };
+    a.show_page(0, Ok(super::detective::page(&s, "12", NOW)));
+    settle(&mut a);
+    check("detective", &a);
+    let Some(Modal::Page(p)) = &a.modal else { panic!() };
+    assert!(p.keys.iter().any(|k| k.0 == 'x'));
+    s.name = "lsass.exe".into();
+    let p = super::detective::page(&s, "12", NOW);
+    assert!(p.keys.is_empty() && !p.lines.iter().any(|l| matches!(l, super::page::Line::Fact(_, _, _, Some(_)))));
+}
+
 #[test]
 fn splash_screen() {
     let t = TempDir::new();

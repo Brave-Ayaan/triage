@@ -77,6 +77,20 @@ pub fn set_start_type(name: &str, start: u32) -> Result<(), String> {
 
 /// Every normal (non-driver) service.
 pub fn list() -> Vec<Service> {
+    // SAFETY: the name is valid during the call.
+    each(&|s| config(&unsafe { from_pwstr(s.lpServiceName) }).ok())
+}
+
+/// (process, title) of every service that runs now.
+pub fn running() -> Vec<(u32, String)> {
+    each(&|s| {
+        let pid = s.ServiceStatusProcess.dwProcessId;
+        // SAFETY: as above.
+        (pid != 0).then(|| (pid, unsafe { from_pwstr(s.lpDisplayName) }))
+    })
+}
+
+fn each<T>(get: &dyn Fn(&ENUM_SERVICE_STATUS_PROCESSW) -> Option<T>) -> Vec<T> {
     let Ok(m) = manager(SC_MANAGER_ENUMERATE_SERVICE) else { return Vec::new() };
     let (mut need, mut n, mut resume) = (0, 0, 0);
     // SAFETY: the buffer is the documented 256 KB maximum, aligned, and read within `n` entries.
@@ -97,7 +111,7 @@ pub fn list() -> Vec<Service> {
                 PCWSTR::null(),
             );
             let part = std::slice::from_raw_parts(buf.as_ptr().cast::<ENUM_SERVICE_STATUS_PROCESSW>(), n as usize);
-            out.extend(part.iter().filter_map(|s| config(&from_pwstr(s.lpServiceName)).ok()));
+            out.extend(part.iter().filter_map(get));
             if r.is_ok() || n == 0 || resume == 0 {
                 return out;
             }

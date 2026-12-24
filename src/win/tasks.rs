@@ -92,6 +92,22 @@ pub fn all() -> Vec<(String, bool)> {
     each(&|t| unsafe { Ok(Some((text(&t.Path()?), t.Enabled()?.as_bool()))) })
 }
 
+/// (path, process) of every task that runs right now, as far as this user may see them.
+pub fn running() -> Vec<(String, u32)> {
+    let get = || -> Result<Vec<(String, u32)>> {
+        // SAFETY: COM calls on interfaces owned by the windows crate.
+        unsafe {
+            let list = service()?.GetRunningTasks(TASK_ENUM_HIDDEN.0)?;
+            let one = |i| -> Result<(String, u32)> {
+                let t = list.get_Item(&VARIANT::from(i))?;
+                Ok((text(&t.Path()?), t.EnginePID()?))
+            };
+            Ok((1..=list.Count()?).filter_map(|i| one(i).ok()).collect())
+        }
+    };
+    get().unwrap_or_default()
+}
+
 type Get<'a, T> = &'a dyn Fn(&IRegisteredTask) -> Result<Option<T>>;
 
 fn each<T>(get: Get<T>) -> Vec<T> {

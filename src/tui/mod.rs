@@ -1,8 +1,14 @@
 //! The full-screen app: terminal setup, the event loop, and the frame every screen shares.
 
+/// The process detective as text.
+pub fn print_story(s: &crate::core::detective::Story, cfg: &crate::core::config::Config) -> Vec<String> {
+    detective::page(s, &cfg.look.clock, crate::win::now()).plain()
+}
+
 mod activity;
 mod app;
 mod baseline;
+mod detective;
 mod fx;
 mod keys;
 mod modal;

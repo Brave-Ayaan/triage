@@ -6,6 +6,7 @@ use crate::core::bench::{self, Bench};
 use crate::core::bottleneck::{self, Verdict};
 use crate::core::changes::{Log, State};
 use crate::core::config::{self, Config};
+use crate::core::detective::{self, Usage};
 use crate::core::fmt::{ago, count, size};
 use crate::core::model::{Area, Fix, Severity, checks};
 use crate::core::ops::{self, Job, Progress};
@@ -13,7 +14,9 @@ use crate::core::paths::{Paths, append_line};
 use crate::core::report::{self, Secrets};
 use crate::core::scan::{self, Control, Event, Scan};
 use crate::core::settings::RealSystem;
+use crate::core::{collect, sampler::Sampler};
 use crate::core::{elevate, fix::Outcome};
+use crate::tui;
 use crate::win::{self, locale};
 use std::io::{IsTerminal, Write};
 
@@ -42,6 +45,7 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
   triage bench [--json]                 run the benchmark (about a minute)
   triage bottleneck [--seconds 60] [--json]
                                         what limits a game: play while it measures (30 to 120 s)
+  triage what NAME | PID [--json]       the full story of a program: why it runs, how to stop it
   triage baseline save [--yes]          remember how this PC is set up while it is fast
   triage baseline diff [--json]         show what changed since then
   triage uninstall [--yes]              remove Triage's settings, data and undo area
@@ -112,7 +116,7 @@ pub fn run(args: &[String]) -> i32 {
         "report" => &["--html=", "--md=", "--keep-names"],
         "fix" => &["--yes", "--bench", "--restore-point"],
         "undo" => &["--last", "--session"],
-        "changes" | "bench" => &["--json"],
+        "changes" | "bench" | "what" => &["--json"],
         "baseline" => &["--json", "--yes"],
         "bottleneck" => &["--seconds=", "--json"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
@@ -136,7 +140,7 @@ pub fn run(args: &[String]) -> i32 {
         Ok(a) => a,
         Err(e) => return usage(&e),
     };
-    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline")
+    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what")
         && let Some(x) = a.names.first()
     {
         return usage(&format!("{cmd} does not know what to do with {x}"));
@@ -163,6 +167,7 @@ pub fn run(args: &[String]) -> i32 {
         "changes" => c.changes(&a),
         "clean" => c.clean(&a),
         "bench" => c.bench(&a),
+        "what" => c.what(&a),
         "baseline" => c.baseline(&a),
         "bottleneck" => limits(seconds, a.has("--json")),
         "uninstall" => c.uninstall(&a),
@@ -278,6 +283,36 @@ impl Cli {
         }
         let found = s.findings.iter().any(|f| f.to_fix());
         Ok(if found { FOUND } else { OK })
+    }
+
+    fn what(&self, a: &Args) -> Exit {
+        if a.names.is_empty() {
+            return Ok(usage("what needs the name of a program, or the number of a process"));
+        }
+        let pid = detective::find(&a.names.join(" "))?;
+        const SECONDS: u32 = 5;
+        status("Watching it for five seconds");
+        let mut sampler = Sampler::new(false);
+        let mut u = Usage { seconds: SECONDS, ..Default::default() };
+        for _ in 0..SECONDS {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            if let Some(p) = sampler.sample(false).procs.iter().find(|p| p.pid == pid) {
+                (u.cpu, u.gpu, u.disk_bps) = (u.cpu + p.cpu, u.gpu + p.gpu, u.disk_bps + p.disk_bps);
+                u.mem = p.mem;
+            }
+        }
+        let n = SECONDS as f32;
+        (u.cpu, u.gpu, u.disk_bps) = (u.cpu / n, u.gpu / n, u.disk_bps / n);
+        let s = detective::read(pid, &collect::startup(), u)?;
+        status("");
+        if a.has("--json") {
+            let mut v = serde_json::to_value(&s).map_err(|e| e.to_string())?;
+            (v["why_text"], v["how_to_stop"]) = (s.why_text().into(), s.stop_text().into());
+            out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?);
+        } else {
+            tui::print_story(&s, &self.cfg).iter().for_each(|l| out(l));
+        }
+        Ok(OK)
     }
 
     fn baseline(&self, a: &Args) -> Exit {

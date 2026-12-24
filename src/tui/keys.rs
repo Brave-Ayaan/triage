@@ -49,7 +49,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 26] = [
     (Action::AllSafe, "all_safe", "a", "Cleaner", "tick all safe items"),
     (Action::None, "none", "n", "Cleaner", "tick nothing"),
     (Action::EndApp, "end_app", "k", "Dashboard", "end the selected app (also on X-RAY)"),
-    (Action::WhatIsThis, "what_is_this", "i", "Dashboard", "what is this?"),
+    (Action::WhatIsThis, "what_is_this", "i", "Dashboard", "what is this, why does it run, how to stop it (also on X-RAY)"),
     (Action::Pause, "pause", "p", "X-RAY", "stop the picture, or go on"),
     (Action::NextGpu, "next_gpu", "g", "X-RAY", "show the other graphics chip"),
     (Action::SortLeft, "sort_left", "<", "Dashboard", "sort by the column to the left"),

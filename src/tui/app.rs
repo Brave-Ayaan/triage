@@ -377,6 +377,8 @@ pub struct App {
     pub measured: i64,
     pub measuring: bool,
     pub measure_ctl: (u32, &'static Control),
+    /// What each app used in the last minute: (when, [cpu, disk, gpu]).
+    pub past: HashMap<String, VecDeque<(u64, [f32; 3])>>,
     /// Counts pages made in the background. Only the newest one opens.
     pub page_no: u32,
     map_ctl: &'static Control,
@@ -492,6 +494,7 @@ impl App {
             measured: 0,
             measuring: false,
             measure_ctl: (0, Control::new()),
+            past: HashMap::new(),
             page_no: 0,
             map_ctl: Control::new(),
             clean_after: false,
@@ -1154,6 +1157,7 @@ impl App {
         // Triage reads nothing while another tab is open. Old readings would look like recent ones.
         if self.now.saturating_sub(self.live_at) > self.cfg.dash.refresh_ms as u64 * 2 + 2_000 {
             self.live.clear();
+            self.past.clear();
             if self.xray.paused.is_none() {
                 self.xray.clear();
             }
@@ -1166,6 +1170,14 @@ impl App {
         let key = self.dash_key();
         self.procs = s.procs.len();
         self.apps = group(&s.procs);
+        self.past.retain(|n, _| self.apps.iter().any(|a| a.name == *n));
+        for a in &self.apps {
+            let v = self.past.entry(a.name.clone()).or_default();
+            v.push_back((self.now, [a.cpu, a.disk_bps, a.gpu]));
+            while v.front().is_some_and(|x| x.0 + 60_000 < self.now) {
+                v.pop_front();
+            }
+        }
         let on = self.xray.order.get(self.sel[XRAY]).cloned();
         if self.xray.paused.is_none() {
             self.xray.sample(&s, &self.apps, total, self.now);
@@ -2338,7 +2350,7 @@ impl App {
 
     /// Name, path, and (process id, start time) of every selected process.
     #[allow(clippy::type_complexity)]
-    fn selected_procs(&self) -> Option<(String, String, Vec<(u32, i64)>)> {
+    pub fn selected_procs(&self) -> Option<(String, String, Vec<(u32, i64)>)> {
         if self.tab == XRAY {
             let a = xray::selected(self)?;
             return Some((a.name.clone(), a.path.clone(), a.procs.iter().map(|p| (p.pid, p.created)).collect()));
@@ -2370,28 +2382,6 @@ impl App {
             then: Then::EndApp(name, procs),
             other: None,
         }));
-    }
-
-    fn what_is_this(&mut self) {
-        let Some((name, path, procs)) = self.selected_procs() else { return };
-        let publisher = win::procs::describe(&path).1;
-        let mut lines = vec![
-            format!("Made by: {}", if publisher.is_empty() { "not stated" } else { &publisher }),
-            format!("File: {}", if path.is_empty() { "hidden by Windows" } else { &path }),
-            count(procs.len() as u64, "process").to_string(),
-            String::new(),
-        ];
-        lines.push(
-            if path.is_empty() || crate::core::sampler::part_of_windows(&name) {
-                "This is a part of Windows. It is supposed to run, and you should not end it."
-            } else if publisher.contains("Microsoft") {
-                "This is a Microsoft program."
-            } else {
-                "This is a program that was installed on this PC. If you do not know it, look up the name and maker before removing it."
-            }
-            .into(),
-        );
-        self.open(Modal::Info(name.to_uppercase(), lines));
     }
 
     /// Names what would be undone, and asks. The newest change may be weeks old.

@@ -3,6 +3,7 @@
 //! `core::bench`. Each wrapper returns plain data and never keeps raw pointers.
 
 pub mod battery;
+pub mod detail;
 pub mod dirs;
 pub mod disks;
 pub mod display;
@@ -22,6 +23,8 @@ pub mod security;
 pub mod services;
 pub mod shell;
 pub mod tasks;
+pub mod trust;
+pub mod wmi;
 
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::core::PWSTR;

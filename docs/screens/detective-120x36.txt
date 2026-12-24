@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+     ┌─ CHAT ────────────────────────────────────────────────────────────────────────────────── process detective ┐
+ ┌─ C│                                                                                                            │▓──┐
+ │ ▄▄│  WHY IT RUNS                                                                                               │▓  │
+ │ ▄▄│   It starts with Windows: Chat (Run key (you)).                                                            │▓  │
+ │ █▄│ ▌ Started by      explorer.exe → Chat.exe                                                                  │▓  │
+ │   │   Since           Dec 23 11:14 AM (today)                                                                  │▓  │
+ │  ▁│                                                                                                            │▓  │
+ │ ▆█│  WHAT IT IS                                                                                                │▓█ │
+ │ ██│   Made by         Example Software Inc.                                                                    │▓█ │
+ │ Ex│   Signature       valid, from Example Software Inc.                                                        │▓s │
+ └───│   File            C:\Apps\Chat\Chat.exe                                                                    │▓──┘
+ ┌─ P│   Command line    "C:\Apps\Chat\Chat.exe" --start-minimized                                                │▓──┐
+ │ pe│                                                                                                            │▓n │
+ │   │  WHAT IT USED IN THE LAST 60 SECONDS                                                                       │▓s │
+ │ ▅▅│   Processor       1.4%                                                                                     │▓B │
+ │ ██│   Memory          420 MB                                                                                   │▓n │
+ │ 0 │   Disk            293 KB/s                                                                                 │▓  │
+ └───│   Graphics        0.0%                                                                                     │▓  │
+ ┌─ A│   Processes       this one and 5 more processes                                                            │▓──┘
+ │   │                                                                                                            │▓M ┐
+ │   │  CONNECTED TO                                                                                              │▓  │
+ │▶▸ │   203.0.113.7     gateway.example.com, port 443                                                            │▓  │
+ │ ▸ │   198.51.100.20   name not known to Windows, port 443                                                      │▓  │
+ │ ▸ │                                                                                                            │▓  │
+ │ ▸ │  OPEN FILES, THE BUSIEST FIRST                                                                             │▓──┘
+ │ ▸ │   64 KB/s         C:\Apps\Chat\cache.db                                                                    │▓
+ │ ▸ │   written today   C:\Apps\Chat\log.txt                                                                     │▓
+ │ ▸ │                                                                                                            │▓▄
+ │ ▸ │                                                                                                            │▓
+ │ ▸ │     x  end it now         t  startup programs         esc  close                                 ↓ 3 more  │▓
+ │   │                                                                                                            │▓
+ │ en└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓
+ └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+  esc  close   j/k  move                                                                                   triage 0.1.0

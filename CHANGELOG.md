@@ -32,3 +32,6 @@ since: startup programs, services, tasks, drivers, apps, settings, free space, b
 
 Dust detector: every benchmark now notes temperatures and clocks under load. After a few weeks a check compares them with
 the first runs under the same conditions, and says when the PC gets hotter or slower at the same work.
+
+Process detective: `i` on an app (or `triage what NAME`) tells who started it and why it runs, whether its signature is
+valid, what it used in the last minute, its open files and connections, and how to stop it for good.

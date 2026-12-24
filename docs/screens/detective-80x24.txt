@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─┌─ CHAT ──────────────────────────────────────────────── process detective ┐─┐
+│ │                                                                          │▓│
+│ │  WHY IT RUNS                                                             │▓│
+│ │   It starts with Windows: Chat (Run key (you)).                          │▓│
+│ │ ▌ Started by      explorer.exe → Chat.exe                                │▓│
+│ │   Since           Dec 23 11:14 AM (today)                                │▓│
+└─│                                                                          │▓┘
+ C│  WHAT IT IS                                                              │▓
+┌─│   Made by         Example Software Inc.                                  │▓┐
+│ │   Signature       valid, from Example Software Inc.                      │▓│
+│▶│   File            C:\Apps\Chat\Chat.exe                                  │▓│
+│ │   Command line    "C:\Apps\Chat\Chat.exe" --start-minimized              │▓│
+│ │                                                                          │▓│
+│ │  WHAT IT USED IN THE LAST 60 SECONDS                                     │▓│
+│ │   Processor       1.4%                                                   │▓│
+│ │   Memory          420 MB                                                 │▓│
+│ │                                                                          │▓│
+│ │     x  end it now         t  startup programs         esc  close         │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  esc  close   j/k  move

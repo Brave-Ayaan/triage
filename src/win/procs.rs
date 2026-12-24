@@ -137,7 +137,7 @@ pub fn list(threads: bool) -> Vec<Proc> {
     }
 }
 
-fn open(pid: u32, access: PROCESS_ACCESS_RIGHTS) -> Option<Owned> {
+pub fn open(pid: u32, access: PROCESS_ACCESS_RIGHTS) -> Option<Owned> {
     // SAFETY: plain call; the handle is closed by `Owned`.
     unsafe { OpenProcess(access, false, pid).ok().map(Owned) }
 }
@@ -182,6 +182,9 @@ pub fn end(pid: u32, created: i64) -> Result<(), String> {
     }
     let h =
         open(pid, PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION).ok_or("Windows does not allow ending it without admin rights")?;
+    if super::detail::critical(pid) {
+        return Err("Windows would stop without it".into());
+    }
     let mut t = [FILETIME::default(); 4];
     let [made, exit, kernel, user] = &mut t;
     // SAFETY: the handle has both rights, and stays with this process even if the pid is reused.

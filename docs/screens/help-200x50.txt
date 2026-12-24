@@ -25,7 +25,7 @@
  │   APP                                                        │    q                 Quit                                            │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                              │  DASHBOARD                                                           │▓  │ │ ! RAM below its rated speed                            │
  │▶▸   Browser                                                  │    k                 End the selected app (also on X-RAY)            │▓  │ │ ✓ 59 checks look fine                                  │
- │ ▸   Memory compression                                       │    i                 What is this?                                   │▓  │ │ 3  open in Doctor                                      │
+ │ ▸   Memory compression                                       │    i                 What is this, why does it run, how to stop it…  │▓  │ │ 3  open in Doctor                                      │
  │ ▸   Code Editor                                              │    <                 Sort by the column to the left                  │▓  │ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                     │    >                 Sort by the column to the right                 │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
  │ ▸   Microsoft Defender                                       │  X-RAY                                                               │▓  │ │ Nothing yet                                            │

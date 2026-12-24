@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ RAM ───────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ──────────────────────────────┐
+ │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄                      22.6 GB │ │ ▄▄▄                       R 11 MB/s │ │ ▄▄      ▄▄                         │
+ │ ▄▄█ █▄█                        61°C │ │ █▄█                            47°C │ │  ▄▀  █                     of 32 GB │ │ ▄▄█                      W 3.8 MB/s │ │  █       █                         │
+ │ █▄▄   █ %                22 threads │ │ █▄█ %                     18% power │ │  █  ▄█▄ %                  1.2 comp │ │ ▄▄█ %                               │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
+ │                                     │ │                                     │ │                                     │ │                                     │ │  █      █      █      █      █     │
+ │                                     │ │   ┌─ CHAT ────────────────────────────────────────────────────────────────────────────────── process detective ┐    │ │ ██     ██     ██     ██     ██     │
+ │       ▁          ▁          ▁       │ │   │                                                                                                            │▓   │ │ ██    ███    ███    ███    ███     │
+ │      ▅█         ▅█         ▅█       │ │   │  WHY IT RUNS                                                                                               │▓   │ │ ██   ████   ████   ████   ████   █ │
+ │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │   │   It starts with Windows: Chat (Run key (you)).                                                            │▓   │ │ ██  █████  █████  █████  █████  ██ │
+ │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄│ ▌ Started by      explorer.exe → Chat.exe                                                                  │▓▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
+ │                 Example Core 9 185X │ │   │   Since           Dec 23 11:14 AM (today)                                                                  │▓8% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────────────────────┘ └───│                                                                                                            │▓───┘ └────────────────────────────────────┘
+ ┌─ PROCESSOR CORES ─────────────────────────│  WHAT IT IS                                                                                                │▓──────────────────────────────────────────┐
+ │ performance 32%   efficiency 34%   busiest│   Made by         Example Software Inc.                                                                    │▓                                    2 min │
+ │                                           │   Signature       valid, from Example Software Inc.                                                        │▓n                                     5 s │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃       │   File            C:\Apps\Chat\Chat.exe                                                                    │▓an                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃ │   Command line    "C:\Apps\Chat\Chat.exe" --start-minimized                                                │▓                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ │                                                                                                            │▓ change                                   │
+ │ 0     1     2     3     4     5     6     │  WHAT IT USED IN THE LAST 60 SECONDS                                                                       │▓port                                      │
+ └───────────────────────────────────────────│   Processor       1.4%                                                                                     │▓──────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ────────────────────────│   Memory          420 MB                                                                                   │▓ ──────────────────────────────── 2:09 PM ┐
+ │   APP                                     │   Disk            293 KB/s                                                                                 │▓s at 60 Hz of its 165 Hz                  │
+ │                                           │   Graphics        0.0%                                                                                     │▓ts rated speed                            │
+ │▶▸   Browser                               │   Processes       this one and 5 more processes                                                            │▓ook fine                                  │
+ │ ▸   Memory compression                    │                                                                                                            │▓ctor                                      │
+ │ ▸   Code Editor                           │  CONNECTED TO                                                                                              │▓──────────────────────────────────────────┘
+ │ ▸   Chat                                  │   203.0.113.7     gateway.example.com, port 443                                                            │▓──────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                    │   198.51.100.20   name not known to Windows, port 443                                                      │▓                                          │
+ │ ▸   Terminal                              │                                                                                                            │▓                                          │
+ │ ▸   Desktop Window Manager                │  OPEN FILES, THE BUSIEST FIRST                                                                             │▓                                          │
+ │ ▸   Windows Explorer                      │   64 KB/s         C:\Apps\Chat\cache.db                                                                    │▓                                          │
+ │ ▸   Cloud Drive                           │   written today   C:\Apps\Chat\log.txt                                                                     │▓                                          │
+ │ ▸   Music                                 │                                                                                                            │▓                                          │
+ │ ▸   Search Indexer                        │  HOW TO STOP IT FOR GOOD                                                                                   │▓                                          │
+ │                                           │   Startup switch  Turn off Chat on the Startup tab. It then no longer starts by itself, and you can undo ▸ │▓                                          │
+ │                                           │                   that.                                                                                    │▓                                          │
+ │                                           │                                                                                                            │▓                                          │
+ │                                           │     x  end it now         t  startup programs         esc  close                                           │▓──────────────────────────────────────────┘
+ │                                           │                                                                                                            │▓
+ │                                           └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓                                ▀▀▀
+ │                                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                                                                                                         │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                                                                                                         │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                                                                                                         │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▀██▀▄█▄▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                             ▀▀▀▀▀▀▀▀▀
+  esc  close   j/k  move                                                                                                                                                                   triage 0.1.0

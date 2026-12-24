@@ -271,7 +271,7 @@ fn firmware_limits() -> Vec<(i64, u32)> {
     v
 }
 
-fn startup() -> Vec<StartupItem> {
+pub fn startup() -> Vec<StartupItem> {
     let mut out = Vec::new();
     let mut add = |name: &str, command: String, place: &str, hive: Hive, list: &str| {
         let path = format!(r"{APPROVED}\{list}");
