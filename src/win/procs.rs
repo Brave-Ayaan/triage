@@ -26,7 +26,7 @@ struct Raw {
     name: *const u16,
     _priority: i32,
     pid: usize,
-    _parent: usize,
+    parent: usize,
     _handles: u32,
     session: u32,
     _key: usize,
@@ -50,6 +50,8 @@ unsafe extern "system" {
 #[derive(Clone, Debug, Default)]
 pub struct Proc {
     pub pid: u32,
+    /// The process that started it, which may be gone.
+    pub parent: u32,
     pub name: String,
     /// Creation time; together with the pid it identifies a process even if the pid is reused.
     pub created: i64,
@@ -115,6 +117,7 @@ pub fn list(threads: bool) -> Vec<Proc> {
                     out.push(Proc {
                         threads: list.iter().map(|t| (t.tid as u32, (t.kernel + t.user) as u64)).collect(),
                         pid: p.pid as u32,
+                        parent: p.parent as u32,
                         name,
                         created: p.created,
                         cpu_time: (p.user + p.kernel) as u64,
@@ -264,6 +267,14 @@ pub fn window_titles() -> HashMap<u32, String> {
 }
 
 /// How many logical processors the PC has, also above 64.
+/// Milliseconds between two ticks of the system timer now, and at rest.
+pub fn timer() -> Option<(f32, f32)> {
+    let (mut slow, mut fast, mut now) = (0, 0, 0);
+    // SAFETY: plain out pointers.
+    let ok = unsafe { windows::Wdk::System::SystemInformation::NtQueryTimerResolution(&mut slow, &mut fast, &mut now) }.is_ok();
+    (ok && now > 0).then_some((now as f32 / 1e4, slow as f32 / 1e4))
+}
+
 pub fn processors() -> u32 {
     // SAFETY: a plain number in, a plain number out.
     unsafe { GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) }.max(1)

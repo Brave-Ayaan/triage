@@ -79,7 +79,7 @@ impl Scan {
     pub fn refresh(&mut self, cfg: &Config) {
         let old = std::mem::replace(&mut self.snapshot, collect::snapshot());
         let s = &mut self.snapshot;
-        (s.watch, s.online, s.cleanable) = (old.watch, old.online, old.cleanable);
+        (s.watch, s.online, s.cleanable, s.timers) = (old.watch, old.online, old.cleanable, old.timers);
         if s.boot.ok().is_none() {
             s.boot = old.boot;
         }
@@ -112,6 +112,9 @@ pub struct ScanLine {
     pub to_fix: usize,
     pub boot_s: Option<f32>,
     pub free: u64,
+    /// Percent of the processor used by programs nobody opened. Only a full scan measures it.
+    #[serde(default)]
+    pub tax: Option<f32>,
 }
 
 impl ScanLine {
@@ -124,6 +127,7 @@ impl ScanLine {
             to_fix: s.count(Severity::Warn),
             boot_s: s.snapshot.boot.ok().map(|b| b.total()),
             free: s.snapshot.system_volume().map_or(0, |v| v.free),
+            tax: s.snapshot.watch.as_ref().filter(|_| !s.quick).map(|w| w.tax()),
         }
     }
 }
@@ -138,7 +142,7 @@ pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit
     let mut snap = collect::snapshot();
     // Only when the user already allowed it. A scan never shows the Windows prompt.
     if super::elevate::active()
-        && let Ok(r) = super::elevate::run(cfg, vec![super::elevate::Action::Read], ctl, &mut |_| ())
+        && let Ok(r) = super::elevate::run(cfg, vec![super::elevate::Action::Read { timers: false }], ctl, &mut |_| ())
         && let Some(a) = r.readings
     {
         a.merge(&mut snap);

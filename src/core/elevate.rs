@@ -47,8 +47,10 @@ pub enum Action {
         batch: String,
     },
     RestorePoint,
-    /// Read what only administrators can see.
-    Read,
+    /// Read what only administrators can see. `timers` also watches the system timer for 10 s.
+    Read {
+        timers: bool,
+    },
     /// What these cleaner rules find. Reads only.
     Measure {
         rules: Vec<String>,
@@ -61,7 +63,7 @@ pub enum Action {
 
 impl Action {
     fn changes(&self) -> bool {
-        !matches!(self, Action::Read | Action::Measure { .. } | Action::Sizes(_))
+        !matches!(self, Action::Read { .. } | Action::Measure { .. } | Action::Sizes(_))
     }
 }
 
@@ -165,6 +167,21 @@ pub fn allowed(s: &Setting, v: &Value) -> bool {
             win::power::parse_guid(adapter).is_some()
                 && v.text().is_some_and(|t| dns_list(t).all(|x| x.parse::<std::net::Ipv4Addr>().is_ok()))
         }
+        Setting::Processor { plan, id, .. } => {
+            let max = if id == win::power::BOOST { 6 } else { 100 };
+            win::power::parse_guid(plan).is_some() && win::power::PROCESSOR.iter().any(|p| p.0 == id) && v.num().is_some_and(|n| n <= max)
+        }
+        // A program file on this PC that is not part of Windows.
+        Setting::FullSpeed { exe } => {
+            let p = Path::new(exe);
+            matches!(v, Value::Absent | Value::Dword(1))
+                && exe.to_lowercase().ends_with(".exe")
+                && !exe.contains(['"', '/', '*', '?'])
+                && !exe.split('\\').any(|x| x == "..")
+                && exe.as_bytes().get(1) == Some(&b':')
+                && p.is_absolute()
+                && !delete::inside(p, &env_dir("SystemRoot"))
+        }
         _ => false,
     }
 }
@@ -232,8 +249,12 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
             Ok(()) => ok("ready (Windows reuses one made in the last 24 hours)"),
             e => done(e),
         },
-        Action::Read => {
-            go(Some(Reply::Readings(Box::new(collect::admin_readings()))));
+        Action::Read { timers } => {
+            let mut r = collect::admin_readings();
+            if *timers {
+                r.timers = fix::private_temp().and_then(|dir| win::power::timer_users(&dir)).ok();
+            }
+            go(Some(Reply::Readings(Box::new(r))));
             ok("read")
         }
         Action::Measure { rules: ids } => {
@@ -465,6 +486,14 @@ mod tests {
             assert!(allowed(&dns, &Value::Text(t.into())), "{t}");
         }
         assert!(!allowed(&dns, &Value::Text("1.1.1.1 & calc".into())));
+        let cpu = |id: &str| Setting::Processor { plan: win::power::BALANCED.into(), id: id.into(), ac: true };
+        assert!(allowed(&cpu(win::power::MAX_STATE), &Value::Dword(100)) && allowed(&cpu(win::power::BOOST), &Value::Dword(1)));
+        assert!(!allowed(&cpu(win::power::MAX_STATE), &Value::Dword(101)) && !allowed(&cpu(win::power::BOOST), &Value::Absent));
+        assert!(!allowed(&cpu("7516b95f-f776-4464-8c53-06167f40cc99"), &Value::Dword(1)), "only processor settings");
+        let app = |p: &str| allowed(&Setting::FullSpeed { exe: p.into() }, &Value::Dword(1));
+        assert!(app(r"C:\Apps\Editor\editor.exe"));
+        assert!(!app(r"C:\Apps\a.exe /x") && !app(r"C:\Apps\..\Windows\a.exe") && !app(r"\server\a.exe") && !app("a.exe"));
+        assert!(!app(&win::shell::system_exe("cmd.exe").to_string_lossy()));
         for s in ["WinDefend", "mpssvc", "wuauserv", "NoSuchService"] {
             assert!(!allowed(&Setting::Service { name: s.into() }, &Value::Dword(3)), "{s}");
         }

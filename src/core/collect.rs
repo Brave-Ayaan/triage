@@ -47,6 +47,7 @@ pub fn snapshot() -> Snapshot {
         gpu_choices: win::gpu::preferences(),
         store: store_apps(),
         settings: settings(),
+        firmware_limits: firmware_limits(),
         ..Default::default()
     };
     if let Some(d) = s.system_disk().and_then(|d| d.health.clone()) {
@@ -200,6 +201,28 @@ fn switched() -> Vec<String> {
         _ => None,
     });
     mine.collect()
+}
+
+/// Whether a change Triage made to this setting is still in place.
+pub fn changed(s: &Setting) -> bool {
+    use super::changes::{Kind, Log};
+    let log = Log::open(super::paths::Paths::find().changes(), String::new());
+    log.active().into_iter().any(|id| matches!(log.get(id).map(|r| &r.kind), Some(Kind::Setting { setting, .. }) if setting == s))
+}
+
+/// Event 37: "the speed of processor n is being limited by system firmware". One line per moment,
+/// because every processor writes its own.
+fn firmware_limits() -> Vec<(i64, u32)> {
+    let filter = "*[System[Provider[@Name='Microsoft-Windows-Kernel-Processor-Power'] and EventID=37 and TimeCreated[timediff(@SystemTime) <= 604800000]]]";
+    let mut v: Vec<(i64, u32)> = Vec::new();
+    for x in win::events::query("System", filter, 500).unwrap_or_default() {
+        let (Some(t), s) = (win::events::time(&x), win::events::number(&x, "CapDurationInSeconds").unwrap_or(0.0) as u32) else { continue };
+        match v.last_mut() {
+            Some(l) if l.0 - t < 5 => l.1 = l.1.max(s),
+            _ => v.push((t, s)),
+        }
+    }
+    v
 }
 
 fn startup() -> Vec<StartupItem> {
@@ -461,6 +484,8 @@ fn rot13(s: &str) -> String {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct AdminReadings {
     pub boot: Option<Boot>,
+    /// Programs that asked for a faster timer. Only measured when the user asked.
+    pub timers: Option<Vec<(String, f32)>>,
     pub costs: Vec<Cost>,
 }
 
@@ -577,6 +602,7 @@ fn package_of(path: &str) -> Option<String> {
 
 impl AdminReadings {
     pub fn merge(&self, s: &mut Snapshot) {
+        s.timers = self.timers.clone().or(s.timers.take());
         s.boot = self.boot.clone().map_or(Reading::Unavailable, Reading::Ok);
         let exes: Vec<String> = s.startup.iter().filter(|i| i.on).map(|i| exe_of(&i.command)).collect();
         for i in &mut s.startup {
@@ -680,7 +706,7 @@ mod tests {
             on_value: Value::Absent,
             off_value: Value::Absent,
         });
-        let r = AdminReadings { boot: None, costs };
+        let r = AdminReadings { costs, ..Default::default() };
         r.merge(&mut s);
         assert_eq!(s.startup[0].cost, Some(1.4));
         // The same file name in another folder is another program.

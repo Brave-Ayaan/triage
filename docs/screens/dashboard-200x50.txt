@@ -24,7 +24,7 @@
  ┌─ APPS & PROCESSES ─────────────────────────────────────────────────────────────────────────────────────── 53 processes · grouped by app ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                                                     #      CPU          RAM ▼       GPU    DISK   │ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                                                                                                         │ │ ! RAM below its rated speed                            │
- │▶▾   Browser                                                                              26    11.6% ▪▪▪▪··   5.3G ▪▪▪▪··  3%     1.0   │ │ ✓ 52 checks look fine                                  │
+ │▶▾   Browser                                                                              26    11.6% ▪▪▪▪··   5.3G ▪▪▪▪··  3%     1.0   │ │ ✓ 56 checks look fine                                  │
  │   │ Weather – Browser                                                                     1     4.6% ▪▪····   2.1G ▪▪····  1%     0.4   │ │ 2  open in Doctor                                      │
  │   │ A long video about old computers – Browser                                            1     2.3% ▪·····   1.1G ▪·····  1%     0.2   │ └────────────────────────────────────────────────────────┘
  │   │ browser.exe                                                                           1     1.7% ▪·····   0.8G ▪·····  0%     0.2   │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐

@@ -1,10 +1,10 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 54 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 58 checks ┐
  │  ▄▄▄                                                                                                   ▄▄▄         │
  │  ▄▄█  things worth fixing                                        HEALTH                           ▄▄▄▄▄▄▄▄▄▄▄▄▄    │
- │  █▄▄  0 problems · 52 checks fine                                ████████████████████▏    84      ████▀▀▀█▄▀▀▀▄▄   │
+ │  █▄▄  0 problems · 56 checks fine                                ████████████████████▏    84      ████▀▀▀█▄▀▀▀▄▄   │
  │                                                                  Dec 14: 79  ▲ +5                 █████▄▄▄▄▀▀█▄    │
  │  Display runs at 60 Hz of its 165 Hz: 165 instead of 60                                           ▀▀▀▀▀▀▀▀▀▀▀▀▀    │
  │  pictures a second                                                                                 ▀██▀▄█▄▄██ ▀    │
@@ -17,8 +17,8 @@
  │  ▀█▀                      │ │   ▄▄                      │ │   ▄▄                      │ │  ▀█▀                     │
  │                           │ │                           │ │                           │ │                          │
  │ No background CPU hogs.   │ │ Display runs at 60 Hz of  │ ▶ RAM below its rated       │ │ No background disk hogs. │
- │ No app is slowed down to  │ │ its 165 Hz.               │ │ speed.                    │ │ C: has 287 GB free.      │
- │ save power. Drivers use…  │ │                           │ │                           │ │ Example NVMe 1TB…        │
+ │ Your PC spends less than  │ │ its 165 Hz.               │ │ speed.                    │ │ C: has 287 GB free.      │
+ │ 1% of its CPU on things…  │ │                           │ │                           │ │ Example NVMe 1TB…        │
  │                           │ │                           │ │                           │ │                          │
  │ 0 to fix                  │ │ 1 to fix · one click      │ │ 1 to fix · guided         │ │ 5.0 GB cleanable         │
  └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘

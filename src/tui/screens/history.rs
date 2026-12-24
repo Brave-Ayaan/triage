@@ -19,7 +19,9 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     let free: Vec<_> = s.iter().filter(|x| x.free > 0).map(|x| (x.time, x.free as f64)).collect();
     let (top, rest) = rows(r, if wide { (r.height / 2).clamp(15, 22) } else { 9 }, 0);
     let points: Vec<_> = super::bench::comparable(app);
-    let c = columns(top, 4, wide as u16);
+    let c = columns(top, 5, wide as u16);
+    let tax: Vec<_> = s.iter().filter_map(|x| Some((x.time, x.tax? as f64))).collect();
+    chart(ui, c[4], wide, "CPU TAX", &tax, &|v| (dec(v, 1), "%".into()), false);
     chart(ui, c[0], wide, if quick { "HEALTH (QUICK)" } else { "HEALTH" }, &health, &|v| (dec(v, 0), String::new()), true);
     chart(ui, c[3], wide, "BENCHMARK", &points, &|v| (dec(v, 0), String::new()), true);
     chart(ui, c[1], wide, "BOOT TIME", &boot, &|v| (dec(v, 1), "s".into()), false);
@@ -43,6 +45,7 @@ fn chart(ui: &mut Ui, r: Rect, wide: bool, title: &str, v: &[(i64, f64)], text: 
         let why = match title {
             "BENCHMARK" => ["No result yet", "press b to measure"],
             _ if ui.app.history.scans.is_empty() => ["No scans yet", "press s to start"],
+            "CPU TAX" => ["No reading yet", "a full scan adds it"],
             "BOOT TIME" if locked => ["Not readable yet", "press A for rights"],
             _ => ["No reading yet", "a scan adds it"],
         };
@@ -62,18 +65,31 @@ fn chart(ui: &mut Ui, r: Rect, wide: bool, title: &str, v: &[(i64, f64)], text: 
             )
         }
     };
+    // Without room for both, the number matters more than its unit.
+    let fit = |room: u16| {
+        if width(&word) > room {
+            word.rsplit_once(' ').filter(|_| !unit.is_empty() && word.starts_with(['▲', '▼'])).map_or(word.as_str(), |w| w.0)
+        } else {
+            &word
+        }
+    };
     let since = format!("since {}", locale::day(v[0].0));
     if wide {
         let e = ui.big(body.x + 1, body.y, &n, t.bright) + 1;
         ui.text(e, body.y + 2, &unit, bold(t.soft));
-        ui.right(body.right() - 1, body.y, cut(&word, body.right().saturating_sub(e)), fg(ink));
+        let room = body.right().saturating_sub(e + 1);
+        if width(fit(room)) <= room {
+            ui.right(body.right() - 1, body.y, fit(room), fg(ink));
+        } else {
+            ui.text(body.x + 1, body.y + 3, &word, fg(ink));
+        }
         if v.len() > 1 && e + width(&since) < body.right() {
             ui.right(body.right() - 1, body.y + 1, since, fg(t.dim));
         }
         columns_chart(ui, Rect { x: body.x + 1, y: body.y + 4, width: body.width - 2, height: body.height - 4 }, v, 0.0);
     } else {
         let e = ui.text(body.x, body.y, format!("{n} {unit}"), bold(t.bright));
-        ui.right(body.right(), body.y, cut(&word, body.right().saturating_sub(e + 1)), fg(ink));
+        ui.right(body.right(), body.y, cut(fit(body.right().saturating_sub(e + 1)), body.right().saturating_sub(e + 1)), fg(ink));
         columns_chart(ui, Rect { y: body.y + 1, height: body.height - 1, ..body }, v, 0.0);
     }
 }

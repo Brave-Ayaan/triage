@@ -24,7 +24,7 @@
  ┌─ APPS & PROCESSES ────────────────────────────────────────────────│                                                            │▓by app ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                             │  [■] Remove identifying info                               │▓DISK   │ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                                   │      Computer name, user name, serial numbers, IP and MAC  │▓       │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                       │      addresses.                                            │▓ 1.0   │ │ ✓ 52 checks look fine                                  │
+ │▶▸   Browser                                                       │      addresses.                                            │▓ 1.0   │ │ ✓ 56 checks look fine                                  │
  │ ▸   Memory compression                                            │                                                            │▓ 0.0   │ │ 2  open in Doctor                                      │
  │ ▸   Code Editor                                                   │  The file goes to your Downloads folder.                   │▓ 0.2   │ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                          │     enter  SAVE         esc  cancel      ←→  space         │▓ 0.0   │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐

@@ -16,8 +16,23 @@ fn app(name: &str, procs: u32, cpu: f32, gb: f32) -> AppWatch {
         mem: vec![(gb * GB as f32) as u64; 60],
         windowed: true,
         focused: true,
+        yours: true,
+        // Threads 0 to 11 are the fast cores.
+        cores: vec![cpu; 12],
         ..Default::default()
     }
+}
+
+/// The processor settings of the Balanced plan as Windows ships them.
+fn processor() -> impl Iterator<Item = (Setting, Value)> {
+    let of = |ac: bool| {
+        let v = if ac { [2, 100, 100, 5, 50, 25] } else { [2, 100, 100, 5, 10, 50] };
+        crate::win::power::PROCESSOR
+            .iter()
+            .zip(v)
+            .map(move |(p, n)| (Setting::Processor { plan: crate::win::power::BALANCED.into(), id: p.0.into(), ac }, Value::Dword(n)))
+    };
+    of(true).chain(of(false))
 }
 
 fn item(name: &str, publisher: &str, place: &str, on: bool, cost: Option<f32>) -> StartupItem {
@@ -59,6 +74,7 @@ pub fn healthy() -> Snapshot {
             mhz: 4800.0,
             perf_pct: Some(160.0),
             limit_pct: 100.0,
+            timer: Some((15.6, 15.6)),
             dpc: 0.3,
             interrupt: 0.2,
             pages_in: 12.0,
@@ -195,7 +211,11 @@ pub fn healthy() -> Snapshot {
             power_caps: 24,
         }],
         temps: vec![("System drive".into(), 41.0)],
-        settings: crate::core::model::checks().iter().flat_map(|c| c.reads()).map(|s| (s, Value::Absent)).collect(),
+        settings: {
+            // The plan of the PC that runs the tests does not matter.
+            let all = crate::core::model::checks().into_iter().flat_map(|c| c.reads());
+            all.filter(|s| !matches!(s, Setting::Processor { .. })).map(|s| (s, Value::Absent)).chain(processor()).collect()
+        },
         watch: Some(Watch {
             seconds: 60,
             samples,
@@ -252,9 +272,14 @@ pub fn troubled() -> Snapshot {
     }
     s.settings.retain(|(k, _)| *k != Setting::Animations);
     s.settings.push((Setting::Animations, Value::Dword(1)));
+    let cap = |id: &str, ac| Setting::Processor { plan: crate::win::power::POWER_SAVER.into(), id: id.into(), ac };
+    s.settings
+        .extend([(cap(crate::win::power::MAX_STATE, true), Value::Dword(80)), (cap(crate::win::power::BOOST, true), Value::Dword(0))]);
     let w = s.watch.as_mut().unwrap();
-    let hog = |name: &str| AppWatch { windowed: false, focused: false, ..app(name, 1, 0.5, 0.3) };
+    let hog = |name: &str| AppWatch { windowed: false, focused: false, yours: false, ..app(name, 1, 0.5, 0.3) };
     w.apps.push(AppWatch { cpu: 18.0, ..hog("Updater") });
+    w.apps.push(AppWatch { eco: true, ..app("Slow Editor", 1, 2.0, 0.2) });
+    w.apps.push(AppWatch { cores: (0..22).map(|i| if i < 12 { 0.0 } else { 9.0 }).collect(), ..app("Renderer", 1, 4.0, 0.2) });
     w.apps.push(AppWatch { disk_bps: 40e6, net_bps: 5e6, ..hog("Sync") });
     w.apps.push(AppWatch { gpu: 12.0, gpu_luid: 2, ..hog("Wallpaper") });
     // In a game folder, so nobody has to list it.

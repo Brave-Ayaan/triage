@@ -24,7 +24,7 @@
  ┌─ APPS & PROCESSES ───────────────────────────────────────────│    /                 Filter the list                                 │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                        │    ?                 All keys                                        │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                              │    q                 Quit                                            │▓  │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                  │  DASHBOARD                                                           │▓  │ │ ✓ 52 checks look fine                                  │
+ │▶▸   Browser                                                  │  DASHBOARD                                                           │▓  │ │ ✓ 56 checks look fine                                  │
  │ ▸   Memory compression                                       │    k                 End the selected app (also on X-RAY)            │▓  │ │ 2  open in Doctor                                      │
  │ ▸   Code Editor                                              │    i                 What is this?                                   │▓  │ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                     │    <                 Sort by the column to the left                  │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐

@@ -1,30 +1,30 @@
   SCANNING 42%    ▸ Watching the system for 60 s                                                  EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ CHECKS ────────────────────────────────────────── 16 / 54 ┐ ┌─ LIVE WATCH  ▲ Updater spike 2:13 PM ── 0:38 / 1:00 ┐
- │                                                            │ │ CPU                   ▆                             │
- │    ✓ Background graphics use                               │ │   24%        ▃▄      ▃█      ▄                      │
- │    ✓ Graphics driver age                                   │ │        ▃▃▇▆▄▄██▃▃▇▆▄▄██▃▅▇▆▄▄█▆▃▅▇················  │
- │    ✓ Background game recording                             │ │ GPU                                                 │
- │    ✓ Game Mode                                             │ │    8%                                               │
- │    ✓ GPU scheduling                                        │ │        ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂················  │
- │    ✓ Display refresh rate                                  │ │ DISK                                                │
- │    ! Graphics throttling                     worth fixing  │ │    3%                                               │
- │                                                            │ │        ▁▁▁▁▁▁▁▁▁▁▁▆▆▁▁▁▁▁▁▁▁▁▁▆▆▁▁················  │
- │  MEMORY                                               2/7  │ │ NET                                                 │
- │    ✓ Why RAM boosters don't help                           │ │    2%                                               │
- │    ✓ Dual channel                                          │ │        ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁················  │
- │   ▄▄ Memory growth                               checking  │ └─────────────────────────────────────────────────────┘
- │    · Page file                                             │ ┌─ PROGRESS ──────────────────────────────────────────┐
- │    · Memory pressure                                       │ │                                                     │
- │    · RAM speed                                             │ │                                                     │
- │    · What uses memory                                      │ │ 42% · ~1 min left · read-only, changes nothing      │
- │                                                            │ │                                          ▀▀         │
- │  STORAGE                                              0/6  │ │          ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
- │    · Files that can go                                     │ │          │ hmm… let me look at │    ███▄▄██▄▄███    │
- │    · Background disk use                                   │ │          │ your memory         │    ███▀▀▄▄▀▀███▄▄▄ │
- │    · Free space                                            │ │          ╰───────────────────┬─╯    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
- │    · Drive health                                          │ │                              ╰─     ▄ ██▄██▄██ ▀    │
+ ┌─ CHECKS ────────────────────────────────────────── 16 / 58 ┐ ┌─ LIVE WATCH  ▲ Updater spike 2:13 PM ── 0:38 / 1:00 ┐
+ │                                                            │ │ CPU                   ▇                             │
+ │    ✓ Hidden processor settings                             │ │   24%  ▂▂▅▄▃▃▇█▂▂▅▄▃▂▇█▂▄▅▄▃▂█▄▂▄▅················  │
+ │    ✓ Throttle detective                                    │ │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                  │
+ │    ✓ Timer hogs                                            │ │ GPU                                                 │
+ │                                                            │ │    8%                                               │
+ │  GPU                                                  6/8  │ │        ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂················  │
+ │    ✓ Graphics card per app                                 │ │ DISK                                                │
+ │    ✓ Background graphics use                               │ │    3%                                               │
+ │    ✓ Graphics driver age                                   │ │        ▁▁▁▁▁▁▁▁▁▁▁▆▆▁▁▁▁▁▁▁▁▁▁▆▆▁▁················  │
+ │    ! Background game recording               worth fixing  │ │ NET                                                 │
+ │    ✓ Game Mode                                             │ │    2%                                               │
+ │    ✓ GPU scheduling                                        │ │        ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁················  │
+ │   ▄▄ Display refresh rate                        checking  │ └─────────────────────────■ heat limit─■ power limit──┘
+ │    · Graphics throttling                                   │ ┌─ PROGRESS ──────────────────────────────────────────┐
+ │                                                            │ │                                                     │
+ │  MEMORY                                               0/7  │ │                                                     │
+ │    · Why RAM boosters don't help                           │ │ 42% · ~1 min left · read-only, changes nothing      │
+ │    · Dual channel                                          │ │                                          ▀▀         │
+ │    · Memory growth                                         │ │          ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │    · Page file                                             │ │          │ hmm… let me look at │    ███▄▄██▄▄███    │
+ │    · Memory pressure                                       │ │          │ your graphics setup │    ███▀▀▄▄▀▀███▄▄▄ │
+ │    · RAM speed                                             │ │          ╰───────────────────┬─╯    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+ │    · What uses memory                                      │ │                              ╰─     ▄ ██▄██▄██ ▀    │
  │                                                            │ │                                     ▀ ▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────┘
   esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.0

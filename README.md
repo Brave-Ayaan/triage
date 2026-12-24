@@ -93,7 +93,7 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 <!-- list -->
 | Checks | |
 |---|---|
-| **CPU** | Background CPU hogs · Efficiency mode · Driver interrupts · Pending restart · Power plan and mode · CPU throttling |
+| **CPU** | Background CPU hogs · Background CPU tax · Fast and slow cores · Efficiency mode · Driver interrupts · Pending restart · Power plan and mode · Hidden processor settings · Throttle detective · Timer hogs |
 | **GPU** | Graphics card per app · Background graphics use · Graphics driver age · Background game recording · Game Mode · GPU scheduling · Display refresh rate · Graphics throttling |
 | **MEMORY** | Why RAM boosters don't help · Dual channel · Memory growth · Page file · Memory pressure · RAM speed · What uses memory |
 | **STORAGE** | Files that can go · Background disk use · Free space · Drive health · TRIM · Windows on a hard drive |

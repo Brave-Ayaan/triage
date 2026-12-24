@@ -177,7 +177,8 @@ pub fn run_command(m: Method) -> Result<(), String> {
         Method::Dism => {
             let mut c = Command::new(win::shell::system_exe("dism.exe"));
             c.args(["/Online", "/Cleanup-Image", "/StartComponentCleanup", "/Quiet", "/NoRestart"]);
-            private_temp(&mut c)?;
+            let dir = private_temp()?;
+            c.env("TEMP", &dir).env("TMP", &dir);
             c
         }
         Method::DeliveryOptimization => {
@@ -186,7 +187,8 @@ pub fn run_command(m: Method) -> Result<(), String> {
             // System32, or any program could plant a module that then runs as administrator.
             c.env("PSModulePath", win::shell::system_exe(r"WindowsPowerShell\v1.0\Modules"));
             c.args(["-NoProfile", "-NonInteractive", "-Command", r"DeliveryOptimization\Delete-DeliveryOptimizationCache -Force"]);
-            private_temp(&mut c)?;
+            let dir = private_temp()?;
+            c.env("TEMP", &dir).env("TMP", &dir);
             c
         }
     };
@@ -195,13 +197,12 @@ pub fn run_command(m: Method) -> Result<(), String> {
     if s.success() || s.code() == Some(3010) { Ok(()) } else { Err(format!("Windows' cleanup tool stopped with {s}")) }
 }
 
-/// Gives a tool that runs as administrator a temp folder nobody else can write to.
-fn private_temp(c: &mut std::process::Command) -> Result<(), String> {
+/// A temp folder for tools that run as administrator. Nobody else can write to it.
+pub fn private_temp() -> Result<std::path::PathBuf, String> {
     let dir = super::paths::admin_root().join("tmp");
     win::security::admin_dir(&super::paths::admin_root(), true)?;
     win::security::admin_dir(&dir, false)?;
-    c.env("TEMP", &dir).env("TMP", &dir);
-    Ok(())
+    Ok(dir)
 }
 
 /// Cleans one rule that needs no admin rights, and logs it.
@@ -400,7 +401,7 @@ mod tests {
                 }
                 for ch in &changes {
                     // Give settings that always exist on a real PC a starting value.
-                    if !sys.values.contains_key(&ch.setting) && !matches!(ch.setting, Setting::Reg { .. }) {
+                    if !sys.values.contains_key(&ch.setting) && !matches!(ch.setting, Setting::Reg { .. } | Setting::FullSpeed { .. }) {
                         sys.write(&ch.setting, &Value::Text("start".into())).unwrap();
                     }
                 }
@@ -409,7 +410,7 @@ mod tests {
                 for ch in &changes {
                     assert!(ch.old_text != ch.new_text, "{}: {} does nothing", f.check, ch.label);
                     // The helper must accept both directions. Whether a service or adapter is there depends on the PC.
-                    if ch.setting.needs_admin() && matches!(ch.setting, Setting::Reg { .. } | Setting::Task { .. }) {
+                    if ch.setting.needs_admin() && !matches!(ch.setting, Setting::Service { .. } | Setting::Dns { .. }) {
                         for v in [&ch.new, &before.values.get(&ch.setting).cloned().unwrap_or(Value::Absent)] {
                             assert!(crate::core::elevate::allowed(&ch.setting, v), "{}: {} = {v}", f.check, ch.setting);
                         }

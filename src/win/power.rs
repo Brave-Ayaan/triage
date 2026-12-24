@@ -62,6 +62,114 @@ pub fn status() -> SYSTEM_POWER_STATUS {
     s
 }
 
+const SUB_PROCESSOR: GUID = GUID::from_u128(0x54533251_82be_4824_96c1_47b60b740d00);
+pub const BOOST: &str = "be337238-0d82-4146-a960-4f3749d470c7";
+pub const MAX_STATE: &str = "bc5038f7-23e0-4960-96da-33abaf5935ec";
+/// The same for the fast cores of a processor with two kinds.
+pub const MAX_STATE_FAST: &str = "bc5038f7-23e0-4960-96da-33abaf5935ed";
+
+/// The processor settings Windows hides, with the names its documentation uses.
+pub const PROCESSOR: [(&str, &str); 6] = [
+    (BOOST, "boost mode"),
+    (MAX_STATE, "highest speed allowed"),
+    (MAX_STATE_FAST, "highest speed allowed, fast cores"),
+    ("893dee8e-2bef-41e0-89c6-b55d0929964c", "lowest speed"),
+    ("0cc5b647-c1df-4637-891a-dec35c318583", "cores that stay awake, at least"),
+    ("36687f9e-e3a5-4dbf-b1dc-15eb381c6863", "energy preference (0 fast, 100 saving)"),
+];
+
+/// One processor setting of a power plan.
+pub fn processor(plan: &str, id: &str, ac: bool) -> Result<u32, String> {
+    let (p, i) = parse_guid(plan).zip(parse_guid(id)).ok_or("not a power setting")?;
+    let mut v = 0;
+    // SAFETY: valid GUIDs and an out pointer.
+    let e = unsafe {
+        if ac {
+            PowerReadACValueIndex(None, Some(&p), Some(&SUB_PROCESSOR), Some(&i), &mut v).0
+        } else {
+            PowerReadDCValueIndex(None, Some(&p), Some(&SUB_PROCESSOR), Some(&i), &mut v)
+        }
+    };
+    if e == 0 { Ok(v) } else { Err(format!("Windows has no such power setting (error {e})")) }
+}
+
+pub fn set_processor(plan: &str, id: &str, ac: bool, v: u32) -> Result<(), String> {
+    let (p, i) = parse_guid(plan).zip(parse_guid(id)).ok_or("not a power setting")?;
+    // SAFETY: valid GUIDs.
+    let e = unsafe {
+        if ac {
+            PowerWriteACValueIndex(None, &p, Some(&SUB_PROCESSOR), Some(&i), v).0
+        } else {
+            PowerWriteDCValueIndex(None, &p, Some(&SUB_PROCESSOR), Some(&i), v)
+        }
+    };
+    if e != 0 {
+        return Err(format!("Windows refused (error {e})"));
+    }
+    // Windows only looks at the new value when the plan is chosen again.
+    if self::plan()?.0 == plan { set_plan(plan) } else { Ok(()) }
+}
+
+fn powercfg() -> std::process::Command {
+    use std::os::windows::process::CommandExt;
+    let mut c = std::process::Command::new(super::shell::system_exe("powercfg.exe"));
+    const NO_WINDOW: u32 = 0x0800_0000;
+    c.creation_flags(NO_WINDOW).stdin(std::process::Stdio::null());
+    c
+}
+
+/// Tells Windows never to slow a program down to save power, or leaves that to Windows again.
+/// Needs administrator rights.
+pub fn set_full_speed(exe: &str, on: bool) -> Result<(), String> {
+    let run = |a: &[&str]| powercfg().arg("/powerthrottling").args(a).output().map_err(|e| e.to_string());
+    // An entry the user made must survive an undo, so Triage does not make it its own.
+    if on && String::from_utf8_lossy(&run(&["list"])?.stdout).to_lowercase().contains(&exe.to_lowercase()) {
+        return Err("Windows already leaves this program at full speed".into());
+    }
+    let o = run(&[if on { "disable" } else { "reset" }, "/path", exe])?;
+    if o.status.success() { Ok(()) } else { Err(format!("powercfg stopped with {}", o.status)) }
+}
+
+/// Which programs asked for a faster system timer in the next ten seconds, and its period in
+/// milliseconds, from Windows' own energy report. Needs administrator rights.
+pub fn timer_users(dir: &std::path::Path) -> Result<Vec<(String, f32)>, String> {
+    let file = dir.join("energy.xml");
+    let o = powercfg().args(["/energy", "/xml", "/duration", "10", "/output"]).arg(&file).current_dir(dir).output();
+    let text = std::fs::read(&file).map_err(|e| e.to_string());
+    let _ = std::fs::remove_file(&file);
+    o.map_err(|e| e.to_string())?;
+    let b = text?;
+    // The file can be UTF-16.
+    let text = if b.starts_with(&[0xFF, 0xFE]) {
+        String::from_utf16_lossy(&b[2..].as_chunks().0.iter().map(|c| u16::from_le_bytes(*c)).collect::<Vec<_>>())
+    } else {
+        String::from_utf8_lossy(&b).into_owned()
+    };
+    Ok(parse_timers(&text))
+}
+
+/// Every request is a period in 100 ns, a process number and the path of the program. The words
+/// around them are in the language of the PC, so only the values are looked at.
+fn parse_timers(report: &str) -> Vec<(String, f32)> {
+    let values: Vec<&str> = report.split('<').filter_map(|p| p.split_once('>')).map(|p| p.1.trim()).filter(|t| !t.is_empty()).collect();
+    let mut out: Vec<(String, f32)> = Vec::new();
+    for (i, path) in values.iter().enumerate().filter(|(_, v)| v.starts_with(r"\Device\") && v.to_lowercase().ends_with(".exe")) {
+        let before = &values[i.saturating_sub(5)..i];
+        let n: Vec<u32> = before.iter().filter_map(|v| v.parse().ok()).collect();
+        let [.., period, _pid] = n[..] else { continue };
+        if !(1000..=156_250).contains(&period) {
+            continue;
+        }
+        let (name, ms) = (path.rsplit('\\').next().unwrap_or(path).to_string(), period as f32 / 1e4);
+        match out.iter_mut().find(|o| o.0.eq_ignore_ascii_case(&name)) {
+            Some(o) => o.1 = o.1.min(ms),
+            None => out.push((name, ms)),
+        }
+    }
+    out.sort_by(|a, b| a.1.total_cmp(&b.1));
+    out
+}
+
 const SCHEMES: &str = r"SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes";
 
 fn export(name: &std::ffi::CStr) -> Option<unsafe extern "system" fn() -> isize> {
@@ -148,6 +256,26 @@ pub fn open_link(target: &str) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn finds_timer_requests_in_any_language() {
+        let entry = |ms: u32, path: &str| {
+            format!(
+                "<Detail><Name>Angeforderter Zeitraum</Name><Value>{ms}</Value></Detail><Detail><Name>PID</Name><Value>42</Value></Detail><Detail><Name>Pfad</Name><Value>{path}</Value></Detail>"
+            )
+        };
+        let player = r"\Device\HarddiskVolume3\Apps\Player.exe";
+        let text = entry(10_000, player) + &entry(5_000, player) + &entry(10_000, r"\Device\X\b.exe") + &entry(7, r"\Device\X\c.exe");
+        assert_eq!(super::parse_timers(&text), [("Player.exe".to_string(), 0.5), ("b.exe".into(), 1.0)]);
+        assert!(super::parse_timers("no report").is_empty());
+    }
+
+    /// Reads only.
+    #[test]
+    fn reads_the_processor_settings_of_this_pc() {
+        assert!(super::processor(super::BALANCED, super::MAX_STATE, true).is_ok_and(|v| v <= 100));
+        assert!(super::processor(super::BALANCED, super::BALANCED, true).is_err());
+    }
+
     #[test]
     fn guid_round_trip() {
         let g = super::parse_guid(super::BALANCED).unwrap();

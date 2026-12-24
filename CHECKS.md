@@ -2,7 +2,7 @@
 
 This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.
 
-**56 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
+**60 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
 old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
 
 ## Health score
@@ -21,6 +21,26 @@ Programs that kept the processor busy during the watch while you were not using 
 - **Fix and undo:** Guided: wait for it to finish, restart it, or stop it from starting with Windows.
 - **Source:** <https://learn.microsoft.com/windows-server/administration/performance-tuning/>
 
+### Background CPU tax
+
+`background_tax` · full scan only
+
+How much of the processor went to programs that have no window and that you did not start, sorted by what they are for. The desktop itself, idle time and Triage do not count. The kind comes from the program's name, so it can be wrong for programs Triage does not know.
+
+- **Why it matters:** Many small helpers together cost speed, battery and fan noise, although none of them stands out alone.
+- **Fix and undo:** Guided: where each kind can be switched off. Security programs are only explained, never changed.
+- **Source:** <https://learn.microsoft.com/windows/win32/perfctrs/about-performance-counters>
+
+### Fast and slow cores
+
+`core_types` · full scan only
+
+On processors with fast (P) and slow (E) cores: where the programs you use ran. Windows only tells which core it prefers for each thread, so this is an estimate.
+
+- **Why it matters:** A heavy program on the slow cores takes longer, although the fast ones are free.
+- **Fix and undo:** One click: tells Windows not to slow this program down to save power. Undo gives the choice back to Windows.
+- **Source:** <https://learn.microsoft.com/windows/win32/procthread/quality-of-service>
+
 ### Efficiency mode
 
 `efficiency_mode` · full scan only
@@ -28,7 +48,7 @@ Programs that kept the processor busy during the watch while you were not using 
 Programs Windows runs in efficiency mode (slower, on the small cores).
 
 - **Why it matters:** It saves power for background work, but makes a program you care about slow.
-- **Fix and undo:** Guided: untick Efficiency mode for the program in Task Manager.
+- **Fix and undo:** One click: tells Windows never to slow this program down to save power (powercfg /powerthrottling). Undo gives the choice back to Windows. Programs that slow themselves down are guided.
 - **Source:** <https://learn.microsoft.com/windows/win32/procthread/quality-of-service>
 
 ### Driver interrupts
@@ -61,15 +81,35 @@ The Windows power plan and power mode for the current power source.
 - **Fix and undo:** One click: switches to Balanced. Undo puts the old plan or mode back.
 - **Source:** <https://support.microsoft.com/windows/change-the-power-mode-for-your-windows-pc-c2aff038-22c9-f46d-5ca0-78696fdf2de8>
 
-### CPU throttling
+### Hidden processor settings
+
+`processor_settings`
+
+Settings of the active power plan that Windows does not show: boost mode, highest and lowest speed, cores that stay awake, and the energy preference, for mains and battery.
+
+- **Why it matters:** Without boost, or with a highest speed below 100%, the processor never reaches the speed you paid for. Tuning programs and old guides like to change these and leave them behind.
+- **Fix and undo:** One click: allows boost and full speed again while plugged in. Undo puts the exact old numbers back. On battery nothing is changed.
+- **Source:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfboostmode>
+
+### Throttle detective
 
 `throttling` · full scan only
 
-Whether the processor was held below its normal speed while it was working.
+Whether the processor was held below its normal speed while it worked, for how long, and why. Where the reason comes from: a limit is Windows' "% Performance Limit" counter below 97% on any processor. It counts as heat when a Windows thermal zone names heat as its reason (bit 1) or the PC reports 90 °C or more, and as power when the zone names current (bit 2). A limit without heat also counts as power: that part is an estimate, because Microsoft does not say what the bits of "Performance Limit Flags" mean, so Triage shows them as they are. A power saving plan or mode, or a hidden Windows limit, is named first. Event 37 in the System log shows limits set by the PC's firmware.
 
 - **Why it matters:** A chip that is too hot or short of power slows itself down, so heavy work takes longer.
-- **Fix and undo:** Guided: cooling, charger and dust.
-- **Source:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/static-configuration-options-for-the-performance-state-engine>
+- **Fix and undo:** Guided: cooling, charger, or the Windows setting that causes it.
+- **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/thermal-policy>
+
+### Timer hogs
+
+`timer_hogs` · full scan only
+
+Whether a program made the system timer tick faster than normal during the watch. Everybody may read the speed. Which program asked is only in Windows' energy report, which needs administrator rights and 10 seconds, so Triage makes it when you press A.
+
+- **Why it matters:** A fast timer wakes the processor up to 2,000 times a second instead of 64, so it rests less and the battery empties faster. Video, sound and games need it while they run.
+- **Fix and undo:** nothing to change, for your information only
+- **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
 
 ## GPU
 

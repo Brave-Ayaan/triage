@@ -54,6 +54,7 @@ fn procs() -> Vec<ProcRow> {
                 .then(|| ["Weather – Browser", "A long video about old computers – Browser"][i as usize].to_string());
             out.push(ProcRow {
                 pid,
+                parent: 0,
                 created: 1,
                 app: app.into(),
                 exe: if app == "Memory compression" {
@@ -216,10 +217,16 @@ fn app(t: &TempDir) -> App {
     s.snapshot.taken = NOW - 300;
     s.recheck(&cfg);
     s.save(&paths).unwrap();
-    for (d, health, boot, free) in
-        [(60, 69, 13.4, 210), (45, 69, 13.9, 205), (30, 77, 13.0, 260), (20, 79, 12.1, 280), (9, 79, 11.4, 276), (0, 84, 11.1, 287)]
-    {
-        let l = ScanLine { time: NOW - d * DAY - 300, quick: false, health, problems: 0, to_fix: 2, boot_s: Some(boot), free: free * GB };
+    for (d, health, boot, free, tax) in [
+        (60, 69, 13.4, 210, None),
+        (45, 69, 13.9, 205, Some(6.1)),
+        (30, 77, 13.0, 260, Some(5.4)),
+        (20, 79, 12.1, 280, Some(3.0)),
+        (9, 79, 11.4, 276, Some(3.3)),
+        (0, 84, 11.1, 287, Some(2.8)),
+    ] {
+        let l =
+            ScanLine { time: NOW - d * DAY - 300, quick: false, health, problems: 0, to_fix: 2, boot_s: Some(boot), free: free * GB, tax };
         append_line(&paths.scans(), &l).unwrap();
     }
     for (d, k) in [(80, -0.4), (60, -0.2), (41, -0.3), (30, 0.0), (22, -0.1), (12, 0.1), (3, 0.0), (0, 1.0)] {
@@ -533,6 +540,11 @@ fn scanning() {
     a.view.states.insert(all[16], CheckState::Running);
     a.view.running = Some(all[16]);
     a.view.samples = (0..38).map(|i| SysSample { cpu: if i == 20 { 92.0 } else { reading(i, 9.0).cpu }, ..reading(i, 9.0) }).collect();
+    // Held back twice: by power, then by heat.
+    for (i, x) in a.view.samples.iter_mut().enumerate() {
+        x.limit_low = (18..26).contains(&i).then_some(70.0);
+        x.zone.0 = i > 22 && i < 26;
+    }
     a.view.spike = Some((20, "Updater".into(), NOW - 18));
     a.tick();
     // A whole blink later, so the picture always shows the same frame.

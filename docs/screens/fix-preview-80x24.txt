@@ -6,16 +6,16 @@
 │ │  ▶ ~ Power plan              Power saver → Balanced                      │▓│
 └─│    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓┘
 ┌─│                                                                          │▓┐
-│ │  STARTUP & BOOT                                                          │▓│
-│ │    ~ Start Chat with Windows on → off                                    │▓│
-│ │                                                                          │▓│
-▶ │  ALSO                                                                    │▓│
+│ │  ALSO                                                                    │▓│
+│ │    + Create a System Restore point first                                 │▓│
 │ │    + Benchmark before and after (about 2 min)                            │▓│
-│ │                                                                          │▓│
-└─│  UNDO                                                                    │▓┘
-┌─│  Settings: one click in Changes (U).                                     │▓┐
-│ │  Good to know: Slightly more power use and fan noise while the PC is     │▓│
+▶ │                                                                          │▓│
+│ │  UNDO                                                                    │▓│
+│ │  Settings: one click in Changes (U).                                     │▓│
+└─│  Windows will ask for administrator approval.                            │▓┘
+┌─│  Good to know: Slightly more power use and fan noise while the PC is     │▓┐
 │ │  busy.                                                                   │▓│
+│ │                                                                          │▓│
 │ │                                                                          │▓│
 │ │     enter  APPLY         esc  cancel      space tick                     │▓│
 │ │                                                                          │▓│

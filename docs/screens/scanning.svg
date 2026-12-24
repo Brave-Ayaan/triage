@@ -21,21 +21,24 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M630 100h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M640 100h550v20h-550z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 100h10v20h-10z"/>
-<path fill="#8B8B93" shape-rendering="crispEdges" d="M800 110h10v10h-10z"/>
-<path fill="#BD798D" shape-rendering="crispEdges" d="M880 100h10v20h-10z"/>
-<path fill="#8B8B93" shape-rendering="crispEdges" d="M950 110h10v10h-10z"/>
+<path fill="#7F7F87" shape-rendering="crispEdges" d="M760 110h10v10h-10z"/>
+<path fill="#7F7F87" shape-rendering="crispEdges" d="M800 100h10v20h-10z"/>
+<path fill="#7F7F87" shape-rendering="crispEdges" d="M840 110h10v10h-10z"/>
+<path fill="#AC7082" shape-rendering="crispEdges" d="M880 100h10v20h-10z"/>
+<path fill="#7F7F87" shape-rendering="crispEdges" d="M900 110h10v10h-10z"/>
+<path fill="#7F7F87" shape-rendering="crispEdges" d="M920 110h10v10h-10z"/>
+<path fill="#7F7F87" shape-rendering="crispEdges" d="M950 100h10v20h-10z"/>
+<path fill="#7F7F87" shape-rendering="crispEdges" d="M960 110h10v10h-10z"/>
+<path fill="#7F7F87" shape-rendering="crispEdges" d="M980 110h10v10h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 120h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 120h620v20h-620z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M630 120h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M640 120h550v20h-550z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 120h10v20h-10z"/>
-<path fill="#74747B" shape-rendering="crispEdges" d="M770 130h20v10h-20z"/>
-<path fill="#74747B" shape-rendering="crispEdges" d="M790 120h20v20h-20z"/>
-<path fill="#74747B" shape-rendering="crispEdges" d="M850 130h20v10h-20z"/>
-<path fill="#74747B" shape-rendering="crispEdges" d="M870 120h10v20h-10z"/>
-<path fill="#9C6777" shape-rendering="crispEdges" d="M880 120h10v20h-10z"/>
-<path fill="#74747B" shape-rendering="crispEdges" d="M930 130h20v10h-20z"/>
-<path fill="#74747B" shape-rendering="crispEdges" d="M950 120h10v20h-10z"/>
+<path fill="#52525B" shape-rendering="crispEdges" d="M730 130h130v10h-130z"/>
+<path fill="#D6B26E" shape-rendering="crispEdges" d="M860 130h40v10h-40z"/>
+<path fill="#DF8CA3" shape-rendering="crispEdges" d="M900 130h20v10h-20z"/>
+<path fill="#52525B" shape-rendering="crispEdges" d="M920 130h80v10h-80z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 140h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 140h620v20h-620z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M630 140h10v20h-10z"/>
@@ -322,7 +325,7 @@
 <text x="110" y="75" fill="#3F3F46" textLength="420">──────────────────────────────────────────</text>
 <text x="540" y="75" fill="#71717A" textLength="20">16</text>
 <text x="570" y="75" fill="#71717A" textLength="10">/</text>
-<text x="590" y="75" fill="#71717A" textLength="20">54</text>
+<text x="590" y="75" fill="#71717A" textLength="20">58</text>
 <text x="620" y="75" fill="#3F3F46" textLength="10">┐</text>
 <text x="640" y="75" fill="#3F3F46" textLength="20">┌─</text>
 <text x="670" y="75" fill="#FAFAFA" textLength="40" font-weight="bold">LIVE</text>
@@ -336,32 +339,39 @@
 <text x="620" y="95" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="95" fill="#3F3F46" textLength="10">│</text>
 <text x="660" y="95" fill="#A1A1AA" textLength="30" font-weight="bold">CPU</text>
-<text x="880" y="95" fill="#DF8CA3" textLength="10">▆</text>
+<text x="880" y="95" fill="#DF8CA3" textLength="10">▇</text>
 <text x="1180" y="95" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="115" fill="#3F3F46" textLength="10">│</text>
+<text x="60" y="115" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
+<text x="80" y="115" fill="#A1A1AA" textLength="60">Driver</text>
+<text x="150" y="115" fill="#A1A1AA" textLength="100">interrupts</text>
 <text x="620" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="680" y="115" fill="#FAFAFA" textLength="30">24%</text>
-<text x="790" y="115" fill="#8B8B93" textLength="10">▃</text>
-<text x="870" y="115" fill="#8B8B93" textLength="10">▃</text>
+<text x="730" y="115" fill="#7F7F87" textLength="30">▂▂▅</text>
+<text x="770" y="115" fill="#7F7F87" textLength="30">▃▃▇</text>
+<text x="810" y="115" fill="#7F7F87" textLength="30">▂▂▅</text>
+<text x="850" y="115" fill="#7F7F87" textLength="30">▃▂▇</text>
+<text x="890" y="115" fill="#7F7F87" textLength="10">▂</text>
+<text x="910" y="115" fill="#7F7F87" textLength="10">▅</text>
+<text x="930" y="115" fill="#7F7F87" textLength="20">▃▂</text>
+<text x="970" y="115" fill="#7F7F87" textLength="10">▂</text>
+<text x="990" y="115" fill="#7F7F87" textLength="10">▅</text>
+<text x="1000" y="115" fill="#27272A" textLength="160">················</text>
 <text x="1180" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="135" fill="#3F3F46" textLength="10">│</text>
-<text x="40" y="135" fill="#71717A" textLength="30" font-weight="bold">GPU</text>
-<text x="570" y="135" fill="#71717A" textLength="30">8/8</text>
+<text x="60" y="135" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
+<text x="80" y="135" fill="#A1A1AA" textLength="70">Pending</text>
+<text x="160" y="135" fill="#A1A1AA" textLength="70">restart</text>
 <text x="620" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="135" fill="#3F3F46" textLength="10">│</text>
-<text x="730" y="135" fill="#74747B" textLength="40">▃▃▇▆</text>
-<text x="810" y="135" fill="#74747B" textLength="40">▃▃▇▆</text>
-<text x="890" y="135" fill="#74747B" textLength="40">▃▅▇▆</text>
-<text x="960" y="135" fill="#74747B" textLength="40">▆▃▅▇</text>
-<text x="1000" y="135" fill="#27272A" textLength="160">················</text>
 <text x="1180" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="155" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="155" fill="#A1A1AA" textLength="80">Graphics</text>
-<text x="170" y="155" fill="#A1A1AA" textLength="40">card</text>
-<text x="220" y="155" fill="#A1A1AA" textLength="30">per</text>
-<text x="260" y="155" fill="#A1A1AA" textLength="30">app</text>
+<text x="80" y="155" fill="#A1A1AA" textLength="50">Power</text>
+<text x="140" y="155" fill="#A1A1AA" textLength="40">plan</text>
+<text x="190" y="155" fill="#A1A1AA" textLength="30">and</text>
+<text x="230" y="155" fill="#A1A1AA" textLength="40">mode</text>
 <text x="620" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="870" y="155" fill="#DF8CA3" textLength="10">▲</text>
@@ -372,150 +382,158 @@
 <text x="1180" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="175" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="175" fill="#A1A1AA" textLength="100">Background</text>
-<text x="190" y="175" fill="#A1A1AA" textLength="80">graphics</text>
-<text x="280" y="175" fill="#A1A1AA" textLength="30">use</text>
+<text x="80" y="175" fill="#A1A1AA" textLength="60">Hidden</text>
+<text x="150" y="175" fill="#A1A1AA" textLength="90">processor</text>
+<text x="250" y="175" fill="#A1A1AA" textLength="80">settings</text>
 <text x="620" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="660" y="175" fill="#A1A1AA" textLength="30" font-weight="bold">GPU</text>
 <text x="1180" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="195" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="195" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="195" fill="#A1A1AA" textLength="80">Graphics</text>
-<text x="170" y="195" fill="#A1A1AA" textLength="60">driver</text>
-<text x="240" y="195" fill="#A1A1AA" textLength="30">age</text>
+<text x="80" y="195" fill="#A1A1AA" textLength="80">Throttle</text>
+<text x="170" y="195" fill="#A1A1AA" textLength="90">detective</text>
 <text x="620" y="195" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="195" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="195" fill="#FAFAFA" textLength="20">8%</text>
 <text x="1180" y="195" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="215" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="215" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="215" fill="#A1A1AA" textLength="100">Background</text>
-<text x="190" y="215" fill="#A1A1AA" textLength="40">game</text>
-<text x="240" y="215" fill="#A1A1AA" textLength="90">recording</text>
+<text x="80" y="215" fill="#A1A1AA" textLength="50">Timer</text>
+<text x="140" y="215" fill="#A1A1AA" textLength="40">hogs</text>
 <text x="620" y="215" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="215" fill="#3F3F46" textLength="10">│</text>
 <text x="730" y="215" fill="#74747B" textLength="270">▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂</text>
 <text x="1000" y="215" fill="#27272A" textLength="160">················</text>
 <text x="1180" y="215" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="235" fill="#3F3F46" textLength="10">│</text>
-<text x="60" y="235" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="235" fill="#A1A1AA" textLength="40">Game</text>
-<text x="130" y="235" fill="#A1A1AA" textLength="40">Mode</text>
 <text x="620" y="235" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="235" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="235" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="255" fill="#3F3F46" textLength="10">│</text>
-<text x="60" y="255" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="255" fill="#A1A1AA" textLength="30">GPU</text>
-<text x="120" y="255" fill="#A1A1AA" textLength="100">scheduling</text>
+<text x="40" y="255" fill="#71717A" textLength="30" font-weight="bold">GPU</text>
+<text x="570" y="255" fill="#71717A" textLength="30">6/8</text>
 <text x="620" y="255" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="255" fill="#3F3F46" textLength="10">│</text>
 <text x="660" y="255" fill="#A1A1AA" textLength="40" font-weight="bold">DISK</text>
 <text x="1180" y="255" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="275" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="275" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="275" fill="#A1A1AA" textLength="70">Display</text>
-<text x="160" y="275" fill="#A1A1AA" textLength="70">refresh</text>
-<text x="240" y="275" fill="#A1A1AA" textLength="40">rate</text>
+<text x="80" y="275" fill="#A1A1AA" textLength="80">Graphics</text>
+<text x="170" y="275" fill="#A1A1AA" textLength="40">card</text>
+<text x="220" y="275" fill="#A1A1AA" textLength="30">per</text>
+<text x="260" y="275" fill="#A1A1AA" textLength="30">app</text>
 <text x="620" y="275" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="275" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="275" fill="#FAFAFA" textLength="20">3%</text>
 <text x="1180" y="275" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="295" fill="#3F3F46" textLength="10">│</text>
-<text x="60" y="295" fill="#D6B26E" textLength="10" font-weight="bold">!</text>
-<text x="80" y="295" fill="#E5E7EB" textLength="80">Graphics</text>
-<text x="170" y="295" fill="#E5E7EB" textLength="100">throttling</text>
-<text x="480" y="295" fill="#D6B26E" textLength="50">worth</text>
-<text x="540" y="295" fill="#D6B26E" textLength="60">fixing</text>
+<text x="60" y="295" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
+<text x="80" y="295" fill="#A1A1AA" textLength="100">Background</text>
+<text x="190" y="295" fill="#A1A1AA" textLength="80">graphics</text>
+<text x="280" y="295" fill="#A1A1AA" textLength="30">use</text>
 <text x="620" y="295" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="295" fill="#3F3F46" textLength="10">│</text>
 <text x="730" y="295" fill="#74747B" textLength="270">▁▁▁▁▁▁▁▁▁▁▁▆▆▁▁▁▁▁▁▁▁▁▁▆▆▁▁</text>
 <text x="1000" y="295" fill="#27272A" textLength="160">················</text>
 <text x="1180" y="295" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="315" fill="#3F3F46" textLength="10">│</text>
+<text x="60" y="315" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
+<text x="80" y="315" fill="#A1A1AA" textLength="80">Graphics</text>
+<text x="170" y="315" fill="#A1A1AA" textLength="60">driver</text>
+<text x="240" y="315" fill="#A1A1AA" textLength="30">age</text>
 <text x="620" y="315" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="315" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="315" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="335" fill="#3F3F46" textLength="10">│</text>
-<text x="40" y="335" fill="#71717A" textLength="60" font-weight="bold">MEMORY</text>
-<text x="570" y="335" fill="#71717A" textLength="30">2/7</text>
+<text x="60" y="335" fill="#D6B26E" textLength="10" font-weight="bold">!</text>
+<text x="80" y="335" fill="#E5E7EB" textLength="100">Background</text>
+<text x="190" y="335" fill="#E5E7EB" textLength="40">game</text>
+<text x="240" y="335" fill="#E5E7EB" textLength="90">recording</text>
+<text x="480" y="335" fill="#D6B26E" textLength="50">worth</text>
+<text x="540" y="335" fill="#D6B26E" textLength="60">fixing</text>
 <text x="620" y="335" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="335" fill="#3F3F46" textLength="10">│</text>
 <text x="660" y="335" fill="#A1A1AA" textLength="30" font-weight="bold">NET</text>
 <text x="1180" y="335" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="355" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="355" fill="#A1A1AA" textLength="30">Why</text>
-<text x="120" y="355" fill="#A1A1AA" textLength="30">RAM</text>
-<text x="160" y="355" fill="#A1A1AA" textLength="80">boosters</text>
-<text x="250" y="355" fill="#A1A1AA" textLength="50">don't</text>
-<text x="310" y="355" fill="#A1A1AA" textLength="40">help</text>
+<text x="80" y="355" fill="#A1A1AA" textLength="40">Game</text>
+<text x="130" y="355" fill="#A1A1AA" textLength="40">Mode</text>
 <text x="620" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="355" fill="#FAFAFA" textLength="20">2%</text>
 <text x="1180" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="375" fill="#8DBF9A" textLength="10" font-weight="bold">✓</text>
-<text x="80" y="375" fill="#A1A1AA" textLength="40">Dual</text>
-<text x="130" y="375" fill="#A1A1AA" textLength="70">channel</text>
+<text x="80" y="375" fill="#A1A1AA" textLength="30">GPU</text>
+<text x="120" y="375" fill="#A1A1AA" textLength="100">scheduling</text>
 <text x="620" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="730" y="375" fill="#74747B" textLength="270">▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁</text>
 <text x="1000" y="375" fill="#27272A" textLength="160">················</text>
 <text x="1180" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="395" fill="#3F3F46" textLength="10">│</text>
-<text x="80" y="395" fill="#FAFAFA" textLength="60" font-weight="bold">Memory</text>
-<text x="150" y="395" fill="#FAFAFA" textLength="60" font-weight="bold">growth</text>
+<text x="80" y="395" fill="#FAFAFA" textLength="70" font-weight="bold">Display</text>
+<text x="160" y="395" fill="#FAFAFA" textLength="70" font-weight="bold">refresh</text>
+<text x="240" y="395" fill="#FAFAFA" textLength="40" font-weight="bold">rate</text>
 <text x="520" y="395" fill="#D6B26E" textLength="80">checking</text>
 <text x="620" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="415" fill="#52525B" textLength="10">·</text>
-<text x="80" y="415" fill="#71717A" textLength="40">Page</text>
-<text x="130" y="415" fill="#71717A" textLength="40">file</text>
+<text x="80" y="415" fill="#71717A" textLength="80">Graphics</text>
+<text x="170" y="415" fill="#71717A" textLength="100">throttling</text>
 <text x="620" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="435" fill="#3F3F46" textLength="10">│</text>
-<text x="60" y="435" fill="#52525B" textLength="10">·</text>
-<text x="80" y="435" fill="#71717A" textLength="60">Memory</text>
-<text x="150" y="435" fill="#71717A" textLength="80">pressure</text>
 <text x="620" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="455" fill="#3F3F46" textLength="10">│</text>
-<text x="60" y="455" fill="#52525B" textLength="10">·</text>
-<text x="80" y="455" fill="#71717A" textLength="30">RAM</text>
-<text x="120" y="455" fill="#71717A" textLength="50">speed</text>
+<text x="40" y="455" fill="#71717A" textLength="60" font-weight="bold">MEMORY</text>
+<text x="570" y="455" fill="#71717A" textLength="30">0/7</text>
 <text x="620" y="455" fill="#3F3F46" textLength="10">│</text>
-<text x="640" y="455" fill="#3F3F46" textLength="550">└─────────────────────────────────────────────────────┘</text>
+<text x="640" y="455" fill="#3F3F46" textLength="260">└─────────────────────────</text>
+<text x="900" y="455" fill="#DF8CA3" textLength="10">■</text>
+<text x="920" y="455" fill="#DF8CA3" textLength="40">heat</text>
+<text x="970" y="455" fill="#DF8CA3" textLength="50">limit</text>
+<text x="1020" y="455" fill="#3F3F46" textLength="10">─</text>
+<text x="1030" y="455" fill="#D6B26E" textLength="10">■</text>
+<text x="1050" y="455" fill="#D6B26E" textLength="50">power</text>
+<text x="1110" y="455" fill="#D6B26E" textLength="50">limit</text>
+<text x="1160" y="455" fill="#3F3F46" textLength="30">──┘</text>
 <text x="10" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="475" fill="#52525B" textLength="10">·</text>
-<text x="80" y="475" fill="#71717A" textLength="40">What</text>
-<text x="130" y="475" fill="#71717A" textLength="40">uses</text>
-<text x="180" y="475" fill="#71717A" textLength="60">memory</text>
+<text x="80" y="475" fill="#71717A" textLength="30">Why</text>
+<text x="120" y="475" fill="#71717A" textLength="30">RAM</text>
+<text x="160" y="475" fill="#71717A" textLength="80">boosters</text>
+<text x="250" y="475" fill="#71717A" textLength="50">don't</text>
+<text x="310" y="475" fill="#71717A" textLength="40">help</text>
 <text x="620" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="475" fill="#3F3F46" textLength="20">┌─</text>
 <text x="670" y="475" fill="#FAFAFA" textLength="80" font-weight="bold">PROGRESS</text>
 <text x="760" y="475" fill="#3F3F46" textLength="430">──────────────────────────────────────────┐</text>
 <text x="10" y="495" fill="#3F3F46" textLength="10">│</text>
+<text x="60" y="495" fill="#52525B" textLength="10">·</text>
+<text x="80" y="495" fill="#71717A" textLength="40">Dual</text>
+<text x="130" y="495" fill="#71717A" textLength="70">channel</text>
 <text x="620" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="515" fill="#3F3F46" textLength="10">│</text>
-<text x="40" y="515" fill="#71717A" textLength="70" font-weight="bold">STORAGE</text>
-<text x="570" y="515" fill="#71717A" textLength="30">0/6</text>
+<text x="60" y="515" fill="#52525B" textLength="10">·</text>
+<text x="80" y="515" fill="#71717A" textLength="60">Memory</text>
+<text x="150" y="515" fill="#71717A" textLength="60">growth</text>
 <text x="620" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="535" fill="#52525B" textLength="10">·</text>
-<text x="80" y="535" fill="#71717A" textLength="50">Files</text>
-<text x="140" y="535" fill="#71717A" textLength="40">that</text>
-<text x="190" y="535" fill="#71717A" textLength="30">can</text>
-<text x="230" y="535" fill="#71717A" textLength="20">go</text>
+<text x="80" y="535" fill="#71717A" textLength="40">Page</text>
+<text x="130" y="535" fill="#71717A" textLength="40">file</text>
 <text x="620" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="660" y="535" fill="#A1A1AA" textLength="30">42%</text>
@@ -530,24 +548,24 @@
 <text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="555" fill="#52525B" textLength="10">·</text>
-<text x="80" y="555" fill="#71717A" textLength="100">Background</text>
-<text x="190" y="555" fill="#71717A" textLength="40">disk</text>
-<text x="240" y="555" fill="#71717A" textLength="30">use</text>
+<text x="80" y="555" fill="#71717A" textLength="60">Memory</text>
+<text x="150" y="555" fill="#71717A" textLength="80">pressure</text>
 <text x="620" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="575" fill="#52525B" textLength="10">·</text>
-<text x="80" y="575" fill="#71717A" textLength="40">Free</text>
-<text x="130" y="575" fill="#71717A" textLength="50">space</text>
+<text x="80" y="575" fill="#71717A" textLength="30">RAM</text>
+<text x="120" y="575" fill="#71717A" textLength="50">speed</text>
 <text x="620" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="750" y="575" fill="#52525B" textLength="230">╭─────────────────────╮</text>
 <text x="1180" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="595" fill="#52525B" textLength="10">·</text>
-<text x="80" y="595" fill="#71717A" textLength="50">Drive</text>
-<text x="140" y="595" fill="#71717A" textLength="60">health</text>
+<text x="80" y="595" fill="#71717A" textLength="40">What</text>
+<text x="130" y="595" fill="#71717A" textLength="40">uses</text>
+<text x="180" y="595" fill="#71717A" textLength="60">memory</text>
 <text x="620" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="750" y="595" fill="#52525B" textLength="10">│</text>
@@ -559,27 +577,27 @@
 <text x="970" y="595" fill="#52525B" textLength="10">│</text>
 <text x="1180" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="615" fill="#3F3F46" textLength="10">│</text>
-<text x="60" y="615" fill="#52525B" textLength="10">·</text>
-<text x="80" y="615" fill="#71717A" textLength="40">TRIM</text>
 <text x="620" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="750" y="615" fill="#52525B" textLength="10">│</text>
 <text x="770" y="615" fill="#A1A1AA" textLength="40">your</text>
-<text x="820" y="615" fill="#A1A1AA" textLength="60">memory</text>
+<text x="820" y="615" fill="#A1A1AA" textLength="80">graphics</text>
+<text x="910" y="615" fill="#A1A1AA" textLength="50">setup</text>
 <text x="970" y="615" fill="#52525B" textLength="10">│</text>
 <text x="1180" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
-<text x="60" y="635" fill="#52525B" textLength="10">·</text>
-<text x="80" y="635" fill="#71717A" textLength="70">Windows</text>
-<text x="160" y="635" fill="#71717A" textLength="20">on</text>
-<text x="190" y="635" fill="#71717A" textLength="10">a</text>
-<text x="210" y="635" fill="#71717A" textLength="40">hard</text>
-<text x="260" y="635" fill="#71717A" textLength="50">drive</text>
+<text x="40" y="635" fill="#71717A" textLength="70" font-weight="bold">STORAGE</text>
+<text x="570" y="635" fill="#71717A" textLength="30">0/6</text>
 <text x="620" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="750" y="635" fill="#52525B" textLength="230">╰───────────────────┬─╯</text>
 <text x="1180" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
+<text x="60" y="655" fill="#52525B" textLength="10">·</text>
+<text x="80" y="655" fill="#71717A" textLength="50">Files</text>
+<text x="140" y="655" fill="#71717A" textLength="40">that</text>
+<text x="190" y="655" fill="#71717A" textLength="30">can</text>
+<text x="230" y="655" fill="#71717A" textLength="20">go</text>
 <text x="620" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="640" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="950" y="655" fill="#52525B" textLength="20">╰─</text>

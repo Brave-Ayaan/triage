@@ -1,33 +1,33 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 54 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 58 checks ┐
  │  ▄▄▄                                                                                                   ▀▀▀         │
  │  ▄▄█  things worth fixing                                        HEALTH                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
- │  █▄▄  0 problems · 52 checks fine                                ████████████████████▏    84      ██▄█▄█▄█▄████    │
- │                    ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐   █████▄▄▄▄███▄    │
- │  Display runs at 60│                                                                          │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
- │  pictures a second │  CPU                                                                     │▓   ▀██▀▄█▄▄██ ▀    │
- │  1 can be fixed wit│  ▶ ~ Power plan              Power saver → Balanced                      │▓    ▀▀▀▀▀▀▀▀▀      │
- └────────────────────│    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓───────────────────┘
-                      │                                                                          │▓
- ┌─ CPU ──────────────│  STARTUP & BOOT                                                          │▓GE ────────────────┐
- │      ▄█            │    ~ Start Chat with Windows on → off                                    │▓█                  │
- │ █▄ ▄█▀   FINE      │                                                                          │▓   FINE            │
- │  ▀█▀               │  ALSO                                                                    │▓                   │
- │                    │    + Benchmark before and after (about 2 min)                            │▓                   │
- ▶ No background CPU h│                                                                          │▓kground disk hogs. │
- │ No app is slowed do│  UNDO                                                                    │▓ 287 GB free.      │
- │ save power. Drivers│  Settings: one click in Changes (U).                                     │▓e NVMe 1TB…        │
+ │  █▄▄  0 problems · 56 checks fine                                ████████████████████▏    84      ██▄█▄█▄█▄████    │
+ │                                                                  Dec 14: 79  ▲ +5                 █████▄▄▄▄███▄    │
+ │  Display runs at 60┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐    ▀▄▄▄▄▄▄▄▄▄▄▀    │
+ │  pictures a second │                                                                          │▓   ▀██▀▄█▄▄██ ▀    │
+ │  1 can be fixed wit│  CPU                                                                     │▓    ▀▀▀▀▀▀▀▀▀      │
+ └────────────────────│  ▶ ~ Power plan              Power saver → Balanced                      │▓───────────────────┘
+                      │    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓
+ ┌─ CPU ──────────────│                                                                          │▓GE ────────────────┐
+ │      ▄█            │  ALSO                                                                    │▓█                  │
+ │ █▄ ▄█▀   FINE      │    + Create a System Restore point first                                 │▓   FINE            │
+ │  ▀█▀               │    + Benchmark before and after (about 2 min)                            │▓                   │
+ │                    │                                                                          │▓                   │
+ ▶ No background CPU h│  UNDO                                                                    │▓kground disk hogs. │
+ │ Your PC spends less│  Settings: one click in Changes (U).                                     │▓ 287 GB free.      │
+ │ 1% of its CPU on th│  Windows will ask for administrator approval.                            │▓e NVMe 1TB…        │
  │                    │  Good to know: Slightly more power use and fan noise while the PC is     │▓                   │
  │ 0 to fix           │  busy.                                                                   │▓ cleanable         │
  └────────────────────│                                                                          │▓───────────────────┘
  ┌─ THERMALS & POWER ─│                                                                          │▓WS SETTINGS ───────┐
- │      ▄█            │                                                                          │▓█                  │
- │ █▄ ▄█▀   FINE      │     enter  APPLY         esc  cancel      space tick                     │▓   FINE            │
- │  ▀█▀               │                                                                          │▓                   │
- │                    └──────────────────────────────────────────────────────────────────────────┘▓                   │
- │ Battery holds 93% of▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ion effects: on.   │
+ │      ▄█            │     enter  APPLY         esc  cancel      space tick                     │▓█                  │
+ │ █▄ ▄█▀   FINE      │                                                                          │▓   FINE            │
+ │  ▀█▀               └──────────────────────────────────────────────────────────────────────────┘▓                   │
+ │                     ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                   │
+ │ Battery holds 93% of its  │ │ Boot takes 9.0 s. Fast    │ │ Wi-Fi is never switched   │ │ Animation effects: on.   │
  │ original charge. Charging │ │ Startup: on. No known     │ │ off. Nothing downloads in │ │ Online speech            │
  │ at 36 W. No sustained…    │ │ preinstalled extras. 6…   │ │ the background (0 B/s in… │ │ recognition: off…        │
  │                           │ │                           │ │                           │ │                          │

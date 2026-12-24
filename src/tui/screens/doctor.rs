@@ -4,7 +4,7 @@ use super::{columns, rows, split};
 use crate::core::fmt::{count, size};
 use crate::core::model::{Area, Finding, Fix, PROBLEM_WEIGHT, Severity, WARN_WEIGHT};
 use crate::core::scan::{Scan, enabled};
-use crate::core::snapshot::SysSample;
+use crate::core::snapshot::{Hold, SysSample};
 use crate::tui::app::{CheckState, JobKind};
 use crate::tui::fx;
 use crate::tui::keys::Action;
@@ -165,7 +165,31 @@ fn watch(ui: &mut Ui, r: Rect) {
                 s.get(from..to).unwrap_or_default().iter().map(get).fold(0.0, f32::max)
             })
             .collect();
-        ui.graph(Rect::new(x, y, w, 3.min(each)), &v, w - filled, &|v| if v > 80.0 { t.pink } else { t.soft });
+        let mut h = 3.min(each);
+        if i == 0 {
+            // When and why the processor was held back.
+            h -= 1;
+            for c in 0..filled {
+                let from = c as usize * total / w as usize;
+                let to = ((c as usize + 1) * total / w as usize).clamp(from + 1, s.len().max(from + 1));
+                let hold = s.get(from..to).unwrap_or_default().iter().filter_map(SysSample::hold).max_by_key(|h| *h == Hold::Heat);
+                let ink = match hold {
+                    None => t.faint,
+                    Some(Hold::Heat) => t.pink,
+                    Some(Hold::Power) => t.amber,
+                };
+                ui.text(x + c, y + h, "▄", fg(ink));
+            }
+            let seen: Vec<Hold> = s.iter().filter_map(SysSample::hold).collect();
+            let mut at = inner.right() - 1;
+            for (kind, text, ink) in [(Hold::Power, "■ power limit", t.amber), (Hold::Heat, "■ heat limit", t.pink)] {
+                if seen.contains(&kind) {
+                    at = at.saturating_sub(width(text) + 1);
+                    ui.text(at, r.bottom() - 1, text, fg(ink));
+                }
+            }
+        }
+        ui.graph(Rect::new(x, y, w, h), &v, w - filled, &|v| if v > 80.0 { t.pink } else { t.soft });
         if i == 0
             && let Some((at, name, time)) = &app.view.spike
         {

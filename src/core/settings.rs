@@ -40,6 +40,17 @@ pub enum Setting {
     ModeOn {
         ac: bool,
     },
+    /// One processor setting of a power plan, by GUID, for one power source.
+    Processor {
+        plan: String,
+        id: String,
+        ac: bool,
+    },
+    /// A program Windows may not slow down to save power: 1, or not set. Only administrators can
+    /// see Windows' own list, so this reads what Triage itself changed.
+    FullSpeed {
+        exe: String,
+    },
     /// Window animations, through SystemParametersInfo: 1 on, 0 off.
     Animations,
     /// IPv4 DNS servers of a network adapter, by interface GUID. Empty text means automatic.
@@ -60,6 +71,7 @@ impl Setting {
     pub fn affects_speed(&self) -> bool {
         match self {
             _ if self.is_power() => true,
+            Setting::Processor { .. } => true,
             Setting::Reg { path, .. } => path.contains("GraphicsDrivers") || path.contains(r"Control\Power"),
             _ => false,
         }
@@ -73,7 +85,15 @@ impl Setting {
         matches!(self, Setting::Reg { path, name, .. } if path.contains("GraphicsDrivers") || name == "PnPCapabilities")
     }
     pub fn needs_admin(&self) -> bool {
-        matches!(self, Setting::Reg { hive: Hive::Machine, .. } | Setting::Service { .. } | Setting::Task { .. } | Setting::Dns { .. })
+        matches!(
+            self,
+            Setting::Reg { hive: Hive::Machine, .. }
+                | Setting::Service { .. }
+                | Setting::Task { .. }
+                | Setting::Dns { .. }
+                | Setting::Processor { .. }
+                | Setting::FullSpeed { .. }
+        )
     }
 }
 
@@ -90,6 +110,10 @@ impl fmt::Display for Setting {
             Setting::PowerPlan => write!(f, "power plan"),
             Setting::PowerMode => write!(f, "power mode"),
             Setting::ModeOn { ac } => write!(f, "power mode {}", if *ac { "when plugged in" } else { "on battery" }),
+            Setting::Processor { id, ac, .. } => {
+                write!(f, "processor setting {id} {}", if *ac { "when plugged in" } else { "on battery" })
+            }
+            Setting::FullSpeed { exe } => write!(f, "power throttling of {exe}"),
             Setting::Animations => write!(f, "window animations"),
             Setting::Dns { adapter } => write!(f, "DNS of adapter {adapter}"),
         }
@@ -159,6 +183,8 @@ impl System for RealSystem {
             Setting::PowerPlan => win::power::plan().map(|p| Value::Text(p.0)),
             Setting::PowerMode => win::power::mode(true).map(Value::Text),
             Setting::ModeOn { ac } => win::power::mode(*ac).map(Value::Text),
+            Setting::Processor { plan, id, ac } => win::power::processor(plan, id, *ac).map(Value::Dword),
+            Setting::FullSpeed { .. } => Ok(if super::collect::changed(s) { Value::Dword(1) } else { Value::Absent }),
             Setting::Animations => win::display::animations().map(|b| Value::Dword(b as u32)),
             Setting::Dns { adapter } => {
                 let key = format!(r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter}");
@@ -185,6 +211,8 @@ impl System for RealSystem {
             Setting::PowerPlan => win::power::set_plan(v.text().ok_or_else(bad)?),
             Setting::PowerMode => win::power::set_mode(true, v.text().ok_or_else(bad)?),
             Setting::ModeOn { ac } => win::power::set_mode(*ac, v.text().ok_or_else(bad)?),
+            Setting::Processor { plan, id, ac } => win::power::set_processor(plan, id, *ac, v.num().ok_or_else(bad)?),
+            Setting::FullSpeed { exe } => win::power::set_full_speed(exe, v.num() == Some(1)),
             Setting::Animations => win::display::set_animations(v.num().ok_or_else(bad)? != 0),
             Setting::Dns { adapter } => win::net::set_dns(adapter, v.text().ok_or_else(bad)?),
         }

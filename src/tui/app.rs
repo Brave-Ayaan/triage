@@ -155,7 +155,9 @@ impl JobKind {
             JobKind::Apply => "Writes the settings you approved. Each old value is saved first, so you can undo it.",
             JobKind::Undo => "Puts the old settings and files back.",
             JobKind::Bench => "Measures processor, memory, disk and graphics speed. It writes one test file and deletes it again.",
-            JobKind::Admin => "Reads boot times and other logs that only administrators can see. It changes nothing.",
+            JobKind::Admin => {
+                "Reads boot times and other logs that only administrators can see, and watches the system timer for 10 s. It changes nothing."
+            }
             JobKind::Online => "Asks a few DNS servers how fast they answer. Nothing about this PC is sent.",
             JobKind::Free => "Deletes cleaned files for good, so their space is free.",
             JobKind::Remove => "Deletes Triage's settings, history and undo area.",
@@ -783,11 +785,11 @@ impl App {
             return;
         }
         let Some(mut s) = self.scan.clone().filter(|_| elevate::active()) else { return self.ask_admin() };
-        let Some(ctl) = self.start(JobKind::Admin, "reading what only administrators can see") else { return };
+        let Some(ctl) = self.start(JobKind::Admin, "reading what only administrators can see (about 20 s)") else { return };
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
             let mut end = Finished::default();
-            match elevate::run(&cfg, vec![elevate::Action::Read], ctl, &mut |_| ()) {
+            match elevate::run(&cfg, vec![elevate::Action::Read { timers: true }], ctl, &mut |_| ()) {
                 Ok(r) => {
                     if let Some(a) = r.readings {
                         a.merge(&mut s.snapshot);

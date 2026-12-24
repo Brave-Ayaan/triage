@@ -1,30 +1,30 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 54 checks ┐
- │  ▄▄▄               ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐        ▀▀▀         │
- │  ▄▄█  things worth │                                                                          │▓  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
- │  █▄▄  0 problems · │  CPU                                                                     │▓  ██▄█▄█▄█▄████    │
- │                    │  ▶ ~ Power plan              Power saver → Balanced                      │▓  █████▄▄▄▄███▄    │
- │  Display runs at 60│    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
- │  pictures a second │                                                                          │▓   ▀██▀▄█▄▄██ ▀    │
- │  1 can be fixed wit│  STARTUP & BOOT                                                          │▓    ▀▀▀▀▀▀▀▀▀      │
- └────────────────────│    ~ Start Chat with Windows on → off                                    │▓───────────────────┘
-                      │                                                                          │▓
- ┌─ CPU ──────────────│  ALSO                                                                    │▓GE ────────────────┐
- │ FINE               │    + Benchmark before and after (about 2 min)                            │▓                   │
- │ No background CPU h│                                                                          │▓kground disk hogs. │
- │ No app is slowed do│  UNDO                                                                    │▓ 287 GB free.      │
- ▶ save power. Drivers│  Settings: one click in Changes (U).                                     │▓e NVMe 1TB: health │
- │ 0.5% of the CPU. No│  Good to know: Slightly more power use and fan noise while the PC is     │▓RIM is on…         │
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 58 checks ┐
+ │  ▄▄▄                                                                                                   ▀▀▀         │
+ │  ▄▄█  things worth ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+ │  █▄▄  0 problems · │                                                                          │▓  ██▄█▄█▄█▄████    │
+ │                    │  CPU                                                                     │▓  █████▄▄▄▄███▄    │
+ │  Display runs at 60│  ▶ ~ Power plan              Power saver → Balanced                      │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
+ │  pictures a second │    ~ Power mode (plugged in) Best power efficiency → Balanced            │▓   ▀██▀▄█▄▄██ ▀    │
+ │  1 can be fixed wit│                                                                          │▓    ▀▀▀▀▀▀▀▀▀      │
+ └────────────────────│  ALSO                                                                    │▓───────────────────┘
+                      │    + Create a System Restore point first                                 │▓
+ ┌─ CPU ──────────────│    + Benchmark before and after (about 2 min)                            │▓GE ────────────────┐
+ │ FINE               │                                                                          │▓                   │
+ │ No background CPU h│  UNDO                                                                    │▓kground disk hogs. │
+ │ Your PC spends less│  Settings: one click in Changes (U).                                     │▓ 287 GB free.      │
+ ▶ 1% of its CPU on th│  Windows will ask for administrator approval.                            │▓e NVMe 1TB: health │
+ │ you didn't open. He│  Good to know: Slightly more power use and fan noise while the PC is     │▓RIM is on…         │
  │ 0 to fix           │  busy.                                                                   │▓ cleanable         │
  └────────────────────│                                                                          │▓───────────────────┘
  ┌─ THERMALS & POWER ─│                                                                          │▓WS SETTINGS ───────┐
- │ FINE               │                                                                          │▓                   │
- │ Battery holds 93% o│     enter  APPLY         esc  cancel      space tick                     │▓ion effects: on.   │
- │ original charge. Ch│                                                                          │▓ speech            │
- │ at 36 W. No sustain└──────────────────────────────────────────────────────────────────────────┘▓ition: off. Search │
- │ heat. Temperatures a▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓s your own…        │
+ │ FINE               │     enter  APPLY         esc  cancel      space tick                     │▓                   │
+ │ Battery holds 93% o│                                                                          │▓ion effects: on.   │
+ │ original charge. Ch└──────────────────────────────────────────────────────────────────────────┘▓ speech            │
+ │ at 36 W. No sustaine▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ition: off. Search │
+ │ heat. Temperatures are…   │ │ startup apps. No large…   │ │ total). DNS answers in…   │ │ indexes your own…        │
  │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                   │
  └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
   enter  apply   esc  close   j/k  move                                                                    triage 0.1.0

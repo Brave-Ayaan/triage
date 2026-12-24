@@ -7,7 +7,7 @@ use super::{facts, split};
 use crate::core::fmt::{dec, size};
 use crate::core::prelude::short_name;
 use crate::core::sampler::{AppRow, Board, Sample, part_of_windows};
-use crate::core::snapshot::{GB, MB, SysSample};
+use crate::core::snapshot::{GB, Hold, MB, SysSample};
 use crate::tui::app::{App, XRAY};
 use crate::tui::pixel;
 use crate::tui::theme::Theme;
@@ -746,7 +746,15 @@ pub fn limit_text(b: &Board, s: &SysSample) -> String {
     let n = b.limits.iter().filter(|l| **l > 0.0 && **l < 99.5).count();
     let low = b.limits.iter().copied().filter(|l| *l > 0.0).fold(100.0, f32::min).min(s.limit_pct);
     let flags = b.flags.iter().fold(0, |a, f| a | f);
-    if n == 0 { "none".into() } else { format!("{n} of {} threads, down to {low:.0}% (Windows' code {flags:#x})", b.limits.len()) }
+    let held = SysSample { limit_low: Some(low), zone: b.zone, ..s.clone() }.hold();
+    let why = match (held, b.zone) {
+        (None, _) => return "none".into(),
+        (Some(Hold::Heat), (true, _)) => "heat",
+        (Some(Hold::Heat), _) => "heat (estimate)",
+        (_, (_, true)) => "current",
+        _ => "power (estimate)",
+    };
+    format!("{why}: {n} of {} threads, down to {low:.0}%, code {flags:#x}", b.limits.len())
 }
 
 fn heat_bar(t: &Theme, v: f32) -> Color {

@@ -83,6 +83,7 @@ pub struct Power {
 #[derive(Clone, Debug, Default)]
 pub struct ProcRow {
     pub pid: u32,
+    pub parent: u32,
     pub created: i64,
     /// The app it belongs to: the program's own description, or its file name.
     pub app: String,
@@ -383,6 +384,15 @@ impl Sampler {
         }
         let (board, vram) = detail.then(|| self.board(&kinds)).flatten().unzip();
         let vram = vram.unwrap_or_default();
+        if let Some(b) = &board {
+            let low = b.limits.iter().copied().filter(|l| *l > 0.0);
+            s.limited = low.clone().filter(|l| *l < 97.0).count() as u16;
+            s.limit_low = low.reduce(f32::min);
+            s.limit_flags = b.flags.iter().fold(0, |a, f| a | f);
+            (s.zone, s.cpu_w, s.timer) = (b.zone, b.cpu_w, procs::timer());
+            let top = cores.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1));
+            s.top_core = top.map_or((0.0, 0), |(i, v)| (*v, i as u16));
+        }
 
         let online = net::connections();
         let titles = procs::window_titles();
@@ -431,6 +441,7 @@ impl Sampler {
             let conns = online.get(&p.pid).copied().unwrap_or(0);
             out.push(ProcRow {
                 pid: p.pid,
+                parent: p.parent,
                 created: p.created,
                 app: k.app.clone(),
                 path: k.path.clone(),
@@ -595,6 +606,28 @@ pub fn group(procs: &[ProcRow]) -> Vec<AppRow> {
     v
 }
 
+/// Processes with a window, and everything they started. Explorer starts what opens with Windows as
+/// well, so it does not count.
+fn started_by_user(procs: &[ProcRow]) -> HashSet<u32> {
+    let by_pid: HashMap<u32, &ProcRow> = procs.iter().map(|p| (p.pid, p)).collect();
+    let mine = |p: &ProcRow| {
+        let mut p = p;
+        // Deep enough for a shell in an editor in a launcher, and it always ends.
+        for _ in 0..8 {
+            if p.title.is_some() && !p.exe.eq_ignore_ascii_case("explorer.exe") {
+                return true;
+            }
+            match by_pid.get(&p.parent) {
+                // The number of an ended parent may belong to a newer process now.
+                Some(up) if up.created <= p.created && up.pid != p.pid => p = up,
+                _ => return false,
+            }
+        }
+        false
+    };
+    procs.iter().filter(|p| mine(p)).map(|p| p.pid).collect()
+}
+
 /// Bytes received and sent since `old`, counting only adapters that were there both times: a new
 /// connection brings its whole history with it.
 fn moved(old: &[(u64, u64, u64, u64)], new: &[(u64, u64, u64, u64)]) -> (u64, u64) {
@@ -614,6 +647,7 @@ impl Watcher {
     pub fn add(&mut self, s: &Sample) {
         let n = self.watch.samples.len() as f32;
         let mut seen = HashSet::new();
+        let yours = started_by_user(&s.procs);
         for a in group(&s.procs) {
             seen.insert(a.name.clone());
             let w = self.apps.entry(a.name.clone()).or_insert_with(|| AppWatch {
@@ -631,6 +665,14 @@ impl Watcher {
             w.mem.push(a.mem);
             // Browsers slow down single helpers on purpose. Only a whole program counts.
             w.eco |= a.procs.iter().all(|p| p.eco);
+            w.yours |= a.procs.iter().any(|p| yours.contains(&p.pid));
+            for (core, pct) in a.cores() {
+                if w.cores.len() <= core {
+                    w.cores.resize(core + 1, 0.0);
+                }
+                // Turned into an average at the end.
+                w.cores[core] += pct;
+            }
             w.windowed |= a.procs.iter().any(|p| p.title.is_some());
             w.focused |= a.procs.iter().any(|p| p.pid == s.focus);
             if let Some(p) = a.procs.iter().max_by(|x, y| x.gpu.total_cmp(&y.gpu)).filter(|p| p.gpu > 0.5) {
@@ -649,6 +691,8 @@ impl Watcher {
     }
 
     pub fn finish(mut self) -> Watch {
+        let n = self.watch.samples.len().max(1) as f32;
+        self.apps.values_mut().flat_map(|a| &mut a.cores).for_each(|c| *c /= n);
         self.watch.apps = self.apps.into_values().collect();
         self.watch.apps.sort_by(|a, b| b.cpu.total_cmp(&a.cpu));
         self.watch
@@ -710,6 +754,37 @@ mod tests {
         assert_eq!((get("A").cpu, get("A").cpu_peak, get("B").cpu), (4.0, 10.0, 1.0));
         assert_eq!((get("A").mem, r.seconds), (vec![5, 0, 9], 3));
         assert_eq!(get("B").mem, [0, 0, 1]);
+    }
+
+    #[test]
+    fn children_of_a_window_are_yours() {
+        let p = |pid, parent, exe: &str, title: Option<&str>| ProcRow {
+            pid,
+            parent,
+            created: pid as i64,
+            exe: exe.into(),
+            app: exe.into(),
+            title: title.map(Into::into),
+            cores: vec![(1, 50.0)],
+            ..Default::default()
+        };
+        let all = [
+            p(1, 0, "explorer.exe", Some("Documents")),
+            p(2, 1, "updater.exe", None),
+            p(3, 1, "editor.exe", Some("notes")),
+            p(4, 3, "shell.exe", None),
+            p(5, 4, "build.exe", None),
+            // Its parent has ended, and the number now belongs to a newer program.
+            p(6, 9, "late.exe", None),
+            p(9, 1, "new.exe", Some("x")),
+        ];
+        assert_eq!(started_by_user(&all), HashSet::from([3, 4, 5, 9]));
+        let mut w = Watcher::default();
+        w.add(&Sample { procs: all.to_vec(), ..Default::default() });
+        w.add(&Sample::default());
+        let r = w.finish();
+        assert!(r.apps.iter().find(|a| a.name == "build.exe").unwrap().cores == [0.0, 25.0]);
+        assert!(r.background().all(|a| ["updater.exe", "late.exe"].contains(&a.name.as_str())));
     }
 
     #[test]

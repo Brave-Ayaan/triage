@@ -53,6 +53,13 @@ pub struct Snapshot {
     pub settings: Vec<(Setting, Value)>,
     pub watch: Option<Watch>,
     pub online: Option<Online>,
+    /// Programs that asked for a faster system timer, and its period in milliseconds. Only
+    /// administrators can ask, so it is read on request.
+    #[serde(default)]
+    pub timers: Option<Vec<(String, f32)>>,
+    /// Times firmware slowed the processor down in the last week: (when, seconds).
+    #[serde(default)]
+    pub firmware_limits: Vec<(i64, u32)>,
     /// Bytes the cleaner could free: (safe, everything).
     pub cleanable: Option<(u64, u64)>,
 }
@@ -410,6 +417,51 @@ pub struct SysSample {
     /// Battery rate, read every few seconds of a watch.
     #[serde(default)]
     pub rate_mw: Option<i32>,
+    /// The lowest speed limit of a single logical processor in percent, and how many have one.
+    #[serde(default)]
+    pub limit_low: Option<f32>,
+    #[serde(default)]
+    pub limited: u16,
+    /// Windows' own code for the limits. Microsoft does not say what the bits mean.
+    #[serde(default)]
+    pub limit_flags: u32,
+    /// A thermal zone slows devices down: because of heat, and because of electrical current.
+    #[serde(default)]
+    pub zone: (bool, bool),
+    /// Watts of the whole processor.
+    #[serde(default)]
+    pub cpu_w: Option<f32>,
+    /// The busiest logical processor: percent, and its number.
+    #[serde(default)]
+    pub top_core: (f32, u16),
+    /// Milliseconds between two ticks of the system timer now, and at rest.
+    #[serde(default)]
+    pub timer: Option<(f32, f32)>,
+}
+
+/// What holds the processor back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Hold {
+    Heat,
+    Power,
+}
+
+impl SysSample {
+    /// Highest speed the slowest processor may reach, in percent of the rated speed.
+    pub fn limit(&self) -> f32 {
+        [Some(self.limit_pct), self.limit_low].into_iter().flatten().filter(|l| *l > 0.0).fold(100.0, f32::min)
+    }
+    /// Why the processor is held back now. Windows names a reason only for thermal zones, so
+    /// without one this goes by the temperature, and everything that is not heat counts as power.
+    pub fn hold(&self) -> Option<Hold> {
+        match self.zone {
+            (true, _) => Some(Hold::Heat),
+            (_, true) => Some(Hold::Power),
+            _ if self.limit() >= 97.0 => None,
+            _ if self.temp_c.is_some_and(|t| t >= 90.0) => Some(Hold::Heat),
+            _ => Some(Hold::Power),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -433,6 +485,12 @@ pub struct AppWatch {
     pub focused: bool,
     /// LUID of the graphics adapter it used most.
     pub gpu_luid: u64,
+    /// The user started it: it has a window, or a program with a window started it.
+    #[serde(default)]
+    pub yours: bool,
+    /// Where Windows prefers to run its threads: average percent of each logical processor.
+    #[serde(default)]
+    pub cores: Vec<f32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -445,6 +503,18 @@ pub struct Watch {
 impl Watch {
     pub fn avg(&self, f: impl Fn(&SysSample) -> f32) -> f32 {
         self.samples.iter().map(f).sum::<f32>() / self.samples.len().max(1) as f32
+    }
+    /// Programs that worked without a window and without the user starting them. What draws the
+    /// desktop does not count.
+    pub fn background(&self) -> impl Iterator<Item = &AppWatch> {
+        let desktop = |a: &AppWatch| {
+            ["Desktop Window Manager", "triage"].contains(&a.name.as_str()) || a.path.to_lowercase().ends_with(r"\explorer.exe")
+        };
+        self.apps.iter().filter(move |a| !a.yours && !a.windowed && !a.focused && !desktop(a))
+    }
+    /// Percent of the processor those programs used.
+    pub fn tax(&self) -> f32 {
+        self.background().map(|a| a.cpu).sum()
     }
 }
 
