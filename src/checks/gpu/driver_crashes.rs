@@ -55,7 +55,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     } else if name.contains("amd") || name.contains("radeon") {
         "https://www.amd.com/support"
     } else {
-        "https://www.intel.com/content/www/us/en/support/detect.html"
+        "https://www.intel.com/content/www/us/en/download-center/home.html"
     };
     vec![f.guided(
         &[

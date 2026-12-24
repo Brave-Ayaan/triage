@@ -5,21 +5,22 @@ release build (`lto`, one codegen unit, `opt-level = 3`, `panic = "abort"`, stri
 
 | What | Goal | Measured |
 |---|---|---|
-| Size of the exe | under 10 MB | 3.4 MB |
-| Start to the first frame, including the terminal | under 150 ms | 45-52 ms (up to 0.8 s the first time) |
-| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 8.8-9.3 MB |
+| Size of the exe | under 10 MB | 3.8 MB |
+| Start to the first frame, including the terminal | under 150 ms | 39-53 ms (up to 0.8 s the first time) |
+| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 8.3-9.3 MB |
 | CPU on X-RAY, dots and fan moving | under 1% | 0.06% of all cores; its close-ups 0.03%; paused 0% |
-| CPU on the Dashboard, one reading a second | under 1% | 0.15% of all cores while Medi moves, 0.1% once he sleeps after a minute |
+| CPU on the Dashboard, one reading a second | under 1% | 0.14% of all cores while Medi moves, 0.1% once he sleeps after a minute |
 | CPU on a still screen | 0% | not measurable in 15 s |
 | Output to the terminal on X-RAY | | about 9 KB a second |
 | Output to the terminal on the Dashboard | | about 50 KB a second while Medi moves, 7 KB once he sleeps |
-| Quick scan | | 0.2 s (up to a few seconds the first time) |
+| CPU of the bottleneck finder | under 1% | 0.03% of all cores on the command line, 0.1% with its screen |
+| Quick scan | | 0.2-0.9 s (up to a few seconds the first time) |
 | Full scan | about 2 min | 65-90 s, 60 of them watching |
 | Benchmark | 1-2 min | 40 s |
 
 The first start after a download can take up to a second, while Defender looks at the new file.
 
-Counting DLLs shared with other programs, the working set is about 25 MB. A full scan also loads NVIDIA's own library
+Counting DLLs shared with other programs, the working set is about 25 MB. A full scan and the bottleneck finder also load NVIDIA's own library
 for its throttle reasons. The library does not give its 20 MB back, so after a scan on an NVIDIA PC Triage uses about
 30 MB until it is closed. The Dashboard uses Windows' own sensors to avoid that.
 

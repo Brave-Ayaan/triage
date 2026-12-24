@@ -10,3 +10,9 @@ Added since the first build: a Disk screen that sorts the whole drive by kind, e
 top line that opens to show what Triage is doing, more themes and look settings, smooth animations, one question for
 administrator rights at the start, an offer to check again instead of checks by themselves, and X-RAY: the live PC drawn
 as an open laptop, with cores, watts, graphics engines, a map of the memory, connections and moving dots on the traces.
+
+New checks for the processor: why it is held back, apps in efficiency mode, fast and slow cores, the cost of background
+programs, hidden processor settings, and programs that speed up the system timer.
+
+New for graphics: a bottleneck finder that says what limits a game (`B`, or `triage bottleneck`), and checks for PCI
+Express links, stuck clocks, full graphics memory, driver crashes and overlays.

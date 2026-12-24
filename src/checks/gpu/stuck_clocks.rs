@@ -13,7 +13,7 @@ static CHECK: Simple = Simple::new(
                   the highest one the driver names.",
         why: "A card stuck in a slow state wastes the speed you paid for. One that never rests wastes battery and makes heat.",
         fix: "Guided: power mode, the PC maker's mode, or the program that keeps the card awake.",
-        source: "https://docs.nvidia.com/deploy/nvml-api/group__nvmlDeviceQueries.html",
+        source: "https://github.com/NVIDIA/go-nvml/blob/main/gen/nvml/nvml.h",
     },
     run,
 )

@@ -46,6 +46,8 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
 - **X-RAY:** the PC as an x-ray of an open laptop. Every part shows what it does right now, dots on the traces follow the
   real data and watts, and a selected app lights the parts it uses. Needs a window of 110 × 32; smaller ones get a list
+- **Bottleneck finder (key `B`):** start it, switch to your game, and play for a minute. It says whether the graphics
+  card, the processor, heat, power, graphics memory or a frame limit sets the pace, second by second
 - **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
 - **Top line:** click it or press `w` to see what Triage is doing and what it did
 - **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
@@ -58,6 +60,7 @@ scripts:
 triage scan --quick --json
 triage clean developer --older-than 90d      only shows what can go; --yes moves it
 triage undo --last
+triage bottleneck --seconds 60               play while it measures
 triage report --html report.html
 triage --help
 ```
@@ -119,6 +122,8 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 
 - Temperatures come from what Windows offers without a driver. Many PCs offer little.
 - Windows shows boot times only to administrators.
+- Frame times need administrator rights too, so the bottleneck finder does not measure them.
+- Only NVIDIA drivers say why a card runs slower. For others Triage goes by clocks, temperature and power.
 - Network use per app is an estimate, because Windows does not give the exact number to normal programs.
 - No Wi-Fi band or signal check: Windows counts reading them as using your location, and Triage never does that.
 - The power mode slider has no documented Windows function for programs; Triage uses the one Windows itself uses.

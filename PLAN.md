@@ -26,6 +26,7 @@ Everything applied -> changes.jsonl -> undo
 | `src/core/delete.rs` | the audited deletion module: guard, quarantine, restore, purge |
 | `src/core/elevate.rs` | plan file, launch through UAC, validation, helper |
 | `src/core/config.rs`, `paths.rs` | layered TOML config, portable mode |
+| `src/core/bottleneck.rs` | what limits a game, second by second |
 | `src/core/bench.rs`, `history.rs`, `report.rs`, `online.rs` | benchmark, history, exports, user-started network checks |
 | `src/win/*` | registry, PDH, processes, displays, power, services, tasks, event log, storage, NVML |
 | `src/checks/<area>/<check>.rs` | one file per check |

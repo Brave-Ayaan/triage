@@ -19,6 +19,13 @@ fn catalogue() -> String {
          This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.\n\n\
          **{} checks** in {} areas and **{} cleaner rules**. Reading never changes anything. Every fix shows its\n\
          old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.\n\n\
+         ## Bottleneck finder\n\n\
+         `B` in the app, or `triage bottleneck`. Not part of a scan: it runs for a minute when you start it, best while a\n\
+         game runs, and only reads. Each second it compares the load of the graphics card, the busiest core, the clocks,\n\
+         the graphics memory and NVIDIA's own reasons for a lower speed, and names what was the limit most of the time.\n\
+         The limits it uses are Triage's own rules of thumb. The busiest core is an estimate: Windows only says where\n\
+         it prefers to run a thread. It does not measure frame times, and never says how many frames a change brings.\n\
+         [Source](https://github.com/NVIDIA/go-nvml/blob/main/gen/nvml/nvml.h)\n\n\
          ## Health score\n\n\
          100, minus {PROBLEM_WEIGHT} for every problem and {WARN_WEIGHT} for everything worth fixing, never below 0. Tips do not count.\n",
         checks.len(),

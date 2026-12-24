@@ -5,6 +5,15 @@ This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to w
 **65 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
 old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
 
+## Bottleneck finder
+
+`B` in the app, or `triage bottleneck`. Not part of a scan: it runs for a minute when you start it, best while a
+game runs, and only reads. Each second it compares the load of the graphics card, the busiest core, the clocks,
+the graphics memory and NVIDIA's own reasons for a lower speed, and names what was the limit most of the time.
+The limits it uses are Triage's own rules of thumb. The busiest core is an estimate: Windows only says where
+it prefers to run a thread. It does not measure frame times, and never says how many frames a change brings.
+[Source](https://github.com/NVIDIA/go-nvml/blob/main/gen/nvml/nvml.h)
+
 ## Health score
 
 100, minus 15 for every problem and 8 for everything worth fixing, never below 0. Tips do not count.
@@ -221,7 +230,7 @@ Whether the graphics card stayed slow while it worked, or never rested because a
 
 - **Why it matters:** A card stuck in a slow state wastes the speed you paid for. One that never rests wastes battery and makes heat.
 - **Fix and undo:** Guided: power mode, the PC maker's mode, or the program that keeps the card awake.
-- **Source:** <https://docs.nvidia.com/deploy/nvml-api/group__nvmlDeviceQueries.html>
+- **Source:** <https://github.com/NVIDIA/go-nvml/blob/main/gen/nvml/nvml.h>
 
 ### Graphics throttling
 
