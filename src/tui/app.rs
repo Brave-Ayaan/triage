@@ -311,9 +311,11 @@ pub struct App {
 
     pub live: VecDeque<SysSample>,
     /// When the newest of them came.
-    live_at: u64,
+    pub live_at: u64,
     /// How far the text on the screen can scroll. Only drawing knows it.
     pub most: std::cell::Cell<usize>,
+    /// The highlight of the selected row, which slides.
+    pub cursor: std::cell::Cell<super::ui::Cursor>,
     pub apps: Vec<AppRow>,
     pub xray: xray::State,
     pub procs: usize,
@@ -445,6 +447,7 @@ impl App {
             live: VecDeque::new(),
             live_at: 0,
             most: Default::default(),
+            cursor: Default::default(),
             apps: vec![],
             xray: Default::default(),
             procs: 0,

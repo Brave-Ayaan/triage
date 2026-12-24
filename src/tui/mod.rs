@@ -288,6 +288,12 @@ fn whole(ui: &mut Ui, area: Rect) {
     let wide = area.width >= 100 && area.height >= 30;
     let body = if wide { Rect::new(1, 3, area.width - 2, area.height - 4) } else { Rect::new(0, 2, area.width, area.height - 3) };
     screens::draw(ui, body, wide);
+    // Nothing to wait for: the next key shows everything.
+    let age = app.now.saturating_sub(app.tab_at);
+    if app.depth == Depth::True && !app.still() && app.tab_at > 0 && app.poke <= app.tab_at && age < fx::SWEEP {
+        fx::sweep(ui.buf, &app.theme, body, age, app.tab < app.tab_from);
+        ui.animate();
+    }
     let window = app.modal.as_ref().map(|m| (m, app.now - app.modal_at));
     let closing = app.closing.as_ref().map(|(m, at)| (m, fx::OPEN.saturating_sub(app.now - at)));
     if let Some((m, age)) = window.or(closing) {

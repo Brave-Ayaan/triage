@@ -1251,6 +1251,38 @@ fn every_look_draws() {
     }
 }
 
+/// Graphs flow, the highlight slides and a tab is swept in: each starts from the old picture, ends
+/// at the new one, and then nothing moves any more.
+#[test]
+fn movements_have_no_jumps() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let size = (120, 36);
+    a.cfg.look.mascot = false;
+    press(&mut a, "5");
+    settle(&mut a);
+    let before = draw(&a, size);
+    press(&mut a, "↓");
+    let same = draw(&a, size);
+    let at: Vec<_> = before.area.positions().filter(|p| before[*p].bg != same[*p].bg).collect();
+    assert_eq!(at, [], "it starts where it was");
+    a.now += 40;
+    let half = draw(&a, size);
+    a.now += 2_000;
+    let end = draw(&a, size);
+    let differs = |x: &Buffer, y: &Buffer| x.content.iter().zip(&y.content).any(|(x, y)| x.bg != y.bg);
+    assert!(differs(&before, &half) && differs(&half, &end));
+    settle(&mut a);
+    a.now += 1_000;
+    assert_eq!(frame(&a, &mut Buffer::empty(Rect::new(0, 0, 120, 36))).1, None);
+    // The sweep hides no panel.
+    press(&mut a, "6");
+    a.now += 60;
+    let b = draw(&a, size);
+    let (near, far) = (&b[(1, 3)], &b[(110, 30)]);
+    assert!(near.symbol() == "┌" && far.fg != a.theme.text && far.bg == a.theme.panel, "{near:?} {far:?}");
+}
+
 /// With "reduce motion" or without colour nothing asks to be drawn again by itself.
 #[test]
 fn still_screens_do_not_wake_up() {

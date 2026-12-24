@@ -69,7 +69,7 @@ fn tree(ui: &mut Ui, r: Rect, wide: bool) {
         ui.hit(line, Hit::Row(i));
         let on = i == app.sel[CLEAN];
         if on {
-            ui.tint(line, t.surface);
+            ui.select(line);
             ui.text(inner.x, y, "▌", fg(t.accent));
         }
         let tick = app.tick_of(*row);
@@ -154,6 +154,7 @@ fn panel(ui: &mut Ui, r: Rect, wide: bool) {
     let key = app.keys.label(Action::Clean);
     if let Some(j) = app.job.as_ref().filter(|j| j.kind == JobKind::Clean) {
         let inner = ui.panel(r, "CLEANING", &format!("{key} again to pause"));
+        ui.comet(r, t.accent);
         let (x, w) = (inner.x + 2, inner.width - 4);
         let y = inner.y + wide as u16;
         let part = ui.glide(app.part);

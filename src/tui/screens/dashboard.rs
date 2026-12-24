@@ -6,7 +6,7 @@ use crate::core::model::Severity;
 use crate::core::prelude::short_name;
 use crate::core::snapshot::{GB, MB, SysSample};
 use crate::tui::app::{App, DOCTOR, DashRow, JobKind};
-use crate::tui::fx::mix;
+use crate::tui::fx::{self, mix};
 use crate::tui::keys::Action;
 use crate::tui::pixel::{self, Mood};
 use crate::tui::ui::{Hit, UP, Ui, bold, cut, fg, width, window};
@@ -135,6 +135,9 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
     let title = ["CPU", "GPU", "RAM", "DISK", "NET"][i];
     let (border, name) = if high { (t.amber, bold(t.amber)) } else { (t.border, bold(t.bright)) };
     let inner = ui.panel_in(r, title, "", border, name, t.panel);
+    if high {
+        ui.comet(r, t.pink);
+    }
     if high && wide {
         ui.right(r.right() - 1, r.y, " ▲ high ", fg(t.amber));
     }
@@ -156,9 +159,15 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
             _ => s.net_bps * 100.0 / most,
         })
         .collect();
-    // The newest column grows together with the number.
-    if let Some(l) = series.last_mut() {
-        *l = if i == 4 { v * 100.0 / most } else { v };
+    // Every column flows from the reading before it, so the graph never jumps.
+    let age = app.now.saturating_sub(app.live_at);
+    let length = fx::FLOW.min(app.cfg.dash.refresh_ms as u64 * 4 / 5);
+    if !app.still() && age < length {
+        let done = fx::swing(age as f32 / length as f32);
+        for k in (1..series.len()).rev() {
+            series[k] = series[k - 1] + (series[k] - series[k - 1]) * done;
+        }
+        ui.wake(app.now + 25);
     }
     let colors: Vec<Color> = (0..=20).map(|k| if i == 4 { t.blue } else { heat(ui, k as f32 * 5.0) }).collect();
     let ink = |v: f32| colors[((v / 5.0) as usize).min(20)];
@@ -339,7 +348,7 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
         ui.hit(line, Hit::Row(k));
         let on = k == app.sel[0];
         if on {
-            ui.tint(line, t.surface);
+            ui.select(line);
             ui.text(inner.x, y, "▶", fg(t.accent));
         }
         let (label, n, c, m, g, d, child) = match *row {

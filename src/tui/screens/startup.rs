@@ -131,7 +131,7 @@ fn items(ui: &mut Ui, r: Rect, wide: bool) {
         let line = Rect { y, height: 1, ..inner };
         ui.hit(line, Hit::Row(i));
         if i == sel {
-            ui.tint(line, t.surface);
+            ui.select(line);
             ui.text(inner.x, y, "▌", fg(t.accent));
         }
         let pill = if x.on { bold(t.ink).bg(t.green) } else { fg(t.dim).bg(t.surface) };

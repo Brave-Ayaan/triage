@@ -65,7 +65,7 @@ fn list(ui: &mut Ui, r: Rect, list: &[&Finding], wide: bool) {
         ui.hit(both, Hit::Row(i));
         let on = i == app.finding;
         if on {
-            ui.tint(both, t.surface);
+            ui.select(both);
             ui.text(r.x, y, "▌", fg(t.accent));
             ui.text(r.x, y + 1, "▌", fg(t.accent));
         }

@@ -43,6 +43,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         let (a, b) = rows(r, 4, 0);
         if busy {
             let inner = ui.panel(a, "MEASURING", "");
+            ui.comet(a, ui.t().amber);
             running(ui, inner);
         } else {
             short(ui, a, old, new, c.as_ref());
@@ -54,6 +55,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     let (top, bottom) = rows(right, 14, 0);
     if busy {
         let inner = ui.panel(top, "MEASURING", "");
+        ui.comet(top, ui.t().amber);
         running(ui, Rect { y: inner.y + 1, ..inner });
     } else {
         result(ui, top, old, new, c.as_ref());

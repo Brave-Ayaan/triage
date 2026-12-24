@@ -116,6 +116,13 @@ pub fn window(len: usize, sel: usize, height: usize) -> usize {
 const ACROSS: [&str; 9] = [" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉", "█"];
 pub const UP: [&str; 9] = [" ", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
 
+/// Where the highlight is, or on its way to. Only for the list it was drawn in.
+#[derive(Clone, Copy, Default)]
+pub struct Cursor {
+    key: Option<(usize, bool, Rect, u16, u16, u16)>,
+    y: Smooth,
+}
+
 impl<'a> Ui<'a> {
     pub fn t(&self) -> &'a Theme {
         &self.app.theme
@@ -128,6 +135,75 @@ impl<'a> Ui<'a> {
     /// Something moves: draw again as soon as the frame rate allows.
     pub fn animate(&mut self) {
         self.wake(self.app.now + 1);
+    }
+
+    /// Whether something that never ends may move: not in a window behind others, and not while paused.
+    fn lively(&self) -> bool {
+        let paused = self.app.job.as_ref().is_some_and(|j| j.ctl.pause.load(std::sync::atomic::Ordering::Relaxed));
+        !self.app.still() && self.app.away.is_none() && !paused
+    }
+
+    /// Two lights that run around the border of a panel, each with a fading tail.
+    pub fn comet(&mut self, r: Rect, c: Color) {
+        const TAIL: f32 = 16.0;
+        const ROUND: u64 = 3200;
+        if !self.lively() || r.width < 4 || r.height < 3 {
+            return;
+        }
+        let (w, h) = (r.width as usize - 1, r.height as usize - 1);
+        let n = 2 * (w + h);
+        let head = (self.app.now % ROUND) as f32 / ROUND as f32 * n as f32;
+        for i in 0..n {
+            let behind = (head - i as f32).rem_euclid(n as f32 / 2.0);
+            if behind >= TAIL {
+                continue;
+            }
+            let (x, y) = match i {
+                _ if i < w => (i, 0),
+                _ if i < w + h => (w, i - w),
+                _ if i < 2 * w + h => (2 * w + h - i, h),
+                _ => (0, n - i),
+            };
+            // Titles stay as they are.
+            let Some(cell) = self.buf.cell_mut((r.x + x as u16, r.y + y as u16)) else { continue };
+            if "┌┐└┘─│╭╮╰╯╔╗╚╝═║┏┓┗┛━┃".contains(cell.symbol()) {
+                cell.fg = fx::mix(c, cell.fg, behind / TAIL);
+            }
+        }
+        self.wake(self.app.now + 33);
+    }
+
+    /// The highlight of the selected row. It slides there from the row before, by parts of a cell.
+    pub fn select(&mut self, r: Rect) {
+        let (app, t) = (self.app, self.t());
+        let key = (app.tab, app.modal.is_some(), self.buf.area, r.x, r.width, r.height);
+        let old = app.cursor.get();
+        let mut y = old.y;
+        if old.key != Some(key) || app.still() {
+            y = Smooth::default();
+            y.jump(r.y as f32);
+        } else {
+            y.set(r.y as f32, app.now);
+        }
+        app.cursor.set(Cursor { key: Some(key), y });
+        let (top, moving) = y.get_in(app.now, fx::MOVE);
+        if moving {
+            self.animate();
+        }
+        let bottom = top + r.height as f32;
+        // Labels on the rows it passes keep their own colour.
+        let ground = self.buf.cell((r.right().saturating_sub(1), r.y)).map(|c| c.bg);
+        for x in r.x..r.right() {
+            // A touch of the accent at the left, fading out.
+            let share = 1.0 - (x - r.x) as f32 / (r.width as f32 * 0.6);
+            let c = fx::mix(t.surface, t.accent, share.max(0.0) * 0.2);
+            for y in top as u16..bottom.ceil() as u16 {
+                let over = (bottom.min(y as f32 + 1.0) - top.max(y as f32)).clamp(0.0, 1.0);
+                if let Some(cell) = self.buf.cell_mut((x, y)).filter(|c| Some(c.bg) == ground) {
+                    cell.bg = fx::mix(cell.bg, c, over);
+                }
+            }
+        }
     }
 
     /// The value of a gliding number now.
@@ -271,12 +347,30 @@ impl<'a> Ui<'a> {
         let eighths = (part * w as f32 * 8.0).round() as u16;
         for i in 0..w {
             let n = eighths.saturating_sub(i * 8).min(8);
-            self.text(x + i, y, ACROSS[n as usize], fg(c).bg(t.surface));
+            // Brighter towards its end.
+            let light = 0.6 + 0.4 * ((i + 1) as f32 / (part * w as f32).max(1.0)).min(1.0);
+            self.text(x + i, y, ACROSS[n as usize], fg(fx::mix(t.surface, c, light)).bg(t.surface));
         }
     }
 
+    /// The bar of something that is running: a shine passes over it.
     pub fn progress(&mut self, x: u16, y: u16, w: u16, part: f32, c: Color) {
+        const PASS: u64 = 1500;
+        const HALF: f32 = 6.0;
         self.bar(x, y, w, part, c);
+        if !self.lively() {
+            return;
+        }
+        let t = self.t();
+        let filled = part.clamp(0.0, 1.0) * w as f32;
+        let at = (self.app.now % PASS) as f32 / PASS as f32 * (filled + 2.0 * HALF) - HALF;
+        for i in 0..(filled.ceil() as u16).min(w) {
+            let light = 1.0 - (i as f32 - at).abs() / HALF;
+            if let Some(cell) = self.buf.cell_mut((x + i, y)).filter(|_| light > 0.0) {
+                cell.fg = fx::mix(cell.fg, t.bright, light * 0.75);
+            }
+        }
+        self.wake(self.app.now + 33);
     }
 
     /// Six little squares that fill as a value rises.
@@ -309,6 +403,10 @@ impl<'a> Ui<'a> {
         let skip = values.len().saturating_sub((now * each) as usize);
         let shown = &values[skip..];
         let share = |v: f32| (v / 100.0).clamp(0.0, 1.0);
+        // The past fades a little, so the eye finds the newest value.
+        let faded = |c: Color, age: f32| fx::mix(c, t.surface, age.clamp(0.0, 1.0) * 0.45);
+        let count = shown.len().max(1) as f32;
+        let ink = |i: usize, v: f32| faded(color(v), 1.0 - (i + 1) as f32 / count);
         match style {
             "dots" => {
                 let h = r.height * 4;
@@ -327,7 +425,9 @@ impl<'a> Ui<'a> {
                 }
                 for (i, (bits, v)) in cells.into_iter().enumerate().filter(|c| c.1.0 > 0) {
                     let ch = char::from_u32(0x2800 + bits as u32).unwrap_or(' ');
-                    self.text(r.x + i as u16 % r.width, r.y + i as u16 / r.width, ch.to_string(), fg(color(v)));
+                    let x = i as u16 % r.width;
+                    let c = faded(color(v), 1.0 - (x + 1) as f32 / now.max(1) as f32);
+                    self.text(r.x + x, r.y + i as u16 / r.width, ch.to_string(), fg(c));
                 }
             }
             "pixels" => {
@@ -335,14 +435,14 @@ impl<'a> Ui<'a> {
                 for (i, v) in shown.iter().enumerate() {
                     let x = r.x + now - shown.len() as u16 + i as u16;
                     for k in 0..((share(*v) * h as f32).round() as u16).max(1) {
-                        pixel::dot(self.buf, x, r.y * 2 + h - 1 - k, color(*v));
+                        pixel::dot(self.buf, x, r.y * 2 + h - 1 - k, ink(i, *v));
                     }
                 }
             }
             _ => {
                 for (i, v) in shown.iter().enumerate() {
                     let x = r.x + now - shown.len() as u16 + i as u16;
-                    self.column(x, r.bottom() - 1, r.height, share(*v), color(*v));
+                    self.column(x, r.bottom() - 1, r.height, share(*v), ink(i, *v));
                 }
             }
         }

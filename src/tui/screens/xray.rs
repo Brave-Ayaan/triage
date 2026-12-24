@@ -33,8 +33,8 @@ impl Part {
     pub const ALL: [Part; 8] = [Part::Cpu, Part::Gpu, Part::Ram, Part::Drive, Part::Net, Part::Battery, Part::Vrm, Part::Fan];
 }
 
-/// The dots move at most this often: about 12 pictures a second.
-const STEP: u64 = 83;
+/// Everything on the board moves this often: 30 pictures a second.
+const STEP: u64 = 33;
 /// How long an outline takes to light up.
 pub const GLOW: u64 = 170;
 /// Seconds of history for the close-ups.
@@ -55,12 +55,9 @@ impl Flow {
     pub fn pos(&self, now: u64) -> f32 {
         self.from + self.speed * now.saturating_sub(self.at) as f32 / 1000.0
     }
-    /// When it reaches the next cell.
+    /// When it is a visible bit further.
     fn next(&self, now: u64) -> Option<u64> {
-        (self.speed > 0.0).then(|| {
-            let ms = (1.0 - self.pos(now).fract()) / self.speed * 1000.0;
-            (now + ms as u64 + 1).next_multiple_of(STEP)
-        })
+        (self.speed > 0.0).then(|| (now + 1).next_multiple_of(STEP))
     }
 }
 
@@ -469,7 +466,7 @@ fn list(ui: &mut Ui, r: Rect, wide: bool) {
         let on = a.xray.part == Some(*p);
         let row = Rect { y, height: 1, ..inner };
         if on {
-            ui.tint(row, t.surface);
+            ui.select(row);
         }
         if glow.contains(p) {
             ui.text(inner.x, y, "▌", fg(t.accent));
@@ -497,7 +494,7 @@ pub fn busiest(ui: &mut Ui, r: Rect, lines: u16) {
         let row = Rect { y, height: lines, ..inner };
         let on = k == a.sel[XRAY];
         if on {
-            ui.tint(row, t.surface);
+            ui.select(row);
             for y in y..y + lines {
                 ui.text(inner.x, y, "▌", fg(t.accent));
             }
@@ -862,7 +859,7 @@ mod tests {
         // A new speed goes on from where the dot is.
         let mut f = Flow::default();
         f.set(4.0, 1000);
-        assert_eq!((f.pos(1500), f.next(1500)), (2.0, Some(1826)));
+        assert_eq!((f.pos(1500), f.next(1500)), (2.0, Some(1518)));
         f.set(8.0, 1500);
         assert_eq!((f.pos(1500), f.pos(2000)), (2.0, 6.0));
         f.set(0.0, 2000);

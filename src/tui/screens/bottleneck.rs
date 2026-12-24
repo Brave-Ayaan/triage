@@ -43,6 +43,7 @@ fn answer(ui: &mut Ui, r: Rect, s: &Session) {
     let (v, share) = s.answer();
     let mut y = inner.y;
     if running.is_some() {
+        ui.comet(r, t.amber);
         ui.spinner(x, y);
         let text = match v {
             Verdict::Idle => "Switch to your game or program now. Triage goes on measuring behind it.".to_string(),

@@ -8,12 +8,12 @@ release build (`lto`, one codegen unit, `opt-level = 3`, `panic = "abort"`, stri
 | Size of the exe | under 10 MB | 3.8 MB |
 | Start to the first frame, including the terminal | under 150 ms | 39-53 ms (up to 0.8 s the first time) |
 | Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 8.3-9.3 MB |
-| CPU on X-RAY, dots and fan moving | under 1% | 0.06% of all cores; its close-ups 0.03%; paused 0% |
-| CPU on the Dashboard, one reading a second | under 1% | 0.14% of all cores while Medi moves, 0.1% once he sleeps after a minute |
+| CPU on X-RAY, dots and fan moving | under 1% | 0.17% of all cores; paused 0% |
+| CPU on the Dashboard, one reading a second | under 1% | 0.21% of all cores while Medi moves and the graphs flow, 0.1% once he sleeps after a minute |
 | CPU on a still screen | 0% | not measurable in 15 s |
-| Output to the terminal on X-RAY | | about 9 KB a second |
-| Output to the terminal on the Dashboard | | about 50 KB a second while Medi moves, 7 KB once he sleeps |
-| CPU of the bottleneck finder | under 1% | 0.03% of all cores on the command line, 0.1% with its screen |
+| Output to the terminal on X-RAY | | about 130 KB a second, at 30 pictures a second |
+| Output to the terminal on the Dashboard | | about 57 KB a second while Medi moves, 7 KB once he sleeps |
+| CPU of the bottleneck finder | under 1% | 0.03% of all cores on the command line, 0.13% with its screen |
 | Quick scan | | 0.2-0.9 s (up to a few seconds the first time) |
 | Full scan | about 2 min | 65-90 s, 60 of them watching |
 | Benchmark | 1-2 min | 40 s |
@@ -30,11 +30,11 @@ ratatui draws into a buffer and sends only the cells that changed. Time for one 
 
 | Window | Dashboard | Doctor | Cleaner |
 |---|---|---|---|
-| 80 x 24 | 0.10 ms | 0.10 ms | 0.59 ms |
-| 120 x 36 | 0.20 ms | 0.13 ms | 0.64 ms |
-| 200 x 50 | 0.28 ms | 0.21 ms | 0.73 ms |
+| 80 x 24 | 0.15 ms | 0.16 ms | 1.04 ms |
+| 120 x 36 | 0.30 ms | 0.22 ms | 1.04 ms |
+| 200 x 50 | 0.48 ms | 0.39 ms | 1.29 ms |
 
-At 60 pictures a second there are 16 ms for each, so drawing takes under 5% of it. Measure it again with
+At 60 pictures a second there are 16 ms for each, so drawing takes under 10% of it. Measure it again with
 `cargo test --release frame_time -- --ignored --nocapture`.
 
 ## Noise of the benchmark

@@ -460,7 +460,7 @@ fn themes(ui: &mut Ui, sel: usize, r: Rect) {
         let line = Rect { x: r.x - 1, y, width: r.width + 2, height: 1 };
         ui.hit(line, Hit::Item(i));
         if i == sel {
-            ui.tint(line, t.surface);
+            ui.select(line);
             ui.text(r.x - 1, y, "▌", fg(t.accent));
         }
         ui.text_in(r.x + 1, y, 20, name, if i == sel { bold(t.bright) } else { fg(t.text) });
@@ -547,7 +547,7 @@ fn preview_row(ui: &mut Ui, p: &Preview, i: usize, r: Rect) {
     let line = Rect { x: r.x - 1, width: r.width + 2, ..r };
     ui.hit(line, Hit::Item(i));
     if i == p.sel {
-        ui.tint(line, t.surface);
+        ui.select(line);
         ui.text(r.x, r.y, "▶", fg(t.accent));
     }
     let ink = |c: Color| fg(if *on { c } else { t.faint });
@@ -645,7 +645,7 @@ fn changes(ui: &mut Ui, sel: usize, r: Rect) {
         let line = Rect { x: r.x - 1, y, width: r.width + 2, height: 1 };
         ui.hit(line, Hit::Item(i));
         if i == sel {
-            ui.tint(line, t.surface);
+            ui.select(line);
             ui.text(r.x - 1, y, "▌", fg(t.accent));
         }
         let live = *state == State::Active;

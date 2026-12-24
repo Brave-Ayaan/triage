@@ -287,7 +287,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         ui.hit(line, Hit::Row(*i));
         let on = *i == sel;
         if on {
-            ui.tint(line, t.surface);
+            ui.select(line);
             ui.text(inner.x, y, "▌", fg(t.accent));
         }
         ui.text_in(inner.x + 3, y, inner.width - 20, o.name, if on { bold(t.bright) } else { fg(t.text) });

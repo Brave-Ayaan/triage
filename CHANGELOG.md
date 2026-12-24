@@ -16,3 +16,7 @@ programs, hidden processor settings, and programs that speed up the system timer
 
 New for graphics: a bottleneck finder that says what limits a game (`B`, or `triage bottleneck`), and checks for PCI
 Express links, stuck clocks, full graphics memory, driver crashes and overlays.
+
+Smoother and livelier pictures: graphs flow to each new reading, the highlight slides between rows, a light sweeps over a
+new tab, X-RAY moves 30 times a second with glowing trails and a fan that really turns, bars shine while something runs,
+and the score counts up after a scan. *Reduce motion* in Settings switches all of it off.

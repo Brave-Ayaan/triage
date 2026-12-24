@@ -6,7 +6,7 @@ use crate::core::model::{Area, Finding, Fix, PROBLEM_WEIGHT, Severity, WARN_WEIG
 use crate::core::scan::{Scan, enabled};
 use crate::core::snapshot::{Hold, SysSample};
 use crate::tui::app::{CheckState, JobKind};
-use crate::tui::fx;
+use crate::tui::fx::{self, Smooth};
 use crate::tui::keys::Action;
 use crate::tui::pixel::{self, Mood};
 use crate::tui::ui::{Hit, Ui, bold, fg, width, window, wrap};
@@ -211,6 +211,7 @@ fn progress(ui: &mut Ui, r: Rect, wide: bool) {
     let app = ui.app;
     let Some(j) = &app.job else { return };
     let inner = ui.panel(r, "PROGRESS", "");
+    ui.comet(r, t.amber);
     let y = inner.y + wide as u16;
     let (x, w) = (inner.x + 1, inner.width - 2);
     let part = ui.glide(app.part);
@@ -252,6 +253,13 @@ fn progress(ui: &mut Ui, r: Rect, wide: bool) {
 fn report(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     let (top, rest) = rows(r, if wide { 9 } else { 5 }, wide as u16);
     banner(ui, top, wide, s);
+    let app = ui.app;
+    let age = app.now.saturating_sub(app.report_at);
+    if app.report_at > 0 && !app.still() && app.poke <= app.report_at && age < fx::SPARKLE {
+        let ink = if s.findings.iter().any(Finding::to_fix) { app.theme.amber } else { app.theme.green };
+        fx::sparkle(ui.buf, top, age, ink);
+        ui.animate();
+    }
     let (a, b) = rows(rest, rest.height / 2, 0);
     for (i, c) in columns(a, 4, wide as u16).into_iter().chain(columns(b, 4, wide as u16)).enumerate() {
         tile(ui, i, c, wide, s);
@@ -303,6 +311,10 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
         (n, c) => format!("{c} can be fixed with one click (press {}), {} guided.", app.keys.label(Action::Fix), n - c),
     };
     let health = s.health();
+    // The score counts up once after a scan, with a few lights.
+    let mut shown = Smooth::default();
+    shown.set(health as f32, app.report_at);
+    let shown = ui.glide(shown);
     let hc = match health {
         80.. => t.green,
         60.. => t.amber,
@@ -312,8 +324,8 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     if !wide {
         let x = ui.text(inner.x + 1, inner.y, n.to_string(), bold(c));
         ui.text(x + 1, inner.y, what, bold(t.bright));
-        ui.right(inner.right() - 1, inner.y, format!("HEALTH {health}"), bold(hc));
-        ui.bar(inner.right() - 32, inner.y, 20, health as f32 / 100.0, hc);
+        ui.right(inner.right() - 1, inner.y, format!("HEALTH {shown:.0}"), bold(hc));
+        ui.bar(inner.right() - 32, inner.y, 20, shown / 100.0, hc);
         ui.text_in(inner.x + 1, inner.y + 1, inner.width - 2, &if app.details { formula } else { sub }, fg(t.dim));
         ui.text_in(inner.x + 1, inner.y + 2, inner.width - 2, &how, fg(t.soft));
         return;
@@ -329,8 +341,8 @@ fn banner(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
         ui.text(inner.x + 2, inner.y + 4 + i as u16, l, fg(t.soft));
     }
     ui.text(hx, inner.y + 1, "HEALTH", bold(t.dim));
-    ui.bar(hx, inner.y + 2, 24, health as f32 / 100.0, hc);
-    ui.text(hx + 25, inner.y + 2, health.to_string(), bold(t.bright));
+    ui.bar(hx, inner.y + 2, 24, shown / 100.0, hc);
+    ui.text(hx + 25, inner.y + 2, format!("{shown:.0}"), bold(t.bright));
     if app.details {
         ui.text(hx, inner.y + 3, formula, fg(t.dim));
     } else if let Some(old) = crate::core::history::last_week(&app.history.scans, s.snapshot.taken, s.quick) {

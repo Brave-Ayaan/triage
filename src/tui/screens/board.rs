@@ -194,8 +194,8 @@ fn trace(ui: &mut Ui, n: &Now, points: &[(u16, u16)], kind: Trace, back: bool, a
         Trace::Pcie | Trace::Storage => t.amber,
     };
     // More data or watts: faster dots, closer together.
-    let every = (12.0 - flow.speed * 0.6).round() as i64;
-    let moved = flow.pos(n.ms) as i64;
+    let every = (12.0 - flow.speed * 0.6).round();
+    let moved = flow.pos(n.ms);
     for (i, &(x, y)) in path.iter().enumerate() {
         if !area.contains((x, y).into()) {
             continue;
@@ -213,9 +213,16 @@ fn trace(ui: &mut Ui, n: &Now, points: &[(u16, u16)], kind: Trace, back: bool, a
             (_, true) if left && up => "┘",
             _ => "│",
         };
-        let at = if back { i as i64 + moved } else { i as i64 - moved };
-        let dot = flow.speed > 0.0 && at.rem_euclid(every) == 0;
-        ui.text(x, y, if dot { "■" } else { line }, fg(if dot { color } else { t.border }));
+        if flow.speed <= 0.0 {
+            ui.text(x, y, line, fg(t.border));
+            continue;
+        }
+        // How far the last dot is past this cell. It leaves a tail, and lights the cell ahead.
+        let i = if back { (path.len() - i) as f32 } else { i as f32 };
+        let past = (moved - i).rem_euclid(every);
+        let light = if past < 1.0 { 1.0 } else { (1.0 - (past - 1.0) / 4.0).max(0.0) * 0.6 };
+        let light = light.max((past - (every - 1.0)).max(0.0) * 0.8);
+        ui.text(x, y, if past < 1.0 { "■" } else { line }, fg(mix(t.border, color, light)));
     }
 }
 
@@ -259,11 +266,17 @@ fn pipes(ui: &mut Ui, n: &Now, p: &Places) {
     }
 }
 
-/// Whether a pixel of the fan is a blade, in one of its four pictures. `x`, `y` count from its middle.
-fn blade(x: f32, y: f32, radius: f32, picture: u64) -> bool {
+/// How much of a fan's pixel is a blade, from 0 to 1. `x`, `y` count from its middle, and the blades
+/// look the same again after four quarters of a `turned` step.
+fn blade(x: f32, y: f32, radius: f32, turned: f32) -> f32 {
     let far = (x * x + y * y).sqrt() / radius;
-    let turn = y.atan2(x) / std::f32::consts::TAU * 7.0 - far * 1.3 - picture as f32 / 4.0;
-    far > 0.3 && far < 0.88 && turn.rem_euclid(1.0) < 0.52
+    let turn = y.atan2(x) / std::f32::consts::TAU * 7.0 - far * 1.3 - turned / 4.0;
+    if far <= 0.3 || far >= 0.88 {
+        return 0.0;
+    }
+    // Soft edges make the turning smooth.
+    let at = turn.rem_euclid(1.0);
+    ((0.27 - (at - 0.27).abs()) * 9.0 + 0.3).clamp(0.0, 1.0)
 }
 
 fn cooler(ui: &mut Ui, n: &Now, p: &Places) {
@@ -277,17 +290,18 @@ fn cooler(ui: &mut Ui, n: &Now, p: &Places) {
     let focus = a.xray.part == Some(Part::Fan);
     let (ring, metal, ground) = (if focus { t.bright } else { t.faint }, t.soft, board_color(t));
     let radius = p.fan.height as f32;
-    let picture = a.xray.fan.pos(n.ms) as u64 % 4;
+    let turned = a.xray.fan.pos(n.ms) % 4.0;
     for px in 0..p.fan.width {
         for py in 0..p.fan.height * 2 {
             let (x, y) = (px as f32 + 0.5 - radius, py as f32 + 0.5 - radius);
             let far = (x * x + y * y).sqrt() / radius;
+            let metal_here = blade(x, y, radius, turned);
             let c = match far {
                 1.0.. => continue,
                 0.9.. => ring,
                 ..0.2 => t.dim,
                 ..0.3 => t.border,
-                _ if blade(x, y, radius, picture) => metal,
+                _ if metal_here > 0.0 => mix(ground, metal, metal_here),
                 _ => {
                     // The pipes shine through between the blades.
                     let under = &ui.buf[(p.fan.x + px, p.fan.y + py / 2)];
@@ -359,7 +373,8 @@ fn processor(ui: &mut Ui, n: &Now, r: Rect) {
     let (a, t) = (ui.app, ui.t());
     let temp = n.s.temp_c.map_or("temp n/a".into(), |v| a.degrees(v));
     let i = body(ui, n, r, Part::Cpu, "CPU", &temp);
-    let loads: Vec<f32> = a.xray.heat.back().map(|h| h.iter().map(|v| *v as f32).collect()).unwrap_or_default();
+    let count = a.xray.heat.back().map_or(0, Vec::len);
+    let loads: Vec<f32> = a.cores.iter().take(count).map(|c| ui.glide(*c)).collect();
     let cpu = facts(a).map(|f| f.cpu.clone()).unwrap_or_default();
     let (big, small) = cells(&loads, &cpu.fast, &cpu.core);
     let edge = (i.width >= 22) as u16;
@@ -706,10 +721,11 @@ mod tests {
     }
 
     #[test]
-    fn the_fan_has_four_pictures() {
-        let shape = |k| (0..400).map(|i| blade((i % 20) as f32 - 9.5, (i / 20) as f32 - 9.5, 10.0, k)).collect::<Vec<_>>();
-        let all: Vec<_> = (0..4).map(shape).collect();
+    fn the_fan_turns_and_comes_around() {
+        let shape = |k: f32| (0..400).map(|i| blade((i % 20) as f32 - 9.5, (i / 20) as f32 - 9.5, 10.0, k)).collect::<Vec<_>>();
+        let all: Vec<_> = (0..4).map(|k| shape(k as f32)).collect();
         (0..4).for_each(|i| (0..i).for_each(|j| assert_ne!(all[i], all[j])));
-        assert_eq!(shape(4), all[0], "the fifth picture is the first one again");
+        let same = shape(4.0).iter().zip(&all[0]).all(|(a, b)| (a - b).abs() < 0.01);
+        assert!(same, "after four quarters it looks the same again");
     }
 }

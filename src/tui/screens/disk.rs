@@ -145,7 +145,7 @@ fn table(ui: &mut Ui, r: Rect, list: &[DiskRow], wide: bool) {
         ui.hit(line, Hit::Row(i));
         let on = i == sel;
         if on {
-            ui.tint(line, t.surface);
+            ui.select(line);
             ui.text(inner.x, y, "▌", fg(t.accent));
         }
         let c = ink(t, x.kind);
