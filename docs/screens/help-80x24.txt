@@ -12,12 +12,12 @@
 │  A│    esc               Back, or cancel                                 │▓  │
 │▶ B│    space             Tick, switch or pause                           │▓  │
 │  M│    h                 Heat map (on X-RAY), history (on the…           │▓  │
-│  C│    f, s, x           Changes list: undo fix, undo session, free…     │▓  │
-│  C│    r, x              Investigation: measure again, show on X-RAY     │▓  │
-│  M│    shift+arrows      Arranging panels: change the size. Enter…       │▓  │
-│  T│    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓  │
-│  D│    ctrl+c            Stop what is running and quit                   │▓  │
-│  W│  EVERYWHERE                                                          │▓  │
+│  C│    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓  │
+│  C│    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓  │
+│  M│    page up/down      3D view: light the parts of another app         │▓  │
+│  T│    f, s, x           Changes list: undo fix, undo session, free…     │▓  │
+│  D│    r, x              Investigation: measure again, show on X-RAY     │▓  │
+│  W│    shift+arrows      Arranging panels: change the size. Enter…       │▓  │
 │  C│                                                              ↓ more  │▓  │
 │ en└──────────────────────────────────────────────────────────────────────┘▓  │
 └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘

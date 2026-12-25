@@ -40,6 +40,9 @@ pub enum Hit {
     /// A panel that can be arranged, and a key while they are.
     Panel(usize),
     Edit(ratatui::crossterm::event::KeyCode),
+    /// The key cap of the 3D view, and the model in it.
+    Solid,
+    Model,
 }
 
 pub struct Ui<'a> {

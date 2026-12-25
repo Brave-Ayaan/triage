@@ -57,6 +57,8 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Stress lab (key `T`):** load on purpose, with every result checked. Finds heat problems and unstable parts, and stops
   itself close to a temperature limit. Where a PC shows no temperature, it says n/a and the part's own protection remains
 - **Heat map (`h` on X-RAY):** every part in the colour of its temperature. Parts without a sensor stay grey
+- **3D view (`3` on X-RAY):** the same live laptop as a model. Drag or use the arrows to turn it, `+` `-` zoom, `r` resets,
+  `a` lets it turn by itself, page up and down pick an app. `3` or esc goes back; for the Doctor press `1`, then `3`
 - **Electricity cost:** what the PC and each app cost per hour, day and month on X-RAY's power part, and per day in
   History. Measured at the battery, or from the processor's and card's own meters plus a labelled estimate
 - **Process detective (key `i` on an app):** who started a program and why it runs, its signature, command line, open

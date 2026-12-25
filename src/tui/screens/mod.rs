@@ -13,6 +13,7 @@ mod history;
 pub mod settings;
 mod startup;
 pub mod xray;
+pub mod xray3d;
 
 use super::app::{self, App, JobKind};
 use super::keys::Action;
@@ -118,6 +119,17 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             help,
             cap(a, Action::Quit, "quit"),
         ],
+        app::XRAY if xray3d::shown(a) => vec![
+            fixed("3", "flat board", Some(Hit::Solid)),
+            fixed("arrows", "turn", None),
+            fixed("+ -", "zoom", None),
+            fixed("a", if a.xray.solid.turning() { "stop turning" } else { "turn by itself" }, None),
+            fixed("r", "reset", None),
+            help,
+            fixed("tab", "part", None),
+            cap(a, Action::Pause, if a.xray.paused.is_some() { "go on" } else { "pause" }),
+            fixed("h", "heat", Some(Hit::Heat)),
+        ],
         app::XRAY => {
             let mut v = vec![
                 fixed("tab", if wide { "next part" } else { "part" }, None),
@@ -134,6 +146,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             }
             if !a.xray.zoom {
                 v.insert(2, fixed("h", "heat", Some(Hit::Heat)));
+                v.insert(2, fixed("3", "3D", Some(Hit::Solid)));
                 // Without room for it, the help screen still lists it.
                 if wide {
                     v.insert(v.len() - 1, cap(a, Action::Learn, "learn"));

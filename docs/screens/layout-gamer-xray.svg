@@ -531,17 +531,17 @@
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M180 700h70v20h-70z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M250 700h70v20h-70z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M320 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M350 700h70v20h-70z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M420 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M450 700h100v20h-100z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M550 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M580 700h80v20h-80z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M660 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M690 700h120v20h-120z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M810 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M840 700h80v20h-80z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M920 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M950 700h250v20h-250z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M350 700h50v20h-50z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M400 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M430 700h70v20h-70z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M500 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M530 700h100v20h-100z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M630 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M660 700h80v20h-80z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M740 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M770 700h120v20h-120z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M890 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M920 700h280v20h-280z"/>
 <path fill="url(#d0)" d="M40 100h10v20h-10z"/>
 <path fill="url(#d0)" d="M60 100h10v20h-10z"/>
 <path fill="url(#d0)" d="M80 100h10v20h-10z"/>
@@ -1317,20 +1317,20 @@
 <text x="120" y="715" fill="#71717A" textLength="40">part</text>
 <text x="190" y="715" fill="#0E0E10" textLength="50" font-weight="bold">enter</text>
 <text x="260" y="715" fill="#71717A" textLength="40">zoom</text>
-<text x="330" y="715" fill="#0E0E10" textLength="10" font-weight="bold">h</text>
-<text x="360" y="715" fill="#71717A" textLength="40">heat</text>
-<text x="430" y="715" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
-<text x="460" y="715" fill="#71717A" textLength="30">end</text>
-<text x="500" y="715" fill="#71717A" textLength="30">app</text>
-<text x="560" y="715" fill="#0E0E10" textLength="10" font-weight="bold">p</text>
-<text x="590" y="715" fill="#71717A" textLength="50">pause</text>
-<text x="670" y="715" fill="#0E0E10" textLength="10" font-weight="bold">g</text>
-<text x="700" y="715" fill="#71717A" textLength="50">other</text>
-<text x="760" y="715" fill="#71717A" textLength="30">GPU</text>
-<text x="820" y="715" fill="#0E0E10" textLength="10" font-weight="bold">L</text>
-<text x="850" y="715" fill="#71717A" textLength="50">learn</text>
-<text x="930" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
-<text x="960" y="715" fill="#71717A" textLength="40">help</text>
+<text x="330" y="715" fill="#0E0E10" textLength="10" font-weight="bold">3</text>
+<text x="360" y="715" fill="#71717A" textLength="20">3D</text>
+<text x="410" y="715" fill="#0E0E10" textLength="10" font-weight="bold">h</text>
+<text x="440" y="715" fill="#71717A" textLength="40">heat</text>
+<text x="510" y="715" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
+<text x="540" y="715" fill="#71717A" textLength="30">end</text>
+<text x="580" y="715" fill="#71717A" textLength="30">app</text>
+<text x="640" y="715" fill="#0E0E10" textLength="10" font-weight="bold">p</text>
+<text x="670" y="715" fill="#71717A" textLength="50">pause</text>
+<text x="750" y="715" fill="#0E0E10" textLength="10" font-weight="bold">g</text>
+<text x="780" y="715" fill="#71717A" textLength="50">other</text>
+<text x="840" y="715" fill="#71717A" textLength="30">GPU</text>
+<text x="900" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="930" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
 <text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
 </svg>

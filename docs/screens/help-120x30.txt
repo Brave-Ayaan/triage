@@ -12,18 +12,18 @@
  │ Example Core 9 185X ││    esc               Back, or cancel                                 │▓│  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────┘│    space             Tick, switch or pause                           │▓└────────────────────┘
  ┌─ PROCESSOR CORES ────│    h                 Heat map (on X-RAY), history (on the…           │▓─────────────────────┐
- │ performance 32%   eff│    f, s, x           Changes list: undo fix, undo session, free…     │▓               2 min │
- │                      │    r, x              Investigation: measure again, show on X-RAY     │▓                 5 s │
- │ ▅▅       ▃▃    ▆▆    │    shift+arrows      Arranging panels: change the size. Enter…       │▓n            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓               1 min │
- │ 0  1  2  3  4  5  6  │    ctrl+c            Stop what is running and quit                   │▓change               │
- └──────────────────────│  EVERYWHERE                                                          │▓nels                 │
- ┌─ APPS & PROCESSES ───│    M                 Scenes: switch settings together                │▓─────────────────────┘
- │   APP                │    m                 Monitor: load, heat and power at a glance       │▓──────────── 2:09 PM ┐
- │                      │    w                 What Triage is doing, opened or closed          │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    b                 Run the benchmark                               │▓s rated speed        │
- │ ▸   Memory compressio│    u                 Undo the last change                            │▓ok fine              │
- │ ▸   Code Editor      │    U                 Changes and undo                                │▓tor                  │
+ │ performance 32%   eff│    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓               2 min │
+ │                      │    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓                 5 s │
+ │ ▅▅       ▃▃    ▆▆    │    page up/down      3D view: light the parts of another app         │▓n            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    f, s, x           Changes list: undo fix, undo session, free…     │▓               1 min │
+ │ 0  1  2  3  4  5  6  │    r, x              Investigation: measure again, show on X-RAY     │▓change               │
+ └──────────────────────│    shift+arrows      Arranging panels: change the size. Enter…       │▓nels                 │
+ ┌─ APPS & PROCESSES ───│    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓─────────────────────┘
+ │   APP                │    ctrl+c            Stop what is running and quit                   │▓──────────── 2:09 PM ┐
+ │                      │  EVERYWHERE                                                          │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    M                 Scenes: switch settings together                │▓s rated speed        │
+ │ ▸   Memory compressio│    m                 Monitor: load, heat and power at a glance       │▓ok fine              │
+ │ ▸   Code Editor      │    w                 What Triage is doing, opened or closed          │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

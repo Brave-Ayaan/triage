@@ -42,6 +42,8 @@ History the cost of every day. On battery the whole PC is measured; plugged in, 
 Heat map: `h` on X-RAY colours every part by its temperature. Processor, graphics card, drive and battery can have a
 sensor Windows reads; everything else stays grey and says n/a.
 
+3D view: `3` on X-RAY shows the open laptop as a model you can turn, with the same live loads, fan and dots.
+
 Stress lab (key `T`): loads the processor, memory, drive or graphics card for 1, 5 or 15 minutes, checks every result,
 and stops on any key, near a temperature limit, on a low battery or when Windows gets slow.
 

@@ -100,6 +100,21 @@ One frame of the Dashboard, measured while other builds ran. Compare the columns
 A layout with an X-RAY part, power or cost on the Dashboard also takes X-RAY's readings there, only while it is visible.
 On an NVIDIA PC that loads NVIDIA's library. The processor use of that was not measured by itself.
 
+## 3D view of X-RAY
+
+One new picture while the model turns, with finding what changed and writing it for the terminal. Measured while other builds
+ran, with the same command as above. The view draws at most 12 pictures a second, and none when neither the camera nor
+the data changed.
+
+| Window | One picture | At 12 a second | Output for each picture |
+|---|---|---|---|
+| 80 x 24 | 0.40 ms | 0.5% of one core | 5 KB |
+| 120 x 36 | 0.63 ms | 0.8% of one core | 13 KB |
+| 200 x 50 | 1.02 ms | 1.2% of one core, 0.05% of all 24 | 32 KB |
+
+These are calculated from the time of a picture. The sampler and the terminal itself come on top. Without a change of the
+camera or the data (paused, or with reduced motion between two readings) no picture is drawn.
+
 ## Noise of the benchmark
 
 Five runs in a row with nothing changed. The benchmark calls a difference real only above the limit.

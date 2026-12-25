@@ -28,7 +28,7 @@ use crate::core::settings::{RealSystem, Setting};
 use crate::core::snapshot::{Snapshot, StartupItem, SysSample};
 use crate::core::stress::Stress;
 use crate::core::{collect, elevate, energy};
-use crate::tui::screens::xray;
+use crate::tui::screens::{xray, xray3d};
 use crate::win::{self, locale, shell};
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
@@ -2052,6 +2052,10 @@ impl App {
             return;
         }
         let action = self.keys.find(&k);
+        // The user's own keys go first; "a" has no work of its own here.
+        if self.tab == XRAY && action.is_none_or(|a| a == Action::AllSafe) && xray3d::key(self, k.code) {
+            return;
+        }
         let dash = matches!(self.tab, DASH | XRAY);
         match (k.code, action) {
             // On the Dashboard and X-RAY k ends an app; on the other tabs it moves up.
@@ -2274,6 +2278,8 @@ impl App {
             self.filter.clear();
         } else if self.tab == XRAY && self.xray.zoom {
             self.xray.zoom = false;
+        } else if self.tab == XRAY && self.xray.solid.on {
+            self.xray.solid.on = false;
         } else if self.tab == DISK && self.place != Place::Kinds {
             self.disk_up();
         } else if self.limits_shown() {
@@ -2433,6 +2439,7 @@ impl App {
             Action::WhatIsThis => self.what_is_this(),
             Action::Pause if self.tab == XRAY => {
                 self.xray.paused = if self.xray.paused.is_some() { None } else { Some(self.now) };
+                self.xray.solid.turntable(false, self.now);
                 if self.xray.paused.is_none() {
                     self.xray.resume();
                 }
@@ -2740,6 +2747,8 @@ impl App {
                     Some(Hit::Yes) => self.key(key(KeyCode::Char('y'))),
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
                     Some(Hit::Esc) => self.key(key(KeyCode::Esc)),
+                    Some(Hit::Solid) => self.key(key(KeyCode::Char('3'))),
+                    Some(Hit::Model) => xray3d::mouse(self, e.kind, e.column, e.row),
                     Some(Hit::Heat) => self.key(key(KeyCode::Char('h'))),
                     // The letters may belong to other actions, by the user's own keys.
                     Some(Hit::Beat) => self.show_beat(),
@@ -2756,6 +2765,7 @@ impl App {
                     Some(Hit::Panel(_) | Hit::Edit(_)) | None => {}
                 }
             }
+            MouseEventKind::Drag(MouseButton::Left) | MouseEventKind::Up(MouseButton::Left) => xray3d::mouse(self, e.kind, e.column, e.row),
             _ => {}
         }
     }

@@ -1,8 +1,8 @@
 //! X-RAY: what every part of the PC does right now. This file has the state, the maths, the list for
 //! small windows and the close-up of one part. `board.rs` draws the board.
 
-use super::board;
 use super::dashboard::{gb, icon, speed};
+use super::{board, xray3d};
 use super::{facts, split};
 use crate::checks::gpu::vram_pressure::spills;
 use crate::core::energy;
@@ -95,6 +95,8 @@ pub struct State {
     pub order: Vec<String>,
     flows: [Flow; 6],
     pub fan: Flow,
+    /// The 3D view.
+    pub solid: xray3d::View,
     /// When the selected app changed.
     pub glow_at: u64,
 }
@@ -406,6 +408,9 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     }
     if a.xray.zoom {
         return zoom(ui, r, a.xray.part.unwrap_or(Part::Cpu));
+    }
+    if xray3d::shown(a) {
+        return xray3d::draw(ui, r);
     }
     if fits(r) {
         let side = 32 + (r.width - 108) / 8;
