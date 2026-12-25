@@ -4,6 +4,7 @@
 
 pub mod audio;
 pub mod battery;
+pub mod close;
 pub mod detail;
 pub mod dirs;
 pub mod disks;

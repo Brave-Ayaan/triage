@@ -56,6 +56,8 @@ switch the question off in Settings. When the last check is a week old, it offer
   History. Measured at the battery, or from the processor's and card's own meters plus a labelled estimate
 - **Process detective (key `i` on an app):** who started a program and why it runs, its signature, command line, open
   files and connections, and the switch that keeps it from starting again
+- **Free memory (key `R` on the Dashboard or X-RAY):** the apps that use the most memory. You tick some, and Triage asks
+  each to close the way its X does, so it can ask you to save. Then it shows what that really freed. No boosting
 - **Bottleneck finder (key `B`):** start it, switch to your game, and play for a minute. It says whether the graphics
   card, the processor, heat, power, graphics memory or a frame limit sets the pace, second by second
 - **Investigate (key `I`):** watches everything that runs for a few minutes and follows what wastes work to its cause: the

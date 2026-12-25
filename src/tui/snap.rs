@@ -1791,3 +1791,73 @@ fn investigate() {
     press(&mut a, "Il");
     assert!(a.probe_shown());
 }
+
+/// Free memory: nothing is ticked by itself, apps are asked, and only a stubborn one can be ended.
+#[test]
+fn free_memory() {
+    use super::freeram::{State, View};
+    use crate::core::freeram::{Item, Step, Window};
+    use crate::core::sampler::Ram;
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let item = |name: &str, i: u32, mb: u64, window, document, used: Option<i64>| Item {
+        name: name.into(),
+        path: format!(r"C:\Apps\{name}\app.exe"),
+        // Numbers no process has, because Windows only gives multiples of four.
+        procs: vec![(i * 4 + 1, 1)],
+        mem: mb * MB,
+        window,
+        document,
+        used: used.map(|s| NOW - s),
+    };
+    let items = vec![
+        item("Browser", 1, 5400, Window::Own, Some(false), Some(20)),
+        item("Code Editor", 2, 1130, Window::Own, Some(true), Some(900)),
+        item("Chat", 3, 920, Window::Own, None, None),
+        item("Cloud Drive", 4, 123, Window::None, Some(false), None),
+        item("Photos", 5, 110, Window::Store, Some(false), None),
+        item("Music", 6, 92, Window::None, None, Some(7500)),
+    ];
+    let ram = |used: f64| Ram { used: (used * GB as f64) as u64, cache: 7 * GB, total: 32 * GB };
+    a.open(Modal::Ram(Box::new(View::new(3, items, ram(22.7)))));
+    settle(&mut a);
+    check("free-memory", &a);
+    a.now += 1000;
+    let view = |a: &App| {
+        let Some(Modal::Ram(v)) = &a.modal else { panic!("the window is gone") };
+        v.rows.iter().map(|r| (r.ticked, r.state.clone())).collect::<Vec<_>>()
+    };
+    press(&mut a, "\n");
+    assert!(view(&a).iter().all(|r| *r == (false, State::Open)), "nothing was ticked for the user");
+    // With a window it is asked first. Without one it cannot be ticked.
+    press(&mut a, "x");
+    assert!(a.ram.is_none());
+    press(&mut a, " ↓ ↓↓ ↓ ");
+    assert_eq!(view(&a).iter().map(|r| r.0).collect::<Vec<_>>(), [true, true, false, false, false, false]);
+    press(&mut a, "\n");
+    assert_eq!(view(&a)[1], (false, State::Asked));
+    if let Some(Modal::Ram(v)) = &mut a.modal {
+        (v.before, v.sel) = (Some(ram(22.7)), 1);
+    }
+    // Late news from an older window changes nothing.
+    a.update(Msg::Ram(2, Step::Closed(0, ram(1.0))));
+    assert_eq!(view(&a)[0].1, State::Asked);
+    a.update(Msg::Ram(3, Step::Closed(0, ram(18.1))));
+    a.update(Msg::Ram(3, Step::Settled(ram(17.6))));
+    a.update(Msg::Ram(3, Step::Stays(1, "still open after 10 s. It may be asking you to save, so look at its window".into())));
+    settle(&mut a);
+    check("free-memory-result", &a);
+    // The end of a task needs its own yes, and esc leads back.
+    a.now += 1000;
+    press(&mut a, "x");
+    assert!(matches!(&a.modal, Some(Modal::Confirm(c)) if matches!(c.then, Then::EndApp(..))));
+    a.update(Msg::Ram(3, Step::Settled(ram(17.5))));
+    press(&mut a, "\x1b");
+    assert_eq!(view(&a)[1].1, State::Stays("still open after 10 s. It may be asking you to save, so look at its window".into()));
+    press(&mut a, "x");
+    a.now += 1000;
+    press(&mut a, "y");
+    assert!(view(&a).len() == 6 && a.ram.is_none(), "and so does the answer");
+    press(&mut a, "\x1b");
+    assert!(a.modal.is_none());
+}

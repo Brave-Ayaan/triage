@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Photos cannot be asked to close. x ends it, after a question                        EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄    ┌─ FREE MEMORY ────────────────────────────── you choose, and each app may ask you to save ┐ ▄▄         │
+ │ ▄▄█ █▄█    │                                                                                          │▓ █         │
+ │ █▄▄   █ %  │  MEMORY  ████████████████████████████▋                        17.6 GB of 32.0 GB in use  │▓▄█▄ MB/s   │
+ │            │                                                                                          │▓    ▃█     │
+ │  ▁         │       APP                                       MEMORY  UNSAVED WORK?     LAST USED      │▓   ▅██     │
+ │ ▆█    ▂    │    ✓  Browser                                   5.3 GB  closed            just now       │▓ ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅│ ▌ [ ] Code Editor                               1.1 GB  still running     15 min ago     │▓▅█████▁▅██ │
+ │ Example Cor│   [ ] Chat                                      920 MB  has a window      n/a            │▓↑ 0.1 MB/s │
+ └────────────│    ·  Cloud Drive                               123 MB  none seen         n/a            │▓───────────┘
+ ┌─ PROCESSOR │    ·  Photos                                    110 MB  has a window      n/a            │▓───────────┐
+ │ performance│    ·  Music                                      92 MB  n/a               2 h 5 min ago  │▓     2 min │
+ │            │                                                                                          │▓       5 s │
+ │ ▅▅       ▃▃│  Code Editor: still open after 10 s. It may be asking you to save, so look at its        │▓   33.6 GB │
+ │ ██ ▇▇ ▂▂ ██│  window. x ends it, and then unsaved work is lost.                                       │▓     1 min │
+ │ 0  1  2  3 │  Actually freed: 5.1 GB, measured before and after. Other programs change that number    │▓           │
+ └────────────│  too.                                                                                    │▓           │
+ ┌─ APPS & PRO│  Windows now fills free memory with a cache of files and programs, 7.0 GB at the         │▓───────────┘
+ │   APP      │  moment. That is good: apps open faster, and get the memory back when they need it.      │▓── 2:09 PM ┐
+ │            │                                                                                          │▓of its…    │
+ │▶▸   Browser│     enter  CLOSE TICKED         esc  done      space tick · x end                        │▓eed        │
+ │ ▸   Memory │                                                                                          │▓           │
+ │ ▸   Code Ed└──────────────────────────────────────────────────────────────────────────────────────────┘▓           │
+ │             ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓───────────┘
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │
+ └─────────────────────────────────────────────────────────────────────────────┘
+  enter  close ticked   esc  close   j/k  move                                                             triage 0.1.0

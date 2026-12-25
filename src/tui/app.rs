@@ -106,6 +106,9 @@ pub enum Msg {
     Page(u32, Box<Result<super::page::Page, String>>),
     /// What switching to this scene changes.
     Scene(String, scene::Plan),
+    /// The list of apps for "free memory", with the number of the request, and what became of them.
+    RamList(u32, Vec<crate::core::freeram::Item>),
+    Ram(u32, crate::core::freeram::Step),
     /// The stress test has stopped.
     Stressed,
     /// Seconds the PC was awake, by day.
@@ -402,6 +405,10 @@ pub struct App {
     pub awake: BTreeMap<i64, i64>,
     /// What each app used in the last minute: (when, [cpu, disk, gpu]).
     pub past: HashMap<String, VecDeque<(u64, [f32; 3])>>,
+    /// When each app was last seen in front, in unix seconds. Only this session knows.
+    pub front: HashMap<String, i64>,
+    /// The "free memory" window, while a question about one of its apps is open.
+    pub ram: Option<Box<super::freeram::View>>,
     /// Counts pages made in the background. Only the newest one opens.
     pub page_no: u32,
     map_ctl: &'static Control,
@@ -523,6 +530,8 @@ impl App {
             meter: energy::Meter::load(&paths),
             awake: BTreeMap::new(),
             past: HashMap::new(),
+            front: HashMap::new(),
+            ram: None,
             page_no: 0,
             map_ctl: Control::new(),
             clean_after: false,
@@ -1121,6 +1130,8 @@ impl App {
             Msg::Page(n, p) => self.show_page(n, *p),
             Msg::Awake(v) => self.awake = v,
             Msg::Stressed => self.stressed(),
+            Msg::RamList(n, v) => self.show_ram(n, v),
+            Msg::Ram(n, s) => self.ram_step(n, s),
             Msg::Scene(name, plan) => self.scene_ready(&name, plan),
             Msg::Mapping(c, s) => self.mapping = Some((c, s)),
             Msg::Map(c, m) => {
@@ -1211,6 +1222,9 @@ impl App {
         let key = self.dash_key();
         self.procs = s.procs.len();
         self.apps = group(&s.procs);
+        if let Some(p) = s.procs.iter().find(|p| p.pid == s.focus) {
+            self.front.insert(p.app.clone(), self.clock);
+        }
         self.past.retain(|n, _| self.apps.iter().any(|a| a.name == *n));
         for a in &self.apps {
             let v = self.past.entry(a.name.clone()).or_default();
@@ -1957,6 +1971,7 @@ impl App {
 
     pub fn close(&mut self) {
         self.closing = self.modal.take().map(|m| (m, self.now));
+        self.back_to_ram();
     }
 
     pub fn key(&mut self, k: KeyEvent) {
@@ -2377,6 +2392,7 @@ impl App {
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true, lines: None }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),
+            Action::FreeRam => self.open_ram(),
             Action::WhatIsThis => self.what_is_this(),
             Action::Pause if self.tab == XRAY => {
                 self.xray.paused = if self.xray.paused.is_some() { None } else { Some(self.now) };
@@ -2483,6 +2499,10 @@ impl App {
 
     fn end_app(&mut self) {
         let Some((name, path, procs)) = self.selected_procs() else { return };
+        self.ask_end_app(name, &path, procs);
+    }
+
+    pub fn ask_end_app(&mut self, name: String, path: &str, procs: Vec<(u32, i64)>) {
         let windows = std::env::var("SystemRoot").unwrap_or_default().to_lowercase();
         if path.is_empty() || (path.to_lowercase().starts_with(&windows) && !path.to_lowercase().ends_with("explorer.exe")) {
             return self.say(format!("{name} belongs to Windows. Ending it could freeze or restart the PC"));
@@ -2585,11 +2605,13 @@ impl App {
             Then::Undo(ids) => self.start_undo(ids),
             Then::Check => self.scan_in_background(true),
             Then::EndApp(name, procs) => {
+                self.ram_ending(&procs);
                 let bad = procs.iter().filter_map(|p| win::procs::end(p.0, p.1).err()).next();
                 self.say(match bad {
                     None => format!("Ended {name}"),
                     Some(e) => format!("Could not end all of {name}: {e}"),
                 });
+                self.back_to_ram();
             }
             Then::Baseline => self.save_baseline(),
             Then::KeepDays(n) => self.set_config("cleaner", "undo_days", n as i64),

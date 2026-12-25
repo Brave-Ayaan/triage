@@ -9,6 +9,7 @@ mod activity;
 mod app;
 mod baseline;
 mod detective;
+mod freeram;
 mod fx;
 mod investigate;
 mod keys;

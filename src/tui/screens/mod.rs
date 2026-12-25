@@ -63,6 +63,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             Modal::Type(_) => "save",
             Modal::Lab(_) => "start",
             Modal::Scenes(_) => "switch",
+            Modal::Ram(_) => "close ticked",
             _ => "close",
         };
         let mut v = vec![fixed("enter", ok, Some(Hit::Enter)), fixed("esc", "close", Some(Hit::Esc)), fixed("j/k", "move", None)];

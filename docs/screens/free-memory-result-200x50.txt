@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ Photos cannot be asked to close. x ends it, after a question                                                                                                        EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ RAM ───────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ──────────────────────────────┐
+ │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄                      22.6 GB │ │ ▄▄▄                       R 11 MB/s │ │ ▄▄      ▄▄                         │
+ │ ▄▄█ █▄█                        61°C │ │ █▄█                            47°C │ │  ▄▀  █                     of 32 GB │ │ ▄▄█                      W 3.8 MB/s │ │  █       █                         │
+ │ █▄▄   █ %                22 threads │ │ █▄█ %                     18% power │ │  █  ▄█▄ %                  1.2 comp │ │ ▄▄█ %                               │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
+ │                                     │ │                                     │ │                                     │ │                                     │ │  █      █      █      █      █     │
+ │                                     │ │                                     │ │ ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂ │ │                                     │ │ ██     ██     ██     ██     ██     │
+ │       ▁          ▁          ▁       │ │                                     │ │ ███████████████████████████████████ │ │                                     │ │ ██    ███    ███    ███    ███     │
+ │      ▅█         ▅█         ▅█       │ │                                     │ │ ███████████████████████████████████ │ │                                     │ │ ██   ████   ████   ████   ████   █ │
+ │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                                     │ │ ███████████████████████████████████ │ │        ▄▄               ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
+ │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ │ ███████████████████████████████████ │ │ ▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
+ │                 Example Core 9 185X │ │                     RTX 4060 Laptop │ │               DDR5 5600 · 2 × 16 GB │ │                   287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────────────────────┘ └────────────┌─ FREE MEMORY ────────────────────────────── you choose, and each app may ask you to save ┐─────────────┘ └────────────────────────────────────┘
+ ┌─ PROCESSOR CORES ──────────────────────────────────│                                                                                          │▓RTCUTS ────────────────────────────────────────────┐
+ │ performance 32%   efficiency 34%   busiest: core 18│  MEMORY  ████████████████████████████▋                        17.6 GB of 32.0 GB in use  │▓Full scan                                    2 min │
+ │                                                    │                                                                                          │▓Quick scan                                     5 s │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃                │       APP                                       MEMORY  UNSAVED WORK?     LAST USED      │▓Quick clean                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       ███│    ✓  Browser                                   5.3 GB  closed            just now       │▓Benchmark                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ ███│ ▌ [ ] Code Editor                               1.1 GB  still running     15 min ago     │▓Undo last change                                   │
+ │ 0     1     2     3     4     5     6     7     8  │   [ ] Chat                                      920 MB  has a window      n/a            │▓Export report                                      │
+ └────────────────────────────────────────────────────│    ·  Cloud Drive                               123 MB  none seen         n/a            │▓───────────────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ─────────────────────────────────│    ·  Photos                                    110 MB  has a window      n/a            │▓ FINDINGS ──────────────────────────────── 2:09 PM ┐
+ │   APP                                              │    ·  Music                                      92 MB  n/a               2 h 5 min ago  │▓splay runs at 60 Hz of its 165 Hz                  │
+ │                                                    │                                                                                          │▓M below its rated speed                            │
+ │▶▸   Browser                                        │  Code Editor: still open after 10 s. It may be asking you to save, so look at its        │▓ checks look fine                                  │
+ │ ▸   Memory compression                             │  window. x ends it, and then unsaved work is lost.                                       │▓pen in Doctor                                      │
+ │ ▸   Code Editor                                    │  Actually freed: 5.1 GB, measured before and after. Other programs change that number    │▓───────────────────────────────────────────────────┘
+ │ ▸   Chat                                           │  too.                                                                                    │▓IVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                             │  Windows now fills free memory with a cache of files and programs, 7.0 GB at the         │▓ PM Browser closed                                 │
+ │ ▸   Terminal                                       │  moment. That is good: apps open faster, and get the memory back when they need it.      │▓ PM Photos cannot be asked to close. x ends it…    │
+ │ ▸   Desktop Window Manager                         │                                                                                          │▓ PM Cloud Drive cannot be asked to close. x ends…  │
+ │ ▸   Windows Explorer                               │     enter  CLOSE TICKED         esc  done      space tick · x end                        │▓ PM Ask Browser to close first: tick it with…      │
+ │ ▸   Cloud Drive                                    │                                                                                          │▓ PM Nothing is ticked. Tick an app with space…     │
+ │ ▸   Music                                          └──────────────────────────────────────────────────────────────────────────────────────────┘▓                                                   │
+ │ ▸   Search Indexer                                  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                   │
+ │                                                                                                                                         │ │                                                        │
+ │                                                                                                                                         │ │                                                        │
+ │                                                                                                                                         │ │                                                        │
+ │                                                                                                                                         │ └────────────────────────────────────────────────────────┘
+ │                                                                                                                                         │
+ │                                                                                                                                         │                                                 ▄▄
+ │                                                                                                                                         │                                            ▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                                                                                                         │                            ╭──────────╮    ██▀▀▀██▀▀▀█▄▄
+ │                                                                                                                                         │                            │ 2 to fix │    ███▀▄▄▄▄▀███
+ │                                                                                                                                         │                            ╰────────┬─╯    ▀▀▀▀▀▀▀▀▀▀▀▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▀ ██▄██▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                              ▀▀▀▀▀▀▀▀
+  enter  close ticked   esc  close   j/k  move                                                                                                                                             triage 0.1.0

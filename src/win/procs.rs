@@ -213,6 +213,15 @@ pub fn ideal_core(thread: u32) -> Option<usize> {
     }
 }
 
+/// When the process behind a handle started, as in `Proc::created`.
+pub fn started(h: &Owned) -> Option<i64> {
+    let mut t = [FILETIME::default(); 4];
+    let [made, exit, kernel, user] = &mut t;
+    // SAFETY: plain out pointers.
+    unsafe { GetProcessTimes(h.0, made, exit, kernel, user).ok()? };
+    Some((made.dwHighDateTime as i64) << 32 | made.dwLowDateTime as i64)
+}
+
 /// Ends a process, but only if it is still the same one the user saw.
 pub fn end(pid: u32, created: i64) -> Result<(), String> {
     if !list(false).iter().any(|p| p.pid == pid && p.created == created) {
@@ -223,16 +232,11 @@ pub fn end(pid: u32, created: i64) -> Result<(), String> {
     if super::detail::critical(pid) {
         return Err("Windows would stop without it".into());
     }
-    let mut t = [FILETIME::default(); 4];
-    let [made, exit, kernel, user] = &mut t;
-    // SAFETY: the handle has both rights, and stays with this process even if the pid is reused.
-    unsafe {
-        GetProcessTimes(h.0, made, exit, kernel, user).map_err(|e| e.message())?;
-        if (made.dwHighDateTime as i64) << 32 | made.dwLowDateTime as i64 != created {
-            return Err("it already closed".into());
-        }
-        TerminateProcess(h.0, 1).map_err(|e| e.message())
+    if started(&h) != Some(created) {
+        return Err("it already closed".into());
     }
+    // SAFETY: the handle has the right, and stays with this process even if the pid is reused.
+    unsafe { TerminateProcess(h.0, 1).map_err(|e| e.message()) }
 }
 
 /// (FileDescription, CompanyName) from a program's version info.

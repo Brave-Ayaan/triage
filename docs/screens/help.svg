@@ -749,32 +749,34 @@
 <text x="150" y="595" fill="#606167" textLength="60">Window</text>
 <text x="220" y="595" fill="#606167" textLength="20">Ma</text>
 <text x="240" y="595" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="595" fill="#0E0E10" textLength="10" font-weight="bold">i</text>
-<text x="470" y="595" fill="#E5E7EB" textLength="40">What</text>
-<text x="520" y="595" fill="#E5E7EB" textLength="20">is</text>
-<text x="550" y="595" fill="#E5E7EB" textLength="50">this,</text>
-<text x="610" y="595" fill="#E5E7EB" textLength="30">why</text>
-<text x="650" y="595" fill="#E5E7EB" textLength="40">does</text>
-<text x="700" y="595" fill="#E5E7EB" textLength="20">it</text>
-<text x="730" y="595" fill="#E5E7EB" textLength="40">run,</text>
-<text x="780" y="595" fill="#E5E7EB" textLength="30">how</text>
-<text x="820" y="595" fill="#E5E7EB" textLength="20">to</text>
-<text x="850" y="595" fill="#E5E7EB" textLength="40">stop</text>
-<text x="900" y="595" fill="#E5E7EB" textLength="30">it…</text>
+<text x="290" y="595" fill="#0E0E10" textLength="10" font-weight="bold">R</text>
+<text x="470" y="595" fill="#E5E7EB" textLength="40">Free</text>
+<text x="520" y="595" fill="#E5E7EB" textLength="70">memory:</text>
+<text x="600" y="595" fill="#E5E7EB" textLength="30">ask</text>
+<text x="640" y="595" fill="#E5E7EB" textLength="40">apps</text>
+<text x="690" y="595" fill="#E5E7EB" textLength="20">to</text>
+<text x="720" y="595" fill="#E5E7EB" textLength="50">close</text>
+<text x="780" y="595" fill="#E5E7EB" textLength="50">(also</text>
+<text x="840" y="595" fill="#E5E7EB" textLength="20">on</text>
+<text x="870" y="595" fill="#E5E7EB" textLength="60">X-RAY)</text>
 <text x="950" y="595" fill="#DF8CA3" textLength="10">│</text>
 <text x="10" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="615" fill="#494950" textLength="10">▸</text>
 <text x="70" y="615" fill="#606167" textLength="70">Windows</text>
 <text x="150" y="615" fill="#606167" textLength="80">Explorer</text>
 <text x="240" y="615" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="615" fill="#0E0E10" textLength="10" font-weight="bold">&lt;</text>
-<text x="470" y="615" fill="#E5E7EB" textLength="40">Sort</text>
-<text x="520" y="615" fill="#E5E7EB" textLength="20">by</text>
-<text x="550" y="615" fill="#E5E7EB" textLength="30">the</text>
-<text x="590" y="615" fill="#E5E7EB" textLength="60">column</text>
-<text x="660" y="615" fill="#E5E7EB" textLength="20">to</text>
-<text x="690" y="615" fill="#E5E7EB" textLength="30">the</text>
-<text x="730" y="615" fill="#E5E7EB" textLength="40">left</text>
+<text x="290" y="615" fill="#0E0E10" textLength="10" font-weight="bold">i</text>
+<text x="470" y="615" fill="#E5E7EB" textLength="40">What</text>
+<text x="520" y="615" fill="#E5E7EB" textLength="20">is</text>
+<text x="550" y="615" fill="#E5E7EB" textLength="50">this,</text>
+<text x="610" y="615" fill="#E5E7EB" textLength="30">why</text>
+<text x="650" y="615" fill="#E5E7EB" textLength="40">does</text>
+<text x="700" y="615" fill="#E5E7EB" textLength="20">it</text>
+<text x="730" y="615" fill="#E5E7EB" textLength="40">run,</text>
+<text x="780" y="615" fill="#E5E7EB" textLength="30">how</text>
+<text x="820" y="615" fill="#E5E7EB" textLength="20">to</text>
+<text x="850" y="615" fill="#E5E7EB" textLength="40">stop</text>
+<text x="900" y="615" fill="#E5E7EB" textLength="30">it…</text>
 <text x="950" y="615" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="615" fill="#43434A" textLength="30">──╮</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
@@ -782,14 +784,14 @@
 <text x="70" y="635" fill="#606167" textLength="50">Cloud</text>
 <text x="130" y="635" fill="#606167" textLength="50">Drive</text>
 <text x="240" y="635" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="635" fill="#0E0E10" textLength="10" font-weight="bold">></text>
+<text x="290" y="635" fill="#0E0E10" textLength="10" font-weight="bold">&lt;</text>
 <text x="470" y="635" fill="#E5E7EB" textLength="40">Sort</text>
 <text x="520" y="635" fill="#E5E7EB" textLength="20">by</text>
 <text x="550" y="635" fill="#E5E7EB" textLength="30">the</text>
 <text x="590" y="635" fill="#E5E7EB" textLength="60">column</text>
 <text x="660" y="635" fill="#E5E7EB" textLength="20">to</text>
 <text x="690" y="635" fill="#E5E7EB" textLength="30">the</text>
-<text x="730" y="635" fill="#E5E7EB" textLength="50">right</text>
+<text x="730" y="635" fill="#E5E7EB" textLength="40">left</text>
 <text x="950" y="635" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="635" fill="#53535A" textLength="10">x</text>
 <text x="990" y="635" fill="#43434A" textLength="10">│</text>
