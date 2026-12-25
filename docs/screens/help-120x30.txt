@@ -16,14 +16,14 @@
  │                      │    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓                 5 s │
  │ ▅▅       ▃▃    ▆▆    │    page up/down      3D view: light the parts of another app         │▓n            33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    f, s, x           Changes list: undo fix, undo session, free…     │▓               1 min │
- │ 0  1  2  3  4  5  6  │    r, x              Investigation: measure again, show on X-RAY     │▓change               │
- └──────────────────────│    shift+arrows      Arranging panels: change the size. Enter…       │▓nels                 │
- ┌─ APPS & PROCESSES ───│    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓─────────────────────┘
- │   APP                │    ctrl+c            Stop what is running and quit                   │▓──────────── 2:09 PM ┐
- │                      │  EVERYWHERE                                                          │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    M                 Scenes: switch settings together                │▓s rated speed        │
- │ ▸   Memory compressio│    m                 Monitor: load, heat and power at a glance       │▓ok fine              │
- │ ▸   Code Editor      │    w                 What Triage is doing, opened or closed          │▓tor                  │
+ │ 0  1  2  3  4  5  6  │    x                 Where did my space go? (on the Disk tab)        │▓change               │
+ └──────────────────────│    r, x              Investigation: measure again, show on X-RAY     │▓nels                 │
+ ┌─ APPS & PROCESSES ───│    shift+arrows      Arranging panels: change the size. Enter…       │▓─────────────────────┘
+ │   APP                │    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓──────────── 2:09 PM ┐
+ │                      │    ctrl+c            Stop what is running and quit                   │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │  EVERYWHERE                                                          │▓s rated speed        │
+ │ ▸   Memory compressio│    M                 Scenes: switch settings together                │▓ok fine              │
+ │ ▸   Code Editor      │    m                 Monitor: load, heat and power at a glance       │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

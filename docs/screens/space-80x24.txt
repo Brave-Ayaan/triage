@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ C:\Steam\Tiny Kart
+  1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET ▌0 DISK
+┌─ WHERE DID THE SPACE GO? · C: ───────────────── 2:09 PM compared with Dec 15 ┐
+│ Since Dec 15 (8 days), C: lost 29.0 GB of free space: 60.0 GB Steam\Tiny     │
+│ Kart, 14.0 GB Rust target\, 6.0 GB Windows Update, 3.0 GB Downloads.         │
+│ Went away: 55.0 GB Steam\Big Race.                                           │
+│ Not explained: +1.0 GB, in locked folders, restore points or the drive's own │
+│ tables.                                                                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ WHAT CHANGED ────────────────────────────────────────────── 256 MB and more ┐
+│▌ ▲ Steam\Tiny Kart                                             new  +60.0 GB │
+│  ▼ Steam\Big Race                                             gone  -55.0 GB │
+│  ▲ Users\me\Projects\app\target                          Cleaner ›  +14.0 GB │
+│  ▲ Windows\SoftwareDistribution                                      +6.0 GB │
+│  ▲ Users\me\Downloads                                                +3.0 GB │
+│  ■ Users\me\Work                                             moved       0 B │
+│  enter opens it in Explorer                                                  │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ FREE SPACE OVER TIME ────────────────────────────────── 287 GB free of 1 TB ┐
+│    318 GB                                            ▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄  │
+│    205 GB ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀           █           │
+│           Oct 24                                                     Dec 23  │
+└──────────────────────────────────────────────────────────────────────────────┘
+  enter  show in Explorer   x  all folders   tab  other day   ?  help

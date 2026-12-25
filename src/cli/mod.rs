@@ -17,6 +17,7 @@ use crate::core::report::{self, Secrets};
 use crate::core::scan::{self, Control, Event, Scan};
 use crate::core::scene;
 use crate::core::settings::RealSystem;
+use crate::core::space;
 use crate::core::{collect, sampler::Sampler};
 use crate::core::{elevate, fix::Outcome};
 use crate::tui;
@@ -302,8 +303,30 @@ impl Cli {
         } else {
             print_scan(&s);
         }
+        if !a.has("--quick") {
+            self.note_space();
+        }
         let found = s.findings.iter().any(|f| f.to_fix());
         Ok(if found { FOUND } else { OK })
+    }
+
+    /// Notes folder sizes for "where did my space go?", after the result is out. The app shows them.
+    fn note_space(&self) {
+        let start = std::time::Instant::now();
+        for v in win::disks::volumes().iter().filter(|v| !v.external).map(|v| v.letter) {
+            // An old hard drive with millions of files must not hold up a script for long.
+            let ctl = Control::new();
+            let mut each = |s: &crate::core::diskmap::Sizes| {
+                status(&format!("noting the folder sizes of {v}: · {}", size(s.iter().sum())));
+                ctl.cancel.store(start.elapsed().as_secs() > 120, std::sync::atomic::Ordering::Relaxed);
+            };
+            if !space::fresh(&self.paths, v)
+                && let Some((_, Err(e))) = space::read(&self.paths, v, ctl, &mut each)
+            {
+                eprintln!("{e}");
+            }
+        }
+        status("");
     }
 
     fn what(&self, a: &Args) -> Exit {
@@ -365,6 +388,7 @@ impl Cli {
             now.save(&self.paths)?;
             let missing = [("a full scan", now.tax.is_none()), ("a benchmark", now.bench.is_none())];
             let missing: Vec<_> = missing.iter().filter(|m| m.1).map(|m| m.0).collect();
+            self.note_space();
             out("Saved the baseline. triage baseline diff shows what changed since.");
             if !missing.is_empty() {
                 out(&format!("Without {} it cannot compare speed. Run that and save again.", missing.join(" and ")));

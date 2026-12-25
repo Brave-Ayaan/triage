@@ -36,6 +36,8 @@ the first runs under the same conditions, and says when the PC gets hotter or sl
 Process detective: `i` on an app (or `triage what NAME`) tells who started it and why it runs, whether its signature is
 valid, what it used in the last minute, its open files and connections, and how to stop it for good.
 
+Where did my space go? Every scan notes the sizes of large folders. `x` on the Disk screen shows what grew since last week.
+
 Electricity cost: type your price per kWh in Settings. X-RAY's power part shows what the PC and each app cost, and
 History the cost of every day. On battery the whole PC is measured; plugged in, a part is an estimate and says so.
 

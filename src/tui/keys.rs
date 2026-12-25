@@ -91,6 +91,7 @@ pub const FIXED: &[(&str, &str)] = &[
     ("arrows, + -, r, a", "3D view: turn, zoom, reset, turn by itself"),
     ("page up/down", "3D view: light the parts of another app"),
     ("f, s, x", "changes list: undo fix, undo session, free space"),
+    ("x", "where did my space go? (on the Disk tab)"),
     ("r, x", "investigation: measure again, show on X-RAY"),
     ("shift+arrows", "arranging panels: change the size. Enter places"),
     ("a, x, s, l, r", "arranging panels: add, remove, save, layouts, reset"),

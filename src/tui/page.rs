@@ -1,6 +1,6 @@
 //! A window with a list of facts, where a line can lead to the place that shows or changes it.
 
-use super::app::{App, DISK, DOCTOR, STARTUP};
+use super::app::{App, DOCTOR, STARTUP};
 use super::modal::Modal;
 use super::ui::{Hit, Ui, bold, fg, width, window, wrap};
 use crate::core::model::{Area, checks};
@@ -35,6 +35,8 @@ pub enum Go {
     /// A check in the Doctor.
     Check(&'static str),
     Tab(usize),
+    /// What grew on the drive since the healthy baseline.
+    Space,
 }
 
 /// A page may be made on another thread, so what it does must be able to move there.
@@ -45,7 +47,7 @@ impl Go {
         match self {
             Go::Startup(_) => "show it in Startup",
             Go::Check(_) => "open the check",
-            Go::Tab(DISK) => "open the Disk tab",
+            Go::Space => "show what grew",
             Go::Tab(_) => "open that tab",
         }
     }
@@ -205,6 +207,7 @@ pub fn key(app: &mut App, code: KeyCode) {
     app.close();
     match go {
         Go::Tab(n) => app.go(n),
+        Go::Space => app.space_since_baseline(),
         Go::Startup(s) => {
             app.go(STARTUP);
             app.filter.clear();

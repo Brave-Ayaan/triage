@@ -13,7 +13,7 @@ use crate::core::bench::{self, Bench, Part};
 use crate::core::bottleneck::{self, Session};
 use crate::core::changes::{self, Log, State};
 use crate::core::config::{self, Config};
-use crate::core::diskmap::{self, Kind, Map, Sizes};
+use crate::core::diskmap::{Kind, Map, Sizes};
 use crate::core::fix::Outcome;
 use crate::core::fmt::{count, size};
 use crate::core::history::{History, percent};
@@ -26,6 +26,7 @@ use crate::core::scan::{self, Control, Scan};
 use crate::core::scene;
 use crate::core::settings::{RealSystem, Setting};
 use crate::core::snapshot::{Snapshot, StartupItem, SysSample};
+use crate::core::space;
 use crate::core::stress::Stress;
 use crate::core::{collect, elevate, energy};
 use crate::tui::screens::{xray, xray3d};
@@ -101,6 +102,9 @@ pub enum Msg {
     /// `None` when it was stopped.
     Measured(u32, Option<Vec<Found>>),
     Map(char, Option<Box<Map>>),
+    Space(super::space::Event),
+    /// Something in the background could not be saved.
+    Failed(String),
     /// The sizes of a drive so far.
     Mapping(char, Sizes),
     /// A page made in the background, with the number of the request.
@@ -423,7 +427,7 @@ pub struct App {
     pub ram: Option<Box<super::freeram::View>>,
     /// Counts pages made in the background. Only the newest one opens.
     pub page_no: u32,
-    map_ctl: &'static Control,
+    pub map_ctl: &'static Control,
     clean_after: bool,
     pub ticked: HashSet<(&'static str, PathBuf)>,
     /// What the user ticked and unticked. It outlives a new measurement.
@@ -436,6 +440,7 @@ pub struct App {
     /// What the Disk tab lists.
     pub place: Place,
     pub drive: usize,
+    pub space: super::space::State,
     pub cleaned: Option<Cleaned>,
 
     pub history: History,
@@ -560,6 +565,7 @@ impl App {
             opened: HashSet::new(),
             maps: HashMap::new(),
             mapping: None,
+            space: Default::default(),
             place: Place::Kinds,
             drive: 0,
             cleaned: None,
@@ -666,6 +672,7 @@ impl App {
             self.say("Something is still running. Wait for it, or press esc to cancel it");
             return None;
         }
+        self.quiet_drive(kind);
         let ctl = Control::new();
         self.note(format!("Started: {}", kind.name()));
         self.part = Smooth::default();
@@ -938,7 +945,7 @@ impl App {
     }
 
     /// Shows the saved map of a drive, or adds it up. `again` always adds it up.
-    fn map_drive(&mut self, again: bool) {
+    pub fn map_drive(&mut self, again: bool) {
         let Some(v) = self.drive_letter() else { return };
         if !again
             && !self.maps.contains_key(&v)
@@ -950,24 +957,31 @@ impl App {
         if self.mapping.is_some() || (self.maps.contains_key(&v) && !again) {
             return;
         }
+        self.add_up(v);
+    }
+
+    /// Adds up a drive in the background.
+    pub fn add_up(&mut self, v: char) {
         self.mapping = Some((v, Default::default()));
         self.note(format!("Started: adding up the folders on {v}:"));
         let paths = self.paths.clone();
         let ctl = Control::new();
         self.map_ctl = ctl;
         self.spawn(move |tx| {
-            let root = PathBuf::from(format!(r"{v}:\"));
             let mut last = std::time::Instant::now();
-            let map = diskmap::measure(&root, ctl, &mut |s| {
+            let map = space::read(&paths, v, ctl, &mut |s| {
                 if last.elapsed().as_millis() > 400 {
                     last = std::time::Instant::now();
                     let _ = tx.send(Msg::Mapping(v, *s));
                 }
             });
-            if let Some(m) = &map {
-                let _ = m.save(&paths, v);
-            }
-            let _ = tx.send(Msg::Map(v, map.map(Box::new)));
+            let map = map.map(|(m, saved)| {
+                if let Err(e) = saved {
+                    let _ = tx.send(Msg::Failed(e));
+                }
+                Box::new(m)
+            });
+            let _ = tx.send(Msg::Map(v, map));
         });
     }
 
@@ -1020,7 +1034,7 @@ impl App {
         v
     }
 
-    fn disk_go(&mut self, to: Place) {
+    pub fn disk_go(&mut self, to: Place) {
         self.place = to;
         self.filter.clear();
         self.sel[DISK] = 0;
@@ -1040,10 +1054,17 @@ impl App {
         self.drive = (self.drive as i32 + d).rem_euclid(n) as usize;
         self.disk_go(Place::Kinds);
         self.map_drive(false);
+        self.space.pick = Default::default();
+        if self.space.on {
+            self.load_space();
+        }
     }
 
     /// The path of the selected folder on the Disk tab, or of the folder that is open.
     pub fn disk_path(&self) -> Option<PathBuf> {
+        if self.space.on {
+            return self.space_path();
+        }
         let m = self.map()?;
         let row = self.disk_rows().into_iter().nth(self.sel[DISK]);
         let open = match &self.place {
@@ -1142,6 +1163,7 @@ impl App {
             Msg::Measured(_, Some(f)) => {
                 self.measuring = false;
                 self.set_found(f);
+                self.space_goal();
                 // Never in place of a window the user is looking at.
                 if std::mem::take(&mut self.clean_after) && self.modal.is_none() {
                     self.open_clean(false);
@@ -1153,6 +1175,8 @@ impl App {
             Msg::RamList(n, v) => self.show_ram(n, v),
             Msg::Ram(n, s) => self.ram_step(n, s),
             Msg::Scene(name, plan) => self.scene_ready(&name, plan),
+            Msg::Space(e) => self.space_event(e),
+            Msg::Failed(e) => self.say(sentence(&e)),
             Msg::Mapping(c, s) => self.mapping = Some((c, s)),
             Msg::Map(c, m) => {
                 self.mapping = None;
@@ -1160,6 +1184,9 @@ impl App {
                 if let Some(m) = m {
                     self.note(format!("Added up {c}: {} in folders", size(m.root.bytes())));
                     self.maps.insert(c, *m);
+                    if shown && self.space.on {
+                        self.load_space();
+                    }
                     if shown {
                         self.sel[DISK] = 0;
                         self.place = Place::Kinds;
@@ -1169,6 +1196,7 @@ impl App {
                 if self.tab == DISK && !shown {
                     self.map_drive(false);
                 }
+                self.next_space();
             }
         }
     }
@@ -1344,6 +1372,7 @@ impl App {
             let f = std::mem::take(&mut self.found_new);
             self.set_found(f);
         }
+        self.note_space();
     }
 
     pub fn set_found(&mut self, f: Vec<Found>) {
@@ -1736,6 +1765,7 @@ impl App {
                     _ => format!("{} does not start with Windows · press space to turn it on", x.name),
                 })
             }
+            DISK if self.space.on => self.space_tip(i),
             DISK => {
                 let r = self.disk_rows().into_iter().nth(i)?;
                 Some(match (&self.place, r.kind) {
@@ -1942,6 +1972,7 @@ impl App {
             DOCTOR if self.scan.is_some() => Area::ALL.len(),
             CLEAN => self.clean_rows().len(),
             STARTUP => self.startup_items().len(),
+            DISK if self.space.on => self.space_diff().map_or(0, |d| d.list.len()),
             DISK => self.disk_rows().len(),
             SETTINGS => super::screens::settings::options().len(),
             _ => 0,
@@ -1983,6 +2014,9 @@ impl App {
         }
         if tab == DISK {
             self.map_drive(false);
+            if self.space.on {
+                self.load_space();
+            }
         }
         if tab == HISTORY {
             self.spawn(|tx| {
@@ -2062,6 +2096,7 @@ impl App {
             (KeyCode::Char('k'), Some(Action::EndApp)) if !dash => self.move_by(-1),
             (KeyCode::Char('h'), None) if self.tab == BENCH => self.go(HISTORY),
             (KeyCode::Char('h'), None) if self.tab == XRAY && !self.xray.zoom => self.heat_map(),
+            (KeyCode::Char('x'), None) if self.tab == DISK => self.toggle_space(),
             (_, Some(a)) => self.act(a),
             (KeyCode::Char(c @ '0'..='9'), _) => {
                 let n = (c as usize - '0' as usize + 9) % 10;
@@ -2136,6 +2171,7 @@ impl App {
             SETTINGS => super::screens::settings::change(self, d),
             DASH | CLEAN => self.expand(d > 0),
             XRAY => self.pane(d),
+            DISK if self.space.on => self.space_zoom(d),
             DISK if d > 0 => self.enter(),
             DISK => self.disk_up(),
             _ => {}
@@ -2158,6 +2194,7 @@ impl App {
                 self.tab_at = self.now;
             }
             (DOCTOR, None) => self.move_by(d),
+            (DISK, _) if self.space.on => self.space_other(d),
             (DISK, _) => {
                 let to = if self.place == Place::Kinds { Place::Folder(vec![]) } else { Place::Kinds };
                 self.disk_go(to);
@@ -2257,6 +2294,7 @@ impl App {
                 self.open(Modal::Info(x.name.to_uppercase(), lines));
             }
             SETTINGS => super::screens::settings::press(self),
+            DISK if self.space.on => self.space_enter(),
             DISK => {
                 if let Some(to) = self.disk_rows().into_iter().nth(self.sel[DISK]).and_then(|r| r.to) {
                     self.disk_go(to);
@@ -2280,6 +2318,8 @@ impl App {
             self.xray.zoom = false;
         } else if self.tab == XRAY && self.xray.solid.on {
             self.xray.solid.on = false;
+        } else if self.tab == DISK && self.space.on {
+            self.toggle_space();
         } else if self.tab == DISK && self.place != Place::Kinds {
             self.disk_up();
         } else if self.limits_shown() {
@@ -2314,6 +2354,7 @@ impl App {
             self.say("Stopped measuring");
         } else if self.mapping.is_some() && self.tab == DISK {
             self.map_ctl.cancel.store(true, Relaxed);
+            self.space.queue.clear();
             self.say("Stopped adding up the drive");
         }
     }
@@ -2454,6 +2495,7 @@ impl App {
                 self.sort_apps();
                 self.select_dash(key);
             }
+            Action::Filter if self.tab == DISK && self.space.on => {}
             Action::Filter if matches!(self.tab, DASH | CLEAN | DISK | STARTUP) || self.inside() => self.typing_filter = true,
             Action::AllSafe if self.tab == DISK => self.map_drive(true),
             Action::SortLeft if self.tab == DISK => self.next_drive(-1),
@@ -2490,7 +2532,7 @@ impl App {
         }
     }
 
-    fn open_source(&mut self) {
+    pub fn open_source(&mut self) {
         if self.tab == SETTINGS {
             let _ = config::create_file(&self.paths);
             return win::power::open_link(&self.paths.config_file().display().to_string());
@@ -2498,6 +2540,7 @@ impl App {
         if self.tab == DISK {
             return match self.disk_path().filter(|p| p.is_dir()) {
                 Some(p) => win::power::open_link(&p.display().to_string()),
+                None if self.space.on => self.say("There is no such folder any more"),
                 None => self.say("This is no single folder. Press enter to look inside"),
             };
         }
@@ -2751,6 +2794,7 @@ impl App {
                     Some(Hit::Model) => xray3d::mouse(self, e.kind, e.column, e.row),
                     Some(Hit::Heat) => self.key(key(KeyCode::Char('h'))),
                     // The letters may belong to other actions, by the user's own keys.
+                    Some(Hit::Since) => self.toggle_space(),
                     Some(Hit::Beat) => self.show_beat(),
                     Some(Hit::Other) if self.modal.is_none() => self.measure_again(),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),

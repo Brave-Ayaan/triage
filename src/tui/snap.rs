@@ -1643,6 +1643,80 @@ fn the_disk_tab_opens_kinds_and_folders() {
     assert_eq!(a.place, Place::Kinds);
 }
 
+/// Two made-up snapshots a week apart.
+fn grown() -> crate::core::space::View {
+    use crate::core::space::tests::{dir, space};
+    use crate::core::space::{Space, View, compare};
+    let leaf = |n: &str, gb| dir(n, gb, vec![]);
+    let drive = |games: Vec<_>, docs, me: Vec<_>, target, downloads, update| {
+        let app = dir("Projects", 54, vec![dir("app", 0, vec![leaf("target", target)])]);
+        let mut home = vec![dir("Documents", 31, docs), app, leaf("Pictures", 58), leaf("Downloads", downloads), leaf("AppData", 25)];
+        home.extend(me);
+        let games = dir("Steam", 0, [vec![leaf("Star Farm", 180), leaf("Old Roads", 122)], games].concat());
+        let windows = dir("Windows", 26, vec![leaf("SoftwareDistribution", update)]);
+        vec![games, dir("Users", 0, vec![dir("me", 0, home)]), windows, leaf("Program Files", 21)]
+    };
+    let old = Space { time: NOW - 8 * DAY, ..space(8, 68, drive(vec![leaf("Big Race", 55)], vec![leaf("Work", 17)], vec![], 6, 19, 2)) };
+    let new = Space { time: NOW - 300, ..space(0, 69, drive(vec![leaf("Tiny Kart", 60)], vec![], vec![leaf("Work", 17)], 20, 22, 8)) };
+    let d = compare(&old, &new, &|p| (!p.contains("Big Race")).then_some(NOW - 2 * DAY));
+    let free = [(60, 210), (45, 205), (30, 260), (20, 280), (15, 318), (8, 316), (3, 301)].map(|(d, gb)| (NOW - d * DAY, gb * GB));
+    let free = free.into_iter().chain([(new.time, new.free)]).collect();
+    View { drive: 'C', new, times: vec![NOW - 20 * DAY, old.time], old: Some((old, d)), baseline: None, free }
+}
+
+#[test]
+fn where_did_my_space_go() {
+    use super::space::Event;
+    use crate::core::space::tests::found as rule;
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "0x");
+    assert!(a.space.on && text(&draw(&a, (80, 24))).contains("Comparing folder sizes"));
+    let found = [rule("rust_target", r"C:\Users\me\Projects\app\target", 20)];
+    let d = grown().old.unwrap().1;
+    let links = d.list.iter().map(|c| d.rule(c, 'C', &found)).collect();
+    a.space_event(Event::View(a.space.no, Box::new(Ok(Some(grown())))));
+    a.space_event(Event::Links(a.space.no, d.answer('C', &found), links));
+    // An answer to an older question changes nothing.
+    a.space_event(Event::Links(a.space.no - 1, vec![], vec![]));
+    settle(&mut a);
+    check("space", &a);
+    let paths: Vec<_> = a.space_diff().unwrap().list.iter().map(|c| c.path.clone()).collect();
+    assert_eq!(paths[..3], [r"Steam\Tiny Kart", r"Steam\Big Race", r"Users\me\Projects\app\target"]);
+    // The map opens on the way to the selected folder, and not further.
+    press(&mut a, "↓↓→→");
+    settle(&mut a);
+    let s = text(&draw(&a, (120, 36)));
+    assert!(s.contains(r"MAP · C:\Users\me ") && s.contains("enter opens the Cleaner at"), "{s}");
+    press(&mut a, "→→→→→→→");
+    assert_eq!(a.space.zoom, 4);
+    // Enter goes to the rule.
+    press(&mut a, "\n");
+    let at = a.clean_rows()[a.sel[CLEAN]];
+    assert!(a.tab == CLEAN && matches!(at, super::app::CleanRow::Rule(i) if a.found.as_ref().unwrap()[i].rule == "rust_target"));
+    // One that has nothing yet says why.
+    a.found.as_mut().unwrap().retain(|f| f.rule != "rust_target");
+    a.show_rule("rust_target");
+    assert!(a.event.as_ref().is_some_and(|e| e.0.contains("30 days")), "{:?}", a.event);
+    // Escape goes back to all folders.
+    press(&mut a, "0\x1b");
+    assert!(!a.space.on && a.tab == DISK);
+    // The first time there is nothing to compare with.
+    press(&mut a, "x");
+    let first = crate::core::space::View { old: None, times: vec![], free: vec![(NOW, GB)], ..grown() };
+    a.space_event(Event::View(a.space.no, Box::new(Ok(Some(first)))));
+    settle(&mut a);
+    check("space-first", &a);
+    press(&mut a, "↓\n→⇥o");
+    // A measurement needs a quiet drive, and removing everything one that writes nothing afterwards.
+    a.mapping = Some(('C', Default::default()));
+    a.space.queue = vec!['D'];
+    a.quiet_drive(JobKind::Clean);
+    assert!(a.space.queue.len() == 1 && !a.map_ctl.cancelled());
+    a.quiet_drive(JobKind::Remove);
+    assert!(a.space.queue.is_empty() && a.map_ctl.cancelled());
+}
+
 #[test]
 fn themes_show_before_they_are_saved() {
     let t = TempDir::new();

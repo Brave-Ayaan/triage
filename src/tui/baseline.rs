@@ -1,6 +1,6 @@
 //! "Since baseline": what changed since the PC was fast.
 
-use super::app::{App, BENCH, DISK};
+use super::app::{App, BENCH};
 use super::modal::{Confirm, Modal, Then};
 use super::page::{Go, Ink, Line, Page};
 use crate::core::baseline::{Baseline, Difference, Link, diff, grouped};
@@ -30,7 +30,7 @@ pub fn page(old: &Baseline, list: &[Difference]) -> Page {
                 Link::Startup(s) => Some(Go::Startup(s.clone())),
                 Link::Check(id) => Some(Go::Check(id)),
                 Link::Bench => Some(Go::Tab(BENCH)),
-                Link::Disk => Some(Go::Tab(DISK)),
+                Link::Disk => Some(Go::Space),
             };
             l.push(Line::Fact(d.what.clone(), format!("{} → {}", d.old, d.new), ink, go));
         }
@@ -56,7 +56,7 @@ impl App {
 
     pub fn ask_baseline(&mut self) {
         let mut lines = vec![
-            "Triage notes what starts with Windows, services, tasks, apps, drivers, settings, free space and the last benchmark. Later it can show everything that changed.".to_string(),
+            "Triage notes what starts with Windows, services, tasks, apps, drivers, settings, free space, folder sizes and the last benchmark. Later it can show everything that changed.".to_string(),
             "Do this while the PC feels fast. It stays on this PC.".into(),
         ];
         match Baseline::load(&self.paths) {
@@ -74,6 +74,7 @@ impl App {
     pub fn save_baseline(&mut self) {
         let paths = self.paths.clone();
         self.say("Saving the baseline");
+        self.note_space();
         // Errors and success both end on the message line.
         self.make_page(move || {
             // What Triage knows may be hours old.

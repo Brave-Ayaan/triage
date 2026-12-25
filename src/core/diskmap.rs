@@ -347,6 +347,11 @@ impl Map {
         self.used().saturating_sub(self.root.bytes())
     }
 
+    /// Folders below this size are only part of their parent.
+    pub fn least(&self) -> u64 {
+        least(self.root.bytes())
+    }
+
     /// The folder at a list of positions.
     pub fn at(&self, path: &[usize]) -> Option<&Folder> {
         path.iter().try_fold(&self.root, |f, i| f.kids.get(*i))
@@ -578,6 +583,11 @@ pub fn measure(root: &Path, ctl: &Control, each: &mut dyn FnMut(&Sizes)) -> Opti
     Some(Map { taken: crate::win::now(), total, free, locked: all, root: tree(w.nodes) })
 }
 
+/// Smaller folders of a drive with this many bytes in files get no entry.
+fn least(all: u64) -> u64 {
+    all / 5000
+}
+
 /// Adds every folder to its parent and keeps what is large enough to see.
 fn tree(mut nodes: Vec<Node>) -> Folder {
     const KEEP: usize = 60;
@@ -586,7 +596,7 @@ fn tree(mut nodes: Vec<Node>) -> Folder {
         let (by, p) = (nodes[i].by, nodes[i].parent);
         by.iter().enumerate().for_each(|(k, b)| nodes[p].by[k] += b);
     }
-    let least = nodes.first().map_or(0, |n| n.by.iter().sum::<u64>()) / 5000;
+    let least = least(nodes.first().map_or(0, |n| n.by.iter().sum()));
     let mut kids: Vec<Vec<Folder>> = nodes.iter().map(|_| vec![]).collect();
     for i in (1..nodes.len()).rev() {
         let mut f = Folder { name: std::mem::take(&mut nodes[i].name), by: nodes[i].by, kids: std::mem::take(&mut kids[i]) };

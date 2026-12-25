@@ -21,4 +21,4 @@
 │                                                                              │
 │  enter shows the folders behind a kind                                       │
 └──────────────────────────────────────────────────────────────────────────────┘
-  enter  open   esc  back   tab  folders   a  read again   /  filter   ?  help
+  enter  open   esc  back   tab  folders   x  what grew   /  filter   ?  help

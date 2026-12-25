@@ -11,6 +11,7 @@ mod findings;
 mod hardware;
 mod history;
 pub mod settings;
+mod space;
 mod startup;
 pub mod xray;
 pub mod xray3d;
@@ -35,6 +36,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         app::DOCTOR if ui.app.area.is_some() && ui.app.scan.is_some() => findings::draw(ui, r, wide),
         app::DOCTOR => doctor::draw(ui, r, wide),
         app::CLEAN => cleaner::draw(ui, r, wide),
+        app::DISK if ui.app.space.on => space::draw(ui, r, wide),
         app::DISK => disk::draw(ui, r, wide),
         app::STARTUP => startup::draw(ui, r, wide),
         app::HARDWARE => hardware::draw(ui, r, wide),
@@ -217,10 +219,12 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             cap(a, Action::Filter, "filter"),
             help,
         ],
+        app::DISK if a.space.on => space::footer(a),
         app::DISK => vec![
             fixed("enter", "open", Some(Hit::Enter)),
             fixed("esc", "back", Some(Hit::Esc)),
             fixed("tab", if a.place == app::Place::Kinds { "folders" } else { "kinds" }, None),
+            fixed("x", "what grew", Some(Hit::Since)),
             cap(a, Action::AllSafe, "read again"),
             cap(a, Action::OpenSource, "show in Explorer"),
             cap(a, Action::SortRight, "next drive"),

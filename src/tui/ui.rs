@@ -43,6 +43,8 @@ pub enum Hit {
     /// The key cap of the 3D view, and the model in it.
     Solid,
     Model,
+    /// What changed on the drive.
+    Since,
 }
 
 pub struct Ui<'a> {

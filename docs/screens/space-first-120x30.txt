@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Rust target\: nothing to offer yet. It waits until files were not used for 30…      EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS   ▌0 DISK
+
+ ┌─ WHERE DID THE SPACE GO? · C: ─────────────────────────────────────────────────────────────────────────────────────┐
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                     █▀▀▀▀▀▀▀█                                                      │
+ │                                                     █  █▄█  █                                                      │
+ │                                                     █  ▀▀▀  █                                                      │
+ │                                                     ▀▀▀▀▀▀▀▀▀                                                      │
+ │                                     The first folder sizes were noted 2:09 PM                                      │
+ │                         Every scan notes them. From the next one on, this shows what grew                          │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌─ FREE SPACE OVER TIME ──────────────────────────────────────────────────────────────────────── 287 GB free of 1 TB ┐
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                 One reading so far                                                 │
+ │                                                every scan adds one                                                 │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  enter  show in Explorer   x  all folders   tab  other day   left/right  zoom   a  read again   ?  help   triage 0.1.0
