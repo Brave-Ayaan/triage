@@ -16,6 +16,7 @@ use super::config::Config;
 use super::delete::{self, Guard, UndoArea};
 use super::diskmap::{self, Sizes, Start};
 use super::fix;
+use super::investigate::trace::{self, Traced};
 use super::paths::{admin_root, env_dir};
 use super::scan::Control;
 use super::settings::{Hive, RealSystem, Setting, System, Value};
@@ -57,13 +58,17 @@ pub enum Action {
     },
     /// How much is in these folders. Reads names and sizes only.
     Sizes(Vec<Start>),
+    /// Record Windows' own events until the time is over or Triage says stop. Changes nothing.
+    Trace {
+        seconds: u32,
+    },
     /// Part of "remove everything": deletes the elevated folder.
     RemoveAll,
 }
 
 impl Action {
     fn changes(&self) -> bool {
-        !matches!(self, Action::Read { .. } | Action::Measure { .. } | Action::Sizes(_))
+        !matches!(self, Action::Read { .. } | Action::Measure { .. } | Action::Sizes(_) | Action::Trace { .. })
     }
 }
 
@@ -101,6 +106,7 @@ pub enum Reply {
     Readings(Box<AdminReadings>),
     Found(HashMap<String, Vec<Item>>),
     Sizes(Vec<Sizes>),
+    Traced(Box<Traced>),
     /// An expired undo batch was emptied.
     Purged(String),
     End,
@@ -112,6 +118,7 @@ pub struct Results {
     pub readings: Option<AdminReadings>,
     pub found: HashMap<String, Vec<Item>>,
     pub sizes: Vec<Sizes>,
+    pub traced: Option<Traced>,
     pub purged: Vec<String>,
     /// Why the steps without a result have none.
     pub lost: Option<String>,
@@ -124,6 +131,7 @@ impl Results {
             Reply::Readings(a) => self.readings = Some(*a),
             Reply::Found(f) => self.found = f,
             Reply::Sizes(s) => self.sizes = s,
+            Reply::Traced(t) => self.traced = Some(*t),
             Reply::Purged(b) => self.purged.push(b),
             Reply::Now(_) | Reply::Bytes(_) | Reply::End => {}
         }
@@ -279,6 +287,12 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
             let all = diskmap::sizes(list.clone(), &mut || go(None));
             go(Some(Reply::Sizes(all)));
             ok("read")
+        }
+        Action::Trace { seconds } => {
+            let r = fix::private_temp().and_then(|dir| trace::record(&dir, (*seconds).clamp(5, 1800), &mut || go(None)));
+            done(r.map(|t| {
+                go(Some(Reply::Traced(Box::new(t))));
+            }))
         }
         Action::RemoveAll => done(delete::remove_own(&[admin_root()], &admin_root())),
     }

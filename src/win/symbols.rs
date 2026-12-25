@@ -54,6 +54,21 @@ impl Symbols {
         Symbols { inside: HashMap::new(), pdb: Pdb::new(online) }
     }
 
+    /// Where the statement at `il` of a .NET method begins. `name` comes from .NET itself.
+    pub fn method(&mut self, module: &str, name: &str, token: u32, il: u32) -> Place {
+        let mut p = Place { module: module.into(), offset: 0, function: Some(name.into()), ..Default::default() };
+        let path = Path::new(module);
+        if !module.starts_with(r"\\")
+            && let Some(pdb) = super::dotnet::pdb_of(path)
+        {
+            let portable = std::fs::read(&pdb).ok().and_then(|b| super::dotnet::line(&b, token, il));
+            if let Some((file, line)) = portable.or_else(|| self.pdb.method(module, token, il)) {
+                (p.file, p.line) = (Some(file), Some(line));
+            }
+        }
+        p
+    }
+
     pub fn find(&mut self, module: &str, offset: u32) -> Place {
         let mut p = Place { module: module.into(), offset, ..Default::default() };
         // A program on a network share would send a request there.
@@ -233,11 +248,37 @@ impl Pdb {
             let n = (r.info.NameLen as usize).min(NAME);
             let name = std::slice::from_raw_parts((&raw const r.info.Name).cast::<u16>(), n);
             let name = plain(&unwide(name));
-            let mut l = IMAGEHLP_LINEW64 { SizeOfStruct: size_of::<IMAGEHLP_LINEW64>() as u32, ..Default::default() };
-            let mut off = 0u32;
-            let line = SymGetLineFromAddrW64(self.id, at, &mut off, &mut l).is_ok();
-            let file = line.then(|| PathBuf::from(super::from_pwstr(l.FileName)));
-            (Some(name), file, line.then_some(l.LineNumber))
+            let (file, line) = self.line(at).unzip();
+            (Some(name), file, line)
+        }
+    }
+
+    /// # Safety
+    /// The caller holds the lock.
+    unsafe fn line(&self, at: u64) -> Option<(PathBuf, u32)> {
+        let mut l = IMAGEHLP_LINEW64 { SizeOfStruct: size_of::<IMAGEHLP_LINEW64>() as u32, ..Default::default() };
+        let mut off = 0u32;
+        // SAFETY: the structure says how big it is, and its text is copied before the next call.
+        unsafe {
+            SymGetLineFromAddrW64(self.id, at, &mut off, &mut l).ok()?;
+            Some((PathBuf::from(super::from_pwstr(l.FileName)), l.LineNumber))
+        }
+    }
+
+    /// The same for .NET, where a place is a method and an instruction in it.
+    fn method(&mut self, module: &str, token: u32, il: u32) -> Option<(PathBuf, u32)> {
+        let base = self.load(module);
+        if base == 0 {
+            return None;
+        }
+        let _one = lock();
+        let mut s = SYMBOL_INFOW { SizeOfStruct: size_of::<SYMBOL_INFOW>() as u32, ..Default::default() };
+        // SAFETY: the structure says that it has no room for a name.
+        unsafe {
+            SymFromTokenW(self.id, base, token, &mut s).ok()?;
+            // The compiler marks code nobody wrote with this line. What came before it counts.
+            const HIDDEN: u32 = 0xFE_EFEE;
+            (0..=il as u64).rev().find_map(|i| self.line(s.Address + i).filter(|l| l.1 != HIDDEN))
         }
     }
 }
@@ -402,6 +443,16 @@ fn main() {
         std::fs::remove_file(exe.with_extension("pdb")).unwrap();
         let p = Symbols::new(None).find(&exe.to_string_lossy(), first);
         assert_eq!((p.function, p.line), (None, None));
+    }
+
+    #[test]
+    fn an_older_dotnet_program_leads_to_file_and_line() {
+        let t = TempDir::new();
+        let Some(exe) = crate::win::dotnet::tests::build(&t, false) else { return };
+        let mut s = Symbols::new(None);
+        let lines: Vec<Place> = (0..40).map(|il| s.method(&exe.to_string_lossy(), "Feed.Disk.Refresh", 0x0600_0001, il)).collect();
+        let has = |n: u32| lines.iter().any(|p| p.line == Some(n) && p.file.as_ref().is_some_and(|f| f.ends_with("feed.cs")));
+        assert!([5, 7, 8, 9].into_iter().all(has), "{lines:?}");
     }
 
     #[test]

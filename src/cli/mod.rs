@@ -49,6 +49,8 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
                                         what limits a game: play while it measures (30 to 120 s)
   triage investigate [--seconds 120] [--app NAME | PID] [--json | --html FILE | --md FILE]
                                         what wakes and works on this PC, down to the file and line
+         [--deep]                       also record Windows' events, with administrator approval
+         [--online]                     get names of Windows functions from Microsoft's symbol server
          [--keep-names]                 leave the user name and lines of files in it
   triage what NAME | PID [--json]       the full story of a program: why it runs, how to stop it
   triage baseline save [--yes]          remember how this PC is set up while it is fast
@@ -126,7 +128,7 @@ pub fn run(args: &[String]) -> i32 {
         "baseline" => &["--json", "--yes"],
         "scene" => &["--yes"],
         "bottleneck" => &["--seconds=", "--json"],
-        "investigate" => &["--seconds=", "--app=", "--json", "--html=", "--md=", "--keep-names"],
+        "investigate" => &["--seconds=", "--app=", "--deep", "--online", "--json", "--html=", "--md=", "--keep-names"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
         "remind" => &[],
@@ -752,8 +754,14 @@ fn limits(seconds: usize, json: bool) -> Exit {
 
 fn investigation(seconds: usize, a: &Args) -> Exit {
     let app = a.value("--app").map(detective::find).transpose()?;
-    let ask = Ask { seconds: seconds as u32, app, ..Default::default() };
+    let online = a.has("--online").then(|| Paths::find().data.join("symbols"));
+    let ask = Ask { seconds: seconds as u32, app, deep: a.has("--deep"), online };
+    if ask.deep {
+        eprintln!("The deep trace records Windows' own events for {seconds} s: who works, wakes, and reads which file.");
+        eprintln!("Windows asks once for an administrator. Nothing is changed, and the recording is deleted afterwards.");
+    }
     let r = investigate::run(&ask, Control::new(), &mut |s| match s {
+        Step::Asking => status("Waiting for your answer to the Windows prompt"),
         Step::Watching(f, n) => status(&format!("{:3.0}% · watching {n} processes, changing nothing", f * 100.0)),
         Step::Thinking(what) => status(&format!("Looking at {what}")),
     });

@@ -57,6 +57,15 @@ pub fn read() -> Survey {
     }
 }
 
+impl Survey {
+    /// What only the elevated helper could ask.
+    pub fn deepen(&mut self, t: &super::trace::Traced) {
+        self.gaps.retain(|g| !g.starts_with("WMI") && !g.starts_with("Who"));
+        self.requests = Some(t.requests.clone());
+        self.subscriptions = Some(t.subscriptions.clone());
+    }
+}
+
 /// Seconds in a time as Task Scheduler writes it, such as "PT5M" or "P1DT12H".
 pub fn iso_seconds(s: &str) -> Option<u32> {
     let mut total = 0u32;

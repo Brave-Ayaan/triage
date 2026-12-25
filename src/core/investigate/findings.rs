@@ -2,8 +2,9 @@
 //! none about which program it is.
 
 use super::Confidence;
-use super::cadence::Cadence;
+use super::cadence::{self, Cadence};
 use super::survey::Survey;
+use super::trace::{Traced, Use};
 use super::watch::{Item, Recording, Rewrite, Seen, What};
 use crate::core::fmt::{count, dec, thousands};
 use serde::{Deserialize, Serialize};
@@ -234,7 +235,7 @@ fn seen(s: Seen) -> &'static str {
 
 /// Everything worth telling, the most expensive first. `asked` is true when the user chose one app:
 /// then small things count too, and being in use is no excuse.
-pub fn find(r: &Recording, s: &Survey, asked: bool) -> Vec<Found> {
+pub fn find(r: &Recording, s: &Survey, t: Option<&Traced>, asked: bool) -> Vec<Found> {
     let mut out = Vec::new();
     let (cpu, wakes) = if asked { (0.01, 20.0) } else { (0.1, 600.0) };
     for g in groups(r) {
@@ -254,7 +255,7 @@ pub fn find(r: &Recording, s: &Survey, asked: bool) -> Vec<Found> {
             out.truncate(first);
             out.push(swarm(&g, cost));
         }
-        let hidden = |i: &&&Item| matches!(i.seen, Seen::Hidden | Seen::Minimised) && i.gpu >= 1.0;
+        let hidden = |i: &&&Item| matches!(i.seen, Seen::Hidden | Seen::Minimised) && (i.gpu >= 1.0 || i.pictures >= 5.0);
         // The program that puts all windows together has no window of its own.
         let draws = !["dwm.exe", "csrss.exe", "system"].contains(&top.exe.to_lowercase().as_str());
         if quiet
@@ -268,8 +269,12 @@ pub fn find(r: &Recording, s: &Survey, asked: bool) -> Vec<Found> {
             f.chain =
                 vec![format!("measured: {}% of the graphics chip on average", dec(i.gpu as f64, 1)), format!("measured: {}", seen(i.seen))];
             f.confidence = Confidence::Possible;
+            if i.pictures >= 1.0 {
+                f.chain.push(format!("traced: it finished {} pictures a second", dec(i.pictures as f64, 0)));
+                f.confidence = Confidence::Likely;
+            }
             f.help = "Look for a switch such as \"pause when minimised\" or \"hardware acceleration\" in its settings, or close it.".into();
-            f.score = i.gpu / 5.0;
+            f.score = i.gpu / 5.0 + i.pictures / 200.0;
             out.push(f);
         }
         for i in &g.items {
@@ -299,10 +304,67 @@ pub fn find(r: &Recording, s: &Survey, asked: bool) -> Vec<Found> {
         f.score = spent.max(f.cost.starts / 60.0 * 0.02 * 100.0 / r.total.cores.max(1) as f32);
         out.push(f);
     }
+    out.extend(t.into_iter().flat_map(|t| polls(r, t, asked)));
     if !asked {
-        out.extend(system(r, s));
+        out.extend(system(r, s, t));
     }
     out.sort_by(|a, b| b.score.total_cmp(&a.score));
+    out
+}
+
+/// Files and registry values that are asked for again and again, although nothing changed.
+fn polls(r: &Recording, t: &Traced, asked: bool) -> Vec<Found> {
+    let minute = 60.0 / t.seconds.max(1.0);
+    let began = crate::win::now() - r.seconds as i64 - 60;
+    let unchanged = |u: &Use| std::fs::metadata(&u.name).and_then(|m| m.modified()).is_ok_and(|m| crate::win::unix(m) < began);
+    let mut out = Vec::new();
+    for p in &t.list {
+        let Some(i) = r.items.iter().find(|i| i.pid == p.pid).filter(|i| asked || !part_of_windows(&i.path)) else { continue };
+        let often = |u: &&Use| u.writes == 0 && u.opens.max(u.reads) as f32 * minute >= 20.0;
+        let file = p.files.iter().filter(often).filter(|u| unchanged(u)).max_by_key(|u| u.opens.max(u.reads));
+        let key = p.keys.iter().filter(often).max_by_key(|u| u.opens.max(u.reads));
+        for (u, registry) in [(file, false), (key, true)].into_iter().filter_map(|(u, r)| Some((u?, r))) {
+            let n = u.opens.max(u.reads);
+            let short = u.name.rsplit('\\').next().unwrap_or(&u.name);
+            let mut f = Found::new(
+                Kind::Polling,
+                &i.app,
+                format!("{} asks for {short} {} times a minute", i.app, dec((n as f32 * minute) as f64, 0)),
+            );
+            (f.pid, f.exe) = (i.pid, i.path.clone());
+            f.cost = Cost { disk: u.read_bytes as f32 * minute * 60.0 / MB, ..Default::default() };
+            f.place = Some(Place {
+                spot: Spot::File,
+                label: u.name.clone(),
+                file: (!registry).then(|| u.name.clone().into()),
+                line: None,
+                excerpt: String::new(),
+                reason: format!("asked for {n} times"),
+                score: 1.0,
+            });
+            let times: Vec<f64> = u.times.iter().map(|x| *x as f64).collect();
+            f.cadence = cadence::find(&cadence::onsets(&times, 0.05), 0.02);
+            f.what = Some(if registry { What::Registry } else { What::Files });
+            f.chain = vec![format!(
+                "traced: opened {} and read {} in {} s",
+                count(u.opens as u64, "time"),
+                count(u.reads as u64, "time"),
+                t.seconds as u32
+            )];
+            f.chain.extend(f.cadence.map(|c| format!("traced: {}", c.text())));
+            f.chain.push(if registry {
+                "traced: it wrote nothing there meanwhile".into()
+            } else {
+                "read: the file did not change meanwhile".into()
+            });
+            f.explain = "It asks again and again for something that stays the same. Windows can tell a program when a file or a key changes, which costs nothing while it waits.".into();
+            f.help = "If its settings name how often it looks, choose a longer time. Otherwise only its makers can change it.".into();
+            f.score = n as f32 * minute / 120_000.0 * 2.0;
+            out.push(f);
+        }
+    }
+    out.sort_by(|a, b| b.score.total_cmp(&a.score));
+    out.truncate(if asked { 6 } else { 8 });
     out
 }
 
@@ -369,6 +431,7 @@ fn activity(g: &Group, cost: &Cost, least_cpu: f32, least_wakes: f32, seconds: f
         let does = match b.what {
             What::WakeAndFiles => "wakes and reads or writes files",
             What::Files => "reads or writes files",
+            What::Network => "talks to the network",
             _ => "wakes",
         };
         let mut f = base(Kind::Timer, format!("{} {does} {}", g.name, short(&b.cadence)));
@@ -379,7 +442,11 @@ fn activity(g: &Group, cost: &Cost, least_cpu: f32, least_wakes: f32, seconds: f
         }
         f.chain.push(format!(
             "measured: {}{} {}, {} seen, {}% steady",
-            if b.what == What::Files { "files" } else { "thread " },
+            match b.what {
+                What::Files => "files",
+                What::Network => "its connections",
+                _ => "thread ",
+            },
             b.thread.map(|t| t.to_string()).unwrap_or_default(),
             b.cadence.text(),
             count(b.cadence.beats as u64, "beat"),
@@ -493,7 +560,7 @@ fn swarm(g: &Group, cost: Cost) -> Found {
 }
 
 /// What concerns the PC as a whole.
-fn system(r: &Recording, s: &Survey) -> Vec<Found> {
+fn system(r: &Recording, s: &Survey, t: Option<&Traced>) -> Vec<Found> {
     let mut out = Vec::new();
     for t in s.tasks.iter().filter(|t| t.on) {
         let windows = t.path.starts_with(r"\Microsoft\");
@@ -559,6 +626,17 @@ fn system(r: &Recording, s: &Survey) -> Vec<Found> {
         )];
         f.explain = "This is work of drivers, in no program's list. Above 2% it can cause crackling sound and stutter.".into();
         f.help = "The deep trace names the driver. Network, sound and graphics drivers are the usual ones: update them from the maker of your PC.".into();
+        if let Some(top) = t.and_then(|t| t.drivers.first()) {
+            f.title = format!("{}, most of it in {}", f.title, top.0);
+            let list = t.into_iter().flat_map(|t| &t.drivers).take(4);
+            f.chain.extend(list.map(|(n, pct, times)| {
+                format!("traced: {n} used {}% of one core, {} times a second", dec(*pct as f64, 1), thousands(*times as u64))
+            }));
+            f.help = format!(
+                "Look for a newer {} at the maker of your PC or of that part. The name of the file usually tells which part it is for.",
+                top.0
+            );
+        }
         f.score = sum;
         out.push(f);
     }
@@ -699,7 +777,7 @@ pub mod tests {
             awake: Some((true, false)),
             ..Default::default()
         };
-        let f = find(&r, &s, false);
+        let f = find(&r, &s, None, false);
         let kinds: Vec<(Kind, &str)> = f.iter().map(|f| (f.kind, f.app.as_str())).collect();
         for want in [
             (Kind::Busy, "Spinner"),
@@ -721,7 +799,7 @@ pub mod tests {
         // Asked about the editor itself, being in use is no excuse.
         r.items.retain(|i| i.app == "Editor");
         r.starts.clear();
-        assert_eq!(find(&r, &s, true).iter().map(|f| f.kind).collect::<Vec<_>>(), [Kind::Timer]);
+        assert_eq!(find(&r, &s, None, true).iter().map(|f| f.kind).collect::<Vec<_>>(), [Kind::Timer]);
     }
 
     #[test]

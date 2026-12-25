@@ -54,7 +54,8 @@ pub fn display_name() -> String {
 }
 
 /// Lets an administrator look at other people's processes, needed when somebody without admin
-/// rights starts Triage and an administrator types their password, and read every folder.
+/// rights starts Triage and an administrator types their password, read every folder, and record
+/// what the kernel does.
 pub fn enable_reading() {
     // SAFETY: the token handle is closed by `Owned`; the structure holds exactly one privilege.
     unsafe {
@@ -63,7 +64,7 @@ pub fn enable_reading() {
             return;
         }
         let t = Owned(t);
-        for name in [SE_DEBUG_NAME, SE_BACKUP_NAME] {
+        for name in [SE_DEBUG_NAME, SE_BACKUP_NAME, SE_SYSTEM_PROFILE_NAME] {
             let mut p = TOKEN_PRIVILEGES { PrivilegeCount: 1, ..Default::default() };
             if LookupPrivilegeValueW(None, name, &mut p.Privileges[0].Luid).is_ok() {
                 p.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;

@@ -53,6 +53,13 @@ pub fn set_plan(guid: &str) -> Result<(), String> {
     unsafe { PowerSetActiveScheme(None, Some(&g)).ok().map_err(|e| e.message()) }
 }
 
+/// Who keeps the PC awake, as Windows words it: "[PROCESS] ...". Only administrators may ask.
+pub fn requests() -> Vec<String> {
+    let o = powercfg().arg("/requests").output();
+    let text = o.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    text.lines().map(str::trim).filter(|l| l.starts_with('[')).map(String::from).collect()
+}
+
 /// Whether something keeps the PC, or its screen, from going to sleep.
 pub fn kept_awake() -> Option<(bool, bool)> {
     const EXECUTION_STATE: POWER_INFORMATION_LEVEL = POWER_INFORMATION_LEVEL(16);

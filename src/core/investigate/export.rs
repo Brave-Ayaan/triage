@@ -2,7 +2,7 @@
 
 use super::Report;
 use super::findings::Found;
-use crate::core::fmt::dec;
+use crate::core::fmt::{dec, size, thousands};
 use crate::core::report::{HEAD, Secrets, esc, md};
 use crate::win::locale;
 use std::fmt::Write;
@@ -46,7 +46,23 @@ pub fn method(r: &Report) -> Vec<String> {
         dec(t.own_cpu as f64, 2),
         dec(r.thinking as f64, 0)
     )];
-    let gap = if r.deep { "" } else { "Without the deep trace: no functions by processor time, and no proof of which file was read." };
+    if let Some(t) = &r.trace {
+        v.push(format!(
+            "The deep trace saw {} events in {} s. The recording took {} and was deleted after {} s of reading.",
+            thousands(t.events),
+            dec(t.seconds as f64, 0),
+            size(t.size),
+            dec(t.reading as f64, 0)
+        ));
+        if t.lost > 0 {
+            v.push(format!(
+                "Windows lost {} events because the PC was busy, so the counts of the trace are a little low.",
+                thousands(t.lost as u64)
+            ));
+        }
+    }
+    let gap =
+        if r.trace.is_some() { "" } else { "Without the deep trace: no functions by processor time, and no proof of which file was read." };
     v.extend(r.survey.gaps.iter().cloned().chain([gap.to_string()]).filter(|g| !g.is_empty()));
     v.push("Watts are estimates: the measured power, split by the share of the work.".into());
     v
@@ -113,7 +129,7 @@ mod tests {
         let mut i = item("Bar", 2);
         (i.cpu, i.wakes, i.beats) = (0.8, 400.0, vec![beat(2.0, 0.6)]);
         let recording = recording(vec![i]);
-        let mut findings = findings::find(&recording, &Default::default(), false);
+        let mut findings = findings::find(&recording, &Default::default(), None, false);
         findings[0].place = Some(Place {
             spot: Spot::Config,
             label: r"D:\home\casey\bar.toml, line 3".into(),

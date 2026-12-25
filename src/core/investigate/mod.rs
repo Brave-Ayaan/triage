@@ -9,9 +9,12 @@ pub mod export;
 pub mod findings;
 pub mod scripts;
 pub mod survey;
+pub mod trace;
 pub mod trail;
 pub mod watch;
 
+use crate::core::config::Config;
+use crate::core::elevate::{self, Action};
 use crate::core::scan::Control;
 use findings::Found;
 use serde::{Deserialize, Serialize};
@@ -46,6 +49,8 @@ pub struct Ask {
     pub seconds: u32,
     /// Only the program this process belongs to, with every process of it.
     pub app: Option<u32>,
+    /// Record Windows' own events too. Needs an administrator.
+    pub deep: bool,
     /// The folder for symbols from Microsoft's server, when the user turned that on.
     pub online: Option<PathBuf>,
 }
@@ -55,7 +60,8 @@ pub struct Report {
     /// Unix seconds.
     pub at: i64,
     pub app: Option<String>,
-    pub deep: bool,
+    /// What the deep trace was about, without its details.
+    pub trace: Option<trace::Traced>,
     pub summary: String,
     /// (program, wakeups a minute), most first.
     pub wakers: Vec<(String, f32)>,
@@ -67,6 +73,8 @@ pub struct Report {
 }
 
 pub enum Step {
+    /// Windows asks for an administrator.
+    Asking,
     /// Recording: the share that is done, and how many processes were seen.
     Watching(f32, usize),
     /// Working out what it means.
@@ -77,26 +85,57 @@ pub enum Step {
 const FOLLOWED: usize = 25;
 
 pub fn run(ask: &Ask, ctl: &Control, emit: &mut dyn FnMut(Step)) -> Report {
+    let mut refused = None;
+    if ask.deep {
+        emit(Step::Asking);
+        refused = elevate::connect().err();
+    }
+    let traced = Control::new();
+    let tracer = (ask.deep && refused.is_none()).then(|| {
+        // Longer than the recording here, which ends it.
+        let step = Action::Trace { seconds: ask.seconds + 30 };
+        std::thread::spawn(move || elevate::run(&Config::default(), vec![step], traced, &mut |_| ()))
+    });
     let mut recording = watch::run(ask.seconds, ctl, &mut |f, n| emit(Step::Watching(f, n)));
+    traced.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
     let begin = std::time::Instant::now();
+    if tracer.is_some() {
+        emit(Step::Thinking("the deep trace"));
+    }
+    let trace = match tracer.map(|t| t.join()) {
+        Some(Ok(Ok(mut r))) => {
+            refused = r.lost.take().or_else(|| r.done.iter().find(|d| !d.ok).map(|d| d.message.clone()));
+            r.traced
+        }
+        Some(Ok(Err(e))) => {
+            refused = Some(e);
+            None
+        }
+        _ => None,
+    };
     emit(Step::Thinking("tasks, services and what keeps the PC awake"));
-    let survey = survey::read();
+    let mut survey = survey::read();
+    if let Some(t) = &trace {
+        recording.deepen(t);
+        survey.deepen(t);
+    }
+    survey.gaps.extend(refused.map(|e| format!("The deep trace did not work: {e}.")));
     let (summary, wakers) = findings::summary(&recording);
     let app = ask.app.and_then(|pid| recording.items.iter().find(|i| i.pid == pid)).map(|i| i.app.clone());
     if ask.app.is_some() {
         recording.items.retain(|i| Some(&i.app) == app.as_ref());
         recording.starts.retain(|s| recording.items.iter().any(|i| i.pid == s.0));
     }
-    let mut list = findings::find(&recording, &survey, ask.app.is_some());
+    let mut list = findings::find(&recording, &survey, trace.as_ref(), ask.app.is_some());
     emit(Step::Thinking("settings files, scripts and functions"));
     let mut trail = trail::Trail::new(ask.online.clone());
     for f in list.iter_mut().take(FOLLOWED) {
-        trail.follow(f, None);
+        trail.follow(f, trace.as_ref());
     }
     Report {
         at: crate::win::now(),
         app,
-        deep: false,
+        trace: trace.map(|t| trace::Traced { list: vec![], scripts: vec![], ..t }),
         summary,
         wakers,
         findings: list,

@@ -8,6 +8,8 @@ pub mod detail;
 pub mod dirs;
 pub mod disks;
 pub mod display;
+pub mod dotnet;
+pub mod etw;
 pub mod events;
 pub mod firmware;
 pub mod gpu;

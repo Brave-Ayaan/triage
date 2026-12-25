@@ -4,6 +4,7 @@ use super::Confidence;
 use super::configs::{self, Timing, is_config};
 use super::findings::{Edit, Found, Kind, Place, Spot};
 use super::scripts::{self, is_script};
+use super::trace::{self, Traced};
 use super::watch::{What, folders, readable};
 use crate::win::symbols::{self, Symbols};
 use crate::win::{detail, wmi};
@@ -156,15 +157,6 @@ fn slower(t: &Timing, line: &str, period: f64) -> Option<(String, String, (Strin
     Some((line.to_string(), changed, (old.into(), new)))
 }
 
-/// What the trace adds about one process.
-#[derive(Clone, Debug, Default)]
-pub struct Seen {
-    /// Files it read, and how often.
-    pub read: Vec<(PathBuf, u32)>,
-    /// (module, offset, function when known, share of its samples in percent), busiest first.
-    pub hot: Vec<(symbols::Place, f32)>,
-}
-
 pub struct Trail {
     files: HashMap<u32, Files>,
     modules: HashMap<u32, Vec<(String, u64, u32)>>,
@@ -177,14 +169,81 @@ impl Trail {
         Trail { files: HashMap::new(), modules: HashMap::new(), lines: wmi::command_lines(), symbols: Symbols::new(online) }
     }
 
+    fn name(&mut self, s: &trace::Spot) -> symbols::Place {
+        match &s.method {
+            Some(m) => self.symbols.method(&s.module, &m.name, m.token, m.il),
+            None => self.symbols.find(&s.module, s.offset),
+        }
+    }
+
+    /// The function most of the hits fall into, its line with most hits, and its share in percent.
+    fn busiest(&mut self, list: &[(trace::Spot, u32)], all: u32) -> Option<(symbols::Place, f32)> {
+        let mut by: HashMap<(String, Option<String>), (u32, u32, symbols::Place)> = HashMap::new();
+        for (s, n) in list {
+            let p = self.name(s);
+            // Without a name every address is a place of its own.
+            let key = (p.module.clone(), Some(p.function.clone().unwrap_or_else(|| p.offset.to_string())));
+            let x = by.entry(key).or_insert((0, 0, p.clone()));
+            x.0 += n;
+            if *n > x.1 {
+                (x.1, x.2) = (*n, p);
+            }
+        }
+        let (n, _, p) = by.into_values().max_by_key(|x| x.0)?;
+        Some((p, n as f32 * 100.0 / all.max(1) as f32))
+    }
+
+    /// Names the code behind a finding from the callers in the trace. False when it has none.
+    fn code(&mut self, f: &mut Found, p: &trace::Process) -> bool {
+        let (list, all, what) = match f.kind {
+            Kind::Polling => {
+                let label = f.place.as_ref().map(|p| p.label.clone()).unwrap_or_default();
+                let by = p.files.iter().chain(&p.keys).find(|u| u.name == label).and_then(|u| u.by.clone());
+                (by.map(|b| (b, 1)).into_iter().collect(), 1, "of these requests come from")
+            }
+            Kind::Timer | Kind::Wakes => match p.wakes.iter().find(|w| Some(w.tid) == f.thread) {
+                Some(w) => (w.by.clone(), w.by.iter().map(|b| b.1).sum(), "of these wakeups go on in"),
+                None => return false,
+            },
+            _ => (p.hot.clone(), p.samples, "of its processor time is spent in"),
+        };
+        let Some((at, share)) = self.busiest(&list, all) else { return false };
+        f.chain.push(match f.kind {
+            Kind::Polling => format!("traced: most of these requests come from {}", at.text()),
+            _ => format!("traced: {}% {what} {}", share.round(), at.text()),
+        });
+        if at.function.is_none() {
+            f.chain.push("There are no symbols for that file, so the function has no name here".into());
+        }
+        let place = function(&at, "the callers in the trace lead here");
+        // A line of a settings file says how to change it. A function says who does it.
+        let better = match &f.place {
+            None => true,
+            Some(p) => p.spot == Spot::File && at.function.is_some() || matches!(f.kind, Kind::Busy | Kind::Background),
+        };
+        if better {
+            f.others.extend(f.place.replace(place));
+            f.confidence = if at.function.is_some() { Confidence::Certain } else { Confidence::Likely };
+        } else {
+            f.others.push(place);
+        }
+        true
+    }
+
     /// Follows one finding as far as the evidence goes, and says how far that is.
-    pub fn follow(&mut self, f: &mut Found, seen: Option<&Seen>) {
+    pub fn follow(&mut self, f: &mut Found, trace: Option<&Traced>) {
         if f.pid == 0 || matches!(f.kind, Kind::Task | Kind::Hidden) {
             return;
         }
+        let seen = trace.and_then(|t| t.list.iter().find(|p| p.pid == f.pid));
+        // What it read by itself, and the scripts PowerShell reported.
+        let mut read: Vec<(PathBuf, u32)> =
+            seen.into_iter().flat_map(|p| &p.files).map(|u| (u.name.clone().into(), u.opens.max(u.reads))).collect();
+        read.extend(trace.into_iter().flat_map(|t| &t.scripts).filter(|s| s.0 == f.pid).map(|s| (s.1.clone().into(), 1)));
+        read.retain(|r| r.1 > 0);
         if let Some(c) = f.cadence.filter(|c| c.sure >= 0.4) {
             let line = self.lines.get(&f.pid).map_or("", String::as_str);
-            let list = self.files.entry(f.pid).or_insert_with(|| files(f.pid, &f.exe, &f.app, line, seen.map_or(&[], |s| &s.read)));
+            let list = self.files.entry(f.pid).or_insert_with(|| files(f.pid, &f.exe, &f.app, line, &read));
             let looked = list.len();
             let mut hits = match_lines(list, c.period, c.error());
             if f.what == Some(What::Start) {
@@ -192,15 +251,9 @@ impl Trail {
             }
             judge(f, hits, looked);
         }
-        if let Some((p, share)) = seen.and_then(|s| s.hot.first()) {
-            f.chain.push(format!("measured by the trace: {}% of its processor time is spent in {}", share.round(), p.text()));
-            let place = function(p, "it uses most of the processor time");
-            if f.place.is_none() || (matches!(f.kind, Kind::Busy | Kind::Background) && p.function.is_some()) {
-                f.others.extend(f.place.replace(place));
-                f.confidence = if p.function.is_some() { Confidence::Certain } else { Confidence::Likely };
-            } else {
-                f.others.push(place);
-            }
+        if let Some(p) = seen
+            && self.code(f, p)
+        {
             return;
         }
         let Some(tid) = f.thread else { return };
@@ -316,7 +369,7 @@ mod tests {
     fn timer(period: f64) -> Found {
         let mut i = item("Bar", 2);
         (i.cpu, i.wakes, i.beats) = (0.8, 400.0, vec![beat(period, 0.6)]);
-        super::super::findings::find(&recording(vec![i]), &Survey::default(), false).remove(0)
+        super::super::findings::find(&recording(vec![i]), &Survey::default(), None, false).remove(0)
     }
 
     #[test]
@@ -375,6 +428,35 @@ mod tests {
         assert_eq!(one("poll = 0.5", 0.5).as_deref(), Some("poll = 2.5"));
         assert_eq!(one("max_fps = 60", 1.0 / 60.0).as_deref(), Some("max_fps = 12"));
         assert_eq!(one("max_fps = 144", 1.0 / 144.0), None, "28.8 pictures a second is no whole number");
+    }
+
+    /// The deep trace, with a made-up recording of a real program: it must end at the source line.
+    #[test]
+    fn callers_lead_to_the_line_of_the_source() {
+        let t = TempDir::new();
+        let Some(exe) = crate::win::dotnet::tests::build(&t, false) else { return };
+        let mut i = item("feed", 40);
+        (i.cpu, i.cpu_peak, i.thread_top) = (3.0, 5.0, (99.0, 41));
+        let mut trace = super::super::trace::tests::traced();
+        let p = trace.list.iter_mut().find(|p| p.pid == 40).unwrap();
+        for m in p.hot.iter_mut().filter_map(|h| h.0.method.is_some().then_some(&mut h.0)) {
+            m.module = exe.display().to_string();
+        }
+        p.hot.retain(|h| h.0.method.is_some());
+        let mut list = super::super::findings::find(&recording(vec![i]), &Survey::default(), Some(&trace), false);
+        let mut trail = Trail::new(None);
+        list.iter_mut().for_each(|f| trail.follow(f, Some(&trace)));
+        let busy = list.iter().find(|f| f.kind == Kind::Busy).unwrap();
+        let at = busy.place.as_ref().unwrap();
+        assert_eq!(
+            (at.line, at.excerpt.as_str(), busy.confidence),
+            (Some(7), "for (int i = 0; i < n; i++)", Confidence::Certain),
+            "{busy:?}"
+        );
+        // The key it asks for all the time. Its file is not there, so nobody can say it did not change.
+        let polls: Vec<&Found> = list.iter().filter(|f| f.kind == Kind::Polling).collect();
+        assert_eq!(polls.len(), 1);
+        assert!(polls[0].title.contains("feed asks for Speed") && polls[0].cadence.is_some(), "{:?}", polls[0]);
     }
 
     /// The whole way with a real program: built here, watched by thread, and named by its debug info.

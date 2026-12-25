@@ -4,6 +4,7 @@
 use super::cadence::{self, Cadence};
 use super::configs::{is_config, private};
 use super::scripts::is_script;
+use super::trace::Traced;
 use crate::core::energy::{self, Draw};
 use crate::core::sampler::Sampler;
 use crate::core::scan::Control;
@@ -30,7 +31,6 @@ pub enum What {
     Rewrite,
     Network,
     Registry,
-    Present,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -96,6 +96,8 @@ pub struct Item {
     /// Pages of memory asked for, a second.
     pub faults: f32,
     pub gpu: f32,
+    /// Pictures it finished, a second. Only with the deep trace.
+    pub pictures: f32,
     pub conns: u32,
     pub seen: Seen,
     /// Windows holds it back to save power.
@@ -381,6 +383,7 @@ impl Watcher {
                 ops: rate(since(|p| p.ops())),
                 faults: rate(since(|p| p.faults as u64)),
                 gpu: e.gpu / n as f32,
+                pictures: 0.0,
                 conns: e.conns,
                 seen: match (e.focus, e.window, e.small) {
                     (1.., ..) => Seen::Foreground,
@@ -473,6 +476,21 @@ impl Watcher {
             out.push(Beat { cadence: c, what: What::Files, thread: None, cpu: 0.0 });
         }
         out
+    }
+}
+
+impl Recording {
+    /// Adds what only the deep trace can count.
+    pub fn deepen(&mut self, t: &Traced) {
+        for p in &t.list {
+            let Some(i) = self.items.iter_mut().find(|i| i.pid == p.pid) else { continue };
+            i.net = Some((p.net.0 + p.net.1) as f32 / t.seconds.max(1.0)).filter(|n| *n > 0.0).or(i.net);
+            i.pictures = p.pictures as f32 / t.seconds.max(1.0);
+            let times: Vec<f64> = p.net_times.iter().map(|x| *x as f64).collect();
+            if let Some(c) = cadence::find(&cadence::onsets(&times, 0.2), 0.05) {
+                i.beats.push(Beat { cadence: c, what: What::Network, thread: None, cpu: 0.0 });
+            }
+        }
     }
 }
 

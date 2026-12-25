@@ -158,6 +158,19 @@ pub fn system_temp() -> Option<f32> {
     nvme_health(&h).map(|x| x.temp_c).or_else(other).filter(|c| (1.0..120.0).contains(c))
 }
 
+/// (device, drive) of every drive letter, such as ("\Device\HarddiskVolume3", "C:").
+pub fn devices() -> Vec<(String, String)> {
+    let one = |c: char| {
+        let drive = format!("{c}:");
+        let name = super::wide(&drive);
+        let mut b = [0u16; 512];
+        // SAFETY: the name ends with a zero, and the buffer knows its size.
+        let n = unsafe { QueryDosDeviceW(windows::core::PCWSTR(name.as_ptr()), Some(&mut b)) };
+        (n > 0).then(|| (super::unwide(&b), drive))
+    };
+    ('A'..='Z').filter_map(one).collect()
+}
+
 /// Free and total bytes of the volume holding `path`.
 pub fn space(path: &str) -> Option<(u64, u64)> {
     let (w, mut free, mut total) = (wide(path), 0, 0);
