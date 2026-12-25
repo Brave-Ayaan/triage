@@ -37,6 +37,8 @@ pub enum Hit {
     Heat,
     /// Shows a finding of the investigation on X-RAY.
     Beat,
+    /// What changed on the drive.
+    Since,
 }
 
 pub struct Ui<'a> {

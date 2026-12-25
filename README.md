@@ -62,11 +62,14 @@ switch the question off in Settings. When the last check is a week old, it offer
   line in a settings file, the line of a script, the function, the task. Change the number after a preview, measure again,
   undo it. A finding can beat on the X-RAY board at its real rate
 - **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
+- **Where did my space go? (`x` on Disk):** which folders grew, shrank, are new or only moved since last week, and how much
+  nobody can explain. A map of the changes, the free space over time, and the way to the Cleaner's rule or to Explorer
 - **Top line:** click it or press `w` to see what Triage is doing and what it did
 - **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
   Your own themes go into the `themes` folder next to the settings file
 
-A full scan reads settings and hardware, then watches the PC for 60 seconds. It changes nothing. The same exe works in
+A full scan reads settings and hardware, then watches the PC for 60 seconds. It changes nothing. Afterwards it adds up the folders of the
+built-in drives, at most once an hour, so that it can tell later what grew. The same exe works in
 scripts:
 
 ```
@@ -94,7 +97,8 @@ Triage runs as a normal user. A few checks and fixes need administrator rights; 
 
 ## Privacy
 
-Everything stays on your PC. Triage uses the network only for the two checks marked **[online]**, when you start them:
+Everything stays on your PC. The names and sizes of large folders are kept in Triage's data folder to show what grew; they are
+in no report, and *Remove everything* deletes them. Triage uses the network only for the two checks marked **[online]**, when you start them:
 they ask your DNS server, Cloudflare, Google and Quad9 for five well-known names, and open ten empty connections to
 Cloudflare (1.1.1.1) to measure the delay. An investigation can also ask Microsoft's symbol server for names of functions, only when
 you tick that; it sends file names and build numbers of modules. Reports leave out the computer name,

@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Rust target\: nothing to offer yet. It waits until files were…
+  1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET ▌0 DISK
+┌─ WHERE DID THE SPACE GO? · C: ───────────────────────────────────────────────┐
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                  █▀▀▀▀▀▀▀█                                   │
+│                                  █  █▄█  █                                   │
+│                                  █  ▀▀▀  █                                   │
+│                                  ▀▀▀▀▀▀▀▀▀                                   │
+│                  The first folder sizes were noted 2:09 PM                   │
+│      Every scan notes them. From the next one on, this shows what grew       │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ FREE SPACE OVER TIME ────────────────────────────────── 287 GB free of 1 TB ┐
+│                                                                              │
+│                                                                              │
+│                              One reading so far                              │
+│                             every scan adds one                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+  enter  show in Explorer   x  all folders   tab  other day   ?  help

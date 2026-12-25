@@ -41,6 +41,10 @@ impl Paths {
     pub fn baseline(&self) -> PathBuf {
         self.data.join("baseline.json")
     }
+    /// Folder sizes of a drive over time.
+    pub fn space(&self, drive: char) -> PathBuf {
+        self.data.join(format!("space-{drive}.jsonl"))
+    }
     /// When Triage last offered a check, as unix time.
     pub fn offered(&self) -> PathBuf {
         self.data.join("last-offer")

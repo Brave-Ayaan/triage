@@ -33,4 +33,4 @@
  │                                                   │ │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│
  │  enter shows the folders behind a kind            │ │ ■ Other apps  ■ Documents  ■ Downloads  ■ Browsers           │
  └───────────────────────────────────────────────────┘ └──────────────────────────────────────────────────────────────┘
-  enter  open   esc  back   tab  folders   a  read again   o  show in Explorer   >  next drive   ?  help   triage 0.1.0
+  enter  open   esc  back   tab  folders   x  what grew   a  read again   o  show in Explorer   ?  help    triage 0.1.0

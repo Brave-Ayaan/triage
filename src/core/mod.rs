@@ -26,4 +26,5 @@ pub mod scan;
 pub mod scene;
 pub mod settings;
 pub mod snapshot;
+pub mod space;
 pub mod stress;

@@ -84,6 +84,7 @@ pub const FIXED: &[(&str, &str)] = &[
     ("space", "tick, switch or pause"),
     ("h", "heat map (on X-RAY), history (on the Benchmark tab)"),
     ("f, s, x", "changes list: undo fix, undo session, free space"),
+    ("x", "where did my space go? (on the Disk tab)"),
     ("r, x", "investigation: measure again, show on X-RAY"),
     ("ctrl+c", "stop what is running and quit"),
 ];

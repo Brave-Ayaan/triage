@@ -120,6 +120,8 @@ fn a_fix_needs_confirmation() {
 #[test]
 fn the_baseline_is_not_replaced_without_asking() {
     let h = Home::new("baseline");
+    // Folder sizes from a moment ago, so that no test adds up the PC's real drives.
+    ('A'..='Z').for_each(|c| write(&h.data().join(format!("space-{c}.jsonl")), "\n"));
     assert_eq!(code(&h.run(&["baseline", "diff"])), 3, "there is none");
     assert_eq!(code(&h.run(&["baseline", "sve"])), 2);
     assert_eq!(code(&h.run(&["baseline", "save"])), 0);

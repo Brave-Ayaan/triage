@@ -33,6 +33,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
             free: false,
             on: i == app.sel[DISK],
             hit: Some(i),
+            tag: None,
         })
         .collect();
     treemap(ui, inner, parts);
@@ -183,16 +184,18 @@ fn table(ui: &mut Ui, r: Rect, list: &[DiskRow], wide: bool) {
     ui.text_in(inner.x + 2, y, inner.width.saturating_sub(14), &hint, fg(t.dim));
 }
 
-struct Part<'a> {
-    bytes: u64,
-    name: &'a str,
-    kind: Option<Kind>,
-    free: bool,
-    on: bool,
-    hit: Option<usize>,
+pub struct Part<'a> {
+    pub bytes: u64,
+    pub name: &'a str,
+    pub kind: Option<Kind>,
+    pub free: bool,
+    pub on: bool,
+    pub hit: Option<usize>,
+    /// How it changed, for its outline.
+    pub tag: Option<(String, Color)>,
 }
 
-fn treemap(ui: &mut Ui, r: Rect, mut parts: Vec<Part>) {
+pub fn treemap(ui: &mut Ui, r: Rect, mut parts: Vec<Part>) {
     let t = ui.t();
     let all = parts.iter().map(|p| p.bytes).sum::<u64>().max(1);
     // Too small to see, let alone to read.
@@ -206,11 +209,12 @@ fn treemap(ui: &mut Ui, r: Rect, mut parts: Vec<Part>) {
         let mut x = r.x + 1;
         for (i, _) in drawn.iter().filter(|(i, b)| !named(*b, &parts[*i])) {
             let p = &parts[*i];
-            if x + 4 + width(p.name) > r.right() {
+            let tag = p.tag.as_ref().map(|g| format!(" {}", g.0)).unwrap_or_default();
+            if x + 4 + width(p.name) + width(&tag) > r.right() {
                 break;
             }
-            x = ui.text(x, r.bottom() - 1, "■ ", fg(ink(t, p.kind)));
-            x = ui.text(x, r.bottom() - 1, p.name, fg(t.soft)) + 2;
+            x = ui.text(x, r.bottom() - 1, "■ ", fg(p.tag.as_ref().map_or(ink(t, p.kind), |g| g.1)));
+            x = ui.text(x, r.bottom() - 1, format!("{}{tag}", p.name), fg(t.soft)) + 2;
         }
     }
     for (i, b) in drawn {
@@ -236,10 +240,28 @@ fn treemap(ui: &mut Ui, r: Rect, mut parts: Vec<Part>) {
                 _ => ui.text(c.x, c.y, "█", fg(fill)),
             };
         }
+        if let Some((_, c)) = &p.tag {
+            outline(ui, b.intersection(r), *c);
+        }
         if let Some(h) = p.hit {
             ui.hit(b, Hit::Row(h));
         }
         label(ui, b, p, if p.free { None } else { Some(fill) });
+    }
+}
+
+/// A line of pixels around a block.
+fn outline(ui: &mut Ui, r: Rect, c: Color) {
+    for p in r.positions() {
+        if p.y == r.y {
+            pixel::dot(ui.buf, p.x, p.y * 2, c);
+        }
+        if p.y + 1 == r.bottom() {
+            pixel::dot(ui.buf, p.x, p.y * 2 + 1, c);
+        }
+        if p.x == r.x || p.x + 1 == r.right() {
+            ui.text(p.x, p.y, "█", fg(c));
+        }
     }
 }
 
@@ -254,7 +276,20 @@ fn label(ui: &mut Ui, r: Rect, p: &Part, on: Option<Color>) {
         return;
     }
     let bg = on.unwrap_or(t.panel);
-    let ink = if on.is_some() { t.ink } else { t.soft };
+    let ink = match on {
+        None => t.soft,
+        // The dark blocks without a kind need light letters.
+        _ if p.kind.is_none() && !p.on => t.bright,
+        _ => t.ink,
+    };
+    if let Some((tag, c)) = &p.tag {
+        // Inside the outline. How much it changed matters more than its whole size.
+        let lines = [(p.name, bold(ink).bg(bg)), (tag, bold(t.ink).bg(*c)), (&size(p.bytes), fg(ink).bg(bg))];
+        for (i, (s, st)) in lines.into_iter().enumerate().take(r.height.saturating_sub(1).max(1) as usize) {
+            ui.text_in(r.x + 2, r.y + (r.height > 2) as u16 + i as u16, r.width.saturating_sub(4), s, st);
+        }
+        return;
+    }
     ui.text_in(r.x + 1, r.y, r.width - 2, p.name, bold(ink).bg(bg));
     let s = size(p.bytes);
     if r.height > 2 && r.width >= width(&s) + 3 {

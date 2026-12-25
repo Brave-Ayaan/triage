@@ -528,13 +528,13 @@
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M270 700h50v20h-50z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M320 700h100v20h-100z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M420 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M450 700h130v20h-130z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M580 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M610 700h190v20h-190z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M800 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M830 700h130v20h-130z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M960 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M990 700h210v20h-210z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M450 700h120v20h-120z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M570 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M600 700h130v20h-130z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M730 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M760 700h190v20h-190z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M950 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M980 700h220v20h-220z"/>
 <path fill="url(#d0)" d="M840 120h330v20h-330z"/>
 <text x="20" y="15" fill="#0E0E10" textLength="10" font-weight="bold">2</text>
 <text x="40" y="15" fill="#0E0E10" textLength="20" font-weight="bold">TO</text>
@@ -633,8 +633,8 @@
 <text x="860" y="215" fill="#65434E" textLength="10">▐</text>
 <text x="880" y="215" fill="#0E0E10" textLength="110" font-weight="bold">Development</text>
 <text x="1020" y="215" fill="#44584B" textLength="10">▐</text>
-<text x="1040" y="215" fill="#0E0E10" textLength="60" font-weight="bold">Hidden</text>
-<text x="1110" y="215" fill="#0E0E10" textLength="30" font-weight="bold">by…</text>
+<text x="1040" y="215" fill="#FAFAFA" textLength="60" font-weight="bold">Hidden</text>
+<text x="1110" y="215" fill="#FAFAFA" textLength="30" font-weight="bold">by…</text>
 <text x="1170" y="215" fill="#2C2C32" textLength="10">▐</text>
 <text x="1180" y="215" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="235" fill="#3F3F46" textLength="10">│</text>
@@ -653,8 +653,8 @@
 <text x="880" y="235" fill="#0E0E10" textLength="40">74.0</text>
 <text x="930" y="235" fill="#0E0E10" textLength="20">GB</text>
 <text x="1020" y="235" fill="#44584B" textLength="10">▐</text>
-<text x="1040" y="235" fill="#0E0E10" textLength="40">69.0</text>
-<text x="1090" y="235" fill="#0E0E10" textLength="20">GB</text>
+<text x="1040" y="235" fill="#FAFAFA" textLength="40">69.0</text>
+<text x="1090" y="235" fill="#FAFAFA" textLength="20">GB</text>
 <text x="1170" y="235" fill="#2C2C32" textLength="10">▐</text>
 <text x="1180" y="235" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="255" fill="#3F3F46" textLength="10">│</text>
@@ -912,18 +912,18 @@
 <text x="210" y="715" fill="#71717A" textLength="40">back</text>
 <text x="280" y="715" fill="#0E0E10" textLength="30" font-weight="bold">tab</text>
 <text x="330" y="715" fill="#71717A" textLength="70">folders</text>
-<text x="430" y="715" fill="#0E0E10" textLength="10" font-weight="bold">a</text>
-<text x="460" y="715" fill="#71717A" textLength="40">read</text>
-<text x="510" y="715" fill="#71717A" textLength="50">again</text>
-<text x="590" y="715" fill="#0E0E10" textLength="10" font-weight="bold">o</text>
-<text x="620" y="715" fill="#71717A" textLength="40">show</text>
-<text x="670" y="715" fill="#71717A" textLength="20">in</text>
-<text x="700" y="715" fill="#71717A" textLength="80">Explorer</text>
-<text x="810" y="715" fill="#0E0E10" textLength="10" font-weight="bold">></text>
-<text x="840" y="715" fill="#71717A" textLength="40">next</text>
-<text x="890" y="715" fill="#71717A" textLength="50">drive</text>
-<text x="970" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
-<text x="1000" y="715" fill="#71717A" textLength="40">help</text>
+<text x="430" y="715" fill="#0E0E10" textLength="10" font-weight="bold">x</text>
+<text x="460" y="715" fill="#71717A" textLength="40">what</text>
+<text x="510" y="715" fill="#71717A" textLength="40">grew</text>
+<text x="580" y="715" fill="#0E0E10" textLength="10" font-weight="bold">a</text>
+<text x="610" y="715" fill="#71717A" textLength="40">read</text>
+<text x="660" y="715" fill="#71717A" textLength="50">again</text>
+<text x="740" y="715" fill="#0E0E10" textLength="10" font-weight="bold">o</text>
+<text x="770" y="715" fill="#71717A" textLength="40">show</text>
+<text x="820" y="715" fill="#71717A" textLength="20">in</text>
+<text x="850" y="715" fill="#71717A" textLength="80">Explorer</text>
+<text x="960" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="990" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
 <text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
 </svg>

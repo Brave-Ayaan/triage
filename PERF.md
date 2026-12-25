@@ -52,6 +52,20 @@ The deep trace needs an administrator. One run of 60 seconds with 330 processes 
 | Most memory | 364 MB for Triage and 159 MB for the helper, counting shared DLLs |
 | Time the recording still covered at the end | 37 of 60 s. A busy PC fills the file sooner, and the newest events are kept |
 
+## Where did my space go?
+
+Measured while other builds ran:
+
+| What | Measured |
+|---|---|
+| Added to a scan | nothing in the app: the folders are added up after it, in the background, at most once an hour. `triage scan` prints its result first and then does the same, 2 minutes at most. The Disk screen uses the same reading |
+| Adding up the drive (up to 8 threads) and saving both results | 3-7 s |
+| One snapshot, folders of 100 MB and more | 8-16 KB. At most 40 are kept for a drive |
+| Comparing two snapshots | 9-10 ms. Reading 40 from the file adds about 3 ms |
+| Finding the cleaner rules for the folders that grew, once | 6 s, up to 50 s the first time on a busy PC. The answer is there before |
+
+Measure it again with `cargo test --release space_on_a_real_drive -- --ignored --nocapture`.
+
 ## Drawing
 
 ratatui draws into a buffer and sends only the cells that changed. Time for one whole frame, without the terminal:
