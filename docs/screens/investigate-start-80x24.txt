@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ CPU: press enter to see what was checked
+  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─┌─ INVESTIGATE ─────────────────────────────────────────── changes nothing ┐ ┐
+│ │                                                                          │▓│
+│ │ ▌ What        the whole PC                                               │▓│
+│ │   How long    ‹ 2 minutes ›                                              │▓│
+└─│   Deep trace  [ ] functions, lines of code. Needs an administrator once  │▓┘
+┌─│   [online]    [ ] names of Windows' functions, from Microsoft            │▓┐
+│ │                                                                          │▓│
+│ │  It watches every program and service: processor, memory, drive,         │▓│
+│ │  graphics, network and wakeups. Then it looks for the number, script     │▓│
+▶ │  line or function behind each rhythm, in the programs' own files.        │▓│
+│ │  It changes nothing. Nothing leaves this PC.                             │▓│
+│ │                                                                          │▓│
+└─│                                                                          │▓┘
+┌─│                                                                          │▓┐
+│ │                                                                          │▓│
+│ │                                                                          │▓│
+│ │                                                                          │▓│
+│ │     enter  START         esc  cancel      ←→  change                     │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  enter  start   esc  close   j/k  move

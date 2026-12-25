@@ -5,6 +5,7 @@
 
 pub mod cadence;
 pub mod configs;
+pub mod edit;
 pub mod export;
 pub mod findings;
 pub mod scripts;
@@ -78,8 +79,11 @@ pub enum Step {
     /// Recording: the share that is done, and how many processes were seen.
     Watching(f32, usize),
     /// Working out what it means.
-    Thinking(&'static str),
+    Thinking(usize),
 }
+
+/// What `Step::Thinking` counts through.
+pub const THINKING: [&str; 3] = ["the deep trace", "tasks, services and what keeps the PC awake", "settings files, scripts and functions"];
 
 /// Findings that are followed to their cause. The others cost next to nothing.
 const FOLLOWED: usize = 25;
@@ -100,7 +104,7 @@ pub fn run(ask: &Ask, ctl: &Control, emit: &mut dyn FnMut(Step)) -> Report {
     traced.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
     let begin = std::time::Instant::now();
     if tracer.is_some() {
-        emit(Step::Thinking("the deep trace"));
+        emit(Step::Thinking(0));
     }
     let trace = match tracer.map(|t| t.join()) {
         Some(Ok(Ok(mut r))) => {
@@ -113,21 +117,24 @@ pub fn run(ask: &Ask, ctl: &Control, emit: &mut dyn FnMut(Step)) -> Report {
         }
         _ => None,
     };
-    emit(Step::Thinking("tasks, services and what keeps the PC awake"));
+    emit(Step::Thinking(1));
     let mut survey = survey::read();
     if let Some(t) = &trace {
         recording.deepen(t);
         survey.deepen(t);
     }
     survey.gaps.extend(refused.map(|e| format!("The deep trace did not work: {e}.")));
-    let (summary, wakers) = findings::summary(&recording);
+    let (mut summary, wakers) = findings::summary(&recording);
     let app = ask.app.and_then(|pid| recording.items.iter().find(|i| i.pid == pid)).map(|i| i.app.clone());
     if ask.app.is_some() {
         recording.items.retain(|i| Some(&i.app) == app.as_ref());
         recording.starts.retain(|s| recording.items.iter().any(|i| i.pid == s.0));
     }
+    if ask.app.is_some() && recording.items.is_empty() {
+        summary = "The program closed before the end, so there is nothing to tell about it.".into();
+    }
     let mut list = findings::find(&recording, &survey, trace.as_ref(), ask.app.is_some());
-    emit(Step::Thinking("settings files, scripts and functions"));
+    emit(Step::Thinking(2));
     let mut trail = trail::Trail::new(ask.online.clone());
     for f in list.iter_mut().take(FOLLOWED) {
         trail.follow(f, trace.as_ref());

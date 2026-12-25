@@ -26,6 +26,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     match ui.app.tab {
         app::DASH => dashboard::draw(ui, r, wide),
         app::XRAY => xray::draw(ui, r, wide),
+        app::DOCTOR if ui.app.probe.open => crate::tui::investigate::draw(ui, r, wide),
         app::DOCTOR if ui.app.limits.is_some() => {
             let app = ui.app;
             app.limits.iter().for_each(|s| bottleneck::draw(ui, r, s));
@@ -54,6 +55,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             Modal::Preview(_) => "apply",
             Modal::Files(..) => return vec![fixed("esc", "back", Some(Hit::Esc)), fixed("j/k", "move", None)],
             Modal::Export { .. } => "save",
+            Modal::Investigate(_) => "start",
             Modal::Confirm(c) => c.yes,
             Modal::Changes(_) => "undo",
             Modal::Themes(_) => "use it",
@@ -121,6 +123,18 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             cap(a, Action::Details, "details"),
             help,
         ],
+        app::DOCTOR if a.probe.open && running == Some(JobKind::Investigate) => {
+            vec![fixed("enter", "show what it has", Some(Hit::Enter)), fixed("esc", "drop it", Some(Hit::Esc)), help]
+        }
+        app::DOCTOR if a.probe.open => vec![
+            cap(a, Action::Fix, "fix"),
+            fixed("r", "measure again", Some(Hit::Other)),
+            fixed("x", "on the board", Some(Hit::Beat)),
+            cap(a, Action::Export, "export"),
+            fixed("esc", "back", Some(Hit::Esc)),
+            help,
+            cap(a, Action::Investigate, "new"),
+        ],
         app::DOCTOR if running == Some(JobKind::Bottleneck) => {
             vec![fixed("esc", "stop", Some(Hit::Esc)), fixed("space", "pause", Some(Hit::Space)), help]
         }
@@ -147,6 +161,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             fixed("enter", "open area", Some(Hit::Enter)),
             cap(a, Action::Fix, "fix all safe"),
             cap(a, Action::Scan, if a.scan.is_some() { "rescan" } else { "scan" }),
+            cap(a, Action::Investigate, "investigate"),
             cap(a, Action::Online, "network"),
             cap(a, Action::Export, "export"),
             fixed("arrows", "move", None),

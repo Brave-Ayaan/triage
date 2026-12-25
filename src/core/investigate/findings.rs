@@ -73,7 +73,10 @@ impl Cost {
             v.push(format!("{} wakeups/min", thousands(self.wakes as u64)));
         }
         if self.disk >= 20.0 {
-            v.push(format!("{} MB/h on the drive", dec(self.disk as f64, 0)));
+            v.push(match self.disk {
+                d if d >= 1000.0 => format!("{} GB/h on the drive", dec(d as f64 / 1024.0, 1)),
+                d => format!("{} MB/h on the drive", dec(d as f64, 0)),
+            });
         }
         if let Some(n) = self.net.filter(|n| *n >= 5.0) {
             v.push(format!("{} MB/h network", dec(n as f64, 0)));
@@ -220,7 +223,7 @@ impl Group<'_> {
 }
 
 /// No path means that Windows keeps the process to itself.
-fn part_of_windows(path: &str) -> bool {
+pub fn part_of_windows(path: &str) -> bool {
     path.is_empty() || crate::core::delete::inside(std::path::Path::new(path), &crate::core::paths::env_dir("SystemRoot"))
 }
 
@@ -685,6 +688,16 @@ pub fn span(s: u32) -> String {
 }
 
 /// "Your PC wakes up 4,800 times a minute. These 6 programs cause 82% of that."
+/// What the program of a finding cost in a recording, or the whole PC.
+pub fn cost_of(r: &Recording, f: &Found) -> Option<Cost> {
+    if f.pid == 0 {
+        return Some(Cost { cpu: r.total.cpu, wakes: r.total.wakes, watts: r.total.watts, ..Default::default() });
+    }
+    let list = groups(r);
+    let same = list.iter().find(|g| g.name == f.app).or_else(|| list.iter().find(|g| g.items.iter().any(|i| i.app == f.app)));
+    same.map(|g| g.sum())
+}
+
 pub fn summary(r: &Recording) -> (String, Vec<(String, f32)>) {
     let all = r.total.wakes.max(1.0);
     let mut v: Vec<(String, f32)> = groups(r).iter().map(|g| (g.name.clone(), g.items.iter().map(|i| i.wakes).sum())).collect();

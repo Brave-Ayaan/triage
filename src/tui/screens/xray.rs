@@ -11,6 +11,7 @@ use crate::core::prelude::short_name;
 use crate::core::sampler::{AppRow, Board, Sample, part_of_windows};
 use crate::core::snapshot::{GB, Hold, MB, SysSample};
 use crate::tui::app::{App, XRAY};
+use crate::tui::fx::mix;
 use crate::tui::pixel;
 use crate::tui::theme::Theme;
 use crate::tui::ui::{Hit, Ui, bold, cut, fg, squeeze, width, window, wrap};
@@ -487,7 +488,12 @@ fn list(ui: &mut Ui, r: Rect, wide: bool) {
     let parts = parts(a);
     let (top, below) = super::rows(r, parts.len() as u16 + 3, 0);
     let inner = ui.panel(top, if a.xray.hot { "X-RAY · HEAT MAP" } else { "X-RAY" }, "live");
-    let glow = chosen(a).map(lights).unwrap_or_default();
+    let beat = a.beat();
+    if let Some(next) = beat.and_then(|b| b.2) {
+        ui.wake(a.now + next);
+    }
+    let lit = beat.map_or(1.0, |b| b.1);
+    let glow = beat.map(|b| crate::tui::investigate::parts(b.0)).or(chosen(a).map(lights)).unwrap_or_default();
     for (i, p) in parts.iter().enumerate() {
         let y = inner.y + i as u16;
         let (name, text, load) = line(a, *p);
@@ -497,7 +503,7 @@ fn list(ui: &mut Ui, r: Rect, wide: bool) {
             ui.select(row);
         }
         if glow.contains(p) {
-            ui.text(inner.x, y, "▌", fg(t.accent));
+            ui.text(inner.x, y, "▌", fg(mix(t.faint, t.accent, lit)));
         }
         ui.text(inner.x + 2, y, name, bold(if on { t.bright } else { t.soft }));
         if a.xray.hot {

@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 61 checks ┐
+ │  ▄▄▄                                                                                                   ▀▀▀         │
+ │  ▄▄█  things worth fixing                                        HEALTH                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+ │  █▄▄  0 problems · 59 checks fine                                ████████████████████▏    84      ██▄█▄█▄█▄████    │
+ │                                                                  Dec 14: 79  ▲ +5                 █████▄▄▄▄███▄    │
+ │  Display runs at 60┌─ INVESTIGATE ─────────────────────────────────────────── changes nothing ┐    ▀▄▄▄▄▄▄▄▄▄▄▀    │
+ │  pictures a second │                                                                          │▓   ▀██▀▄█▄▄██ ▀    │
+ │  1 can be fixed wit│ ▌ What        the whole PC                                               │▓    ▀▀▀▀▀▀▀▀▀      │
+ └────────────────────│   How long    ‹ 2 minutes ›                                              │▓───────────────────┘
+                      │   Deep trace  [ ] functions, lines of code. Needs an administrator once  │▓
+ ┌─ CPU ──────────────│   [online]    [ ] names of Windows' functions, from Microsoft            │▓GE ────────────────┐
+ │      ▄█            │                                                                          │▓█                  │
+ │ █▄ ▄█▀   FINE      │  It watches every program and service: processor, memory, drive,         │▓   FINE            │
+ │  ▀█▀               │  graphics, network and wakeups. Then it looks for the number, script     │▓                   │
+ │                    │  line or function behind each rhythm, in the programs' own files.        │▓                   │
+ ▶ No background CPU h│  It changes nothing. Nothing leaves this PC.                             │▓kground disk hogs. │
+ │ Your PC spends less│                                                                          │▓ 287 GB free.      │
+ │ 1% of its CPU on th│                                                                          │▓e NVMe 1TB…        │
+ │                    │                                                                          │▓                   │
+ │ 0 to fix           │                                                                          │▓ cleanable         │
+ └────────────────────│                                                                          │▓───────────────────┘
+ ┌─ THERMALS & POWER ─│                                                                          │▓WS SETTINGS ───────┐
+ │      ▄█            │     enter  START         esc  cancel      ←→  change                     │▓█                  │
+ │ █▄ ▄█▀   FINE      │                                                                          │▓   FINE            │
+ │  ▀█▀               └──────────────────────────────────────────────────────────────────────────┘▓                   │
+ │                     ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                   │
+ │ Battery holds 93% of its  │ │ Boot takes 9.0 s. Fast    │ │ Wi-Fi is never switched   │ │ Animation effects: on.   │
+ │ original charge. Charging │ │ Startup: on. No known     │ │ off. Nothing downloads in │ │ Online speech            │
+ │ at 36 W. No sustained…    │ │ preinstalled extras. 6…   │ │ the background (0 B/s in… │ │ recognition: off…        │
+ │                           │ │                           │ │                           │ │                          │
+ │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                   │
+ └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
+  enter  start   esc  close   j/k  move                                                                    triage 0.1.0

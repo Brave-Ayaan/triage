@@ -21,4 +21,4 @@
 │ Charging at 36…  ││ preinstalled…    ││ downloads in…    ││ recognition:…    │
 │ 0 to fix         ││ 0 to fix         ││ 0 to fix         ││ 9 tips           │
 └──────────────────┘└──────────────────┘└──────────────────┘└──────────────────┘
-  enter  open area   f  fix all safe   s  rescan   t  network   ?  help
+  enter  open area   f  fix all safe   s  rescan   I  investigate   ?  help

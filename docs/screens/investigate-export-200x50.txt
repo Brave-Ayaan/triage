@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ INVESTIGATION ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:14 PM · 120 s ┐
+ │ Your PC wakes up 9,600 times a minute. 3 programs cause 83% of that.                                                                                                                               │
+ │ ██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │
+ │ ■ Browser 54%   ■ Status Bar 20%   ■ Feed 9%                                                                                                                                                       │
+ │                                                                                                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌─ FINDINGS ──────────────────────────────────────────────────────── 1 of 6 · by cost ┐ ┌─ CLOUD DRIVE WRITES STATE.DB AGAIN AND AGAIN ──────────────────────────────────────────────────────────────┐
+ │▌ ■ Cloud Drive writes state.db again and again                                      │ │  D:\home\casey\Cloud\state.db                                                                              │
+ │▌   D:\home\casey\Cloud\state.db                               5.9 GB/h on the drive │ │  5.9 GB/h on the drive                                                                                     │
+ │  ■ Browser wakes the processor 5,200 times a minute                                 │ │                                                                                                            │
+ │    process 42                                                     0.6% CPU · ≈1.1 W │ │  Logs and state files that are saved all the time keep the drive from resting. The amount is an estimate:  │
+ │  ■ Status Bar wakes every 2.00 s                                                    │ │  the whole file, each time it changed.                                                                     │
+ │    ~\.config\statusbar\config.yaml, line 32                       0.8% CPU · ≈0.4 W │ │                                                                                                            │
+ │  ■ Browser uses the graphics chip although nobody sees it                           │ │  WHERE                                                                                                     │
+ │    process 42                                                     0.6% CPU · ≈1.1 W │ │  changed 40 times                                                                                          │
+ │  ■ Feed wakes every 1.00 s                                        ┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐                                                                   │
+ │    Feed.Disk.Refresh, feed.cs line 214                            │                                                            │▓                                                                  │
+ │  ■ The system timer ticks every 1.0 ms instead of every 15.6      │  (■) HTML page, opens in any browser                       │▓ 120 s, and is 5 MB big                                           │
+ │    the whole PC                                                   │  ( ) Markdown text, for forums and issue pages             │▓it lies in one of its folders and the program was writing         │
+ │                                                                   │                                                            │▓                                                                  │
+ │                                                                   │  [■] Remove identifying info                               │▓                                                                  │
+ │                                                                   │      Computer name, user name, serial numbers, IP and MAC  │▓t saves, in its settings.                                         │
+ │                                                                   │      addresses.                                            │▓                                                                  │
+ │                                                                   │  [ ] Include the lines of files it found  key l            │▓                                                                  │
+ │                                                                   │                                                            │▓                                                                  │
+ │                                                                   │  The file goes to your Downloads folder.                   │▓                                                                  │
+ │                                                                   │     enter  SAVE         esc  cancel      ←→  space         │▓                                                                  │
+ │                                                                   │                                                            │▓                                                                  │
+ │                                                                   └────────────────────────────────────────────────────────────┘▓                                                                  │
+ │                                                                    ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                  │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │                                                                                                            │
+ │                                                                                     │ │    f  preview the fix       r  measure again   x  on the board                                             │
+ └─────────────────────────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  enter  save   esc  close   j/k  move                                                                                                                                                     triage 0.1.0

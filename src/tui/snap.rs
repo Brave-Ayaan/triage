@@ -1671,3 +1671,119 @@ fn frame_time() {
         }
     }
 }
+
+/// A made-up result with a settings line, a function, a file and the system timer.
+fn investigation() -> crate::core::investigate::Report {
+    use crate::core::investigate::Confidence;
+    use crate::core::investigate::findings::{self, Edit, Place, Spot, tests::*};
+    use crate::core::investigate::watch::{Rewrite, Seen, Total};
+    let mut bar = item("Status Bar", 40);
+    (bar.cpu, bar.cpu_peak, bar.wakes, bar.watts, bar.beats) = (0.8, 4.0, 1900.0, Some(0.4), vec![beat(2.0, 0.7)]);
+    let mut feed = item("Feed", 41);
+    (feed.cpu, feed.wakes, feed.watts, feed.beats) = (0.5, 900.0, Some(0.2), vec![beat(1.0, 0.4)]);
+    let mut browser = item("Browser", 42);
+    (browser.cpu, browser.wakes, browser.gpu, browser.seen, browser.watts) = (0.6, 5200.0, 3.0, Seen::Minimised, Some(1.1));
+    let mut sync = item("Cloud Drive", 43);
+    sync.rewrites = vec![Rewrite { path: r"D:\home\casey\Cloud\state.db".into(), times: 40, size: 5 * MB }];
+    let mut r = recording(vec![bar, feed, browser, sync]);
+    r.total = Total { cpu: 4.0, wakes: 9600.0, timer: Some((1.0, 15.6)), processes: 212, cores: 22, ..Default::default() };
+    let mut list = findings::find(&r, &Default::default(), None, false);
+    let place = |spot, label: &str, line, excerpt: &str, reason: &str| Place {
+        spot,
+        label: label.into(),
+        file: None,
+        line: Some(line),
+        excerpt: excerpt.into(),
+        reason: reason.into(),
+        score: 1.0,
+    };
+    for f in &mut list {
+        match (f.app.as_str(), f.cadence) {
+            ("Status Bar", Some(_)) => {
+                let why = "`update_interval: 2000` is 2 s, the measured rhythm.";
+                f.place = Some(place(Spot::Config, r"~\.config\statusbar\config.yaml, line 32", 32, "    update_interval: 2000", why));
+                f.others =
+                    vec![place(Spot::Config, r"~\.config\statusbar\config.yaml, line 81", 81, "", "`poll: 2` is 2 s, in another widget")];
+                f.confidence = Confidence::Likely;
+                f.saving = Some("Estimate: 10000 instead of 2000 saves about 80% of it, 0.6% CPU and 0.3 W.".into());
+                f.edit = Some(Edit {
+                    file: r"C:\Apps\none.yaml".into(),
+                    line: 32,
+                    old: "    update_interval: 2000".into(),
+                    new: "    update_interval: 10000".into(),
+                    what: ("2000".into(), "10000".into()),
+                });
+            }
+            ("Feed", Some(_)) => {
+                let why = "61% of its processor time was spent in this line.";
+                f.place = Some(place(Spot::Function, "Feed.Disk.Refresh, feed.cs line 214", 214, "foreach (var f in all) Read(f);", why));
+            }
+            _ => {}
+        }
+    }
+    let (summary, wakers) = findings::summary(&r);
+    crate::core::investigate::Report { at: NOW, summary, wakers, findings: list, recording: r, thinking: 2.0, ..Default::default() }
+}
+
+#[test]
+fn investigate() {
+    use crate::core::investigate::Step;
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(DOCTOR);
+    press(&mut a, "I");
+    settle(&mut a);
+    check("investigate-start", &a);
+    // Every choice can be turned, also backwards.
+    press(&mut a, "↓→→→");
+    press(&mut a, "↓ ↓ ");
+    let all = text(&draw(&a, (120, 36)));
+    assert!(all.contains("1 minute") && all.matches("[■]").count() == 2 && all.contains("Never what is in a file"), "{all}");
+    press(&mut a, "\x1b");
+
+    start(&mut a, JobKind::Investigate, 0.4, "watching every program");
+    (a.probe.open, a.probe.seconds, a.probe.about, a.probe.deep) = (true, 120, "the whole PC".into(), true);
+    a.probe_step(Step::Watching(0.4, 212));
+    settle(&mut a);
+    a.now = START + 20_004;
+    a.tick();
+    check("investigate-running", &a);
+    // Enter keeps what was seen, esc drops it.
+    press(&mut a, "\n");
+    assert!(a.job.as_ref().unwrap().ctl.cancelled());
+    a.probe_done(investigation(), true);
+    a.job = None;
+    settle(&mut a);
+    check("investigate-result", &a);
+    press(&mut a, "↓");
+    a.probe_step(Step::Asking);
+    assert_eq!((a.probe.sel, a.scroll), (1, 0));
+    press(&mut a, "↑e");
+    settle(&mut a);
+    check("investigate-export", &a);
+    press(&mut a, "\x1b");
+    // The file is gone, so nothing can be edited, and no window opens.
+    a.probe.sel = a.probe.report.as_ref().unwrap().findings.iter().position(|f| f.edit.is_some()).unwrap();
+    press(&mut a, "f");
+    assert!(a.modal.is_none());
+    // The beat on the board, bright at its start and dark in between.
+    press(&mut a, "x");
+    assert_eq!(a.tab, XRAY);
+    let bright = a.beat().unwrap().1;
+    a.now += 1_500;
+    assert!(bright == 1.0 && a.beat().unwrap().1 < 0.2);
+    a.now += 500;
+    assert_eq!(a.beat().unwrap().1, 1.0);
+    a.probe.pulse = Some(a.now);
+    check("investigate-beat", &a);
+    a.cfg.look.reduce_motion = true;
+    a.now += 1_500;
+    assert_eq!((a.beat().unwrap().1, a.beat().unwrap().2), (1.0, None));
+    press(&mut a, "\x1b");
+    assert!(a.tab == DOCTOR && a.probe_shown());
+    press(&mut a, "\x1b");
+    assert!(!a.probe_shown());
+    // The last result comes back from the window.
+    press(&mut a, "Il");
+    assert!(a.probe_shown());
+}

@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+  1 DASH ▌2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ X-RAY ──────────────────────────────────────────────────────────────── live ┐
+│▌ CPU      ▪▪····  24% · 4.8 GHz · 61°C                                       │
+│  GPU      ▪▪▪···  38% · 2.0 GB in use · 47°C                                 │
+│  RAM      ▪▪▪▪▪·  22.6 GB in use · 9.4 GB available                          │
+│  SSD      ▪·····  read 11 · write 3.8 MB/s · 287 GB free                     │
+│  WI-FI            ▼ 1.0 · ▲ 0.1 MB/s · 68 connections                        │
+│  BATTERY  ▪▪▪▪▪▪  87% · +41 W                                                │
+│  POWER    ▪▪····  38 W to the CPU                                            │
+│  FAN              rpm n/a · hottest: CPU 61°C                                │
+│  Make the window at least 110 × 32 for the board view                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ BUSIEST NOW ───────────────────────────────────────────────────── by impact ┐
+│▌ Browser                     12% · 5.3G · GPU 3% · disk 1.0M · net 1.1M      │
+│  Microsoft Defender          3% · 0.3G · disk 3.2M                           │
+│  Desktop Window Manager      2% · 0.3G · GPU 4%                              │
+│  Code Editor                 1% · 1.1G · disk 0.2M                           │
+│  Chat                        0.8% · 0.9G · GPU 1%                            │
+│  Terminal                    0.2% · 0.3G                                     │
+│  Windows Explorer            0.2%                                            │
+│  Search Indexer              0.1% · disk 0.5M                                │
+└──────────────────────────────────────────────────────────────────────────────┘
+  tab  part   enter  zoom   h  heat   k  end   p  pause   ?  help

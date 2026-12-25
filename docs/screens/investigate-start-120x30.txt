@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 61 checks ┐
+ │  ▄▄▄                                                                                                   ▀▀▀         │
+ │  ▄▄█  things worth ┌─ INVESTIGATE ─────────────────────────────────────────── changes nothing ┐   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+ │  █▄▄  0 problems · │                                                                          │▓  ██▄█▄█▄█▄████    │
+ │                    │ ▌ What        the whole PC                                               │▓  █████▄▄▄▄███▄    │
+ │  Display runs at 60│   How long    ‹ 2 minutes ›                                              │▓   ▀▄▄▄▄▄▄▄▄▄▄▀    │
+ │  pictures a second │   Deep trace  [ ] functions, lines of code. Needs an administrator once  │▓   ▀██▀▄█▄▄██ ▀    │
+ │  1 can be fixed wit│   [online]    [ ] names of Windows' functions, from Microsoft            │▓    ▀▀▀▀▀▀▀▀▀      │
+ └────────────────────│                                                                          │▓───────────────────┘
+                      │  It watches every program and service: processor, memory, drive,         │▓
+ ┌─ CPU ──────────────│  graphics, network and wakeups. Then it looks for the number, script     │▓GE ────────────────┐
+ │ FINE               │  line or function behind each rhythm, in the programs' own files.        │▓                   │
+ │ No background CPU h│  It changes nothing. Nothing leaves this PC.                             │▓kground disk hogs. │
+ │ Your PC spends less│                                                                          │▓ 287 GB free.      │
+ ▶ 1% of its CPU on th│                                                                          │▓e NVMe 1TB: health │
+ │ you didn't open. He│                                                                          │▓RIM is on…         │
+ │ 0 to fix           │                                                                          │▓ cleanable         │
+ └────────────────────│                                                                          │▓───────────────────┘
+ ┌─ THERMALS & POWER ─│                                                                          │▓WS SETTINGS ───────┐
+ │ FINE               │     enter  START         esc  cancel      ←→  change                     │▓                   │
+ │ Battery holds 93% o│                                                                          │▓ion effects: on.   │
+ │ original charge. Ch└──────────────────────────────────────────────────────────────────────────┘▓ speech            │
+ │ at 36 W. No sustaine▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ition: off. Search │
+ │ heat. Temperatures are…   │ │ startup apps. No large…   │ │ total). DNS answers in…   │ │ indexes your own…        │
+ │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                   │
+ └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
+  enter  start   esc  close   j/k  move                                                                    triage 0.1.0

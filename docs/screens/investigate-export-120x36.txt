@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ INVESTIGATION ─────────────────────────────────────────────────────────────────────────────────── 2:14 PM · 120 s ┐
+ │ Your PC wakes up 9,600 times a minute. 3 programs cause 83% of that.                                               │
+ │ ███████████████████████████████████████████████████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░░ │
+ │ ■ Browser 54%   ■ Status Bar 20%   ■ Feed 9%                                                                       │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌─ FINDINGS ──────────────────── 1 of 6 · by cost ┐ ┌─ CLOUD DRIVE WRITES STATE.DB AGAIN AND AGAIN ──────────────────┐
+ │▌ ■ Cloud Drive writes state.db again and again  │ │  D:\home\casey\Cloud\state.db                                  │
+ │▌   …\casey\Cloud\state.db ┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐                           │
+ │  ■ Browser wakes the proce│                                                            │▓                          │
+ │    process 42             │  (■) HTML page, opens in any browser                       │▓all the time keep the     │
+ │  ■ Status Bar wakes every │  ( ) Markdown text, for forums and issue pages             │▓ estimate: the whole      │
+ │    …sbar\config.yaml, line│                                                            │▓                          │
+ │  ■ Browser uses the graphi│  [■] Remove identifying info                               │▓                          │
+ │    process 42             │      Computer name, user name, serial numbers, IP and MAC  │▓                          │
+ │  ■ Feed wakes every 1.00 s│      addresses.                                            │▓                          │
+ │    …Refresh, feed.cs line │  [ ] Include the lines of files it found  key l            │▓                          │
+ │  ■ The system timer ticks │                                                            │▓                          │
+ │    the whole PC           │  The file goes to your Downloads folder.                   │▓s in 120 s, and is 5 MB   │
+ │                           │     enter  SAVE         esc  cancel      ←→  space         │▓                          │
+ │                           │                                                            │▓use it lies in one of     │
+ │                           └────────────────────────────────────────────────────────────┘▓ing                       │
+ │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │                                                 │ │  WHAT HELPS                                                    │
+ │                                                 │ │  Look for a log level, or for how often it saves, in its       │
+ │                                                 │ │  settings.                                                     │
+ │                                                 │ │                                                                │
+ │                                                 │ │                                                                │
+ │                                                 │ │                                                                │
+ │                                                 │ │                                                                │
+ │                                                 │ │    f  preview the fix       r  measure again   x  on the board │
+ └─────────────────────────────────────────────────┘ └────────────────────────────────────────────────────────────────┘
+  enter  save   esc  close   j/k  move                                                                     triage 0.1.0

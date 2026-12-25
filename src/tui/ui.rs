@@ -35,6 +35,8 @@ pub enum Hit {
     Key(usize),
     /// The heat map.
     Heat,
+    /// Shows a finding of the investigation on X-RAY.
+    Beat,
 }
 
 pub struct Ui<'a> {

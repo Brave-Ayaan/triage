@@ -26,11 +26,13 @@ fn catalogue() -> String {
          The limits it uses are Triage's own rules of thumb. The busiest core is an estimate: Windows only says where\n\
          it prefers to run a thread. It does not measure frame times, and never says how many frames a change brings.\n\
          [Source](https://github.com/NVIDIA/go-nvml/blob/main/gen/nvml/nvml.h)\n\n\
+         {}\n\
          ## Health score\n\n\
          100, minus {PROBLEM_WEIGHT} for every problem and {WARN_WEIGHT} for everything worth fixing, never below 0. Tips do not count.\n",
         checks.len(),
         Area::ALL.len(),
-        rules.len()
+        rules.len(),
+        include_str!("../docs/investigate.md").replace("\r\n", "\n")
     );
     for area in Area::ALL {
         let _ = write!(o, "\n## {}\n", area.title());

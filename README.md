@@ -58,6 +58,9 @@ switch the question off in Settings. When the last check is a week old, it offer
   files and connections, and the switch that keeps it from starting again
 - **Bottleneck finder (key `B`):** start it, switch to your game, and play for a minute. It says whether the graphics
   card, the processor, heat, power, graphics memory or a frame limit sets the pace, second by second
+- **Investigate (key `I`):** watches everything that runs for a few minutes and follows what wastes work to its cause: the
+  line in a settings file, the line of a script, the function, the task. Change the number after a preview, measure again,
+  undo it. A finding can beat on the X-RAY board at its real rate
 - **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
 - **Top line:** click it or press `w` to see what Triage is doing and what it did
 - **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
@@ -71,6 +74,7 @@ triage scan --quick --json
 triage clean developer --older-than 90d      only shows what can go; --yes moves it
 triage undo --last
 triage bottleneck --seconds 60               play while it measures
+triage investigate --app myapp               what it does all the time, down to the file and line
 triage what chrome                           why a program runs, what it does, how to stop it
 triage baseline save                         remember how the PC is set up while it is fast
 triage baseline diff                         everything that changed since, most likely causes first
@@ -92,7 +96,8 @@ Triage runs as a normal user. A few checks and fixes need administrator rights; 
 
 Everything stays on your PC. Triage uses the network only for the two checks marked **[online]**, when you start them:
 they ask your DNS server, Cloudflare, Google and Quad9 for five well-known names, and open ten empty connections to
-Cloudflare (1.1.1.1) to measure the delay. Reports leave out the computer name,
+Cloudflare (1.1.1.1) to measure the delay. An investigation can also ask Microsoft's symbol server for names of functions, only when
+you tick that; it sends file names and build numbers of modules. Reports leave out the computer name,
 user name, serial numbers and addresses unless you ask for them.
 
 ## Remove it
@@ -137,6 +142,8 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 - Windows shows boot times only to administrators.
 - Frame times need administrator rights too, so the bottleneck finder does not measure them.
 - Only NVIDIA drivers say why a card runs slower. For others Triage goes by clocks, temperature and power.
+- An investigation names a line of code only where debug information is on this PC, and without administrator rights it
+  cannot prove which file a program read. It says *possible*, *likely* or *certain* for each cause.
 - Network use per app is an estimate, because Windows does not give the exact number to normal programs.
 - No Wi-Fi band or signal check: Windows counts reading them as using your location, and Triage never does that.
 - The power mode slider has no documented Windows function for programs; Triage uses the one Windows itself uses.

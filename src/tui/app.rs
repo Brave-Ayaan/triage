@@ -93,6 +93,7 @@ pub enum Msg {
     Refreshed(u32, Box<Scan>),
     Bench(Part, f32),
     Limits(Box<Session>),
+    Probing(crate::core::investigate::Step),
     Stage(String, f32),
     Step(Progress),
     Done(Box<Finished>),
@@ -117,6 +118,7 @@ pub struct Finished {
     pub outcomes: Vec<Outcome>,
     pub bench: Option<Bench>,
     pub limits: Option<Session>,
+    pub probe: Option<crate::core::investigate::Report>,
     pub scan: Option<Scan>,
     pub error: Option<String>,
 }
@@ -129,6 +131,7 @@ pub enum JobKind {
     Undo,
     Bench,
     Bottleneck,
+    Investigate,
     Admin,
     Online,
     /// Emptying the undo area.
@@ -146,6 +149,7 @@ impl JobKind {
             JobKind::Undo => "undoing a change",
             JobKind::Bench => "benchmark",
             JobKind::Bottleneck => "bottleneck finder",
+            JobKind::Investigate => "investigation",
             JobKind::Admin => "administrator checks",
             JobKind::Online => "network checks",
             JobKind::Free => "emptying the undo area",
@@ -156,7 +160,7 @@ impl JobKind {
     /// The tab that shows it, where esc stops it and space pauses it. Others have none.
     pub fn home(self) -> Option<usize> {
         match self {
-            JobKind::Scan | JobKind::Bottleneck => Some(DOCTOR),
+            JobKind::Scan | JobKind::Bottleneck | JobKind::Investigate => Some(DOCTOR),
             JobKind::Clean => Some(CLEAN),
             JobKind::Bench => Some(BENCH),
             _ => None,
@@ -172,6 +176,9 @@ impl JobKind {
             JobKind::Undo => "Puts the old settings and files back.",
             JobKind::Bench => "Measures processor, memory, disk and graphics speed. It writes one test file and deletes it again.",
             JobKind::Bottleneck => "Measures graphics card and processor once a second while you play. It changes nothing.",
+            JobKind::Investigate => {
+                "Watches every program, then looks for the setting, script line or function behind what it does. It changes nothing."
+            }
             JobKind::Admin => {
                 "Reads boot times and other logs that only administrators can see, and watches the system timer for 10 s. It changes nothing."
             }
@@ -375,6 +382,8 @@ pub struct App {
     pub report_at: u64,
     /// The bottleneck finder, on the Doctor tab until esc closes it.
     pub limits: Option<Session>,
+    /// The investigation, on the Doctor tab until esc closes it.
+    pub probe: super::investigate::Probe,
     pub area: Option<usize>,
     pub finding: usize,
     pub flash: Option<(Vec<Area>, u64)>,
@@ -499,6 +508,7 @@ impl App {
             view: ScanView::default(),
             report_at: 0,
             limits: None,
+            probe: Default::default(),
             area: None,
             finding: 0,
             flash: None,
@@ -622,7 +632,7 @@ impl App {
         }
     }
 
-    fn start(&mut self, kind: JobKind, stage: &str) -> Option<&'static Control> {
+    pub fn start(&mut self, kind: JobKind, stage: &str) -> Option<&'static Control> {
         if self.job.is_some() {
             self.say("Something is still running. Wait for it, or press esc to cancel it");
             return None;
@@ -694,7 +704,7 @@ impl App {
     pub fn start_scan(&mut self, quick: bool) {
         self.scan_in_background(quick);
         if self.scanning() {
-            (self.area, self.limits) = (None, None);
+            (self.area, self.limits, self.probe.open) = (None, None, false);
             self.go(DOCTOR);
         }
     }
@@ -727,6 +737,7 @@ impl App {
 
     fn start_bottleneck(&mut self) {
         let Some(ctl) = self.start(JobKind::Bottleneck, "measuring what limits the speed") else { return };
+        self.probe.open = false;
         self.limits = Some(Session { seconds: bottleneck::SECONDS, ..Default::default() });
         self.go(DOCTOR);
         self.say("Switch to your game now. Triage measures for a minute");
@@ -1093,6 +1104,7 @@ impl App {
                 self.stage("measuring what limits the speed".into(), s.moments.len() as f32 / s.seconds.max(1) as f32);
                 self.limits = Some(*s);
             }
+            Msg::Probing(s) => self.probe_step(s),
             Msg::Stage(s, f) => self.stage(s, f),
             Msg::Step(p) => self.step(p),
             Msg::Done(d) => self.done(*d),
@@ -1144,7 +1156,7 @@ impl App {
         }
     }
 
-    fn stage(&mut self, s: String, f: f32) {
+    pub fn stage(&mut self, s: String, f: f32) {
         let Some(j) = &mut self.job else { return };
         // The part before the dot names the stage, the rest its detail.
         let new = s.split(" · ").next() != j.stage.split(" · ").next();
@@ -1371,6 +1383,9 @@ impl App {
             self.limits = Some(s);
             return;
         }
+        if let Some(r) = d.probe {
+            return self.probe_done(r, j.ctl.cancelled());
+        }
         if j.kind == JobKind::Bench {
             match &d.bench {
                 Some(b) => {
@@ -1401,6 +1416,9 @@ impl App {
             ),
             _ => format!("{} applied · undo with u", count(good as u64, "change")),
         };
+        if self.probe_shown() && j.kind == JobKind::Apply {
+            what += ". Restart the program, then press r to measure again";
+        }
         // It was measured before and after.
         if let Some(b) = &d.bench {
             what += self.bench_message(b).trim_start_matches("Benchmark done");
@@ -1604,13 +1622,16 @@ impl App {
 
     fn hover_tip(&self, h: Hit) -> Option<String> {
         match h {
-            Hit::Row(i) if self.modal.is_none() => self.row_tip(i),
+            Hit::Row(i) if self.modal.is_none() && !self.probe_shown() => self.row_tip(i),
             Hit::Do(a) => super::keys::KEYS.iter().find(|k| k.0 == a).map(|k| sentence(k.4)),
             _ => None,
         }
     }
 
     fn tip(&self) -> Option<String> {
+        if self.probe_shown() {
+            return None;
+        }
         self.row_tip(if self.tab == DOCTOR && self.area.is_some() { self.finding } else { self.sel[self.tab] })
     }
 
@@ -1870,6 +1891,7 @@ impl App {
         match self.tab {
             XRAY => self.xray.order.len(),
             DASH => self.dash_rows().len(),
+            DOCTOR if self.probe.open => self.probe.report.as_ref().map_or(0, |r| r.findings.len()),
             DOCTOR if self.area.is_some() => self.area_findings().len(),
             DOCTOR if self.scan.is_some() => Area::ALL.len(),
             CLEAN => self.clean_rows().len(),
@@ -1888,7 +1910,7 @@ impl App {
 
     /// Looking at the findings of one area. The area stays chosen while other tabs are open.
     fn inside(&self) -> bool {
-        self.tab == DOCTOR && self.area.is_some()
+        self.tab == DOCTOR && (self.area.is_some() || self.probe.open)
     }
 
     pub fn go(&mut self, tab: usize) {
@@ -1971,7 +1993,7 @@ impl App {
             self.set_sel(0);
             return;
         }
-        if self.tour_key(k.code) {
+        if self.tour_key(k.code) || self.probe_key(&k) {
             return;
         }
         let action = self.keys.find(&k);
@@ -2011,7 +2033,9 @@ impl App {
 
     fn set_sel(&mut self, i: usize) {
         let i = i.min(self.rows().saturating_sub(1));
-        if self.tab == DOCTOR && self.area.is_some() {
+        if self.probe_shown() {
+            self.probe.sel = i
+        } else if self.tab == DOCTOR && self.area.is_some() {
             self.finding = i
         } else {
             self.sel[self.tab] = i
@@ -2022,8 +2046,12 @@ impl App {
         self.event = None;
     }
 
-    fn move_by(&mut self, d: i32) {
-        let at = if self.tab == DOCTOR && self.area.is_some() { self.finding } else { self.sel[self.tab] };
+    pub fn move_by(&mut self, d: i32) {
+        let at = match self.tab {
+            DOCTOR if self.probe.open => self.probe.sel,
+            DOCTOR if self.area.is_some() => self.finding,
+            t => self.sel[t],
+        };
         self.set_sel((at as i32).saturating_add(d).max(0) as usize);
     }
 
@@ -2175,9 +2203,9 @@ impl App {
         }
     }
 
-    /// The bottleneck finder covers the Doctor, so keys for the Doctor's lists do nothing.
+    /// The bottleneck finder or the investigation covers the Doctor, so keys for the Doctor's lists do nothing.
     fn limits_shown(&self) -> bool {
-        self.tab == DOCTOR && self.limits.is_some()
+        self.tab == DOCTOR && (self.limits.is_some() || self.probe.open)
     }
 
     fn back(&mut self) {
@@ -2225,7 +2253,7 @@ impl App {
         }
     }
 
-    fn stop(&mut self) {
+    pub fn stop(&mut self) {
         let Some(j) = &self.job else { return };
         j.ctl.cancel.store(true, Relaxed);
         self.say(match j.kind {
@@ -2314,6 +2342,8 @@ impl App {
             Action::Scan => self.start_scan(false),
             Action::QuickScan => self.start_scan(true),
             Action::Bottleneck => self.start_bottleneck(),
+            Action::Investigate => self.open_investigate(),
+            Action::Fix if self.probe_shown() && !self.probing() => self.probe_fix(),
             Action::Fix | Action::OpenSource | Action::Filter if self.limits_shown() => {}
             Action::Fix => self.fix(),
             Action::Clean if self.tab == HARDWARE => self.copy_hardware(),
@@ -2335,7 +2365,7 @@ impl App {
             Action::Stress => self.open_lab(),
             Action::Learn => self.start_tour(),
             Action::Scenes => self.open_scenes(),
-            Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true }),
+            Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true, lines: None }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),
             Action::WhatIsThis => self.what_is_this(),
@@ -2639,6 +2669,7 @@ impl App {
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
                     Some(Hit::Esc) => self.key(key(KeyCode::Esc)),
                     Some(Hit::Heat) => self.key(key(KeyCode::Char('h'))),
+                    Some(Hit::Beat) => self.key(key(KeyCode::Char('x'))),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),
                     Some(Hit::Key(i)) => {
                         if let Some(Modal::Page(p)) = &self.modal
@@ -2671,7 +2702,7 @@ pub fn start_tab(name: &str) -> usize {
     }
 }
 
-fn startup_change(x: &StartupItem) -> Change {
+pub fn startup_change(x: &StartupItem) -> Change {
     let word = |b: bool| match b {
         true => "on",
         // A service that is off can still be started by its program.

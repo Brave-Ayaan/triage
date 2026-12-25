@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Investigation done: 6 findings
+  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ INVESTIGATION ───────────────────────────────────────────── 2:14 PM · 120 s ┐
+│ Your PC wakes up 9,600 times a minute. 3 programs cause 83% of that.         │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ FINDINGS ───────────────────────────────────────────────── 1 of 6 · by cost ┐
+│▌ ■ Cloud Drive writes state.db again and again                               │
+│▌   D:\home\casey\Cloud\state.db                        5.9 GB/h on the drive │
+│  ■ Browser wakes the processor 5,200 times a minute                          │
+│    process 42                                              0.6% CPU · ≈1.1 W │
+│  ■ Status Bar wakes every 2.00 s                                             │
+│    ~\.config\statusbar\config.yaml, line 32                0.8% CPU · ≈0.4 W │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ CLOUD DRIVE WRITES STATE.DB AGAIN AND AGAIN ────────────────────────────────┐
+│  D:\home\casey\Cloud\state.db                                                │
+│  5.9 GB/h on the drive                                                       │
+│                                                                              │
+│  Logs and state files that are saved all the time keep the drive from        │
+│  resting. The amount is an estimate: the whole file, each time it changed.   │
+│                                                                              │
+│    f  preview the fix       r  measure again   x  on the board  ↓ page down  │
+└──────────────────────────────────────────────────────────────────────────────┘
+  f  fix   r  measure again   x  on the board   e  export   esc  back   ?  help

@@ -763,7 +763,7 @@ fn investigation(seconds: usize, a: &Args) -> Exit {
     let r = investigate::run(&ask, Control::new(), &mut |s| match s {
         Step::Asking => status("Waiting for your answer to the Windows prompt"),
         Step::Watching(f, n) => status(&format!("{:3.0}% · watching {n} processes, changing nothing", f * 100.0)),
-        Step::Thinking(what) => status(&format!("Looking at {what}")),
+        Step::Thinking(i) => status(&format!("Looking at {}", investigate::THINKING[i])),
     });
     status("");
     let keep = a.has("--keep-names");

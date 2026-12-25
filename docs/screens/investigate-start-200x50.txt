@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ CPU: press enter to see what was checked                                                                                                                            EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 61 checks ┐
+ │  ▄▄▄                                                                                                                                                                                   ▀▀▀         │
+ │  ▄▄█  things worth fixing                                                                                     HEALTH                                                              ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
+ │  █▄▄  0 problems · 59 checks fine                                                                             ████████████████████▏    84                                         ██▄█▄█▄█▄████    │
+ │                                                                                                               Dec 14: 79  ▲ +5                                                    █████▄▄▄▄███▄    │
+ │  Display runs at 60 Hz of its 165 Hz: 165 instead of 60 pictures a second                                                                                                          ▀▄▄▄▄▄▄▄▄▄▄▀    │
+ │  1 can be fixed with one click (press f), 1 guided.                                                                                                                                ▀██▀▄█▄▄██ ▀    │
+ │                                                                                                                                                                                     ▀▀▀▀▀▀▀▀▀      │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ ┌─ CPU ─────────────────────────────────────────┐ ┌─ GPU ─────────────────────────────────────────┐ ┌─ MEMORY ──────────────────────────────────────┐ ┌─ STORAGE ────────────────────────────────────┐
+ │      ▄█                                       │ │   ██                                          │ │   ██                                          │ │      ▄█                                      │
+ │ █▄ ▄█▀   FINE                                 │ │   ██     ┌─ INVESTIGATE ─────────────────────────────────────────── changes nothing ┐           │ │ █▄ ▄█▀   FINE                                │
+ │  ▀█▀                                          │ │   ▄▄     │                                                                          │▓          │ │  ▀█▀                                         │
+ │                                               │ │          │ ▌ What        the whole PC                                               │▓          │ │                                              │
+ │ No background CPU hogs. Your PC spends less   │ │ Display r│   How long    ‹ 2 minutes ›                                              │▓          │ │ No background disk hogs. C: has 287 GB free. │
+ │ than 1% of its CPU on things you didn't open. │ │          │   Deep trace  [ ] functions, lines of code. Needs an administrator once  │▓          │ │ Example NVMe 1TB: health 98%. TRIM is on.    │
+ │ Heavy programs run on the fast cores. No app  │ │          │   [online]    [ ] names of Windows' functions, from Microsoft            │▓          │ │ Windows is on an SSD.                        │
+ │ is slowed down to save power. Drivers use     │ │          │                                                                          │▓          │ │                                              │
+ ▶ 0.5% of the CPU. No restart needed (up 1 d 3  │ │          │  It watches every program and service: processor, memory, drive,         │▓          │ │                                              │
+ │ h). Power mode is Balanced, plugged in. None  │ │          │  graphics, network and wakeups. Then it looks for the number, script     │▓          │ │                                              │
+ │ of the hidden settings limits the CPU. No     │ │          │  line or function behind each rhythm, in the programs' own files.        │▓          │ │                                              │
+ │ throttling seen (the PC was not busy enough   │ │          │  It changes nothing. Nothing leaves this PC.                             │▓          │ │                                              │
+ │ to tell). The system timer rests.             │ │          │                                                                          │▓          │ │                                              │
+ │                                               │ │          │                                                                          │▓          │ │                                              │
+ │                                               │ │          │                                                                          │▓          │ │                                              │
+ │ 0 to fix                                      │ │ 1 to fix │                                                                          │▓          │ │ 5.0 GB cleanable                             │
+ └───────────────────────────────────────────────┘ └──────────│                                                                          │▓──────────┘ └──────────────────────────────────────────────┘
+ ┌─ THERMALS & POWER ────────────────────────────┐ ┌─ STARTUP │                                                                          │▓──────────┐ ┌─ WINDOWS SETTINGS ───────────────────────────┐
+ │      ▄█                                       │ │      ▄█  │     enter  START         esc  cancel      ←→  change                     │▓          │ │      ▄█                                      │
+ │ █▄ ▄█▀   FINE                                 │ │ █▄ ▄█▀   │                                                                          │▓          │ │ █▄ ▄█▀   FINE                                │
+ │  ▀█▀                                          │ │  ▀█▀     └──────────────────────────────────────────────────────────────────────────┘▓          │ │  ▀█▀                                         │
+ │                                               │ │           ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓          │ │                                              │
+ │ Battery holds 93% of its original charge.     │ │ Boot takes 9.0 s. Fast Startup: on. No known  │ │ Wi-Fi is never switched off. Nothing          │ │ Animation effects: on. Online speech         │
+ │ Charging at 36 W. No sustained heat.          │ │ preinstalled extras. 6 startup apps. No large │ │ downloads in the background (0 B/s in total). │ │ recognition: off. Search indexes your own    │
+ │ Temperatures are fine (highest 61 °C).        │ │ unused apps.                                  │ │ DNS answers in 11 ms. Connection delay is 14  │ │ folders only (Classic). Transparency         │
+ │                                               │ │                                               │ │ ms. Wi-Fi link at 1201 Mbit/s.                │ │ effects: on.                                 │
+ │                                               │ │                                               │ │                                               │ │                                              │
+ │                                               │ │                                               │ │                                               │ │                                              │
+ │                                               │ │                                               │ │                                               │ │                                              │
+ │                                               │ │                                               │ │                                               │ │                                              │
+ │                                               │ │                                               │ │                                               │ │                                              │
+ │                                               │ │                                               │ │                                               │ │                                              │
+ │                                               │ │                                               │ │                                               │ │                                              │
+ │ 0 to fix                                      │ │ 0 to fix                                      │ │ 0 to fix                                      │ │ 9 tips                                       │
+ └───────────────────────────────────────────────┘ └───────────────────────────────────────────────┘ └───────────────────────────────────────────────┘ └──────────────────────────────────────────────┘
+  enter  start   esc  close   j/k  move                                                                                                                                                    triage 0.1.0

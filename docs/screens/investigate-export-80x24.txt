@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ INVESTIGATION ───────────────────────────────────────────── 2:14 PM · 120 s ┐
+│ Your PC wakes up 9,600 times a minute. 3 programs cause 83% of that.         │
+│                                                                              │
+└────────┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐────────┘
+┌─ FINDIN│                                                            │▓y cost ┐
+│▌ ■ Clou│  (■) HTML page, opens in any browser                       │▓       │
+│▌   D:\h│  ( ) Markdown text, for forums and issue pages             │▓ drive │
+│  ■ Brow│                                                            │▓       │
+│    proc│  [■] Remove identifying info                               │▓≈1.1 W │
+│  ■ Stat│      Computer name, user name, serial numbers, IP and MAC  │▓       │
+│    ~\.c│      addresses.                                            │▓≈0.4 W │
+└────────│  [ ] Include the lines of files it found  key l            │▓───────┘
+┌─ CLOUD │                                                            │▓───────┐
+│  D:\hom│  The file goes to your Downloads folder.                   │▓       │
+│  5.9 GB│     enter  SAVE         esc  cancel      ←→  space         │▓       │
+│        │                                                            │▓       │
+│  Logs a└────────────────────────────────────────────────────────────┘▓       │
+│  resting▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ged.   │
+│                                                                              │
+│    f  preview the fix       r  measure again   x  on the board  ↓ page down  │
+└──────────────────────────────────────────────────────────────────────────────┘
+  enter  save   esc  close   j/k  move

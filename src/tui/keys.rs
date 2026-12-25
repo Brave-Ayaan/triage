@@ -12,6 +12,7 @@ pub enum Action {
     Clean,
     Bench,
     Bottleneck,
+    Investigate,
     Stress,
     Learn,
     Scenes,
@@ -38,7 +39,7 @@ pub enum Action {
 }
 
 /// (action, name in the settings file, default key, group, description)
-pub const KEYS: [(Action, &str, &str, &str, &str); 29] = [
+pub const KEYS: [(Action, &str, &str, &str, &str); 30] = [
     (Action::Scan, "scan", "s", "Doctor", "full scan"),
     (Action::QuickScan, "quick_scan", "S", "Doctor", "quick scan, without the 60-second watch"),
     (Action::Fix, "fix", "f", "Doctor", "fix the selected finding, or all safe ones"),
@@ -46,6 +47,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 29] = [
     (Action::Admin, "admin", "A", "Doctor", "rerun checks that need administrator rights"),
     (Action::OpenSource, "open_source", "o", "Doctor", "open the link of a finding"),
     (Action::Bottleneck, "bottleneck", "B", "Doctor", "find what limits a game: card, processor, heat, power"),
+    (Action::Investigate, "investigate", "I", "Doctor", "watch what runs, and find the line that wastes work"),
     (Action::Details, "details", "d", "Doctor", "show or hide technical details"),
     (Action::Export, "export", "e", "Doctor", "export the report"),
     (Action::Clean, "clean", "c", "Cleaner", "quick clean, or clean what is ticked. Copies on tab 6"),

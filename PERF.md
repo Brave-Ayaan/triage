@@ -24,6 +24,19 @@ Counting DLLs shared with other programs, the working set is about 25 MB. A full
 for its throttle reasons. The library does not give its 20 MB back, so after a scan on an NVIDIA PC Triage uses about
 30 MB until it is closed. The Dashboard uses Windows' own sensors to avoid that.
 
+## Investigation
+
+| What | Measured |
+|---|---|
+| CPU while it watches about 300 processes | 0.2% of all cores with its screen, 0.14-0.34% on the command line. Every report states its own number |
+| Looks at every process | 7 to 10 a second; fewer when the PC is busy |
+| Working out the answer, after 60-90 s of watching | about 2 s, without the deep trace |
+| Memory while it runs and while the result is kept | about 33 MB |
+| Largest recording of the deep trace | 512 MB for Windows' own events and 128 MB for programs. The newest are kept, the files are deleted after reading |
+
+The deep trace needs an administrator. Its size limits are fixed in the code and tested with a small recording of
+Triage's own events. Its own load and its reading time on a whole PC have not been measured yet.
+
 ## Drawing
 
 ratatui draws into a buffer and sends only the cells that changed. Time for one whole frame, without the terminal:

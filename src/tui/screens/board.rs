@@ -137,18 +137,22 @@ pub fn draw(ui: &mut Ui, r: Rect) {
         ui.buf[p].set_symbol("·").set_fg(ink);
     }
     let r = Rect { x: i.x + 1, width: i.width - 2, ..i };
-    let app = chosen(a);
+    let beat = a.beat();
+    let app = chosen(a).filter(|_| beat.is_none());
     let age = a.now.saturating_sub(a.xray.glow_at);
     let lit = if a.still() { 1.0 } else { fx::part(age, GLOW) };
     if app.is_some() && lit < 1.0 {
         ui.animate();
     }
+    if let Some(next) = beat.and_then(|b| b.2) {
+        ui.wake(a.now + next);
+    }
     let n = Now {
         s: a.live.back().cloned().unwrap_or_default(),
         b: a.xray.board.clone().unwrap_or_default(),
-        glow: app.map(lights).unwrap_or_default(),
+        glow: beat.map(|b| crate::tui::investigate::parts(b.0)).or(app.map(lights)).unwrap_or_default(),
         app,
-        lit,
+        lit: beat.map_or(lit, |b| b.1),
         // Behind another window nobody watches, and a game may need the time.
         ms: (!a.still()).then(|| a.xray.now(a.away.unwrap_or(a.now))),
     };
@@ -745,6 +749,9 @@ pub fn side(ui: &mut Ui, r: Rect) {
         ui.text(i.x + 1, i.y + 5, "░░░", fg(t.faint));
         ui.text_in(i.x + 5, i.y + 5, i.width.saturating_sub(5), "n/a: no sensor", fg(t.dim));
         ui.text_in(i.x + 1, i.bottom() - 1, i.width - 1, "h goes back", fg(t.dim));
+        return;
+    }
+    if crate::tui::investigate::legend(ui, legend) {
         return;
     }
     let i = ui.panel(legend, "TRACES", "");

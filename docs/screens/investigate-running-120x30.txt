@@ -1,0 +1,30 @@
+  MEASURING 38%   ▸ Watching every program                                                        EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ INVESTIGATING THE WHOLE PC ────────────────────────────────────────────────────────────────────────── 0:48 / 2:00 ┐
+ │ ▄▄ Use the PC as always, or leave it alone                                                                         │
+ │ ███████████████████████████████████████████▍                                                                       │
+ │ It changes nothing, and nothing leaves this PC.                                                                    │
+ │                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+ ┌─ STEPS ───────────────────────────────────────────────────────────────────────────────────────────── 212 processes ┐
+ │                                                                                                                    │
+ │  ✓  Ask     Windows asks once for an administrator                                                                 │
+ │                                                                                                                    │
+ │ ▄▄  Watch   every program, five times a second or more, and Windows' own events                                    │
+ │                                                                                                                    │
+ │  ·  Trace   who ran which function, who woke whom, which file was read                                             │
+ │                                                                                                                    │
+ │  ·  Survey  tasks, services, startup, and what keeps the PC awake                                                  │
+ │                                                                                                                    │
+ │  ·  Follow  each rhythm to a settings line, script line or function                                                │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │    enter  show what it has         esc  drop it                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  enter  show what it has   esc  drop it   ?  help                                                         triage 0.1.0

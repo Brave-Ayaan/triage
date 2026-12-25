@@ -1,5 +1,6 @@
 //! Every setting Triage can read or change, behind one trait so fixes can be tested on a mock.
 
+use super::investigate::edit;
 use serde::{Deserialize, Serialize};
 #[cfg(test)]
 use std::collections::HashMap;
@@ -50,6 +51,12 @@ pub enum Setting {
     /// see Windows' own list, so this reads what Triage itself changed.
     FullSpeed {
         exe: String,
+    },
+    /// One line of a settings file of the user, as text without its line break. Only the number in
+    /// it can change.
+    Line {
+        file: String,
+        line: u32,
     },
     /// Window animations, through SystemParametersInfo: 1 on, 0 off.
     Animations,
@@ -115,6 +122,7 @@ impl fmt::Display for Setting {
             }
             Setting::FullSpeed { exe } => write!(f, "power throttling of {exe}"),
             Setting::Animations => write!(f, "window animations"),
+            Setting::Line { file, line } => write!(f, "line {line} of {file}"),
             Setting::Dns { adapter } => write!(f, "DNS of adapter {adapter}"),
         }
     }
@@ -186,6 +194,7 @@ impl System for RealSystem {
             Setting::Processor { plan, id, ac } => win::power::processor(plan, id, *ac).map(Value::Dword),
             Setting::FullSpeed { .. } => Ok(if super::collect::changed(s) { Value::Dword(1) } else { Value::Absent }),
             Setting::Animations => win::display::animations().map(|b| Value::Dword(b as u32)),
+            Setting::Line { file, line } => edit::read(file.as_ref(), *line).map(Value::Text),
             Setting::Dns { adapter } => {
                 let key = format!(r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter}");
                 let get = |n| win::reg::read(Hive::Machine, &key, n).map(|v| v.text().unwrap_or("").to_string());
@@ -214,6 +223,7 @@ impl System for RealSystem {
             Setting::Processor { plan, id, ac } => win::power::set_processor(plan, id, *ac, v.num().ok_or_else(bad)?),
             Setting::FullSpeed { exe } => win::power::set_full_speed(exe, v.num() == Some(1)),
             Setting::Animations => win::display::set_animations(v.num().ok_or_else(bad)? != 0),
+            Setting::Line { file, line } => edit::write(file.as_ref(), *line, v.text().ok_or_else(bad)?),
             Setting::Dns { adapter } => win::net::set_dns(adapter, v.text().ok_or_else(bad)?),
         }
     }

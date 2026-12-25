@@ -42,8 +42,8 @@
  │                                                              │    A                 Rerun checks that need administrator rights     │▓  │
  │                                                              │    o                 Open the link of a finding                      │▓  │                                                ▀▀▀
  │                                                              │    B                 Find what limits a game: card, processor…       │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    d                 Show or hide technical details                  │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    e                 Export the report                               │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    I                 Watch what runs, and find the line that…        │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    d                 Show or hide technical details                  │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀

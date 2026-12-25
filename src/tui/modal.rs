@@ -27,6 +27,8 @@ pub enum Modal {
     Export {
         html: bool,
         redact: bool,
+        /// For the investigation: with the lines of files it found, or without.
+        lines: Option<bool>,
     },
     Welcome,
     /// The selected theme, shown at once and saved with enter.
@@ -36,6 +38,7 @@ pub enum Modal {
     Lab(super::lab::Lab),
     /// The selected scene.
     Scenes(usize),
+    Investigate(super::investigate::Start),
 }
 
 /// One line the user types.
@@ -161,6 +164,7 @@ fn rows(app: &App) -> usize {
         Some(Modal::Export { .. }) => 3,
         Some(Modal::Themes(_)) => app.themes.len(),
         Some(Modal::Lab(_)) => 6,
+        Some(Modal::Investigate(_)) => 4,
         Some(Modal::Scenes(_)) => crate::core::scene::all(&app.cfg).len(),
         _ => 0,
     }
@@ -181,6 +185,7 @@ pub fn scroll(app: &mut App, d: i32) {
         | Modal::Themes(sel)
         | Modal::Scenes(sel)
         | Modal::Files(_, sel)
+        | Modal::Investigate(super::investigate::Start { sel, .. })
         | Modal::Lab(super::lab::Lab { sel, .. }),
     ) = &mut app.modal
     {
@@ -225,7 +230,12 @@ pub fn click(app: &mut App, i: usize) {
             *sel = i;
             show_theme(app);
         }
-        Some(Modal::Export { html, redact }) => match i {
+        Some(Modal::Investigate(s)) => {
+            s.sel = i;
+            super::investigate::key(app, KeyCode::Char(' '));
+        }
+        Some(Modal::Export { html, redact, lines }) => match i {
+            3 => *lines = lines.map(|l| !l),
             2 => *redact = !*redact,
             _ => *html = i == 0,
         },
@@ -279,6 +289,7 @@ pub fn key(app: &mut App, k: KeyEvent) {
     match app.modal.as_mut().expect("only called with a window open") {
         Modal::Files(..) | Modal::Type(_) => {}
         Modal::Lab(_) => super::lab::key(app, k.code),
+        Modal::Investigate(_) => super::investigate::key(app, k.code),
         Modal::Scenes(_) => super::scenes::key(app, k.code),
         Modal::Page(_) => super::page::key(app, k.code),
         Modal::Preview(p) => match k.code {
@@ -336,13 +347,14 @@ pub fn key(app: &mut App, k: KeyEvent) {
                 app.confirmed(then);
             }
         }
-        Modal::Export { html, redact } => match k.code {
+        Modal::Export { html, redact, lines } => match k.code {
+            KeyCode::Char('l') => *lines = lines.map(|l| !l),
             KeyCode::Char(' ') => *redact = !*redact,
             KeyCode::Left | KeyCode::Right | KeyCode::Tab => *html = !*html,
             KeyCode::Enter => {
-                let (h, r) = (*html, *redact);
+                let (h, r, l) = (*html, *redact, *lines);
                 app.close();
-                match export(app, h, r) {
+                match export(app, h, r, l) {
                     Ok(f) => app.say(format!("Saved {f}")),
                     Err(e) => app.say(e),
                 }
@@ -377,12 +389,19 @@ pub fn free_undo(bytes: u64) -> Confirm {
     }
 }
 
-fn export(app: &App, html: bool, redact: bool) -> Result<String, String> {
-    let s = app.scan.as_ref().ok_or("there is no scan to export")?;
-    let text = if html { report::html(s, !redact) } else { report::markdown(s, !redact) };
+fn export(app: &App, html: bool, redact: bool, lines: Option<bool>) -> Result<String, String> {
+    use crate::core::investigate::export as out;
+    let (text, kind) = if let Some(lines) = lines {
+        let r = app.probe.report.as_ref().ok_or("there is no investigation to export")?;
+        let r = if redact { out::clean(r, lines, &report::Secrets::here())? } else { r.clone() };
+        (if html { out::html(&r, lines) } else { out::markdown(&r, lines) }, "investigation")
+    } else {
+        let s = app.scan.as_ref().ok_or("there is no scan to export")?;
+        (if html { report::html(s, !redact) } else { report::markdown(s, !redact) }, "report")
+    };
     let dir = shell::downloads().ok_or("your Downloads folder was not found")?;
     let t = locale::local(app.clock);
-    let name = format!("triage-report-{}-{:02}-{:02}-{:02}{:02}{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
+    let name = format!("triage-{kind}-{}-{:02}-{:02}-{:02}{:02}{:02}", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
     let file = dir.join(name).with_extension(if html { "html" } else { "md" });
     std::fs::write(&file, text).map_err(|e| format!("Could not save the report: {e}"))?;
     Ok(file.display().to_string())
@@ -419,7 +438,8 @@ fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
         Modal::Help(_) => (72, help_lines(app).len() as u16 + 4),
         Modal::Confirm(c) => (62, lines(&c.lines, 62) + 6),
         Modal::Info(_, l) => (76, lines(l, 76) + 6),
-        Modal::Export { .. } => (62, 13),
+        Modal::Export { lines, .. } => (62, 13 + lines.is_some() as u16),
+        Modal::Investigate(_) => (76, 20),
         Modal::Welcome => (76, 23),
         Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
         Modal::Page(p) => p.wanted(screen),
@@ -475,6 +495,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Themes(_) => ("THEMES", "shown as you move"),
         Modal::Page(p) => (p.title.as_str(), p.info),
         Modal::Type(t) => (t.title, ""),
+        Modal::Investigate(_) => ("INVESTIGATE", "changes nothing"),
         Modal::Lab(_) => ("STRESS LAB", "load on purpose, every result checked"),
         Modal::Scenes(_) => ("SCENES", "settings that change together"),
     };
@@ -514,11 +535,12 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
             paragraphs(ui, lines, body);
             ui.button(body.x, body.bottom() - 2, "enter  close", false, Hit::Enter);
         }
-        Modal::Export { html, redact } => export_form(ui, *html, *redact, body),
+        Modal::Export { html, redact, lines } => export_form(ui, *html, *redact, *lines, body),
         Modal::Welcome => welcome(ui, body),
         Modal::Themes(sel) => themes(ui, *sel, body),
         Modal::Page(p) => super::page::draw(ui, p, body),
         Modal::Lab(l) => super::lab::draw(ui, l, body),
+        Modal::Investigate(s) => super::investigate::ask(ui, s, body),
         Modal::Scenes(sel) => super::scenes::draw(ui, *sel, body),
         Modal::Type(p) => {
             paragraphs(ui, std::slice::from_ref(&p.help), body);
@@ -783,7 +805,7 @@ fn help(ui: &mut Ui, top: usize, r: Rect) {
     }
 }
 
-fn export_form(ui: &mut Ui, html: bool, redact: bool, r: Rect) {
+fn export_form(ui: &mut Ui, html: bool, redact: bool, lines: Option<bool>, r: Rect) {
     let t = ui.t();
     let mut y = r.y + 1;
     let mark = |on| if on { "■" } else { " " };
@@ -802,6 +824,13 @@ fn export_form(ui: &mut Ui, html: bool, redact: bool, r: Rect) {
     for l in wrap("Computer name, user name, serial numbers, IP and MAC addresses.", r.width - 4) {
         y += 1;
         ui.text(r.x + 4, y, l, fg(t.dim));
+    }
+    if let Some(on) = lines {
+        y += 1;
+        ui.hit(Rect { y, height: 1, ..r }, Hit::Item(3));
+        ui.text(r.x, y, format!("[{}]", mark(on)), fg(t.accent));
+        let x = ui.text_in(r.x + 4, y, r.width - 4, "Include the lines of files it found", fg(t.bright));
+        ui.text_in(x + 2, y, r.right().saturating_sub(x + 2), "key l", fg(t.dim));
     }
     ui.text_in(r.x, y + 2, r.width, "The file goes to your Downloads folder.", fg(t.dim));
     let y = r.bottom() - 2;
