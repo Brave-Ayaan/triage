@@ -269,6 +269,15 @@ pub fn undo(
         let step = log.get(*id).filter(|_| active.contains(id)).cloned();
         let label = step.as_ref().map(|r| r.label().to_string()).unwrap_or_default();
         each(Progress::Now(label.clone()));
+        // The watcher only put back what an older change had set. When both go, that one knows the
+        // value from before, and the one that came in between must not return.
+        if step.as_ref().is_some_and(|r| log.repeats(r, ids)) {
+            let mut o = Outcome::ok(&label, "goes back with the change it repeated", 0);
+            fix::note(log, "undo", Kind::Undone { of: *id }, &mut o);
+            each(Progress::Done(o.clone()));
+            out.push(o);
+            continue;
+        }
         let action = match step.as_ref().and_then(fix::undo_step) {
             Some(Undo::Set(setting, value)) if setting.needs_admin() => {
                 // Newer changes of the same setting that go in this same request are fine.
@@ -432,6 +441,25 @@ pub fn sync_reminder(cfg: &Config) {
 
 /// Removes every trace of Triage except the exe itself. Undo what you want back first.
 pub fn remove_everything(paths: &Paths, cfg: &Config, log: &mut Log) -> Result<(), String> {
+    let mut desk = super::watch::control::RealDesk(paths);
+    remove_all(paths, log, &cleaner::area(paths), &mut desk, &mut || remove_shared(cfg))
+}
+
+fn remove_all(
+    paths: &Paths,
+    log: &Log,
+    area: &super::delete::UndoArea,
+    desk: &mut dyn super::watch::control::Desk,
+    shared: &mut dyn FnMut() -> Result<(), String>,
+) -> Result<(), String> {
+    // First: a watcher that still runs would write its files again.
+    super::watch::control::off(desk, paths)?;
+    shared()?;
+    remove_files(paths, log, area)
+}
+
+/// The reminder and the administrators' folder.
+fn remove_shared(cfg: &Config) -> Result<(), String> {
     // Always: the settings may be damaged, or edited after the task was made.
     set_reminder(false)?;
     if admin_root().is_dir() {
@@ -444,7 +472,7 @@ pub fn remove_everything(paths: &Paths, cfg: &Config, log: &mut Log) -> Result<(
             None => return Err(r.lost.unwrap_or("the elevated step did not run".into())),
         }
     }
-    remove_files(paths, log, &cleaner::area(paths))
+    Ok(())
 }
 
 /// The part of it in the user's own folders. The reminder and the administrators' folder belong to
@@ -542,6 +570,29 @@ mod tests {
         let area = crate::core::delete::UndoArea { root: p.undo(), others: vec![] };
         remove_files(&p, &Log::open(p.changes(), String::new()), &area).unwrap();
         assert!(!p.config.exists() && !p.data.exists() && t.path().join(r"other\keep.txt").exists());
+    }
+
+    #[test]
+    fn removing_everything_ends_the_watcher_first_and_takes_its_files() {
+        use crate::core::watch::control::mock::Desktop;
+        let (_t, p, _) = setup();
+        crate::core::config::save(&p, "watcher", "mode", "tell").unwrap();
+        crate::core::watch::store::save_beat(&p, &Default::default()).unwrap();
+        let log = Log::open(p.changes(), "s".into());
+        // A watcher that does not end would write its files again, so they stay until it has.
+        // Of this folder alone: the usual one also looks at the other drives of the PC.
+        let area = crate::core::delete::UndoArea { root: p.undo(), others: vec![] };
+        let mut desk = Desktop { fails: Some("stop"), ..Default::default() };
+        assert!(remove_all(&p, &log, &area, &mut desk, &mut || panic!("too early")).is_err());
+        assert!(p.data.exists());
+        let (mut desk, mut shared) = (Desktop::default(), 0);
+        remove_all(&p, &log, &area, &mut desk, &mut || {
+            shared += 1;
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!((desk.steps, shared), (vec!["remove task", "stop", "unregister"], 1));
+        assert!(!p.data.exists() && !p.config.exists());
     }
 
     /// Clean and change, then undo the whole session: everything is exactly as before.

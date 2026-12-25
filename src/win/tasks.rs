@@ -154,6 +154,45 @@ pub fn running() -> Vec<(String, u32)> {
     get().unwrap_or_default()
 }
 
+/// The program a task starts, or `None` when there is no such task.
+pub fn program(path: &str) -> Option<String> {
+    let get = || -> Result<String> {
+        // SAFETY: COM calls on a task found above, with a valid out pointer.
+        unsafe {
+            let mut exe = BSTR::new();
+            find(path)?.Definition()?.Actions()?.get_Item(1)?.cast::<IExecAction>()?.Path(&mut exe)?;
+            Ok(text(&exe).trim_matches('"').to_string())
+        }
+    };
+    get().ok()
+}
+
+/// Writes a task of this user from its XML text.
+pub fn put(name: &str, xml: &str) -> std::result::Result<(), String> {
+    let none = VARIANT::default();
+    // SAFETY: COM calls on interfaces owned by the windows crate.
+    let r = service().and_then(|s| unsafe {
+        let f = s.GetFolder(&BSTR::from("\\"))?;
+        f.RegisterTask(&BSTR::from(name), &BSTR::from(xml), TASK_CREATE_OR_UPDATE.0, &none, &none, TASK_LOGON_INTERACTIVE_TOKEN, &none)
+    });
+    r.map(drop).map_err(|e| e.message())
+}
+
+pub fn start(path: &str) -> std::result::Result<(), String> {
+    // SAFETY: COM call on a task found above.
+    find(path).and_then(|t| unsafe { t.Run(&VARIANT::default()) }).map(drop).map_err(|e| e.message())
+}
+
+/// Deletes a task. One that is gone already is fine.
+pub fn remove(name: &str) -> std::result::Result<(), String> {
+    if program(name).is_none() && find(name).is_err() {
+        return Ok(());
+    }
+    // SAFETY: COM calls on interfaces owned by the windows crate.
+    let r = service().and_then(|s| unsafe { s.GetFolder(&BSTR::from("\\"))?.DeleteTask(&BSTR::from(name), 0) });
+    r.map_err(|e| format!("Windows kept the task \"{name}\". Delete it in Task Scheduler ({})", e.message()))
+}
+
 type Get<'a, T> = &'a dyn Fn(&IRegisteredTask) -> Result<Option<T>>;
 
 fn each<T>(get: Get<T>) -> Vec<T> {

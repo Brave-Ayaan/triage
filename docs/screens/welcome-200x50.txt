@@ -22,7 +22,7 @@
  │ 0     1     2     3     4     5     6     7     8     9    │  WHAT IT NEVER DOES                                                      │▓│ │  e  Export report                                      │
  └────────────────────────────────────────────────────────────│   ✗  No registry cleaning, RAM boosters or other tricks                  │▓┘ └────────────────────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ─────────────────────────────────────────│   ✗  Never weakens Windows security, never installs drivers              │▓┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
- │   APP                                                      │   ✗  Sends nothing anywhere. Runs only while it is open                  │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │
+ │   APP                                                      │   ✗  Sends nothing. Runs only while open, unless you add the watcher     │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                            │                                                                          │▓│ │ ! RAM below its rated speed                            │
  │▶▸   Browser                                                │  THE MAIN KEYS                                                           │▓│ │ ✓ 59 checks look fine                                  │
  │ ▸   Memory compression                                     │    s         scan this PC (reads only, changes nothing)                  │▓│ │ 3  open in Doctor                                      │

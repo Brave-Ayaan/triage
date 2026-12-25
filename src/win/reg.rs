@@ -140,6 +140,25 @@ pub fn write(h: Hive, path: &str, name: &str, v: &Value) -> Result<(), String> {
     }
 }
 
+/// Whether a key belongs to Triage alone: its last part is Triage's own name, well below the parts
+/// Windows and other programs share.
+fn is_own_key(path: &str) -> bool {
+    let own = path.rsplit('\\').next().unwrap_or_default().to_lowercase();
+    own.starts_with("triage") && path.split('\\').count() >= 3 && path.split('\\').all(|p| !p.is_empty())
+}
+
+/// Deletes a key of this user with everything in it. Only keys that belong to Triage.
+pub fn remove_key(path: &str) -> Result<(), String> {
+    use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND};
+    if !is_own_key(path) {
+        return Err(format!("{path} is not a key of Triage"));
+    }
+    let p = wide(path);
+    // SAFETY: NUL-terminated path.
+    let r = unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, PCWSTR(p.as_ptr())) };
+    if r.is_ok() || r == ERROR_FILE_NOT_FOUND || r == ERROR_PATH_NOT_FOUND { Ok(()) } else { Err(r.to_hresult().message()) }
+}
+
 pub fn subkeys(h: Hive, path: &str) -> Vec<String> {
     let Some(k) = open(h, path) else { return Vec::new() };
     let mut out = Vec::new();
@@ -197,6 +216,25 @@ mod tests {
         assert_eq!(exact(2, vec![65, 0, 0, 0]), Value::Raw { kind: 2, data: vec![65, 0, 0, 0] });
         assert_eq!(exact(11, vec![1; 8]), Value::Raw { kind: 11, data: vec![1; 8] });
         assert_eq!(exact(4, vec![1, 0, 0, 0]), Value::Dword(1));
+    }
+
+    /// Only asks the guard. No test may reach the call that deletes.
+    #[test]
+    fn only_keys_of_triage_count_as_its_own() {
+        for bad in [
+            "",
+            "Software",
+            r"Software\Classes",
+            r"Software\Classes\",
+            r"Software\Classes\\",
+            r"Software\Classes\other",
+            "triage",
+            r"Software\triage",
+            r"\\triage",
+        ] {
+            assert!(!is_own_key(bad), "{bad}");
+        }
+        assert!(is_own_key(r"Software\Classes\triage") && is_own_key(r"Software\Classes\AppUserModelId\Triage.Watcher"));
     }
 
     #[test]

@@ -27,3 +27,4 @@ pub mod scene;
 pub mod settings;
 pub mod snapshot;
 pub mod stress;
+pub mod watch;

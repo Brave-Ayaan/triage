@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+     ┌─ THE WATCHER ─────────────────────────────────────────────────── the only part that runs in the background ┐
+ ┌─ C│                                                                                                            │▓──┐
+ │ ▄▄│ ▌ Now                           Running, started 3 h ago                                                   │▓  │
+ │ ▄▄│   It may                        Tell me and fix                                                          ▸ │▓  │
+ │ █▄│                                                                                                            │▓  │
+ │   │  LATELY                                                                                                    │▓  │
+ │  ▁│   5 min ago                     exporter keeps the processor busy                                        ▸ │▓  │
+ │ ▆█│   2 h ago                       Display set back to 180 Hz · fixed by the watcher                        ▸ │▓█ │
+ │ ██│                                                                                                            │▓█ │
+ │ Ex│  WHAT IT LOOKS FOR                                                                                         │▓s │
+ └───│   Refresh rate drops            tell me and fix: plugged in, and a screen runs below the rate you or     ▸ │▓──┘
+ ┌─ P│                                 your scene chose                                                           │▓──┐
+ │ pe│   Power mode or plan changes    tell me: it is no longer what you, your scene or Triage set last         ▸ │▓n │
+ │   │   A scene comes undone          tell me: another program changed a setting of the scene that is on       ▸ │▓s │
+ │ ▅▅│   A game on the slow graphics   tell me: a game from your list draws on the built-in graphics of a PC    ▸ │▓B │
+ │ ██│                                 with two chips                                                             │▓n │
+ │ 0 │   An exempt program is slowed   tell me: Windows slows a program you exempted from power throttling.     ▸ │▓  │
+ └───│                                 Only tells: the fix needs an administrator                                 │▓  │
+ ┌─ A│   The processor is held back    tell me: busy, plugged in, and firmware keeps the processor below full   ▸ │▓──┘
+ │   │                                 speed for 3 minutes                                                        │▓M ┐
+ │   │   High temperature              tell me: 90 °C or more for 3 minutes, where Windows shows a temperature  ▸ │▓  │
+ │▶▸ │   A busy background program     tell me: a program you are not using keeps the processor busy for the    ▸ │▓  │
+ │ ▸ │                                 time set in Settings                                                       │▓  │
+ │ ▸ │   A program that keeps growing  tell me: memory or handles of a program rise for an hour without coming  ▸ │▓  │
+ │ ▸ │                                 back                                                                       │▓──┘
+ │ ▸ │   A drive is nearly full        tell me: the same limits as the Free space check                         ▸ │▓
+ │ ▸ │   Something new at startup      tell me: a program, service or task that starts with Windows was added   ▸ │▓
+ │ ▸ │   Display driver crash          tell me: Windows wrote down that the display driver stopped (event 4101) ▸ │▓▄
+ │ ▸ │                                                                                                            │▓
+ │ ▸ │     s  start again         p  pause 1 hour         esc  close                                   ↓ 11 more  │▓
+ │   │                                                                                                            │▓
+ │ en└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓
+ └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+  esc  close   j/k  move                                                                                   triage 0.1.0

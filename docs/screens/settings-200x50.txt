@@ -42,9 +42,9 @@
  │   Developer junk older than                                                                         30 days  │ │                                                                                   │
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
- │  ELECTRICITY                                                                                                 │ │                                                                                   │
- │   Price of one kWh                                                                                    $0.31  │ │                                                                                   │
- │   Currency                                                                                                $  │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
+ │  WATCHER                                                                                                     │ │                                                                                   │
+ │   Watcher                                                                                               off  │ │                                                                                   │
+ │   Icon next to the clock                                                                                OFF  │ │                                                                                   │
+ │   Busy for                                                                                       10 minutes  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.1.0

@@ -89,6 +89,17 @@ pub fn owner(h: HANDLE) -> Option<String> {
     }
 }
 
+/// The user a process runs as, as a SID string.
+pub fn user_of(pid: u32) -> Option<String> {
+    let t = token(pid)?;
+    let (mut buf, mut n) = (super::aligned(256), 0);
+    // SAFETY: the buffer is aligned and passes its size; the SID points into it and is copied.
+    unsafe {
+        GetTokenInformation(t.0, TokenUser, Some(buf.as_mut_ptr().cast()), 256, &mut n).ok()?;
+        sid_text((*buf.as_ptr().cast::<TOKEN_USER>()).User.Sid)
+    }
+}
+
 /// Creates a folder that only administrators can change (everyone may read it when `readable`).
 /// If it already exists it must be owned by administrators: anyone can create folders in
 /// ProgramData, so a folder planted there earlier is refused.

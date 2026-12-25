@@ -291,6 +291,7 @@ impl App {
             (_, Some(Action::Export)) => self.open(Modal::Export { html: true, redact: true, lines: Some(false) }),
             (KeyCode::Char('r'), None) => self.measure_again(),
             (KeyCode::Char('x'), None) => self.show_beat(),
+            (KeyCode::Char('p'), _) => self.pin_found(),
             _ => return false,
         }
         true

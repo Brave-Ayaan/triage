@@ -21,6 +21,7 @@ pub struct Config {
     pub games: Games,
     pub reminder: Reminder,
     pub power: Power,
+    pub watcher: Watcher,
     /// The user's own scenes, and edits of the three examples.
     pub scenes: BTreeMap<String, Scene>,
     /// Action name to key.
@@ -165,6 +166,23 @@ pub struct Reminder {
     pub monthly: bool,
 }
 
+/// The part of Triage that runs in the background, when the user wants it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Watcher {
+    /// off, tell or fix.
+    pub mode: String,
+    pub tray: bool,
+    pub busy_minutes: u32,
+    /// Name of a rule to off, tell or fix. What is missing only tells.
+    pub rules: BTreeMap<String, String>,
+}
+impl Default for Watcher {
+    fn default() -> Self {
+        Watcher { mode: "off".into(), tray: false, busy_minutes: 10, rules: BTreeMap::new() }
+    }
+}
+
 /// Lets an extension adjust the finished settings, for example to add games it found in a file.
 pub struct ConfigHook(pub fn(&mut Config));
 inventory::collect!(ConfigHook);
@@ -214,6 +232,9 @@ fn unknown(user: &Table) -> Vec<String> {
             (Some(Value::Table(d)), Value::Table(o)) => out.extend(o.keys().filter(|x| !d.contains_key(*x)).map(|x| format!("{k}.{x}"))),
             _ => out.push(k.clone()),
         }
+    }
+    if let Some(rules) = user.get("watcher").and_then(|w| w.get("rules")).and_then(Value::as_table) {
+        out.extend(super::watch::unknown_rules(rules));
     }
     let ids = |section: &str, key: &str| -> Vec<String> {
         let list = user.get(section).and_then(|s| s.get(key)).and_then(Value::as_array);
@@ -269,6 +290,7 @@ pub fn load(paths: &Paths) -> (Config, Option<String>) {
     if !(0.0..=100_000.0).contains(&cfg.power.price) {
         cfg.power.price = 0.0;
     }
+    cfg.watcher.busy_minutes = cfg.watcher.busy_minutes.clamp(1, 240);
     cfg.look.fps = cfg.look.fps.clamp(10, 144);
     cfg.dash.refresh_ms = cfg.dash.refresh_ms.clamp(250, 10_000);
     (cfg, problem)

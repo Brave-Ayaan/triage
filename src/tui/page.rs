@@ -5,6 +5,7 @@ use super::modal::Modal;
 use super::ui::{Hit, Ui, bold, fg, width, window, wrap};
 use crate::core::model::{Area, checks};
 use crate::core::settings::Setting;
+use crate::core::watch::Rule;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 use ratatui::style::Color;
@@ -35,6 +36,12 @@ pub enum Go {
     /// A check in the Doctor.
     Check(&'static str),
     Tab(usize),
+    /// Lines of the watcher's window: its switch, an alert, a rule, a pin, and a "never again".
+    Watcher,
+    Alert(String),
+    Rule(Rule),
+    Unpin(String),
+    Again(Rule),
 }
 
 /// A page may be made on another thread, so what it does must be able to move there.
@@ -47,6 +54,11 @@ impl Go {
             Go::Check(_) => "open the check",
             Go::Tab(DISK) => "open the Disk tab",
             Go::Tab(_) => "open that tab",
+            Go::Watcher => "change it in Settings",
+            Go::Alert(_) => "open it",
+            Go::Rule(_) => "off, tell or fix",
+            Go::Unpin(_) => "take the pin off",
+            Go::Again(_) => "tell me again",
         }
     }
 }
@@ -214,6 +226,7 @@ pub fn key(app: &mut App, code: KeyCode) {
             }
         }
         Go::Check(id) => app.show_check(id),
+        go => app.watcher_go(go),
     }
 }
 

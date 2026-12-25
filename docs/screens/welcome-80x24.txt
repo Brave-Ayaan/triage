@@ -10,7 +10,7 @@
  C│  WHAT IT NEVER DOES                                                      │▓
 ┌─│   ✗  No registry cleaning, RAM boosters or other tricks                  │▓┐
 │ │   ✗  Never weakens Windows security, never installs drivers              │▓│
-│▶│   ✗  Sends nothing anywhere. Runs only while it is open                  │▓│
+│▶│   ✗  Sends nothing. Runs only while open, unless you add the watcher     │▓│
 │ │                                                                          │▓│
 │ │  THE MAIN KEYS                                                           │▓│
 │ │    s         scan this PC (reads only, changes nothing)                  │▓│

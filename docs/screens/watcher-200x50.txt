@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ RAM ───────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ──────────────────────────────┐
+ │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄┌─ THE WATCHER ─────────────────────────────────────────────────── the only part that runs in the background ┐B/s │ │ ▄▄      ▄▄                         │
+ │ ▄▄█ █▄█                        61°C │ │ █▄│                                                                                                            │▓/s │ │  █       █                         │
+ │ █▄▄   █ %                22 threads │ │ █▄│ ▌ Now                           Running, started 3 h ago                                                   │▓   │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
+ │                                     │ │   │   It may                        Tell me and fix                                                          ▸ │▓   │ │  █      █      █      █      █     │
+ │                                     │ │   │                                                                                                            │▓   │ │ ██     ██     ██     ██     ██     │
+ │       ▁          ▁          ▁       │ │   │  LATELY                                                                                                    │▓   │ │ ██    ███    ███    ███    ███     │
+ │      ▅█         ▅█         ▅█       │ │   │   5 min ago                     exporter keeps the processor busy                                        ▸ │▓   │ │ ██   ████   ████   ████   ████   █ │
+ │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │   │   2 h ago                       Display set back to 180 Hz · fixed by the watcher                        ▸ │▓   │ │ ██  █████  █████  █████  █████  ██ │
+ │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄│                                                                                                            │▓▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
+ │                 Example Core 9 185X │ │   │  WHAT IT LOOKS FOR                                                                                         │▓8% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────────────────────┘ └───│   Refresh rate drops            tell me and fix: plugged in, and a screen runs below the rate you or     ▸ │▓───┘ └────────────────────────────────────┘
+ ┌─ PROCESSOR CORES ─────────────────────────│                                 your scene chose                                                           │▓──────────────────────────────────────────┐
+ │ performance 32%   efficiency 34%   busiest│   Power mode or plan changes    tell me: it is no longer what you, your scene or Triage set last         ▸ │▓                                    2 min │
+ │                                           │   A scene comes undone          tell me: another program changed a setting of the scene that is on       ▸ │▓n                                     5 s │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃       │   A game on the slow graphics   tell me: a game from your list draws on the built-in graphics of a PC    ▸ │▓an                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃ │                                 with two chips                                                             │▓                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ │   An exempt program is slowed   tell me: Windows slows a program you exempted from power throttling.     ▸ │▓ change                                   │
+ │ 0     1     2     3     4     5     6     │                                 Only tells: the fix needs an administrator                                 │▓port                                      │
+ └───────────────────────────────────────────│   The processor is held back    tell me: busy, plugged in, and firmware keeps the processor below full   ▸ │▓──────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ────────────────────────│                                 speed for 3 minutes                                                        │▓ ──────────────────────────────── 2:09 PM ┐
+ │   APP                                     │   High temperature              tell me: 90 °C or more for 3 minutes, where Windows shows a temperature  ▸ │▓s at 60 Hz of its 165 Hz                  │
+ │                                           │   A busy background program     tell me: a program you are not using keeps the processor busy for the    ▸ │▓ts rated speed                            │
+ │▶▸   Browser                               │                                 time set in Settings                                                       │▓ook fine                                  │
+ │ ▸   Memory compression                    │   A program that keeps growing  tell me: memory or handles of a program rise for an hour without coming  ▸ │▓ctor                                      │
+ │ ▸   Code Editor                           │                                 back                                                                       │▓──────────────────────────────────────────┘
+ │ ▸   Chat                                  │   A drive is nearly full        tell me: the same limits as the Free space check                         ▸ │▓──────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                    │   Something new at startup      tell me: a program, service or task that starts with Windows was added   ▸ │▓                                          │
+ │ ▸   Terminal                              │   Display driver crash          tell me: Windows wrote down that the display driver stopped (event 4101) ▸ │▓                                          │
+ │ ▸   Desktop Window Manager                │   Battery drain while idle      tell me: over 3% an hour asleep, or over 15% an hour while nobody uses   ▸ │▓                                          │
+ │ ▸   Windows Explorer                      │                                 the PC (our own limits)                                                    │▓                                          │
+ │ ▸   Cloud Drive                           │   Graphics memory runs over     tell me: a listed game filled the card's memory and borrows from the PC  ▸ │▓                                          │
+ │ ▸   Music                                 │   A pinned finding is back      tell me: a finding of Investigate you pinned costs as much as it did     ▸ │▓                                          │
+ │ ▸   Search Indexer                        │                                 then                                                                       │▓                                          │
+ │                                           │                                                                                                            │▓                                          │
+ │                                           │  PINNED IN INVESTIGATE                                                                                     │▓                                          │
+ │                                           │   exporter.exe                  exporter reads one file 40 times a second                                ▸ │▓                                          │
+ │                                           │                                                                                                            │▓──────────────────────────────────────────┘
+ │                                           │  NEVER MENTIONED AGAIN                                                                                     │▓
+ │                                           │                                                                                                            │▓                                ▀▀▀
+ │                                           │     s  start again         p  pause 1 hour         esc  close                                    ↓ 1 more  │▓                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                           │                                                                                                            │▓            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                           └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▀██▀▄█▄▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                             ▀▀▀▀▀▀▀▀▀
+  esc  close   j/k  move                                                                                                                                                                   triage 0.1.0

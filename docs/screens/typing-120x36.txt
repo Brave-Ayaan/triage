@@ -3,26 +3,26 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   Splash screen                                            OFF  │ │  Currency                                      │
- │   Mouse                                                    ON   │ │  Auto follows your Windows region. Enter to    │
- │                                                                 │ │  type another sign                             │
- │  DASHBOARD                                                      │ │                                                │
- │   Time between readings                                1000 ms  │ │  THEME                                         │
- │   Processor cores                                          ON   │ │  ████████████████████████████████████████████  │
- │   Shortcuts                                                ON   │ │  ████████████████████████████████████████████  │
- │   Top findings                                             ON   │ │                                                │
- │   Activity                ┌─ CURRENCY ─────────────────────────────────────────────────┐                           │
+ │   Processor cores                                          ON   │ │  Currency                                      │
+ │   Shortcuts                                                ON   │ │  Auto follows your Windows region. Enter to    │
+ │   Top findings                                             ON   │ │  type another sign                             │
+ │   Activity                                                 ON   │ │                                                │
+ │                                                                 │ │  THEME                                         │
+ │  WHEN TRIAGE OPENS                                              │ │  ████████████████████████████████████████████  │
+ │   First tab                                               dash  │ │  ████████████████████████████████████████████  │
+ │   Ask for administrator rights                             ON   │ │                                                │
+ │   Offer a check after     ┌─ CURRENCY ─────────────────────────────────────────────────┐                           │
  │                           │                                                            │▓ own                      │
- │  WHEN TRIAGE OPENS        │  A sign or a short name, such as € or CHF. An empty line   │▓pt [online] checks        │
- │   First tab               │  follows your Windows region.                              │▓ml                        │
- │   Ask for administrator ri│                                                            │▓ames, protected           │
- │   Offer a check after     │   qkj y█                                                   │▓                          │
- │                           │                                                            │▓                          │
- │  SCAN & CLEANER           │     enter  save         esc  cancel                        │▓                          │
- │   Watch time              │                                                            │▓                          │
- │   Keep cleaned files      └────────────────────────────────────────────────────────────┘▓                          │
- │   Developer junk older than▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
- │   Monthly reminder                                         OFF  │ │                                                │
+ │  SCAN & CLEANER           │  A sign or a short name, such as € or CHF. An empty line   │▓pt [online] checks        │
+ │   Watch time              │  follows your Windows region.                              │▓ml                        │
+ │   Keep cleaned files      │                                                            │▓ames, protected           │
+ │   Developer junk older tha│   qkj y█                                                   │▓                          │
+ │   Monthly reminder        │                                                            │▓                          │
+ │                           │     enter  save         esc  cancel                        │▓                          │
+ │  WATCHER                  │                                                            │▓                          │
+ │   Watcher                 └────────────────────────────────────────────────────────────┘▓                          │
+ │   Icon next to the clock   ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │   Busy for                                          10 minutes  │ │                                                │
  │                                                                 │ │                                                │
  │  ELECTRICITY                                                    │ │                                                │
  │   Price of one kWh                                     not set  │ │                                                │

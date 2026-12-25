@@ -61,3 +61,6 @@ ones that mattered most: reading an open file's position could move it in the pr
 offered as 5, a scene could stay on for good after a change by hand, and a stress test that checked nothing said that
 everything was right. The stress lab now also keeps the PC awake and says when it went to sleep, and the JSON of `what`,
 `changes` and `baseline diff` leaves out names unless `--keep-names` is given.
+
+The watcher (key `W`, or `triage watch on`): the only part that runs in the background, and off until you turn it on. It
+tells you when something slows the PC down, fixes four safe things by itself if you allow it, and `triage lag` explains the last 30 s.

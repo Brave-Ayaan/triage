@@ -35,6 +35,11 @@ impl Query {
         }
     }
 
+    /// Stands in for a query Windows refused: every value is missing.
+    pub fn none() -> Self {
+        Query { q: PDH_HQUERY::default(), counters: vec![] }
+    }
+
     pub fn collect(&self) {
         // SAFETY: the query is open for the life of `self`.
         unsafe { PdhCollectQueryData(self.q) };
@@ -44,14 +49,15 @@ impl Query {
         let mut v = PDH_FMT_COUNTERVALUE::default();
         // SAFETY: PDH fills `v` as a double because that format was requested.
         unsafe {
-            let ok = PdhGetFormattedCounterValue(self.counters[i]?, PDH_FMT(PDH_FMT_DOUBLE.0 | NOCAP100), None, &mut v);
+            let ok =
+                PdhGetFormattedCounterValue(self.counters.get(i).copied().flatten()?, PDH_FMT(PDH_FMT_DOUBLE.0 | NOCAP100), None, &mut v);
             (ok == 0).then_some(v.Anonymous.doubleValue)
         }
     }
 
     /// All instances of a wildcard counter.
     pub fn array(&self, i: usize) -> Vec<(String, f64)> {
-        let Some(c) = self.counters[i] else { return Vec::new() };
+        let Some(c) = self.counters.get(i).copied().flatten() else { return Vec::new() };
         let (mut bytes, mut n) = (0u32, 0u32);
         // SAFETY: first call returns the needed size, second fills an aligned buffer of that size.
         unsafe {

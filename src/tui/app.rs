@@ -104,6 +104,8 @@ pub enum Msg {
     Mapping(char, Sizes),
     /// A page made in the background, with the number of the request.
     Page(u32, Box<Result<super::page::Page, String>>),
+    /// The watcher was turned on or off, or that failed.
+    Watcher(crate::core::watch::Mode, Result<(), String>),
     /// What switching to this scene changes.
     Scene(String, scene::Plan),
     /// The stress test has stopped.
@@ -795,6 +797,11 @@ impl App {
         });
     }
 
+    /// The watcher adds changes of its own while Triage is open.
+    fn reload_log(&mut self) {
+        self.log = Log::open(self.paths.changes(), self.log.session.clone());
+    }
+
     pub fn start_undo(&mut self, ids: Vec<u32>) {
         if ids.is_empty() {
             return self.say("There is nothing to undo");
@@ -1119,6 +1126,7 @@ impl App {
                 }
             }
             Msg::Page(n, p) => self.show_page(n, *p),
+            Msg::Watcher(m, r) => self.watcher_done(m, r),
             Msg::Awake(v) => self.awake = v,
             Msg::Stressed => self.stressed(),
             Msg::Scene(name, plan) => self.scene_ready(&name, plan),
@@ -2366,11 +2374,16 @@ impl App {
             }
             Action::Bench => self.start_bench(),
             Action::Undo => {
+                self.reload_log();
                 let ids = self.log.active().first().map(|id| self.log.same_job(*id)).unwrap_or_default();
                 self.ask_undo(ids);
             }
-            Action::Changes => self.open(Modal::Changes(0)),
+            Action::Changes => {
+                self.reload_log();
+                self.open(Modal::Changes(0))
+            }
             Action::Baseline => self.show_baseline(),
+            Action::Watcher => self.show_watcher(),
             Action::Stress => self.open_lab(),
             Action::Learn => self.start_tour(),
             Action::Scenes => self.open_scenes(),
@@ -2595,6 +2608,7 @@ impl App {
             Then::KeepDays(n) => self.set_config("cleaner", "undo_days", n as i64),
             Then::FreeUndo => self.start_free(false),
             Then::RemoveAll => self.start_free(true),
+            Then::Watcher(m) => self.start_watcher(m),
         }
     }
 

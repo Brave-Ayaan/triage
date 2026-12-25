@@ -59,8 +59,16 @@ fn main() {
     }
     write(&out.join("personal.rs"), &module);
 
+    // Without a console window of its own; see `src/main.rs`. An assembler reads a backslash as an escape.
+    let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("src/triage.manifest").display().to_string();
+    println!("cargo:rerun-if-changed=src/triage.manifest");
+    println!("cargo:rustc-env=TRIAGE_MANIFEST={}", manifest.replace('\\', "/"));
+
     // Load DLLs named in the import table from System32 only (MSVC linker feature).
     if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        println!("cargo:rustc-link-arg-bins=/MANIFEST:EMBED");
+        println!("cargo:rustc-link-arg-bins=/MANIFESTUAC:NO");
+        println!("cargo:rustc-link-arg-bins=/MANIFESTINPUT:{manifest}");
         println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
     } else {
         println!("cargo:warning=Only the MSVC toolchain can protect the exe from DLLs planted next to it. Keep this one out of Downloads");

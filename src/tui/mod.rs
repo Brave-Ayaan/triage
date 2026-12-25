@@ -25,6 +25,7 @@ mod splash;
 mod theme;
 mod tour;
 mod ui;
+mod watcher;
 
 use crate::core::config;
 use crate::core::ops;
@@ -112,13 +113,14 @@ impl Drop for Restore {
     }
 }
 
-pub fn run() -> i32 {
+/// `alert` is the id of an alert of the watcher to open at.
+pub fn run(alert: Option<&str>) -> i32 {
     let old = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |p| {
         restore();
         old(p);
     }));
-    match open() {
+    match open(alert) {
         Ok(()) => 0,
         Err(e) => {
             restore();
@@ -128,7 +130,7 @@ pub fn run() -> i32 {
     }
 }
 
-fn open() -> io::Result<()> {
+fn open(alert: Option<&str>) -> io::Result<()> {
     let start = Instant::now();
     let paths = Paths::find();
     let first = !paths.config_file().exists();
@@ -178,6 +180,10 @@ fn open() -> io::Result<()> {
         app.load_facts();
     }
     app.go(app::start_tab(&app.cfg.start.tab));
+    match alert {
+        Some(id) => app.show_alert(id),
+        None => app.check_watcher(),
+    }
     let sampler = start_sampler(&app, tx.clone());
     if app.cfg.start.admin {
         app.ask_admin();

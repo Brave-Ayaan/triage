@@ -17,7 +17,7 @@ in plain words, fixes what is safe to fix with undo, and measures before and aft
 
 - No registry cleaning, no RAM boosters, no "optimising" without a documented effect
 - Never turns off or weakens Windows security, never installs drivers
-- No service, nothing in the background, no telemetry, no account
+- No service, no telemetry, no account. Nothing runs in the background, except the watcher after you turn it on
 - Never changes anything before showing you exactly what, and asking
 
 ## Install
@@ -62,6 +62,9 @@ switch the question off in Settings. When the last check is a week old, it offer
   line in a settings file, the line of a script, the function, the task. Change the number after a preview, measure again,
   undo it. A finding can beat on the X-RAY board at its real rate
 - **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
+- **Watcher (key `W`):** off until you turn it on. Then it starts when you sign in and tells you when a screen loses its
+  refresh rate, the power mode changes, a program keeps the processor busy or grows, a drive fills up, or something new
+  starts with Windows. More below
 - **Top line:** click it or press `w` to see what Triage is doing and what it did
 - **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
   Your own themes go into the `themes` folder next to the settings file
@@ -79,10 +82,27 @@ triage what chrome                           why a program runs, what it does, h
 triage baseline save                         remember how the PC is set up while it is fast
 triage baseline diff                         everything that changed since, most likely causes first
 triage report --html report.html
+triage watch on                              tell me when something slows this PC down
+triage lag                                   what happened in the last 30 seconds
 triage --help
 ```
 
 Triage runs as a normal user. A few checks and fixes need administrator rights; Windows then asks for that one step.
+
+## The watcher
+
+The only part of Triage that runs in the background. It is off, and stays off, until you turn it on in Settings or with
+`triage watch on`. Then Windows starts the same exe at every sign-in, without a window, as you and without administrator
+rights. `triage watch off` ends it and removes the task, the notification entry and the links.
+
+Every rule is *off*, *tell me* or *fix*. All of them only tell until you say otherwise. Four may fix by themselves: the
+refresh rate, the power mode, a scene you switched on, and the graphics chip of a game from your list. Each such change is
+listed as "by the watcher" and can be undone. It never closes programs, deletes files, edits files, or changes anything
+that needs an administrator, whatever the settings file says.
+
+It is quiet while a game or a full-screen program runs, and shows at most three notifications in ten minutes. *Fix* in a
+notification opens Triage with a preview first. It keeps one minute of readings in memory; `triage lag` asks for them.
+`triage watch try` runs it in the terminal without setting anything up.
 
 ## Undo
 
@@ -103,8 +123,8 @@ user name, serial numbers and addresses unless you ask for them.
 ## Remove it
 
 `triage uninstall`, or Settings, *Remove everything*. It tells you when cleaned files can still be restored, then asks,
-and deletes the settings (`%USERPROFILE%\.config\triage`), the data (`%LOCALAPPDATA%\Triage`), the undo areas and the
-reminder task. In portable mode these are the folders `triage-config` and `triage-data` next to the exe. Then delete
+and deletes the settings (`%USERPROFILE%\.config\triage`), the data (`%LOCALAPPDATA%\Triage`), the undo areas, the
+reminder task, and the watcher with its task, links and notification entry. In portable mode these are the folders `triage-config` and `triage-data` next to the exe. Then delete
 the exe.
 
 ## What it checks and cleans

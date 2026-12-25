@@ -19,6 +19,7 @@ pub enum Action {
     Undo,
     Changes,
     Baseline,
+    Watcher,
     Export,
     EndApp,
     WhatIsThis,
@@ -67,6 +68,7 @@ pub const KEYS: &[(Action, &str, &str, &str, &str)] = &[
     (Action::Undo, "undo", "u", "Everywhere", "undo the last change"),
     (Action::Changes, "changes", "U", "Everywhere", "changes and undo"),
     (Action::Baseline, "baseline", "v", "Everywhere", "what changed since the healthy baseline"),
+    (Action::Watcher, "watcher", "W", "Everywhere", "the watcher: what it saw, and what it may do"),
     (Action::Filter, "filter", "/", "Everywhere", "filter the list"),
     (Action::Help, "help", "?", "Everywhere", "all keys"),
     (Action::Quit, "quit", "q", "Everywhere", "quit"),
@@ -84,7 +86,7 @@ pub const FIXED: &[(&str, &str)] = &[
     ("space", "tick, switch or pause"),
     ("h", "heat map (on X-RAY), history (on the Benchmark tab)"),
     ("f, s, x", "changes list: undo fix, undo session, free space"),
-    ("r, x", "investigation: measure again, show on X-RAY"),
+    ("r, x, p", "investigation: measure again, show on X-RAY, tell me if it comes back"),
     ("ctrl+c", "stop what is running and quit"),
 ];
 
