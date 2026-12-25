@@ -10,7 +10,7 @@ static CHECK: Simple = Simple::new(
         name: "Woken at night",
         explain: "How often the PC woke up between 22:00 and 7:00 without a person, and what woke it, from Windows' event log. A device \
                   counts only when the PC went back to sleep within 10 minutes.",
-        why: "Every wake-up costs battery and can start the fans. In a bag the PC also gets warm.",
+        why: "Every wake-up costs power and can start the fans. In a bag the PC also gets warm.",
         fix: "Guided: open the sleep timeline (Z), which names every wake-up and can switch off what causes it.",
         source: "https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options",
     },
@@ -37,8 +37,15 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if sev == Severity::Info {
         return vec![f];
     }
-    vec![f.impact("costs battery while you sleep").guided(
-        &["Press Z to see every wake-up on a timeline.", "Press f there to choose which devices and timers may still wake the PC."],
+    vec![f.impact(if d.battery.is_some() { "costs battery while you sleep" } else { "costs power, and can start the fans" }).guided(
+        &[
+            "Press Z to see every wake-up on a timeline.",
+            if d.battery.is_some() {
+                "Press f there to choose which devices may still wake the PC, and whether timers may on battery."
+            } else {
+                "Press f there to choose which devices may still wake the PC."
+            },
+        ],
         "",
         None,
     )]

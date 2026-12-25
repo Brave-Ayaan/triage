@@ -16,7 +16,7 @@
  ┌─ PROCESSOR CORES ──────────────────────────────────────────│                                                                          │▓┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
  │ performance 32%   efficiency 34%   busiest: core 18 at 59% │  WHAT IT DOES                                                            │▓│ │  s  Full scan                                    2 min │
  │                                                            │   ✓  Finds what slows this PC down and explains it in plain words        │▓│ │  S  Quick scan                                     5 s │
- │ ▁▁▁▁▁                         ▃▃▃▃▃                        │   ✓  Shows every change before it happens, and can undo it               │▓│ │  c  Quick clean                                33.6 GB │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃                        │   ✓  Shows every change first (or you let the watcher fix), with undo    │▓│ │  c  Quick clean                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████      │   ✓  Measures before and after, so you see what really helped            │▓│ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████│                                                                          │▓│ │  u  Undo last change                                   │
  │ 0     1     2     3     4     5     6     7     8     9    │  WHAT IT NEVER DOES                                                      │▓│ │  e  Arrange panels                                     │

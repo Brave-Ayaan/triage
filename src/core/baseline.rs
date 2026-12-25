@@ -140,7 +140,7 @@ impl Baseline {
             free: s.system_volume().map_or(0, |v| v.free),
             boot: s.boot.ok().map(|b| b.total()).or(h.scans.iter().rev().find_map(|x| x.boot_s)),
             bench: h.benches.last().cloned(),
-            mark: h.marks.last().cloned(),
+            mark: h.marks.iter().rev().find(|m| m.wrong.is_empty()).cloned(),
         }
     }
 

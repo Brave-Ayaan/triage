@@ -533,7 +533,9 @@ fn xray_3d() {
     let row = (4..36).find(|y| (0..80).map(|x| shown[(x, *y)].symbol()).collect::<String>().contains(" CPU ")).unwrap();
     let col = (0..80).find(|x| (0..5).map(|k| shown[(x + k, row)].symbol()).collect::<String>() == " CPU ").unwrap() + 2;
     mouse(&mut a, MouseEventKind::Down(left), col, row);
+    let from = a.xray.solid.goal();
     mouse(&mut a, MouseEventKind::Drag(left), col + 9, row);
+    assert_ne!(a.xray.solid.goal(), from, "the drag turns it");
     mouse(&mut a, MouseEventKind::Up(left), col + 9, row);
     assert_eq!(a.xray.part, None);
     a.now += 1000;
@@ -965,7 +967,7 @@ fn the_watcher() {
     a.show_page(0, Ok(page(&a.cfg, &facts(Life::Running, list.clone()), NOW)));
     settle(&mut a);
     let all = text(&draw(&a, (200, 60)));
-    assert!(all.contains("tell me and fix: plugged in") && all.contains("tell me: a program you are not using"), "{all}");
+    assert!(all.contains("tell me and fix: plugged in") && all.contains("tell me: a program that is not in front"), "{all}");
     check("watcher", &a);
     let gone = page(&a.cfg, &facts(Life::Crashed, vec![]), NOW).plain().join(" ");
     assert!(gone.contains("stopped by itself") && gone.contains("Nothing in the last 30 days"));
@@ -1835,6 +1837,18 @@ fn every_look_draws() {
     // A console without font fallback: none of the characters it lacks may be left.
     (a.basic, a.cfg.look.transparent) = (true, true);
     a.apply_look();
+    // Views with a picture of their own. The terminal's background is no ink.
+    let lacking = "┃╿▕◯◀┏┓┗┛━▶✓◢";
+    for keys in ["23", "m", "1e"] {
+        let mut a = app(&t);
+        (a.basic, a.cfg.look.transparent) = (true, true);
+        a.apply_look();
+        press(&mut a, keys);
+        a.now += 3000;
+        let b = draw(&a, (120, 36));
+        assert!(!b.content.iter().any(|c| lacking.contains(c.symbol())), "{keys}");
+        assert!(!b.content.iter().any(|c| "▀▄█".contains(c.symbol()) && c.fg == Color::Reset), "{keys}: blocks in the colour of text");
+    }
     for tab in 0..TABS.len() {
         a.go(tab);
         settle(&mut a);
@@ -2593,8 +2607,8 @@ fn triage_mark() {
     let t = TempDir::new();
     let mut a = app(&t);
     press(&mut a, "K");
-    assert!(!a.mark.open, "only on the Benchmark tab");
-    press(&mut a, "7K");
+    assert!(a.mark.open && a.tab == BENCH, "from every tab");
+    press(&mut a, "\x1b7K");
     settle(&mut a);
     assert!(a.mark_shown());
     check("mark-start", &a);

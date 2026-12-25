@@ -49,7 +49,6 @@ pub fn run(cli: &Cli, a: &Args) -> Exit {
     let m = r.map_err(|e| format!("The run ended early. {e}. Nothing was saved."))?;
     let last: Option<Mark> = read_lines(&cli.paths.marks()).pop();
     let base = Baseline::load(&cli.paths).ok().flatten().and_then(|b| b.mark);
-    append_line(&cli.paths.marks(), &m)?;
     let (last, base) = (last.map(|o| compare(&o, &m)), base.map(|o| compare(&o, &m)));
     if a.has("--json") {
         let groups: serde_json::Map<_, _> = Group::ALL.iter().map(|g| (g.title().to_lowercase(), m.group(*g).into())).collect();
@@ -63,6 +62,8 @@ pub fn run(cli: &Cli, a: &Args) -> Exit {
     } else {
         print(&m, last.as_ref(), base.as_ref());
     }
+    // Last, so a result that cannot be saved is still shown.
+    append_line(&cli.paths.marks(), &m)?;
     Ok(OK)
 }
 

@@ -75,7 +75,7 @@ limits follow the ones measured for the quick benchmark ([PERF.md](../PERF.md)).
 ## Safety
 
 It stops on any key or click, close to a temperature limit (97 °C for the PC, 90 °C for the graphics card, 78 °C for the drive,
-where the PC shows them), on battery below 20%, and when the PC goes to sleep. A run that ended early saves nothing.
+where the PC shows them), on battery below 20%, when the power source changes, and when the PC goes to sleep. A run that ended early saves nothing.
 Windows deletes the temporary file as soon as Triage lets go of it, also after a crash; what a power cut leaves behind goes with
 the next run. The graphics card gets work in pieces of about 15 ms, far below the 2 seconds after which Windows would reset
 the driver.

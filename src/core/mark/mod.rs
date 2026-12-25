@@ -292,12 +292,26 @@ impl Mark {
         }
         v
     }
-    /// What has no result, in one line: "Not measured: Graphics memory (why)".
-    pub fn missing(&self) -> Option<String> {
-        let why = &self.skipped.first()?.1;
-        let names: Vec<_> = self.skipped.iter().filter(|s| s.1 == *why).map(|s| s.0.title()).collect();
-        let names = if names.len() > 3 { self.skipped[0].0.group().title().to_lowercase() } else { names.join(", ") };
-        Some(format!("Not measured: {names} ({why})"))
+    /// What has no result, one line for each reason: "Not measured: Graphics memory (why)". What the
+    /// score misses comes first.
+    pub fn missing(&self) -> Vec<String> {
+        let (counts, rest): (Vec<_>, Vec<_>) = self.skipped.iter().partition(|s| s.0.counts());
+        let mut why: Vec<&str> = Vec::new();
+        for s in counts.iter().chain(&rest).filter(|s| !s.1.is_empty()) {
+            if !why.contains(&s.1.as_str()) {
+                why.push(&s.1);
+            }
+        }
+        let line = |why: &str| {
+            let tests: Vec<Test> = self.skipped.iter().filter(|s| s.1 == why).map(|s| s.0).collect();
+            let names = if tests.len() > 3 {
+                tests[0].group().title().to_lowercase()
+            } else {
+                tests.iter().map(|t| t.title()).collect::<Vec<_>>().join(", ")
+            };
+            format!("Not measured: {names} ({why})")
+        };
+        why.into_iter().map(line).collect()
     }
 }
 
@@ -404,7 +418,7 @@ struct Guard {
 }
 
 impl Guard {
-    fn watch(&self, mut sampler: super::sampler::Sampler, ctl: &Control) {
+    fn watch(&self, mut sampler: super::sampler::Sampler, on_ac: bool, ctl: &Control) {
         no_sleep(true);
         let mut looked = Instant::now();
         while !self.end.load(Relaxed) && !ctl.cancelled() {
@@ -412,6 +426,9 @@ impl Guard {
             std::thread::sleep(Duration::from_millis(100));
             let slept = nap.elapsed().saturating_sub(awake().saturating_sub(up));
             let mut why = hangs(Duration::ZERO, slept, Duration::ZERO).map(String::from).or_else(battery);
+            if why.is_none() && (win::power::status().ACLineStatus != 0) != on_ac {
+                why = Some("The power source changed".into());
+            }
             if why.is_none() && looked.elapsed() >= Duration::from_secs(1) {
                 looked = Instant::now();
                 let r = Reading::of(&sampler.sample(false).sys, disks::system_temp());
@@ -453,7 +470,7 @@ pub fn run(folder: &Path, size: &Size, ctl: &Control, each: &mut dyn FnMut(&str,
     };
     let g = Guard { hottest: Mutex::new(m.start), why: Mutex::default(), end: AtomicBool::new(false) };
     std::thread::scope(|s| {
-        s.spawn(|| g.watch(sampler, ctl));
+        s.spawn(|| g.watch(sampler, power.on_ac, ctl));
         tests(&mut m, folder, size, ctl, each);
         g.end.store(true, Relaxed);
     });
@@ -465,7 +482,8 @@ pub fn run(folder: &Path, size: &Size, ctl: &Control, each: &mut dyn FnMut(&str,
 }
 
 fn tests(m: &mut Mark, folder: &Path, size: &Size, ctl: &Control, each: &mut dyn FnMut(&str, f32)) {
-    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    // Also above 64, where the standard library counts one group of processors only.
+    let threads = win::procs::processors() as usize;
     let kinds = cpusets::kinds();
     let nothing = || Err(Fault::Stopped);
     let (mut blocks, mut drive, mut card) = (nothing().map(|_: ()| None), nothing().map(|_: ()| None), nothing().map(|_: ()| None));
@@ -688,7 +706,12 @@ mod tests {
         assert!(m.wrong.len() == 8 && m.group(Group::Drive).is_none());
         let mut m = mark(1.0);
         drop_group(&mut m, Group::Drive, Fault::No("no room".into()));
-        assert_eq!(m.missing().unwrap(), "Not measured: drive (no room)");
+        assert_eq!(m.missing(), ["Not measured: drive (no room)"]);
+        // What the score misses is told before the tests most processors do not have.
+        m.skipped.insert(0, (Test::TraceFast, "one kind of core".into()));
+        m.skipped.push((Test::GpuCompute, "no card".into()));
+        let v = m.missing();
+        assert!(v.len() == 3 && v[0].contains("no room") && v[1].contains("no card") && v[2].contains("one kind"), "{v:?}");
     }
 
     /// The document lists the same tests and reference values as the code.

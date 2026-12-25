@@ -11,8 +11,12 @@ pub struct Paths {
 impl Paths {
     /// Portable mode (a file called `portable` next to the exe) keeps everything beside the exe.
     pub fn find() -> Self {
-        let exe_dir = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf));
-        if let Some(d) = exe_dir.filter(|d| d.join("portable").exists()) {
+        let exe = std::env::current_exe().unwrap_or_default();
+        Self::of(exe.parent().unwrap_or(&exe))
+    }
+    /// The folders of the copy of Triage in this folder.
+    pub fn of(d: &Path) -> Self {
+        if d.is_absolute() && d.join("portable").exists() {
             return Paths { config: d.join("triage-config"), data: d.join("triage-data") };
         }
         Paths { config: env_dir("USERPROFILE").join(r".config\triage"), data: env_dir("LOCALAPPDATA").join("Triage") }

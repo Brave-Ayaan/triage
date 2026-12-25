@@ -4,7 +4,7 @@
  ┌─ WHERE DID THE SPACE GO? · C: ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM compared with Dec 15 ┐
  │ Since Dec 15 (8 days), C: lost 29.0 GB of free space: 60.0 GB Steam\Tiny Kart, 14.0 GB Rust target\, 6.0 GB Windows Update, 3.0 GB Downloads.                                                      │
  │ Went away: 55.0 GB Steam\Big Race.                                                                                                                                                                 │
- │ Not explained: +1.0 GB, in locked folders, restore points or the drive's own tables.                                                                                                               │
+ │ Not explained: +1.0 GB, possibly in locked folders, restore points or the drive's own tables.                                                                                                      │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌─ WHAT CHANGED ─────────────────────────────────────────────────────── 256 MB and more ┐ ┌─ MAP · C:\ ───────────────────────────────────────────────────────────────────────── left and right zoom ┐
  │▌ ▲ Steam\Tiny Kart                                                      new  +60.0 GB │ │█▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀██▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀█│

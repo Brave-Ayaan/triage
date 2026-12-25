@@ -235,7 +235,8 @@ impl App {
                     edit.sel = i;
                     edit.take(at, r);
                 }
-                let Some(edit) = &mut self.edit else { return true };
+                // Without an open edit the drag belongs to whatever is below, such as the 3D model.
+                let Some(edit) = &mut self.edit else { return false };
                 let Some(d) = edit.drag else { return true };
                 let ((cols, rows), area) = (edit.surface.grid(), edit.area.get());
                 let steps = |to: u16, from: u16, of: u16, room: u16| {
@@ -559,7 +560,8 @@ fn cost(ui: &mut Ui, r: Rect) {
 /// The Monitor's pulse line.
 fn pulse(ui: &mut Ui, r: Rect) {
     let a = ui.app;
-    let i = ui.panel(r, "PULSE", &a.live.back().map_or(String::new(), |s| format!("CPU {:.0}%", s.cpu)));
+    let i =
+        ui.panel(r, "PULSE", &a.live.back().map_or(String::new(), |s| if s.blind { "n/a".into() } else { format!("CPU {:.0}%", s.cpu) }));
     super::monitor::pulse(ui, Rect { x: i.x + 1, width: i.width.saturating_sub(2), ..i });
 }
 

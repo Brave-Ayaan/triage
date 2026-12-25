@@ -16,13 +16,13 @@
  │ sleep              █      ███████ ██     ███████  █      ███████ ██     ███████  ██     ███████ ██      ██████  ██ │
  │ woke               ▲            ▲  ▲           ▲  ▲            ▲  ▲           ▲   ▲           ▲  ▲      ▲▲▲▲▲▲   ▲ │
  │            Dec 17         Dec 18          Dec 19          Dec 20         Dec 21          Dec 22         Dec 23     │
- │ ■ Chat 108%  ■ Browser 95%  ■ Code Editor 48%  ■ Music 12%  ■ asleep  ■ charging                                   │
+ │ ■ Chat 40%  ■ Browser 36%  ■ Code Editor 18%  ■ Music 4%  ■ asleep  ■ charging      % of what apps used (estimate) │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
  ┌─ WHAT STANDS OUT ───────────────────────────────────── 27 wake-ups ┐ ┌─ BATTERY HEALTH ────────────────────────────┐
  │ ! Woken 14 times last night, mostly by: Example Wi-Fi 6E           │ │ 93% of its capacity when new                │
  │ ! Example Wi-Fi 6E woke the PC 13 times for nothing                │ │      ▄▄▄▄                                   │
- │ i Chat used 18% of your battery in the last 24 hours               │ │          ▀▀▀▀▀▄▄▄▄▄▄                        │
+ │ i Chat used 18% of a full charge in the last 24 hours              │ │          ▀▀▀▀▀▄▄▄▄▄▄                        │
  │ i Wake timers on battery: on                                       │ │                     ▀▀▀▀ ▄ ▄ ▄              │
  │                                                                    │ │                                ▀ ▀ ▀ ▄ ▄ ▄  │
  │ ▲ Dec 23 1:00 PM  the lid                             slept 60 min │ │                                             │

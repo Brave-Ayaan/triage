@@ -188,9 +188,9 @@ impl App {
         let Some(d) = &self.nap.data else { return };
         let rows = remedies(d);
         if rows.is_empty() {
-            return self.say("No device and no timer may wake this PC, so there is nothing to switch off");
+            return self.say("No device may wake this PC, and no timer on battery, so there is nothing to switch off");
         }
-        let notes = vec!["What you switch off can no longer wake the PC. The power button always can.".into()];
+        let notes = vec!["Devices you switch off can no longer wake the PC, timers not on battery. The power button always can.".into()];
         self.open(Modal::Preview(Preview { title: "WHAT MAY WAKE THE PC".into(), rows, notes, ..Default::default() }));
     }
 }
@@ -213,6 +213,7 @@ fn details(d: &Sleep) -> Page {
     }
     match &d.locked {
         None => l.push(Line::Text("Which timers are planned, only administrators can see: close this and press A.".into(), Ink::Dim)),
+        Some(x) if !x.timers_read() => l.push(Line::Text("Which timers are planned could not be read.".into(), Ink::Dim)),
         Some(x) if x.timers.is_empty() => l.push(Line::Text("No timer is waiting to wake the PC.".into(), Ink::Dim)),
         Some(x) => l.extend(x.timers.iter().map(|t| Line::Text(t.clone(), Ink::Plain))),
     }
@@ -225,7 +226,7 @@ fn details(d: &Sleep) -> Page {
         if !uses.is_empty() {
             l.extend([Line::Gap, Line::Head("WHAT USED THE BATTERY IN 24 HOURS, ESTIMATED BY WINDOWS".into())]);
             for (name, mwh) in uses.iter().take(12) {
-                let part = d.percent(*mwh).map_or("n/a".into(), |p| format!("{}% of a full battery", dec(p as f64, 1)));
+                let part = d.percent(*mwh).map_or("n/a".into(), |p| format!("{}% of a full charge", dec(p as f64, 1)));
                 l.push(Line::Fact(name.clone(), part, Ink::Plain, None));
             }
         }
@@ -356,26 +357,30 @@ fn timeline(ui: &mut Ui, r: Rect, d: &Sleep) {
         return;
     }
     let mut legend: Vec<(String, Color)> = Vec::new();
+    // Parts of what all apps used, because days of use are more than one full charge.
+    let all: f32 = uses.iter().map(|u| u.1).sum();
     for ((name, mwh), ink) in uses.iter().zip(inks) {
-        legend.push((d.percent(*mwh).map_or(name.clone(), |p| format!("{name} {p:.0}%")), ink));
+        legend.push((format!("{name} {:.0}%", mwh / all.max(1.0) * 100.0), ink));
     }
     if uses.is_empty() {
         legend.push(("on battery".into(), t.amber));
     }
     legend.extend([("asleep".into(), t.violet), ("charging".into(), t.green)]);
+    let more = if d.locked.is_none() {
+        format!("{} shows which apps used it", app.keys.label(Action::Admin))
+    } else {
+        "% of what apps used (estimate)".into()
+    };
     let mut x = inner.x + 1;
     for (text, ink) in legend {
-        if x + width(&text) + 2 >= inner.right() {
+        // What the percentages mean comes before the last names.
+        let room = if inner.width >= 100 { width(&more) + 2 } else { 0 };
+        if x + width(&text) + 2 + room >= inner.right() {
             break;
         }
         ui.text(x, y + 3, "■", fg(ink));
         x = ui.text(x + 2, y + 3, text, fg(t.soft)) + 2;
     }
-    let more = if d.locked.is_none() {
-        format!("{} shows which apps used it", app.keys.label(Action::Admin))
-    } else {
-        "% of a full charge, estimated by Windows".into()
-    };
     if x + width(&more) < inner.right() {
         ui.right(inner.right() - 1, y + 3, more, fg(t.dim));
     }
@@ -519,6 +524,6 @@ mod tests {
     fn findings_come_from_the_checks() {
         let d = sample::troubled().sleep.unwrap();
         let f = findings(&d, &Config::default());
-        assert!(f[0].severity == Severity::Warn && f.iter().any(|f| f.title.contains("of your battery")));
+        assert!(f[0].severity == Severity::Warn && f.iter().any(|f| f.title.contains("of a full charge")));
     }
 }

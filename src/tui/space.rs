@@ -2,6 +2,7 @@
 
 use super::app::{App, CLEAN, CleanRow, DISK, JobKind, Msg};
 use crate::cleaner::{self, Found, RuleInfo};
+use crate::core::scan::Control;
 use crate::core::space::{self, Change, Diff, Pick, View};
 use std::path::PathBuf;
 use std::sync::atomic::Ordering::Relaxed;
@@ -21,12 +22,19 @@ pub struct State {
     links: Vec<Option<&'static RuleInfo>>,
     /// What the cleaner rules cover. Read once, when there is something to explain.
     rules: Arc<OnceLock<Vec<Found>>>,
+    /// Stops reading them.
+    ctl: Option<&'static Control>,
     /// The drive that was added up because nothing was noted yet. Once, even when that cannot be saved.
     first: Option<char>,
     /// Drives to add up after this one.
     pub queue: Vec<char>,
     /// The rule to select in the Cleaner once it has measured.
     goal: Option<&'static str>,
+}
+
+/// What reading a whole drive would disturb, or bring files back after.
+fn disturbed(k: JobKind) -> bool {
+    matches!(k, JobKind::Scan | JobKind::Bench | JobKind::Mark | JobKind::Bottleneck | JobKind::Investigate | JobKind::Remove)
 }
 
 /// News from the background.
@@ -43,6 +51,10 @@ impl App {
         if self.tx.is_none() {
             return;
         }
+        // Reading whole drives costs battery, and nobody asked for it.
+        if crate::win::power::status().ACLineStatus == 0 {
+            return;
+        }
         let drives = self.facts.iter().flat_map(|f| &f.volumes).filter(|v| !v.external).map(|v| v.letter);
         self.space.queue = drives.collect();
         self.next_space();
@@ -50,7 +62,7 @@ impl App {
 
     /// Adds up the next drive in the queue.
     pub fn next_space(&mut self) {
-        while self.mapping.is_none() && !self.space.queue.is_empty() {
+        while self.mapping.is_none() && !self.measuring_now() && !self.space.queue.is_empty() {
             let v = self.space.queue.remove(0);
             if !space::fresh(&self.paths, v) {
                 self.add_up(v);
@@ -58,12 +70,18 @@ impl App {
         }
     }
 
+    /// Whether something runs that reading a whole drive would disturb.
+    pub fn measuring_now(&self) -> bool {
+        self.job.as_ref().is_some_and(|j| disturbed(j.kind))
+    }
+
     /// Reading a whole drive would disturb a measurement, and must not write after everything was removed.
     pub fn quiet_drive(&mut self, k: JobKind) {
-        if !matches!(k, JobKind::Scan | JobKind::Bench | JobKind::Mark | JobKind::Bottleneck | JobKind::Investigate | JobKind::Remove) {
+        if !disturbed(k) {
             return;
         }
         self.space.queue.clear();
+        self.space.ctl.iter().for_each(|c| c.cancel.store(true, Relaxed));
         if self.mapping.is_some() {
             self.map_ctl.cancel.store(true, Relaxed);
             self.note("Stopped adding up the drive, so it does not disturb");
@@ -93,12 +111,23 @@ impl App {
         self.space.no += 1;
         let (n, pick, paths) = (self.space.no, self.space.pick, self.paths.clone());
         let (cfg, rules) = (self.cfg.clone(), self.space.rules.clone());
+        let quiet = self.measuring_now();
+        let ctl = Control::new();
+        self.space.ctl = Some(ctl);
         self.spawn(move |tx| {
             let v = space::view(&paths, v, pick);
             let diff = v.as_ref().ok().and_then(|v| Some((v.as_ref()?.drive, v.as_ref()?.old.as_ref()?.1.clone())));
             let _ = tx.send(Msg::Space(Event::View(n, Box::new(v))));
             let Some((drive, d)) = diff.filter(|d| d.1.list.iter().any(|c| c.delta > 0)) else { return };
-            let found = rules.get_or_init(|| space::rules(&cfg, &paths));
+            // The names of cleaner rules take a while to find, so not next to a measurement.
+            if quiet {
+                return;
+            }
+            let found = rules.get().cloned().unwrap_or_else(|| space::rules(&cfg, &paths, &ctl.cancel));
+            if ctl.cancelled() {
+                return;
+            }
+            let found = rules.get_or_init(|| found);
             let links = d.list.iter().map(|c| d.rule(c, drive, found)).collect();
             let _ = tx.send(Msg::Space(Event::Links(n, d.answer(drive, found), links)));
         });

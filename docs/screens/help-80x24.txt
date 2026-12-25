@@ -4,20 +4,20 @@
 │   │                                                                      │▓B │
 │   │  MOVING                                                              │▓  │
 │   │    1-9, 0            Switch tabs (0 is the Disk tab)                 │▓▄ │
-│ ▆▄│    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓█ │
-│ 4.│    page up/down      Move a page, or scroll a long text              │▓  │
-└───│    home, end         First or last line                              │▓──┘
- COR│    tab               Next part, area or view (tabs 2, 3 and 0)       │▓ h
-┌─ A│    enter             Open                                            │▓M ┐
-│  A│    esc               Back, or cancel                                 │▓  │
-│▶ B│    space             Tick, switch or pause                           │▓  │
-│  M│    h                 Heat map (on X-RAY), history (on the…           │▓  │
-│  C│    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓  │
-│  C│    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓  │
-│  M│    page up/down      3D view: light the parts of another app         │▓  │
-│  T│    f, s, x           Changes list: undo fix, undo session, free…     │▓  │
-│  D│    x                 Where did my space go? (on the Disk tab)        │▓  │
-│  W│    r, x, p           Investigation: measure again, show on X-RAY…    │▓  │
+│ ▆▄│    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an     │▓█ │
+│ 4.│                      app)                                            │▓  │
+└───│    page up/down      Move a page, or scroll a long text              │▓──┘
+ COR│    home, end         First or last line                              │▓ h
+┌─ A│    tab               Next part, area or view (tabs 2, 3 and 0)       │▓M ┐
+│  A│    enter             Open. On Triage Mark: start, or open a part     │▓  │
+│▶ B│    esc               Back, or cancel                                 │▓  │
+│  M│    space             Tick, switch or pause                           │▓  │
+│  C│    h                 Heat map (on X-RAY), history (on the            │▓  │
+│  C│                      Benchmark tab)                                  │▓  │
+│  M│    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓  │
+│  T│    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓  │
+│  D│    page up/down      3D view: light the parts of another app         │▓  │
+│  W│    f, s, x           Changes list: undo fix, undo session, free      │▓  │
 │  C│                                                              ↓ more  │▓  │
 │ en└──────────────────────────────────────────────────────────────────────┘▓  │
 └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘

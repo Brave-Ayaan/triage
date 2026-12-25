@@ -48,12 +48,28 @@ pub fn check(rule: Rule, c: &Change, cfg: &Config) -> Result<(), String> {
     if good { Ok(()) } else { no() }
 }
 
+/// The same change on top of what is there now. Windows keeps several choices for a program in one
+/// text, and only the graphics card is ours.
+pub fn now(c: &Change, is: &Value) -> Change {
+    match (&c.setting, is) {
+        (Setting::Reg { path, .. }, Value::Text(old)) if path == PREFS => {
+            Change { new: Value::Text(with_high_performance(old)), ..c.clone() }
+        }
+        _ => c.clone(),
+    }
+}
+
 /// Makes one change through the normal engine, which writes the old value to the log first, so it
 /// can be undone like any other. Returns the number of the change.
 pub fn fix(rule: Rule, title: &str, c: &Change, cfg: &Config, paths: &Paths, sys: &mut dyn System) -> Result<u32, String> {
     if super::mode(cfg, rule) != super::Mode::Fix {
         return Err("this rule only tells".into());
     }
+    if cfg.broken {
+        return Err("the settings file is damaged".into());
+    }
+    check(rule, c, cfg)?;
+    let c = &now(c, &sys.read(&c.setting)?);
     check(rule, c, cfg)?;
     let mut log = Log::open(paths.changes(), SESSION.into());
     let before = log.records.last().map_or(0, |r| r.id);
@@ -62,6 +78,8 @@ pub fn fix(rule: Rule, title: &str, c: &Change, cfg: &Config, paths: &Paths, sys
     let done = ops::apply(sys, paths, cfg, &mut log, &job, Control::new(), &mut |_| ());
     match done.first() {
         Some(o) if o.ok => {
+            // It worked at this rate before, so it may also stay after the next sign-in.
+            let _ = sys.keep(&c.setting);
             let id = log.records.iter().rev().find(|r| r.id > before && r.by_watcher()).map(|r| r.id);
             id.ok_or_else(|| o.message.clone())
         }

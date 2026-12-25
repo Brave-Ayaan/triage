@@ -3,7 +3,7 @@
 
 use super::{Owned, wide};
 use crate::core::settings::Hive;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use windows::Win32::Foundation::*;
 use windows::Win32::System::EventLog::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -58,6 +58,9 @@ pub struct Tray {
 thread_local! {
     static HEARD: RefCell<Vec<Woke>> = const { RefCell::new(vec![]) };
     static TRAY: RefCell<Option<Tray>> = const { RefCell::new(None) };
+    /// The number of Explorer's message that it started again, without the icons it had.
+    static TASKBAR: Cell<u32> = const { Cell::new(0) };
+    static AGAIN: Cell<bool> = const { Cell::new(false) };
 }
 
 const TRAY_MESSAGE: u32 = WM_APP + 1;
@@ -80,6 +83,8 @@ unsafe extern "system" fn window(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESU
         }
         // The process may be ended right after this returns, so the loop never sees it in time.
         WM_ENDSESSION if a.0 != 0 => hear(Woke::Stop),
+        // Sent straight to this window, so the loop never gets to see it.
+        m if m != 0 && m == TASKBAR.get() => AGAIN.set(true),
         TRAY_MESSAGE if matches!(b.0 as u32, WM_LBUTTONUP | WM_RBUTTONUP) => menu(h),
         // SAFETY: the default for everything else, with the arguments as they came.
         _ => return unsafe { DefWindowProcW(h, m, a, b) },
@@ -213,7 +218,6 @@ pub struct Ears {
     stop: Owned,
     keys: Vec<Key>,
     log: Option<Log>,
-    taskbar: u32,
     icon: Option<HICON>,
 }
 
@@ -237,8 +241,8 @@ impl Ears {
                 Key::new(Hive::User, RUN, Woke::Startup),
                 Key::new(Hive::Machine, RUN, Woke::Startup),
             ];
-            let taskbar = RegisterWindowMessageW(w!("TaskbarCreated"));
-            Ok(Ears { window, stop, keys: keys.into_iter().flatten().collect(), log: Log::new(), taskbar, icon: None })
+            TASKBAR.set(RegisterWindowMessageW(w!("TaskbarCreated")));
+            Ok(Ears { window, stop, keys: keys.into_iter().flatten().collect(), log: Log::new(), icon: None })
         }
     }
 
@@ -268,15 +272,14 @@ impl Ears {
             }
             let mut m = MSG::default();
             while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() {
-                if m.message == self.taskbar && self.taskbar != 0 {
-                    // Explorer started again, without the icons it had.
-                    if let Some(t) = TRAY.take() {
-                        self.tray(Some(t));
-                    }
-                }
                 let _ = TranslateMessage(&m);
                 DispatchMessageW(&m);
             }
+        }
+        if AGAIN.take()
+            && let Some(t) = TRAY.take()
+        {
+            self.tray(Some(t));
         }
         HEARD.take()
     }

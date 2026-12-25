@@ -9,7 +9,7 @@
 │ sleep                          █████████████████████████             ████    │
 │ woke                            ▲ ▲▲ ▲ ▲▲ ▲ ▲▲ ▲▲ ▲ ▲▲ ▲                ▲    │
 │                 6:00 PM          12:00 AM          6:00 AM                   │
-│ ■ Chat 18%  ■ Browser 16%  ■ Code Editor 8%  ■ Music 2%  ■ asleep            │
+│ ■ Chat 41%  ■ Browser 35%  ■ Code Editor 18%  ■ Music 5%  ■ asleep           │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ WHAT STANDS OUT ─────────────── 16 wake-ups ┐ ┌─ BATTERY HEALTH ────────────┐
 │ ! Woken 14 times last night, mostly by…      │ │ 93% of what it held new     │

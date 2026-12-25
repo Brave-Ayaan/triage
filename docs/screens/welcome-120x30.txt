@@ -6,7 +6,7 @@
  │ ▄▄█ █▄█        61°C│                                                                          │▓ █       █         │
  │ █▄▄   █ %    22 thr│  WHAT IT DOES                                                            │▓▄█▄  ▄  ▄█▄ MB/s   │
  │                    │   ✓  Finds what slows this PC down and explains it in plain words        │▓     ▃█     ▃█     │
- │  ▁          ▁      │   ✓  Shows every change before it happens, and can undo it               │▓    ▅██    ▅██     │
+ │  ▁          ▁      │   ✓  Shows every change first (or you let the watcher fix), with undo    │▓    ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂ │   ✓  Measures before and after, so you see what really helped            │▓  ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│                                                                          │▓▁▅█████▁▅█████▁▅██ │
  │ Example Core 9 185X│  WHAT IT NEVER DOES                                                      │▓ ↓ 1.0  ↑ 0.1 MB/s │

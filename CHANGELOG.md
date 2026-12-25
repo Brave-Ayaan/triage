@@ -81,3 +81,7 @@ graphics. Every test checks its own result, runs in another state of the PC are 
 
 The watcher (key `W`, or `triage watch on`): the only part that runs in the background, and off until you turn it on. It
 tells you when something slows the PC down, fixes four safe things by itself if you allow it, and `triage lag` explains the last 30 s.
+
+A fourth review, of the watcher, Triage Mark, battery and sleep, the space history, free memory, the 3D view, the monitor and
+the layouts: 53 findings, 49 of them fixed and 4 small ones left. The ones that mattered most: an unchanged cache was blamed for
+new growth, a refresh rate that Windows takes back became the wanted one, and the 3D model could not be dragged any more.

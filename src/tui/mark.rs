@@ -36,7 +36,7 @@ impl App {
 
     pub fn open_mark(&mut self) {
         if self.tab != BENCH {
-            return;
+            self.go(BENCH);
         }
         self.mark.base = Baseline::load(&self.paths).ok().flatten().and_then(|b| b.mark);
         (self.mark.open, self.tab_at) = (true, self.now);
@@ -105,7 +105,9 @@ impl App {
         match self.history.marks.last() {
             None => format!("Press enter for a quick run of {}", QUICK.about()),
             Some(m) if !m.wrong.is_empty() => "A test calculated something wrong. The stress lab (T on X-RAY) can look closer".into(),
-            Some(m) => m.missing().unwrap_or("Every test calculates something with a known result, and checks it".into()),
+            Some(m) => {
+                m.missing().into_iter().next().unwrap_or("Every test calculates something with a known result, and checks it".into())
+            }
         }
     }
 }
@@ -254,8 +256,8 @@ fn pairs(ui: &mut Ui, r: Rect, new: &Mark) {
             ui.right(c.right(), y, value(new, *test), fg(if new.wrong.contains(test) { t.pink } else { t.bright }));
         }
     }
-    if let Some(m) = new.missing().filter(|_| inner.height as usize > half) {
-        ui.text_in(inner.x + 1, inner.bottom() - 1, inner.width - 2, &m, fg(t.amber));
+    if let Some(m) = new.missing().first().filter(|_| inner.height as usize > half) {
+        ui.text_in(inner.x + 1, inner.bottom() - 1, inner.width - 2, m, fg(t.amber));
     }
 }
 

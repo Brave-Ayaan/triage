@@ -18,7 +18,8 @@ in plain words, fixes what is safe to fix with undo, and measures before and aft
 - No registry cleaning, no RAM boosters, no "optimising" without a documented effect
 - Never turns off or weakens Windows security, never installs drivers
 - No service, no telemetry, no account. Nothing runs in the background, except the watcher after you turn it on
-- Never changes anything before showing you exactly what, and asking
+- Never changes anything before showing you exactly what, and asking. The one exception is up to you: rules of the watcher
+  that you set to *fix*
 
 ## Install
 
@@ -88,9 +89,9 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
   Your own themes go into the `themes` folder next to the settings file
 
-A full scan reads settings and hardware, then watches the PC for 60 seconds. It changes nothing. Afterwards it adds up the folders of the
-built-in drives, at most once an hour, so that it can tell later what grew. The same exe works in
-scripts:
+A full scan reads settings and hardware, then watches the PC for 60 seconds. It changes nothing. After a scan in the app, Triage
+adds up the folders of the built-in drives, at most once an hour and not on battery, so that it can tell later what grew.
+The same exe works in scripts:
 
 ```
 triage scan --quick --json
@@ -125,6 +126,9 @@ It is quiet while a game or a full-screen program runs, and shows at most three 
 notification opens Triage with a preview first. It keeps one minute of readings in memory; `triage lag` asks for them.
 `triage watch try` runs it in the terminal without setting anything up.
 
+A pause holds everything back: what is still wrong afterwards is told then. A rate or mode you choose yourself counts as
+the right one after half a minute, or as soon as you press *Ignore*.
+
 ## Undo
 
 - **Settings:** the old value is saved before a change. `u` undoes the last fix, `U` lists every change ever made.
@@ -135,23 +139,24 @@ notification opens Triage with a preview first. It keeps one minute of readings 
 
 ## Privacy
 
-Everything stays on your PC. The names and sizes of large folders are kept in Triage's data folder to show what grew; they are
-in no report, and *Remove everything* deletes them. Triage uses the network only for the two checks marked **[online]**, when you start them:
-they ask your DNS server, Cloudflare, Google and Quad9 for five well-known names, and open ten empty connections to
-Cloudflare (1.1.1.1) to measure the delay. An investigation can also ask Microsoft's symbol server for names of functions, only when
-you tick that; it sends file names and build numbers of modules. Reports leave out the computer name,
-user name, serial numbers and addresses unless you ask for them.
+Everything stays on your PC. The names and sizes of large folders are kept in Triage's data folder to show what grew; they
+are in no report, and *Remove everything* deletes them. Triage uses the network only for the two checks marked
+**[online]**, when you start them: they ask your DNS server, Cloudflare, Google and Quad9 for five well-known names, and
+open ten empty connections to Cloudflare (1.1.1.1) to measure the delay. An investigation can also ask Microsoft's symbol
+server for names of functions, only when you tick that; it sends file names and build numbers of modules. Reports leave
+out the computer name, user name, serial numbers and addresses unless you ask for them.
 
 ## Remove it
 
 `triage uninstall`, or Settings, *Remove everything*. It tells you when cleaned files can still be restored, then asks,
 and deletes the settings (`%USERPROFILE%\.config\triage`), the data (`%LOCALAPPDATA%\Triage`), the undo areas, the
-reminder task, and the watcher with its task, links and notification entry. In portable mode these are the folders `triage-config` and `triage-data` next to the exe. Then delete
-the exe.
+reminder task, and the watcher with its task, links and notification entry. In portable mode these are the folders
+`triage-config` and `triage-data` next to the exe. Then delete the exe.
 
 ## What it checks and cleans
 
-Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are in [PERF.md](PERF.md).
+Details, reasons and sources are in [CHECKS.md](CHECKS.md), and what Triage Mark measures is in
+[docs/MARK.md](docs/MARK.md). Speed and size are in [PERF.md](PERF.md).
 
 <!-- list -->
 | Checks | |

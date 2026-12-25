@@ -5,7 +5,8 @@ use super::paths::Paths;
 use super::scan::Control;
 use crate::win::dirs;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::path::{Path, PathBuf};
 use std::sync::{Condvar, Mutex, PoisonError};
 use std::time::Duration;
@@ -435,6 +436,19 @@ struct Walk {
     nodes: Vec<Node>,
     locked: Vec<(Start, usize)>,
     total: Sizes,
+    /// (node, kind, bytes) of files that count under another of their names after all.
+    back: Vec<(usize, usize, u64)>,
+}
+
+/// Which of its names a file counts under: the folder with the lowest number, made from its path. Which
+/// thread came first is chance, and would look like folders that grow and shrink.
+type Owner = (u64, usize, usize);
+
+fn folder_number(p: &Path) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut h = DefaultHasher::new();
+    p.hash(&mut h);
+    h.finish()
 }
 
 /// Adds up folders with several threads. Folders above `keep` levels get a node of their own.
@@ -446,7 +460,7 @@ fn walk(starts: Vec<Start>, keep: u32, each: &mut dyn FnMut(&Sizes) -> bool) -> 
     let more = Condvar::new();
     // Files with several names count once. Split up, so the threads rarely wait for each other.
     // Some file systems have no numbers and say 0 or -1.
-    let seen: Vec<Mutex<HashSet<i64>>> = (0..64).map(|_| Mutex::default()).collect();
+    let seen: Vec<Mutex<HashMap<i64, Owner>>> = (0..64).map(|_| Mutex::default()).collect();
     fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
         m.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -484,7 +498,8 @@ fn walk(starts: Vec<Start>, keep: u32, each: &mut dyn FnMut(&Sizes) -> bool) -> 
                     };
                     // The names of the people who use this PC say nothing about their files.
                     let people = s.depth == 1 && s.path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("users"));
-                    let mut by = [0; KINDS];
+                    let (mut by, mut back) = ([0; KINDS], vec![]);
+                    let number = folder_number(&s.path);
                     for e in list {
                         if e.dir {
                             if !e.link {
@@ -492,11 +507,29 @@ fn walk(starts: Vec<Start>, keep: u32, each: &mut dyn FnMut(&Sizes) -> bool) -> 
                                 let start = Start { path: s.path.join(&e.name), kind, depth: s.depth + 1 };
                                 kids.push((start, e.name));
                             }
-                        } else if e.bytes > 0 && ([0, -1].contains(&e.id) || lock(&seen[(e.id as usize) % 64]).insert(e.id)) {
-                            by[file(&e.name, kind, s.depth) as usize] += e.bytes;
+                        } else if e.bytes > 0 {
+                            let k = file(&e.name, kind, s.depth) as usize;
+                            let me = (number, node, k);
+                            let count = [0, -1].contains(&e.id)
+                                || match lock(&seen[(e.id as usize) % 64]).entry(e.id) {
+                                    Entry::Vacant(v) => {
+                                        v.insert(me);
+                                        true
+                                    }
+                                    Entry::Occupied(mut o) if number < o.get().0 => {
+                                        let old = o.insert(me);
+                                        back.push((old.1, old.2, e.bytes));
+                                        true
+                                    }
+                                    _ => false,
+                                };
+                            if count {
+                                by[k] += e.bytes;
+                            }
                         }
                     }
                     let mut o = lock(&out);
+                    o.back.append(&mut back);
                     for (i, b) in by.iter().enumerate() {
                         o.nodes[node].by[i] += b;
                         o.total[i] += b;
@@ -534,7 +567,15 @@ fn walk(starts: Vec<Start>, keep: u32, each: &mut dyn FnMut(&Sizes) -> bool) -> 
         }
         ok
     });
-    ok.then(|| out.into_inner().unwrap_or_else(PoisonError::into_inner))
+    ok.then(|| {
+        let mut w = out.into_inner().unwrap_or_else(PoisonError::into_inner);
+        for (node, k, bytes) in std::mem::take(&mut w.back) {
+            // Saturating: a file may have grown between its two names.
+            let n = &mut w.nodes[node].by[k];
+            *n = n.saturating_sub(bytes);
+        }
+        w
+    })
 }
 
 /// Only the sizes, for the elevated helper.
@@ -552,7 +593,7 @@ pub fn local(p: &Path) -> bool {
 }
 
 /// Adds up a drive. With an administrator session, locked folders are read as well. `each` sees
-/// the total now and then. `None` when it was cancelled.
+/// the total now and then. `None` when it was cancelled or the drive went away.
 pub fn measure(root: &Path, ctl: &Control, each: &mut dyn FnMut(&Sizes)) -> Option<Map> {
     /// How many levels can be opened.
     const LEVELS: u32 = 7;
@@ -579,9 +620,13 @@ pub fn measure(root: &Path, ctl: &Control, each: &mut dyn FnMut(&Sizes)) -> Opti
     if ctl.cancelled() {
         return None;
     }
-    let (free, total) = crate::win::disks::space(&root.display().to_string()).unwrap_or_default();
+    // Without it the drive is gone, and what was read is only a part.
+    let (free, total) = crate::win::disks::space(&root.display().to_string())?;
     Some(Map { taken: crate::win::now(), total, free, locked: all, root: tree(w.nodes) })
 }
+
+/// How many folders of one parent are kept, the largest.
+pub const MOST_KIDS: usize = 60;
 
 /// Smaller folders of a drive with this many bytes in files get no entry.
 fn least(all: u64) -> u64 {
@@ -590,7 +635,6 @@ fn least(all: u64) -> u64 {
 
 /// Adds every folder to its parent and keeps what is large enough to see.
 fn tree(mut nodes: Vec<Node>) -> Folder {
-    const KEEP: usize = 60;
     // Parents come before their children.
     for i in (1..nodes.len()).rev() {
         let (by, p) = (nodes[i].by, nodes[i].parent);
@@ -602,7 +646,7 @@ fn tree(mut nodes: Vec<Node>) -> Folder {
         let mut f = Folder { name: std::mem::take(&mut nodes[i].name), by: nodes[i].by, kids: std::mem::take(&mut kids[i]) };
         if f.bytes() > least {
             f.kids.sort_by_key(|k| std::cmp::Reverse(k.bytes()));
-            f.kids.truncate(KEEP);
+            f.kids.truncate(MOST_KIDS);
             kids[nodes[i].parent].push(f);
         }
     }

@@ -77,9 +77,13 @@ pub fn report(dir: &Path, name: &str, args: &[&str]) -> Result<String, String> {
 
 /// What a `powercfg` command prints, line by line. It is in the language of the PC, so it is only shown.
 pub fn lines(arg: &str) -> Vec<String> {
-    let o = super::power::powercfg().arg(arg).output();
-    let text = o.ok().filter(|o| o.status.success()).map(|o| super::console_text(&o.stdout)).unwrap_or_default();
-    text.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect()
+    ask(arg).unwrap_or_default()
+}
+
+/// The same, or `None` when the command failed.
+pub fn ask(arg: &str) -> Option<Vec<String>> {
+    let o = super::power::powercfg().arg(arg).output().ok().filter(|o| o.status.success())?;
+    Some(super::console_text(&o.stdout).lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect())
 }
 
 #[cfg(test)]

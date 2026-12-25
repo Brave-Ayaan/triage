@@ -396,7 +396,7 @@ pub fn free_now(paths: &Paths, cfg: &Config, log: &mut Log, ctl: &Control, each:
     out
 }
 
-const TASK: &str = "Triage monthly reminder";
+pub const TASK: &str = "Triage monthly reminder";
 const NO_WINDOW: u32 = 0x0800_0000;
 
 fn schtasks(args: &[&str]) -> Result<(), String> {
@@ -591,7 +591,7 @@ mod tests {
             Ok(())
         })
         .unwrap();
-        assert_eq!((desk.steps, shared), (vec!["remove task", "stop", "unregister"], 1));
+        assert_eq!((desk.steps, shared), (vec!["unregister", "remove task", "stop"], 1));
         assert!(!p.data.exists() && !p.config.exists());
     }
 

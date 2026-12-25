@@ -4,7 +4,7 @@
 │ │                                                                          │▓│
 │ │  WHAT IT DOES                                                            │▓│
 │ │   ✓  Finds what slows this PC down and explains it in plain words        │▓│
-│ │   ✓  Shows every change before it happens, and can undo it               │▓│
+│ │   ✓  Shows every change first (or you let the watcher fix), with undo    │▓│
 │ │   ✓  Measures before and after, so you see what really helped            │▓│
 └─│                                                                          │▓┘
  C│  WHAT IT NEVER DOES                                                      │▓

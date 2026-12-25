@@ -988,6 +988,9 @@ impl App {
 
     /// Adds up a drive in the background.
     pub fn add_up(&mut self, v: char) {
+        if self.measuring_now() {
+            return self.say("Reading a drive would disturb what runs now. Press a when it is done");
+        }
         self.mapping = Some((v, Default::default()));
         self.note(format!("Started: adding up the folders on {v}:"));
         let paths = self.paths.clone();
@@ -1219,6 +1222,8 @@ impl App {
                         self.sel[DISK] = 0;
                         self.place = Place::Kinds;
                     }
+                } else if !self.map_ctl.cancelled() {
+                    self.say(format!("{c}: could not be read to the end"));
                 }
                 // The user may have switched to another drive meanwhile. One that was stopped stays stopped.
                 if self.tab == DISK && !shown {
@@ -1462,6 +1467,8 @@ impl App {
         }
         self.history = History::load(&self.paths);
         if let Some(e) = d.error {
+            // A result that could not be saved is still shown until Triage closes.
+            self.history.marks.extend(d.mark.and_then(Result::ok));
             return self.say(sentence(&e));
         }
         if let Some(s) = d.sleep {
@@ -1469,7 +1476,12 @@ impl App {
             self.set_sleep(s);
             // Only this part of the scan is new, so it does not count as read now.
             self.scan = d.scan.or(self.scan.take());
-            return self.say("The energy log and the sleep study are read");
+            let all = self.nap.data.as_ref().and_then(|d| d.locked.as_ref()).is_none_or(|l| l.gaps.is_empty());
+            return self.say(if all {
+                "The energy log and the sleep study are read"
+            } else {
+                "Not everything could be read. Enter shows what is missing"
+            });
         }
         if let Some(r) = d.mark {
             return self.mark_done(r);
@@ -1724,10 +1736,12 @@ impl App {
         let Some(s) = &self.scan else { return "Press s to find out what slows this PC down. It changes nothing".into() };
         let n = s.count(Severity::Warn) + s.count(Severity::Problem);
         let at = self.when(s.snapshot.taken);
+        // On X-RAY, 3 is the 3D view.
+        let key = if self.tab == XRAY { "1, then 3" } else { "3" };
         match n {
             0 => format!("Last scan {at} · nothing to fix"),
-            1 => format!("Last scan {at} · 1 thing worth fixing · press 3 to see it"),
-            _ => format!("Last scan {at} · {n} things worth fixing · press 3 to see them"),
+            1 => format!("Last scan {at} · 1 thing worth fixing · press {key} to see it"),
+            _ => format!("Last scan {at} · {n} things worth fixing · press {key} to see them"),
         }
     }
 

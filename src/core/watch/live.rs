@@ -17,9 +17,10 @@ use crate::core::settings::{RealSystem, Setting, System, Value};
 use crate::win::listen::{Ears, Health, Pick, Tray, Woke};
 use crate::win::{self, ask, listen, pdh, procs};
 use serde::{Deserialize, Serialize};
+use std::io::Read;
 use std::os::windows::process::CommandExt;
 use std::process::{Child, Command, Stdio};
-use std::sync::mpsc::{Receiver, channel};
+use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::{Duration, Instant, SystemTime};
 
 /// Seconds between two looks, plugged in and on battery.
@@ -47,12 +48,25 @@ fn lasting(name: &str) -> &str {
     }
 }
 
+/// "Updater_1.2.33" is the same program after an update: every version reads as "#".
+fn versionless(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    for part in name.split_inclusive(|c: char| !c.is_ascii_digit() && c != '.') {
+        let n = part.trim_end_matches(|c: char| !c.is_ascii_digit());
+        let version = n.contains('.') && n.split('.').all(|x| !x.is_empty());
+        out += if version { "#" } else { n };
+        out += &part[n.len()..];
+    }
+    out
+}
+
 /// Runs in the child process.
 pub fn inventory() -> Inventory {
-    let mine = |n: &str| n.starts_with("Triage ");
+    let own = super::control::task_name().unwrap_or_default();
+    let mine = |n: &str| n == crate::core::ops::TASK || n == own;
     let starts = collect::startup().into_iter().filter(|s| s.on && !mine(&s.name));
     Inventory {
-        starts: starts.map(|s| (lasting(&s.setting.to_string()).to_lowercase(), s.name)).collect(),
+        starts: starts.map(|s| (versionless(lasting(&s.setting.to_string())).to_lowercase(), s.name)).collect(),
         chips: win::gpu::list().iter().map(|g| (g.luid, g.dedicated, g.vram)).collect(),
     }
 }
@@ -128,7 +142,7 @@ struct Watch {
     game: Option<pdh::Query>,
     chips: Vec<(u64, bool, u64)>,
     exempt: Vec<String>,
-    asked: Option<Receiver<Inventory>>,
+    asked: Option<(Receiver<Inventory>, Instant, Child)>,
     children: Vec<Child>,
     last: Option<Instant>,
     looked: i64,
@@ -149,6 +163,7 @@ impl Watch {
             let new = config::load(&self.paths).0;
             // Somebody may be in the middle of writing it.
             if new.broken {
+                (self.cfg.broken, self.cfg_time) = (true, None);
                 return;
             }
             self.cfg = new;
@@ -173,6 +188,7 @@ impl Watch {
             on_ac,
             battery,
             idle: listen::idle(),
+            awake: win::power::kept_awake().is_some_and(|k| k.1),
             busy: listen::disturbs(),
             focused: procs::focused(),
             limit: 100.0,
@@ -223,9 +239,19 @@ impl Watch {
             (self.listed, self.startup) = (time, false);
             self.ask();
         }
-        if let Some(i) = self.asked.as_ref().and_then(|r| r.try_recv().ok()) {
-            (self.asked, self.chips) = (None, i.chips);
-            now.starts = Some(i.starts);
+        if let Some((r, since, c)) = &mut self.asked {
+            match r.try_recv() {
+                Ok(i) => {
+                    (self.asked, self.chips) = (None, i.chips);
+                    now.starts = Some(i.starts);
+                }
+                Err(TryRecvError::Empty) if since.elapsed() < Duration::from_secs(120) => {}
+                // It failed, or hangs.
+                Err(_) => {
+                    let _ = c.kill();
+                    self.asked = None;
+                }
+            }
         }
         let mut hands = Do { cfg: &self.cfg, paths: &self.paths, trying: self.trying, children: &mut self.children };
         self.engine.step(&self.cfg, &now, &mut hands);
@@ -236,12 +262,17 @@ impl Watch {
 
     /// Lets a child process make the list of what starts with Windows.
     fn ask(&mut self) {
-        let Ok(mut c) = child(&["watch", "list"]) else { return };
+        if self.asked.is_some() {
+            return;
+        }
+        let Some(mut c) = child(&["watch", "list"]).ok().and_then(|mut c| c.stdout(Stdio::piped()).spawn().ok()) else { return };
+        let Some(mut text) = c.stdout.take() else { return };
         let (tx, rx) = channel();
-        self.asked = Some(rx);
+        self.asked = Some((rx, Instant::now(), c));
         let wait = move || {
-            if let Ok(o) = c.stdout(Stdio::piped()).output()
-                && let Ok(i) = serde_json::from_slice(&o.stdout)
+            let mut b = Vec::new();
+            if text.read_to_end(&mut b).is_ok()
+                && let Ok(i) = serde_json::from_slice(&b)
             {
                 let _ = tx.send(i);
             }
@@ -270,6 +301,8 @@ impl Watch {
         let mut out = GameUse { name, path: procs::path(p.pid).unwrap_or_default(), ..Default::default() };
         let both = self.chips.iter().any(|c| c.1) && self.chips.iter().any(|c| !c.1);
         let card = self.chips.iter().find(|c| c.1);
+        // A chip that is on neither list may be new, and says nothing.
+        let dedicated = |luid| self.chips.iter().find(|c| c.0 == luid).map(|c| c.1);
         // Rates need two readings, so the first tick of a game only starts the counters.
         let first = self.game.is_none();
         let q = self.game.get_or_insert_with(|| pdh::Query::new(&GAME).unwrap_or_else(pdh::Query::none));
@@ -284,7 +317,11 @@ impl Watch {
                     && pid == p.pid
                     && kind == "3D"
                 {
-                    if card.is_some_and(|c| c.0 == luid) { large += v } else { small += v }
+                    match dedicated(luid) {
+                        Some(true) => large += v,
+                        Some(false) => small += v,
+                        None => {}
+                    }
                 }
             }
             out.small = small >= 5.0 && small > large;
@@ -409,6 +446,8 @@ pub fn run(paths: Paths, trying: Option<Duration>) -> Result<(), String> {
         if asked && let Some(s) = &mut server {
             // An end that is used up would wake the loop for ever.
             if s.answer(&w.lag()).is_err() {
+                // The old end has to go first, because only one may have the name.
+                drop(server.take());
                 server = ask::Server::new(&n.pipe).ok();
             }
         }
@@ -461,6 +500,8 @@ mod tests {
         assert_eq!(lasting("service UserSvc_5f2a1"), "service UserSvc");
         assert_eq!(lasting("service My_Tool"), "service My_Tool");
         assert_eq!(lasting(r"task \Updater"), r"task \Updater");
+        assert_eq!(versionless(r"task \Updater 1.2.33 (x64)"), r"task \Updater # (x64)");
+        assert_eq!(versionless("run Tool2 v.3 and 4."), "run Tool2 v.3 and 4.");
     }
 
     /// The real loop in a folder of its own, looking at the real PC and changing nothing.

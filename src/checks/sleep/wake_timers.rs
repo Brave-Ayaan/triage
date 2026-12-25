@@ -41,9 +41,9 @@ pub fn word(d: &Sleep) -> &'static str {
     }
 }
 
-/// How often a timer woke the PC in the last week.
+/// How often a timer woke the PC on battery in the last week.
 pub fn woke(d: &Sleep) -> usize {
-    d.sessions.iter().filter(|s| s.who == Who::Itself && s.by.contains("timer")).count()
+    d.sessions.iter().filter(|s| s.who == Who::Itself && s.by.contains("timer") && !d.plugged(s.to)).count()
 }
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
@@ -56,7 +56,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let n = woke(d);
     let f = |sev| {
         let f = Finding::new(i, sev, format!("Wake timers on battery: {}", word(d)));
-        if n > 0 { f.ev("woke the PC this week", count(n as u64, "time")) } else { f }
+        if n > 0 { f.ev("woke the PC on battery this week", count(n as u64, "time")) } else { f }
     };
     // Windows' own choice for laptops, and the one where only restarts for updates wake the PC, are fine.
     match change(d).filter(|_| d.timers.as_ref().is_some_and(|t| t.1 == 1)) {

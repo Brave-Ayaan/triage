@@ -8,9 +8,9 @@ static CHECK: Simple = Simple::new(
         id: "wake_devices",
         area: Area::Sleep,
         name: "Devices that wake the PC",
-        explain: "Which devices Windows allows to wake the PC, and how often each did in the last week with nobody there: the PC slept \
-                  again within 10 minutes.",
-        why: "A network adapter or a mouse on a shaky table can wake the PC again and again, and every time costs battery.",
+        explain: "Which devices Windows allows to wake the PC, and how often each did in the last week probably for nothing: the PC \
+                  slept again within 10 minutes.",
+        why: "A network adapter or a mouse on a shaky table can wake the PC again and again, and every time costs power.",
         fix: "One click: a device that woke the PC for nothing at least 3 times in a week may no longer do that. The timeline (Z) \
               offers the same for every device.",
         source: "https://learn.microsoft.com/windows/win32/api/powrprof/nf-powrprof-devicepowersetdevicestate",
@@ -53,9 +53,12 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if bad.is_empty() {
         return vec![f];
     }
-    let note = "The device goes on working. It only no longer ends sleep, so \"wake on LAN\" or a key press on it stops waking the PC. \
+    let note = "\"For nothing\" is judged by the PC sleeping again within 10 minutes. The device goes on working. It only no longer ends sleep, so \"wake on LAN\" or a key press on it stops waking the PC. \
                 The power button always does.";
-    vec![f.impact("costs battery while the PC sleeps").one_click(bad.iter().map(|b| change(b.0)).collect(), note)]
+    vec![
+        f.impact(if d.battery.is_some() { "costs battery while the PC sleeps" } else { "costs power, and can start the fans" })
+            .one_click(bad.iter().map(|b| change(b.0)).collect(), note),
+    ]
 }
 
 #[cfg(test)]

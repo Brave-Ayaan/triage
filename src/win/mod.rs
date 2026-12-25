@@ -70,6 +70,12 @@ pub fn remote(path: &str) -> bool {
         || path.to_lowercase().starts_with(r"\\?\unc\")
 }
 
+/// Seconds since Windows started.
+pub fn uptime() -> u64 {
+    // SAFETY: no arguments.
+    unsafe { windows::Win32::System::SystemInformation::GetTickCount64() / 1000 }
+}
+
 /// A buffer aligned for any Windows struct.
 pub fn aligned(bytes: usize) -> Vec<u64> {
     vec![0; bytes.div_ceil(8)]

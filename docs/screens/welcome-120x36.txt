@@ -9,7 +9,7 @@
  │  ▁          ▁      │                                                                          │▓    ▅██    ▅██     │
  │ ▆█    ▂    ▆█    ▂ │  WHAT IT DOES                                                            │▓  ▃████  ▃████  ▃█ │
  │ ██▇▄▄▇██▆▅▅██▇▄▄▇██│   ✓  Finds what slows this PC down and explains it in plain words        │▓▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X│   ✓  Shows every change before it happens, and can undo it               │▓ ↓ 1.0  ↑ 0.1 MB/s │
+ │ Example Core 9 185X│   ✓  Shows every change first (or you let the watcher fix), with undo    │▓ ↓ 1.0  ↑ 0.1 MB/s │
  └────────────────────│   ✓  Measures before and after, so you see what really helped            │▓───────────────────┘
  ┌─ PROCESSOR CORES ──│                                                                          │▓───────────────────┐
  │ performance 32%   e│  WHAT IT NEVER DOES                                                      │▓             2 min │

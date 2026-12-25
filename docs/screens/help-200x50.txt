@@ -4,46 +4,46 @@
  ┌─ CPU ───────────────────────────────┐ ┌─ GPU ────────────────│                                                                      │▓──────────────────────┐ ┌─ NET ──────────────────────────────┐
  │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                  │  MOVING                                                              │▓            R 11 MB/s │ │ ▄▄      ▄▄                         │
  │ ▄▄█ █▄█                        61°C │ │ █▄█                  │    1-9, 0            Switch tabs (0 is the Disk tab)                 │▓           W 3.8 MB/s │ │  █       █                         │
- │ █▄▄   █ %                22 threads │ │ █▄█ %                │    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓                      │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
- │                                     │ │                      │    page up/down      Move a page, or scroll a long text              │▓                      │ │  █      █      █      █      █     │
- │                                     │ │                      │    home, end         First or last line                              │▓                      │ │ ██     ██     ██     ██     ██     │
- │       ▁          ▁          ▁       │ │                      │    tab               Next part, area or view (tabs 2, 3 and 0)       │▓                      │ │ ██    ███    ███    ███    ███     │
- │      ▅█         ▅█         ▅█       │ │                      │    enter             Open                                            │▓                      │ │ ██   ████   ████   ████   ████   █ │
- │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    esc               Back, or cancel                                 │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
- │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│    space             Tick, switch or pause                           │▓▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
- │                 Example Core 9 185X │ │                     R│    h                 Heat map (on X-RAY), history (on the…           │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
- └─────────────────────────────────────┘ └──────────────────────│    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓──────────────────────┘ └────────────────────────────────────┘
- ┌─ PROCESSOR CORES ────────────────────────────────────────────│    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓h ┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
- │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │    page up/down      3D view: light the parts of another app         │▓  │ │  s  Full scan                                    2 min │
- │                                                              │    f, s, x           Changes list: undo fix, undo session, free…     │▓  │ │  S  Quick scan                                     5 s │
- │ ▁▁▁▁▁                         ▃▃▃▃▃                          │    x                 Where did my space go? (on the Disk tab)        │▓  │ │  c  Quick clean                                33.6 GB │
- │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    r, x, p           Investigation: measure again, show on X-RAY…    │▓  │ │  b  Benchmark                                    1 min │
- │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    shift+arrows      Arranging panels: change the size. Enter…       │▓  │ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9     1│    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓  │ │  e  Arrange panels                                     │
- └──────────────────────────────────────────────────────────────│    tab               Battery and sleep: one day or seven             │▓──┘ └────────────────────────────────────────────────────────┘
- ┌─ APPS & PROCESSES ───────────────────────────────────────────│    ctrl+c            Stop what is running and quit                   │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
- │   APP                                                        │  EVERYWHERE                                                          │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
- │                                                              │    M                 Scenes: switch settings together                │▓  │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                  │    m                 Monitor: load, heat and power at a glance       │▓  │ │ ✓ 63 checks look fine                                  │
- │ ▸   Memory compression                                       │    w                 What Triage is doing, opened or closed          │▓  │ │ 3  open in Doctor                                      │
- │ ▸   Code Editor                                              │    b                 Run the benchmark                               │▓  │ └────────────────────────────────────────────────────────┘
- │ ▸   Chat                                                     │    K                 Deep benchmark (Benchmark tab)                  │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │    u                 Undo the last change                            │▓  │ │ Nothing yet                                            │
- │ ▸   Terminal                                                 │    U                 Changes and undo                                │▓  │ │                                                        │
- │ ▸   Desktop Window Manager                                   │    v                 What changed since the healthy baseline         │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    W                 The watcher: what it saw, and what it may do    │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    /                 Filter the list                                 │▓  │ │                                                        │
- │ ▸   Music                                                    │    ?                 All keys                                        │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    q                 Quit                                            │▓  │ │                                                        │
- │                                                              │  DASHBOARD                                                           │▓  │ │                                                        │
- │                                                              │    k                 End the selected app (also on X-RAY)            │▓  │ │                                                        │
- │                                                              │    R                 Free memory: ask apps to close (also on X-RAY)  │▓  │ │                                                        │
- │                                                              │    i                 What is this, why does it run, how to stop it…  │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    <                 Sort by the column to the left                  │▓  │
- │                                                              │    >                 Sort by the column to the right                 │▓  │                                                ▀▀▀
- │                                                              │  X-RAY                                                               │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    p                 Stop the picture, or go on                      │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    g                 Show the other graphics chip                    │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │ █▄▄   █ %                22 threads │ │ █▄█ %                │    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an     │▓                      │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
+ │                                     │ │                      │                      app)                                            │▓                      │ │  █      █      █      █      █     │
+ │                                     │ │                      │    page up/down      Move a page, or scroll a long text              │▓                      │ │ ██     ██     ██     ██     ██     │
+ │       ▁          ▁          ▁       │ │                      │    home, end         First or last line                              │▓                      │ │ ██    ███    ███    ███    ███     │
+ │      ▅█         ▅█         ▅█       │ │                      │    tab               Next part, area or view (tabs 2, 3 and 0)       │▓                      │ │ ██   ████   ████   ████   ████   █ │
+ │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                      │    enter             Open. On Triage Mark: start, or open a part     │▓          ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
+ │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄│    esc               Back, or cancel                                 │▓▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
+ │                 Example Core 9 185X │ │                     R│    space             Tick, switch or pause                           │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────────────────────┘ └──────────────────────│    h                 Heat map (on X-RAY), history (on the            │▓──────────────────────┘ └────────────────────────────────────┘
+ ┌─ PROCESSOR CORES ────────────────────────────────────────────│                      Benchmark tab)                                  │▓h ┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
+ │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓  │ │  s  Full scan                                    2 min │
+ │                                                              │    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓  │ │  S  Quick scan                                     5 s │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃                          │    page up/down      3D view: light the parts of another app         │▓  │ │  c  Quick clean                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    f, s, x           Changes list: undo fix, undo session, free      │▓  │ │  b  Benchmark                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│                      space                                           │▓  │ │  u  Undo last change                                   │
+ │ 0     1     2     3     4     5     6     7     8     9     1│    x                 Where did my space go? (on the Disk tab)        │▓  │ │  e  Arrange panels                                     │
+ └──────────────────────────────────────────────────────────────│    r, x, p           Investigation: measure again, show on X-RAY,    │▓──┘ └────────────────────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ───────────────────────────────────────────│                      tell me if it comes back                        │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
+ │   APP                                                        │    shift+arrows      Arranging panels: change the size. Enter        │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
+ │                                                              │                      places                                          │▓  │ │ ! RAM below its rated speed                            │
+ │▶▸   Browser                                                  │    a, x, s, l, r     Arranging panels: add, remove, save, layouts,   │▓  │ │ ✓ 63 checks look fine                                  │
+ │ ▸   Memory compression                                       │                      reset                                           │▓  │ │ 3  open in Doctor                                      │
+ │ ▸   Code Editor                                              │    enter, space, tab Triage Mark: quick run, full run, next page     │▓  │ └────────────────────────────────────────────────────────┘
+ │ ▸   Chat                                                     │    tab               Battery and sleep: one day or seven             │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                       │    ctrl+c            Stop what is running and quit                   │▓  │ │ Nothing yet                                            │
+ │ ▸   Terminal                                                 │  EVERYWHERE                                                          │▓  │ │                                                        │
+ │ ▸   Desktop Window Manager                                   │    M                 Scenes: switch settings together                │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │    m                 Monitor: load, heat and power at a glance       │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │    w                 What Triage is doing, opened or closed          │▓  │ │                                                        │
+ │ ▸   Music                                                    │    b                 Run the benchmark                               │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    K                 Deep benchmark: Triage Mark                     │▓  │ │                                                        │
+ │                                                              │    u                 Undo the last change                            │▓  │ │                                                        │
+ │                                                              │    U                 Changes and undo                                │▓  │ │                                                        │
+ │                                                              │    v                 What changed since the healthy baseline         │▓  │ │                                                        │
+ │                                                              │    W                 The watcher: what it saw, and what it may do    │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    /                 Filter the list                                 │▓  │
+ │                                                              │    ?                 All keys                                        │▓  │                                                ▀▀▀
+ │                                                              │    q                 Quit                                            │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │  DASHBOARD                                                           │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    k                 End the selected app (also on X-RAY)            │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀

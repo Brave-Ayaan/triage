@@ -53,6 +53,9 @@ pub fn on(desk: &mut dyn Desk, paths: &Paths, mode: Mode) -> Result<(), String> 
     let was = whole(&config::load(paths).0);
     // The one that runs may be an older version, or one that does not answer.
     desk.stop()?;
+    if was == Mode::Off {
+        store::forget(paths)?;
+    }
     let steps = |desk: &mut dyn Desk| {
         desk.register()?;
         desk.add_task()?;
@@ -69,20 +72,29 @@ pub fn on(desk: &mut dyn Desk, paths: &Paths, mode: Mode) -> Result<(), String> 
 /// Turns it off and removes everything it registered. Every step is tried, and the first problem told.
 pub fn off(desk: &mut dyn Desk, paths: &Paths) -> Result<(), String> {
     let saved = if whole(&config::load(paths).0) == Mode::Off { Ok(()) } else { config::save(paths, "watcher", "mode", "off") };
-    // The task first, so nothing starts it again.
-    [desk.remove_task(), desk.stop(), desk.unregister(), saved].into_iter().find(|r| r.is_err()).unwrap_or(Ok(()))
+    // Whose they are is read from the task, so the links go before it. It cannot start again: the
+    // settings say "off" already.
+    [desk.unregister(), desk.remove_task(), desk.stop(), saved].into_iter().find(|r| r.is_err()).unwrap_or(Ok(()))
 }
 
 pub struct RealDesk<'a>(pub &'a Paths);
 
 /// Every user of a PC sees the same list of tasks, so the name says whose it is.
-fn task_name() -> Result<String, String> {
+pub fn task_name() -> Result<String, String> {
     Ok(format!("Triage watcher {}", security::user_of(std::process::id()).ok_or("Windows did not say who this is")?))
 }
 
 /// The program the task starts, when there is one.
 pub fn task_program() -> Option<String> {
     tasks::program(&task_name().ok()?)
+}
+
+/// Another copy of Triage with folders of its own that this user's task belongs to.
+fn other_copy(paths: &Paths) -> Option<String> {
+    let p = task_program()?;
+    let exe = std::path::Path::new(&p);
+    let mine = std::env::current_exe().is_ok_and(|e| e.as_os_str().eq_ignore_ascii_case(&p));
+    (!mine && exe.is_file() && Paths::of(exe.parent()?).data != paths.data).then_some(p)
 }
 
 /// The task: at sign-in of this user, with normal rights, also on battery, without a time limit.
@@ -128,16 +140,20 @@ impl Desk for RealDesk<'_> {
     }
     fn unregister(&mut self) -> Result<(), String> {
         not_a_test()?;
-        toast::unregister()
+        // Its notifications need them.
+        if other_copy(self.0).is_some() { Ok(()) } else { toast::unregister() }
     }
     fn add_task(&mut self) -> Result<(), String> {
         not_a_test()?;
         let sid = security::user_of(std::process::id()).ok_or("Windows did not say who this is")?;
+        if !exe()?.chars().next().is_some_and(win::disks::fixed) {
+            return Err("move triage.exe to a drive that is always in this PC first".into());
+        }
         tasks::put(&task_name()?, &task_xml(&exe()?, &sid)?)
     }
     fn remove_task(&mut self) -> Result<(), String> {
         not_a_test()?;
-        tasks::remove(&task_name()?)
+        if other_copy(self.0).is_some() { Ok(()) } else { tasks::remove(&task_name()?) }
     }
     fn start(&mut self) -> Result<(), String> {
         not_a_test()?;
@@ -184,21 +200,22 @@ pub enum Life {
 /// More than twice the time between two signs of life.
 const SILENT: i64 = 300;
 
-fn judge(mode: Mode, running: bool, beat: Option<&Beat>, now: i64) -> Life {
+fn judge(mode: Mode, running: bool, beat: Option<&Beat>, now: i64, boot: i64) -> Life {
     match (mode, running, beat) {
         (_, true, Some(b)) if (0..SILENT).contains(&(now - b.time)) => Life::Running,
         // Just started, and the first sign is still to come.
         (_, true, None) => Life::Running,
         (_, true, _) => Life::Stuck,
         (Mode::Off, ..) => Life::Off,
-        (_, _, Some(b)) if !b.stopped => Life::Crashed,
+        // A PC that lost its power took the watcher with it.
+        (_, _, Some(b)) if !b.stopped && b.time > boot => Life::Crashed,
         _ => Life::Waiting,
     }
 }
 
 pub fn life(paths: &Paths, cfg: &Config) -> Life {
     let running = listen::exists(&names(paths).lock);
-    judge(whole(cfg), running, store::beat(paths).as_ref(), win::now())
+    judge(whole(cfg), running, store::beat(paths).as_ref(), win::now(), win::now() - win::uptime() as i64)
 }
 
 #[cfg(test)]
@@ -263,12 +280,12 @@ mod tests {
         assert_eq!(mode(), Mode::Tell);
         d.steps.clear();
         off(&mut d, &p).unwrap();
-        assert_eq!(d.steps, ["remove task", "stop", "unregister"]);
+        assert_eq!(d.steps, ["unregister", "remove task", "stop"]);
         assert_eq!(mode(), Mode::Off);
         for step in ["register", "add task", "start"] {
             let mut d = Desktop { fails: Some(step), ..Default::default() };
             assert_eq!(on(&mut d, &p, Mode::Fix), Err(format!("{step} failed")));
-            assert!(d.steps.ends_with(&["remove task", "stop", "unregister"]), "{:?}", d.steps);
+            assert!(d.steps.ends_with(&["unregister", "remove task", "stop"]), "{:?}", d.steps);
             assert_eq!(mode(), Mode::Off);
         }
         // One step that fails does not keep the others from happening.
@@ -296,13 +313,14 @@ mod tests {
     #[test]
     fn it_is_known_whether_it_lives() {
         let b = |time, stopped| Beat { time, stopped, ..Default::default() };
-        let j = |m, r, b: Option<Beat>| judge(m, r, b.as_ref(), 1000);
+        let j = |m, r, b: Option<Beat>| judge(m, r, b.as_ref(), 1000, 500);
         assert_eq!(j(Mode::Off, false, Some(b(990, false))), Life::Off);
         assert_eq!(j(Mode::Tell, true, Some(b(900, false))), Life::Running);
         assert_eq!(j(Mode::Tell, true, None), Life::Running);
         assert_eq!(j(Mode::Tell, true, Some(b(100, false))), Life::Stuck);
         assert_eq!(j(Mode::Tell, false, Some(b(990, false))), Life::Crashed);
         assert_eq!(j(Mode::Tell, false, Some(b(990, true))), Life::Waiting);
+        assert_eq!(j(Mode::Tell, false, Some(b(400, false))), Life::Waiting, "the power went");
         assert_eq!(j(Mode::Tell, false, None), Life::Waiting);
         // Nothing runs for this folder, so there is nothing to stop.
         let (_t, p) = home();

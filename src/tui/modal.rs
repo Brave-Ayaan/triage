@@ -830,7 +830,15 @@ fn changes(ui: &mut Ui, sel: usize, r: Rect) {
 
 fn help(ui: &mut Ui, top: usize, r: Rect) {
     let t = ui.t();
-    let l = help_lines(ui.app);
+    // Long texts go on in the next line, under an empty key.
+    let l: Vec<(String, String)> = help_lines(ui.app)
+        .into_iter()
+        .flat_map(|(k, d)| {
+            let lines = if k.is_empty() { vec![d] } else { wrap(&sentence(&d), r.width.saturating_sub(21)) };
+            let more = if k.is_empty() { "" } else { " " };
+            lines.into_iter().enumerate().map(move |(i, d)| (if i == 0 { k.clone() } else { more.into() }, d)).collect::<Vec<_>>()
+        })
+        .collect();
     let room = r.height.saturating_sub(2) as usize;
     let most = l.len().saturating_sub(room);
     ui.app.most.set(most);
@@ -840,9 +848,9 @@ fn help(ui: &mut Ui, top: usize, r: Rect) {
         if k.is_empty() {
             ui.text(r.x, y, d, bold(t.dim));
         } else {
-            let x = ui.text(r.x + 1, y, format!(" {k} "), bold(t.ink).bg(t.soft));
+            let x = if k == " " { r.x } else { ui.text(r.x + 1, y, format!(" {k} "), bold(t.ink).bg(t.soft)) };
             let x = x.max(r.x + 20);
-            ui.text_in(x, y, r.right().saturating_sub(x), &sentence(d), fg(t.text));
+            ui.text_in(x, y, r.right().saturating_sub(x), d, fg(t.text));
         }
     }
     if l.len() > room {
@@ -893,7 +901,7 @@ fn welcome(ui: &mut Ui, r: Rect) {
             t.green,
             &[
                 "Finds what slows this PC down and explains it in plain words",
-                "Shows every change before it happens, and can undo it",
+                "Shows every change first (or you let the watcher fix), with undo",
                 "Measures before and after, so you see what really helped",
             ],
         ),

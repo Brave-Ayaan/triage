@@ -446,8 +446,11 @@ pub fn line(a: &App, p: Part) -> (&'static str, String, Option<f32>) {
         }
         Part::Ram => {
             let total = f.map_or(0, |f| f.ram.total);
+            if total == 0 {
+                return ("RAM", format!("{} GB in use", gb(s.mem_used)), None);
+            }
             let text = format!("{} GB in use · {} GB available", gb(s.mem_used), gb(total.saturating_sub(s.mem_used)));
-            ("RAM", text, Some(s.mem_used as f32 / total.max(1) as f32))
+            ("RAM", text, Some(s.mem_used as f32 / total as f32))
         }
         Part::Drive => {
             let text = format!("read {} · write {} MB/s · {} free", speed(s.read_bps), speed(s.write_bps), size(a.free));

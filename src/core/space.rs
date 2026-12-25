@@ -115,6 +115,11 @@ fn store(paths: &Paths, drive: char, s: Space) -> Result<(), String> {
         .map_err(|e| format!("could not save the folder sizes: {e}"))
 }
 
+/// Below this a folder may just not be listed: the map keeps only the largest folders of each parent.
+fn floor(d: &Dir, least: i64) -> i64 {
+    if d.2.len() < diskmap::MOST_KIDS { least } else { d.2.iter().map(|k| k.1 as i64 * 11 / 10).min().unwrap_or(0).max(least) }
+}
+
 /// Keeps one snapshot a day for two weeks, one a week for three months, then one a month. The newest
 /// and the one that belongs to the healthy baseline always stay.
 fn thin(all: &mut Vec<Space>, baseline: Option<i64>) {
@@ -128,7 +133,8 @@ fn thin(all: &mut Vec<Space>, baseline: Option<i64>) {
             14..98 => (7, s.time / DAY / 7),
             _ => (30, s.time / DAY / 30),
         };
-        seen.insert(slot) || must(s)
+        // Another drive with the same letter, and a reading with more rights, are no repetition.
+        seen.insert((slot, s.id, s.full)) || must(s)
     });
     while all.len() > KEEP {
         let Some(i) = all.iter().position(|s| !must(s)) else { break };
@@ -182,6 +188,8 @@ pub struct Diff {
     /// Only one of the two could read every folder.
     pub uneven: bool,
     pub resized: bool,
+    /// The folders of both snapshots, to tell what grew from what is only large.
+    dirs: (Dir, Dir),
 }
 
 struct Walk<'a> {
@@ -204,7 +212,7 @@ impl<'a> Walk<'a> {
             let p = join(path, &y.0);
             match a.kid(&y.0) {
                 Some(x) => told += self.folder(x, y, &p),
-                None if y.1 as i64 >= self.least => {
+                None if y.1 as i64 >= floor(a, self.least) => {
                     self.line(&p, y.1 as i64, What::New, false);
                     self.came.push((self.out.len() - 1, p, y));
                     told += y.1 as i64;
@@ -212,7 +220,7 @@ impl<'a> Walk<'a> {
                 None => {}
             }
         }
-        let least = self.least;
+        let least = floor(b, self.least);
         for x in a.2.iter().filter(|x| x.1 as i64 >= least && b.kid(&x.0).is_none()) {
             let p = join(path, &x.0);
             self.line(&p, -(x.1 as i64), What::Gone, false);
@@ -292,6 +300,7 @@ pub fn compare(old: &Space, new: &Space, made: &dyn Fn(&str) -> Option<i64>) -> 
         least,
         uneven: old.full != new.full,
         resized: old.total != new.total,
+        dirs: (old.root.clone(), new.root.clone()),
     }
 }
 
@@ -327,7 +336,7 @@ impl Diff {
                 let path = if bin { full("$Recycle.Bin") } else { i.path.clone() };
                 match () {
                     _ if inside(&dir, &path) => c.delta as u64,
-                    _ if inside(&path, &dir) && !other.iter().any(|o| inside(&path, o)) => i.bytes,
+                    _ if inside(&path, &dir) && !other.iter().any(|o| inside(&path, o)) => self.grew(i, drive),
                     _ => 0,
                 }
             };
@@ -335,6 +344,19 @@ impl Diff {
         };
         let best = found.iter().map(|f| (of(f), f)).max_by_key(|x| x.0)?;
         (best.0 >= c.delta as u64 / 2 && best.0 > 0).then(|| best.1.info())
+    }
+
+    /// How much an item of a cleaner rule can have added. A large cache that was there before added nothing.
+    fn grew(&self, i: &crate::cleaner::Item, drive: char) -> u64 {
+        if i.touched < self.since {
+            return 0;
+        }
+        let path = i.path.to_string_lossy();
+        let path = path.strip_prefix(&format!(r"{drive}:\")).unwrap_or(&path);
+        match (self.dirs.0.at(path), self.dirs.1.at(path)) {
+            (Some(a), Some(b)) => b.1.saturating_sub(a.1),
+            _ => i.bytes,
+        }
     }
 
     /// The answer in a few plain sentences.
@@ -389,7 +411,7 @@ impl Diff {
         let hidden = if self.hidden.abs() < 100 << 20 {
             "Folders explain all of it".to_string()
         } else {
-            format!("Not explained: {}, in locked folders, restore points or the drive's own tables", sign(self.hidden))
+            format!("Not explained: {}, possibly in locked folders, restore points or the drive's own tables", sign(self.hidden))
         };
         let small = if self.small.abs() < 100 << 20 { String::new() } else { format!(" · many small changes: {}", sign(self.small)) };
         out.push(format!("{hidden}{small}."));
@@ -405,12 +427,12 @@ impl Diff {
 
 /// What the cleaner rules cover, whatever its age: a folder that just grew was used just now, and the
 /// Cleaner itself leaves that alone. Only for their paths. Duplicates and leftovers are no reason to grow.
-pub fn rules(cfg: &Config, paths: &Paths) -> Vec<Found> {
+pub fn rules(cfg: &Config, paths: &Paths, stop: &'static std::sync::atomic::AtomicBool) -> Vec<Found> {
     let mut cfg = cfg.clone();
     cfg.cleaner.older_than_days = 0;
     let off = cfg.cleaner.rules_off.clone();
     let pick = |i: &RuleInfo| i.category < Category::Duplicates && !off.iter().any(|x| x == i.id);
-    cleaner::scan_some(&cfg, paths, None, &pick, &mut |_| ())
+    cleaner::scan_some(&cfg, paths, Some(stop), &pick, &mut |_| ())
 }
 
 /// Everything the changes view of one drive shows.
@@ -598,7 +620,7 @@ pub mod tests {
 
     pub fn found(rule: &str, path: &str, gb: u64) -> Found {
         let path = PathBuf::from(path);
-        let item = Item { within: path.clone(), path, label: String::new(), bytes: gb * GB, files: 1, touched: 0, twin: None };
+        let item = Item { within: path.clone(), path, label: String::new(), bytes: gb * GB, files: 1, touched: NOW, twin: None };
         Found { rule: crate::cleaner::rule(rule).unwrap().info().id, items: vec![item], locked: false }
     }
 
@@ -627,6 +649,22 @@ pub mod tests {
         let d = compare(&space(7, 0, vec![a]), &space(0, 0, vec![b]), &now);
         let f = [found("rust_target", r"C:\p\target", 9)];
         assert_eq!(d.list.iter().map(|c| d.rule(c, 'C', &f).is_some()).collect::<Vec<_>>(), [true, false], "{d:?}");
+        // A large folder that was there before is no explanation for loose files next to it.
+        let app = |own| dir("p", own, vec![dir("target", 13, vec![])]);
+        let d = compare(&space(7, 0, vec![app(1)]), &space(0, 0, vec![app(6)]), &now);
+        let mut f = found("rust_target", r"C:\p\target", 13);
+        assert_eq!(d.rule(&d.list[0], 'C', &[f]).map(|r| r.id), None);
+        f = found("rust_target", r"C:\p\small", 5);
+        f.items[0].touched = 0;
+        assert_eq!(d.rule(&d.list[0], 'C', &[f]).map(|r| r.id), None, "nothing changed in it");
+    }
+
+    /// A folder with more folders than the map keeps: one that drops off the end did not shrink.
+    #[test]
+    fn a_full_list_hides_its_smallest() {
+        let many = |last: &str| dir("Games", 0, (0..59).map(|i| dir(&format!("g{i}"), 10, vec![])).chain([dir(last, 3, vec![])]).collect());
+        let d = compare(&space(7, 0, vec![many("a")]), &space(0, 0, vec![many("b")]), &now);
+        assert!(d.list.is_empty(), "{d:?}");
     }
 
     #[test]
@@ -705,7 +743,7 @@ pub mod tests {
         let cfg = Config::default();
         for (what, all) in [("the Cleaner itself", false), ("rules by path", true), ("the Cleaner itself", false)] {
             let start = std::time::Instant::now();
-            let n = if all { rules(&cfg, &p).len() } else { cleaner::scan(&cfg, &p, None, &mut |_| ()).len() };
+            let n = if all { rules(&cfg, &p, &Control::new().cancel).len() } else { cleaner::scan(&cfg, &p, None, &mut |_| ()).len() };
             println!("{what}: {n} in {:?}", start.elapsed());
         }
         let start = std::time::Instant::now();

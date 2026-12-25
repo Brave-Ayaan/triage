@@ -179,9 +179,16 @@ pub fn space(path: &str) -> Option<(u64, u64)> {
     Some((free, total))
 }
 
+/// Whether a drive is built in, or a USB hard drive.
+pub fn fixed(letter: char) -> bool {
+    const DRIVE_FIXED: u32 = 3;
+    let w = wide(format!("{letter}:\\"));
+    // SAFETY: the path is NUL-terminated.
+    unsafe { GetDriveTypeW(PCWSTR(w.as_ptr())) == DRIVE_FIXED }
+}
+
 /// Local drives: no network, USB sticks or DVDs. USB hard drives are marked `external`.
 pub fn volumes() -> Vec<Volume> {
-    const DRIVE_FIXED: u32 = 3;
     let system = std::env::var("SystemDrive").unwrap_or("C:".into());
     // SAFETY: no arguments.
     let mask = unsafe { GetLogicalDrives() };
@@ -190,9 +197,7 @@ pub fn volumes() -> Vec<Volume> {
         .filter_map(|i| {
             let letter = (b'A' + i) as char;
             let root = format!("{letter}:\\");
-            let w = wide(&root);
-            // SAFETY: the path is NUL-terminated.
-            if unsafe { GetDriveTypeW(PCWSTR(w.as_ptr())) } != DRIVE_FIXED {
+            if !fixed(letter) {
                 return None;
             }
             let (free, total) = space(&root)?;

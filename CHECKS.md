@@ -3,7 +3,8 @@
 This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.
 
 **70 checks** in 9 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
-old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
+old and new value first, except in watcher rules you set to "fix". All of them are written to the changes log and
+can be undone with `u` or `triage undo`. The deep benchmark, Triage Mark, is described in [docs/MARK.md](docs/MARK.md).
 
 ## Bottleneck finder
 
@@ -61,6 +62,28 @@ scripts, source code, password files or folders with credentials. Tasks and prog
 the way the Startup screen does it. Power throttling is only given back where Triage took it away.
 
 Watts are estimates: the measured power, split by the share of the work. A rewritten file counts with its whole size.
+
+## The watcher
+
+`W` in the app, or `triage watch`. Off until you turn it on. These are the rules it looks at, every 10 seconds, or
+every 30 on battery. The limits are Triage's own. Rules marked "can fix" may put a setting back by themselves once
+you set them to "fix"; all others only tell.
+
+- **Refresh rate drops** (can fix): plugged in, and a screen runs below the rate you or your scene chose
+- **Power mode or plan changes** (can fix): it is no longer what you, your scene or Triage set last
+- **A scene comes undone** (can fix): another program changed a setting of the scene that is on
+- **A game on the slow graphics** (can fix): a game from your list draws on the built-in graphics of a PC with two chips
+- **An exempt program is slowed**: a program you exempted from power throttling runs in efficiency mode. Only tells: the fix needs an administrator
+- **The processor is held back**: busy, plugged in, and firmware keeps the processor below full speed for 3 minutes
+- **High temperature**: 90 °C or more for 3 minutes, where Windows shows a temperature
+- **A busy background program**: a program that is not in front keeps the processor busy for the time set in Settings
+- **A program that keeps growing**: memory (by 300 MB and 30%) or handles (by 3000 and half) of a program rise for an hour without coming back
+- **A drive is nearly full**: the same limits as the Free space check
+- **Something new at startup**: a program, service or task that starts with Windows was added
+- **Display driver crash**: Windows wrote down that the display driver stopped (event 4101)
+- **Battery drain while idle**: over 3% an hour asleep, or over 15% an hour while nobody uses the PC and no film runs (our own limits)
+- **Graphics memory runs over**: a listed game filled the card's memory and borrows from the PC
+- **A pinned finding is back**: a finding of Investigate you pinned costs as much as it did then
 
 ## Health score
 
@@ -738,7 +761,7 @@ See-through taskbar, menus and window edges.
 
 `battery_apps`
 
-How much of a full battery each app used in the last 24 hours, from the energy log Windows keeps. Windows estimates these numbers.
+How much of a full charge each app used in the last 24 hours, from the energy log Windows keeps. Windows estimates these numbers.
 
 - **Why it matters:** One busy app can cost hours of battery life, even while you do not look at it.
 - **Fix and undo:** Guided: close the app, or keep it from running in the background.
@@ -760,7 +783,7 @@ How much charge the battery still holds compared with when it was new.
 
 How often the PC woke up between 22:00 and 7:00 without a person, and what woke it, from Windows' event log. A device counts only when the PC went back to sleep within 10 minutes.
 
-- **Why it matters:** Every wake-up costs battery and can start the fans. In a bag the PC also gets warm.
+- **Why it matters:** Every wake-up costs power and can start the fans. In a bag the PC also gets warm.
 - **Fix and undo:** Guided: open the sleep timeline (Z), which names every wake-up and can switch off what causes it.
 - **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
 
@@ -768,9 +791,9 @@ How often the PC woke up between 22:00 and 7:00 without a person, and what woke 
 
 `wake_devices`
 
-Which devices Windows allows to wake the PC, and how often each did in the last week with nobody there: the PC slept again within 10 minutes.
+Which devices Windows allows to wake the PC, and how often each did in the last week probably for nothing: the PC slept again within 10 minutes.
 
-- **Why it matters:** A network adapter or a mouse on a shaky table can wake the PC again and again, and every time costs battery.
+- **Why it matters:** A network adapter or a mouse on a shaky table can wake the PC again and again, and every time costs power.
 - **Fix and undo:** One click: a device that woke the PC for nothing at least 3 times in a week may no longer do that. The timeline (Z) offers the same for every device.
 - **Source:** <https://learn.microsoft.com/windows/win32/api/powrprof/nf-powrprof-devicepowersetdevicestate>
 

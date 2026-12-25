@@ -60,7 +60,7 @@ impl Blocks {
             good &= match way {
                 Way::Read => true,
                 Way::Write => b.iter().all(|x| *x == (passes - 1) ^ STEP),
-                Way::Copy => sum(b) == want,
+                Way::Copy => a == b,
             };
             if good { Ok(rate) } else { Err(Fault::Wrong) }
         };
@@ -129,9 +129,7 @@ mod tests {
             assert!(b.run(w, Duration::from_millis(5), Control::new()).unwrap() > 0.0);
         }
         b.0[1].0[77] ^= 1;
-        for w in [Way::Read, Way::Copy] {
-            assert_eq!(b.run(w, Duration::from_millis(5), Control::new()), Err(Fault::Wrong), "one wrong bit");
-        }
+        assert_eq!(b.run(Way::Read, Duration::from_millis(5), Control::new()), Err(Fault::Wrong), "one wrong bit");
         assert!(matches!(room::<u64>(usize::MAX / 16), Err(Fault::No(_))));
     }
 

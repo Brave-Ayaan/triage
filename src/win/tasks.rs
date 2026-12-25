@@ -185,12 +185,16 @@ pub fn start(path: &str) -> std::result::Result<(), String> {
 
 /// Deletes a task. One that is gone already is fine.
 pub fn remove(name: &str) -> std::result::Result<(), String> {
-    if program(name).is_none() && find(name).is_err() {
+    // Any other error does not mean that it is gone.
+    const NOT_FOUND: [u32; 2] = [0x8007_0002, 0x8007_0003];
+    if find(name).is_err_and(|e| NOT_FOUND.contains(&(e.code().0 as u32))) {
         return Ok(());
     }
     // SAFETY: COM calls on interfaces owned by the windows crate.
     let r = service().and_then(|s| unsafe { s.GetFolder(&BSTR::from("\\"))?.DeleteTask(&BSTR::from(name), 0) });
-    r.map_err(|e| format!("Windows kept the task \"{name}\". Delete it in Task Scheduler ({})", e.message()))
+    r.map_err(|e| {
+        format!("Windows kept the task \"{name}\". Delete it in Task Scheduler, as an administrator if it asks ({})", e.message())
+    })
 }
 
 type Get<'a, T> = &'a dyn Fn(&IRegisteredTask) -> Result<Option<T>>;

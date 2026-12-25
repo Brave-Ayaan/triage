@@ -9,7 +9,7 @@
 │ sleep         █   █████ █   █████ █    ████ ██   ███████   ███████   █████ █ │
 │ woke          ▲       ▲ ▲       ▲ ▲       ▲  ▲       ▲ ▲       ▲ ▲   ▲▲▲▲▲ ▲ │
 │          Dec 17    Dec 18    Dec 19    Dec 20    Dec 21    Dec 22    Dec 23  │
-│ ■ Chat 108%  ■ Browser 95%  ■ Code Editor 48%  ■ Music 12%  ■ asleep         │
+│ ■ Chat 40%  ■ Browser 36%  ■ Code Editor 18%  ■ Music 4%  ■ asleep           │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ WHAT STANDS OUT ─────────────── 27 wake-ups ┐ ┌─ BATTERY HEALTH ────────────┐
 │ ! Woken 14 times last night, mostly by…      │ │ 93% of what it held new     │

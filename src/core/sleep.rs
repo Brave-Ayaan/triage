@@ -106,7 +106,9 @@ pub enum Forecast {
     Unknown,
     /// It already does.
     Past,
-    /// It loses nothing that could be measured, or would need more than ten years.
+    /// It lost nothing that could be measured so far.
+    Flat,
+    /// It would need more than ten years.
     Steady,
     At(i64),
 }
@@ -138,6 +140,15 @@ impl Sleep {
         }
         s.last_wake = win::sleep::lines("/lastwake");
         s.switches()
+    }
+
+    /// A new reading, with what only administrators can read kept from the old one.
+    pub fn renew(self) -> Self {
+        let mut s = Sleep::read();
+        if let Some(l) = self.locked {
+            s.unlock(l);
+        }
+        s
     }
 
     /// The same data with the current state of everything that can be switched. Quick.
@@ -193,6 +204,11 @@ impl Sleep {
         a.zip(b).map_or(a.is_some_and(|a| a.plugged), |(a, b)| b.pct > a.pct || b.pct == a.pct && a.plugged)
     }
 
+    /// Whether the charger was in, by the last reading before a moment.
+    pub fn plugged(&self, at: i64) -> bool {
+        self.levels.iter().rev().find(|l| l.at < at).is_some_and(|l| l.plugged)
+    }
+
     pub fn asleep(&self, at: i64) -> bool {
         self.sessions.iter().any(|s| s.from <= at && at < s.to)
     }
@@ -220,12 +236,15 @@ impl Sleep {
         out
     }
 
-    /// How often a device woke the PC for nothing in the last week.
+    /// How often a device woke the PC for nothing in the last week. When the event names something that
+    /// fits several devices, none of them is blamed.
     pub fn blame(&self, device: &str) -> usize {
         let d = device.to_lowercase();
         let same = |s: &Session| {
             let by = s.by.to_lowercase();
-            s.who == Who::Device && !by.is_empty() && (d.contains(&by) || by.contains(&d))
+            let fits = |d: &str| d.contains(&by) || by.contains(d);
+            let one = || self.devices.iter().filter(|x| fits(&x.0.to_lowercase())).count() < 2;
+            s.who == Who::Device && !by.is_empty() && (by == d || fits(&d) && one())
         };
         (0..self.sessions.len()).filter(|i| same(&self.sessions[*i]) && self.needless(*i)).count()
     }
@@ -256,14 +275,21 @@ impl Sleep {
         if self.capacity.len() < 4 || last.0 - first.0 < 30 * DAY {
             return Forecast::Unknown;
         }
-        let points: Vec<(f64, f64)> = self.capacity.iter().map(|c| ((c.0 - last.0) as f64 / DAY as f64, c.1 as f64 / design)).collect();
+        // A new battery starts a new line.
+        let new = self.capacity.windows(2).rposition(|w| w[1].1 as f64 > w[0].1 as f64 + design * 0.15).map_or(0, |i| i + 1);
+        let kept = &self.capacity[new..];
+        if kept.len() < 4 || last.0 - kept[0].0 < 30 * DAY {
+            return Forecast::Unknown;
+        }
+        let points: Vec<(f64, f64)> = kept.iter().map(|c| ((c.0 - last.0) as f64 / DAY as f64, c.1 as f64 / design)).collect();
         let n = points.len() as f64;
         let mean = |f: fn(&(f64, f64)) -> f64| points.iter().map(f).sum::<f64>() / n;
         let (x, y) = (mean(|p| p.0), mean(|p| p.1));
         let slope = points.iter().map(|p| (p.0 - x) * (p.1 - y)).sum::<f64>() / points.iter().map(|p| (p.0 - x).powi(2)).sum::<f64>();
         let days = (0.8 - (y - slope * x)) / slope;
         match days {
-            _ if slope >= 0.0 || days > 3650.0 => Forecast::Steady,
+            _ if slope >= 0.0 => Forecast::Flat,
+            _ if days > 3650.0 => Forecast::Steady,
             // The line may already be there although the last reading is not.
             d => Forecast::At(last.0 + d.max(1.0) as i64 * DAY),
         }
@@ -274,6 +300,7 @@ impl Sleep {
         match self.forecast() {
             Forecast::Unknown => "80%: n/a, Windows kept too few readings for an estimate".into(),
             Forecast::Past => "Below 80% of its capacity when new".into(),
+            Forecast::Flat => "No loss measured so far, so no estimate".into(),
             Forecast::Steady => "Estimate: stays above 80% for years at this pace".into(),
             Forecast::At(t) => {
                 let days = (t - self.taken).max(DAY) / DAY;
@@ -284,13 +311,18 @@ impl Sleep {
     }
 }
 
-/// The last night until `now`: from 22:00 to 7:00, in local time.
+/// The last night until `now`: from 22:00 to 7:00, in local time. In the evening it is still the one before.
 pub fn night(now: i64) -> (i64, i64) {
     let t = locale::local(now);
     let hour = t.wHour as i64;
     let midnight = now - hour * HOUR - t.wMinute as i64 * 60 - t.wSecond as i64;
+    // On the day the clocks change, that is an hour off.
+    let midnight = match locale::local(midnight).wHour {
+        23 => midnight + HOUR,
+        1 => midnight - HOUR,
+        _ => midnight,
+    };
     match hour {
-        22.. => (midnight + 22 * HOUR, now),
         ..7 => (midnight - 2 * HOUR, now),
         _ => (midnight - 2 * HOUR, midnight + 7 * HOUR),
     }
@@ -349,7 +381,7 @@ fn reason(n: u32) -> (Who, String) {
     let (who, text) = match n {
         0 => (Unknown, "not recorded"),
         1 => (Person, "power button"),
-        2 => (Itself, "remote connection"),
+        2 => (Person, "remote connection"),
         3 | 7 | 8 | 30 => (Itself, "a program turned the screen on"),
         4 | 36..=39 | 54 => (Person, "you"),
         5 | 6 | 28 => (Person, "charger plugged in or out"),
@@ -379,7 +411,8 @@ fn waker(xml: &str) -> (Who, String) {
     match number(xml, "WakeSourceType").unwrap_or(0.0) as u32 {
         1 => (Who::Person, "power button".into()),
         2 => (Who::Person, "sleep button".into()),
-        3 => (Who::Itself, "going from sleep to hibernation".into()),
+        // The PC did not wake for anybody: it only wrote its memory to the drive.
+        3 => (Who::Unknown, "going from sleep to hibernation".into()),
         4 => (Who::Itself, "Windows expected you".into()),
         5 => (Who::Device, named(text, "a device without a name")),
         6..=8 => {
@@ -435,8 +468,22 @@ fn temp() -> Result<std::path::PathBuf, String> {
 }
 
 fn battery_report(dir: &Path) -> Result<String, String> {
-    let name = format!("triage-battery-{}.xml", std::process::id());
+    // A scan and the timeline may ask at the same time.
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let name = format!("triage-battery-{}-{n}.xml", std::process::id());
     win::sleep::report(dir, &name, &["/batteryreport", "/duration", "7", "/xml"])
+}
+
+/// The gaps that mean nobody knows whether a timer waits.
+const STOPPED: &str = "Everything after this: stopped before the end";
+const TIMERS: &str = "Wake timers";
+
+impl Locked {
+    /// Whether the list of wake timers was read. An empty one then means that there are none.
+    pub fn timers_read(&self) -> bool {
+        !self.gaps.iter().any(|g| g == STOPPED || g.starts_with(TIMERS))
+    }
 }
 
 /// Everything only administrators can read. `go` is asked between the reports whether to go on.
@@ -450,6 +497,7 @@ pub fn locked(dir: &Path, go: &mut dyn FnMut() -> bool) -> Locked {
             Err(e) => gap("Energy by app", e),
         }
         if !go() {
+            l.gaps.push(STOPPED.into());
             return l;
         }
         match battery_report(dir) {
@@ -458,6 +506,7 @@ pub fn locked(dir: &Path, go: &mut dyn FnMut() -> bool) -> Locked {
         }
     }
     if !go() {
+        l.gaps.push(STOPPED.into());
         return l;
     }
     match win::sleep::report(dir, "sleep.xml", &["/sleepstudy", "/duration", "7", "/xml"]) {
@@ -465,7 +514,10 @@ pub fn locked(dir: &Path, go: &mut dyn FnMut() -> bool) -> Locked {
         Err(e) => gap("Sleep study", e),
     }
     // Every timer names who set it in brackets: "[PROCESS] ...". Without one there is no such line.
-    l.timers = win::sleep::lines("/waketimers").into_iter().filter(|t| t.contains('[')).collect();
+    match win::sleep::ask("/waketimers") {
+        Some(v) => l.timers = v.into_iter().filter(|t| t.contains('[')).collect(),
+        None => l.gaps.push(format!("{TIMERS}: Windows gave no answer")),
+    }
     l
 }
 
@@ -571,8 +623,7 @@ fn energy_log(csv: &str, since: i64) -> Result<Vec<Use>, String> {
 /// Only the name is kept, never the folder.
 fn app_name(id: &str) -> String {
     let id = id.trim_matches('!');
-    let last = if id.contains('\\') { id.rsplit('\\').next() } else { id.split('!').next() }.unwrap_or("");
-    let last = last.split('!').next().unwrap_or(last);
+    let last = if id.contains('\\') { id.rsplit('\\').next() } else { id.rsplit('!').next() }.unwrap_or("");
     let stem = last.get(..last.len().saturating_sub(4)).filter(|_| last.to_lowercase().ends_with(".exe"));
     let name = match (stem, last.split_once('_')) {
         (Some(s), _) => s,
@@ -679,7 +730,7 @@ pub mod tests {
         );
         let v = energy_log(&csv, NOW - DAY).unwrap();
         let got: Vec<_> = v.iter().map(|u| (u.app.as_str(), u.mwh)).collect();
-        assert_eq!(got, [("Chat", 1000.0), ("Photos", 2000.0), ("Svchost", 10.0)]);
+        assert_eq!(got, [("Chat", 1000.0), ("Photos", 2000.0), ("Something", 10.0)]);
         assert!(v.iter().all(|u| u.at <= NOW && NOW - u.at <= HOUR));
         let battery = Battery { design_mwh: 60_000, full_mwh: 50_000, cycles: 0, relative: false };
         let mut s = Sleep { battery: Some(battery), locked: Some(Locked { uses: v, ..Default::default() }), ..Default::default() };
@@ -726,7 +777,7 @@ pub mod tests {
         // It loses 0.5% every 10 days and stands at 90%.
         let Forecast::At(t) = of(line(11, 500)) else { panic!() };
         assert!((195..=205).contains(&((t - NOW) / DAY)), "{}", (t - NOW) / DAY);
-        assert_eq!((of(line(3, 500)), of(line(11, 0)), of(line(11, 2000))), (Forecast::Unknown, Forecast::Steady, Forecast::Past));
+        assert_eq!((of(line(3, 500)), of(line(11, 0)), of(line(11, 2000))), (Forecast::Unknown, Forecast::Flat, Forecast::Past));
         assert_eq!(Sleep::default().forecast(), Forecast::Unknown);
     }
 

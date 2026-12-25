@@ -314,7 +314,8 @@ fn convert(c: Color, d: Depth) -> Color {
 }
 
 /// Characters every console font has, for hosts without font fallback.
-const BASIC: [(&str, &str); 37] = [
+const BASIC: [(&str, &str); 38] = [
+    ("◢", "┘"),
     ("┃", "║"),
     ("┏", "╔"),
     ("┓", "╗"),

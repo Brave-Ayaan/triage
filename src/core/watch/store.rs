@@ -60,9 +60,17 @@ pub struct Alert {
     pub links: Vec<(Act, String)>,
 }
 
+/// Starts the key of an alert about several things at once, which nobody can mean with "never again".
+pub const SEVERAL: char = '*';
+
+/// Names of programs can hold characters that steer a terminal.
+pub fn clean(s: String) -> String {
+    if s.contains(char::is_control) { s.replace(char::is_control, " ") } else { s }
+}
+
 impl Alert {
     pub fn new(time: i64, rule: Option<Rule>, key: &str, title: String, text: String) -> Self {
-        let (key, before) = (key.to_string(), vec![]);
+        let (key, before, title, text) = (key.to_string(), vec![], clean(title), clean(text));
         Alert { time, rule, key, title, text, before, change: None, fixed: None, links: vec![] }
     }
 
@@ -72,6 +80,7 @@ impl Alert {
             (None, ..) => &[Act::Open],
             (_, Some(_), _) => &[Act::Open, Act::Undo],
             (_, _, Some(_)) => &[Act::Open, Act::Fix, Act::Ignore, Act::Never],
+            _ if self.key.starts_with(SEVERAL) => &[Act::Open, Act::Ignore],
             _ => &[Act::Open, Act::Ignore, Act::Never],
         };
         self.links = acts.iter().map(|a| (*a, new_id())).collect();
@@ -241,6 +250,15 @@ fn save(paths: &Paths, name: &str, v: &impl Serialize) -> Result<(), String> {
 
 pub fn state(paths: &Paths) -> State {
     load(paths, "state.json").unwrap_or_default()
+}
+
+/// What was right before the watcher was off says nothing about today.
+pub fn forget(paths: &Paths) -> Result<(), String> {
+    let s = state(paths);
+    if s == State::default() {
+        return Ok(());
+    }
+    save_state(paths, &State { answered: s.answered, ..Default::default() })
 }
 
 pub fn save_state(paths: &Paths, s: &State) -> Result<(), String> {

@@ -6,7 +6,7 @@ use super::prelude::{file_name, game_folder};
 use super::sampler::{self, AppRow, Ram};
 use crate::win::procs::{self, Proc};
 use crate::win::{close, detail, security};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::time::Duration;
 
 /// How long an app may take before Triage says that it is still there.
@@ -86,12 +86,18 @@ fn pick(apps: &[AppRow], all: &[Proc], chain: &HashSet<u32>, mine: &dyn Fn(u32) 
         if a.procs.iter().any(bad) {
             continue;
         }
-        let list: Vec<(Id, u64)> =
-            a.procs.iter().map(|p| (p.pid, p.created)).filter_map(|id| Some((id, *now.get(&id)?))).filter(|p| mine(p.0.0)).collect();
-        let mem = list.iter().map(|p| p.1).sum();
-        if mem >= LEAST {
-            let procs = list.into_iter().map(|p| p.0).collect();
-            out.push(Item { name: a.name.clone(), path: a.path.clone(), procs, mem, ..Default::default() });
+        // Programs that only share a name, such as two built from the same kit, are closed one by one.
+        let mut homes: BTreeMap<String, Vec<&sampler::ProcRow>> = BTreeMap::new();
+        a.procs.iter().for_each(|p| homes.entry(folder(&p.path)).or_default().push(p));
+        for group in homes.into_values() {
+            let list: Vec<(Id, u64)> =
+                group.iter().map(|p| (p.pid, p.created)).filter_map(|id| Some((id, *now.get(&id)?))).filter(|p| mine(p.0.0)).collect();
+            let mem = list.iter().map(|p| p.1).sum();
+            if mem >= LEAST {
+                let procs = list.into_iter().map(|p| p.0).collect();
+                let path = group.iter().find(|p| p.path == a.path).unwrap_or(&group[0]).path.clone();
+                out.push(Item { name: a.name.clone(), path, procs, mem, ..Default::default() });
+            }
         }
     }
     out.sort_by(|a, b| b.mem.cmp(&a.mem).then_with(|| a.name.cmp(&b.name)));

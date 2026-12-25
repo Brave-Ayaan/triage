@@ -3,6 +3,7 @@
 
 use crate::cleaner::{self, Category, Method};
 use crate::core::model::{Area, PROBLEM_WEIGHT, WARN_WEIGHT, checks};
+use crate::core::watch::Rule;
 use crate::testutil::public;
 use std::fmt::Write;
 use std::path::Path;
@@ -14,11 +15,21 @@ fn root() -> &'static Path {
 fn catalogue() -> String {
     let checks: Vec<_> = checks().into_iter().filter(|c| public(c.info().id)).collect();
     let rules: Vec<_> = cleaner::rules().into_iter().filter(|r| public(r.info().id)).collect();
+    let mut watcher = String::from(
+        "## The watcher\n\n\
+         `W` in the app, or `triage watch`. Off until you turn it on. These are the rules it looks at, every 10 seconds, or\n\
+         every 30 on battery. The limits are Triage's own. Rules marked \"can fix\" may put a setting back by themselves once\n\
+         you set them to \"fix\"; all others only tell.\n\n",
+    );
+    for r in Rule::ALL {
+        let _ = writeln!(watcher, "- **{}**{}: {}", r.name(), if r.can_fix() { " (can fix)" } else { "" }, r.about());
+    }
     let mut o = format!(
         "# Checks and cleaner rules\n\n\
          This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.\n\n\
          **{} checks** in {} areas and **{} cleaner rules**. Reading never changes anything. Every fix shows its\n\
-         old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.\n\n\
+         old and new value first, except in watcher rules you set to \"fix\". All of them are written to the changes log and\n\
+         can be undone with `u` or `triage undo`. The deep benchmark, Triage Mark, is described in [docs/MARK.md](docs/MARK.md).\n\n\
          ## Bottleneck finder\n\n\
          `B` in the app, or `triage bottleneck`. Not part of a scan: it runs for a minute when you start it, best while a\n\
          game runs, and only reads. Each second it compares the load of the graphics card, the busiest core, the clocks,\n\
@@ -27,6 +38,7 @@ fn catalogue() -> String {
          it prefers to run a thread. It does not measure frame times, and never says how many frames a change brings.\n\
          [Source](https://github.com/NVIDIA/go-nvml/blob/main/gen/nvml/nvml.h)\n\n\
          {}\n\
+         {watcher}\n\
          ## Health score\n\n\
          100, minus {PROBLEM_WEIGHT} for every problem and {WARN_WEIGHT} for everything worth fixing, never below 0. Tips do not count.\n",
         checks.len(),

@@ -52,7 +52,8 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
                                         Some rules make Windows ask for administrator approval
   triage bench [--json]                 run the benchmark (about a minute)
   triage mark [--quick | --full] [--json]
-                                        Triage Mark: every part, 30 seconds or 3 minutes.
+                                        Triage Mark: every part, 30 seconds (the default)
+                                        or 3 minutes with --full.
                                         Any key stops it
   triage bottleneck [--seconds 60] [--json]
                                         what limits a game: play while it measures (30 to 120 s)
@@ -71,7 +72,8 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
                                         you turn it on; then the only part that runs in the background
   triage watch try [--minutes 5]        run it in this terminal, without setting anything up
   triage lag                            ask the watcher what happened in the last 30 seconds
-  triage uninstall [--yes]              remove Triage's settings, data and undo area
+  triage uninstall [--yes]              remove Triage's settings, data, undo area,
+                                        monthly reminder and the watcher
   triage --version
 
 NAME is windows, apps, developer, downloads, duplicates, leftovers, or one rule's id.
@@ -784,7 +786,6 @@ impl Cli {
     }
 }
 
-/// Reads only, and keeps nothing.
 /// JSON without the names of this PC and its user, unless they are wanted.
 fn json(mut v: serde_json::Value, a: &Args) -> Result<(), String> {
     if !a.has("--keep-names") {

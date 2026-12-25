@@ -45,7 +45,7 @@ pub struct View {
 
 impl View {
     /// Where the camera goes to, in the end.
-    fn goal(&self) -> (f32, f32, f32) {
+    pub fn goal(&self) -> (f32, f32, f32) {
         let of = |s: &Smooth| s.get(u64::MAX).0;
         (of(&self.yaw), of(&self.pitch), of(&self.zoom))
     }
@@ -243,7 +243,7 @@ fn look(a: &App, size: (u16, u16), now: u64, lit: f32, glow: &[Part]) -> Look {
         hot: x.hot,
         parts: parts(a).into_iter().map(|p| (p, shine(p))).collect(),
         cores: big.iter().chain(&small).map(|c| heat(t, c.load.max(12.0))).collect(),
-        ram: s.mem_used as f32 / f.map_or(1, |f| f.ram.total).max(1) as f32,
+        ram: f.filter(|f| f.ram.total > 0).map_or(0.0, |f| s.mem_used as f32 / f.ram.total as f32),
         vram: gpu.filter(|g| g.dedicated && g.vram >= GB).map(|g| used as f32 / g.vram as f32),
         sticks: if modules.is_empty() { 2 } else { modules.len().min(4) },
         soldered: !modules.is_empty() && modules.iter().all(|m| m.soldered),
@@ -321,6 +321,11 @@ struct Model<'a> {
     c: Canvas,
 }
 
+/// What shadows fade to. The terminal's own background is no colour to paint with.
+fn ground(t: &Theme) -> Color {
+    if t.bg == Color::Reset { t.strip } else { t.bg }
+}
+
 impl Model<'_> {
     fn shine(&self, p: Part) -> Shine {
         self.l.parts.iter().find(|x| x.0 == p).map_or(Shine { glow: None, halo: 0.0, focus: false, lit: 0.0 }, |x| x.1)
@@ -329,7 +334,7 @@ impl Model<'_> {
     /// The four shades of a material, from its colour in full light.
     fn matte(&self, c: Color, id: u16) -> Paint {
         let t = &self.l.theme;
-        let shades = [0.72, 0.5, 0.24, 0.0].map(|dark| mix(c, t.bg, dark));
+        let shades = [0.72, 0.5, 0.24, 0.0].map(|dark| mix(c, ground(t), dark));
         Paint { shades, light: None, outline: None, id }
     }
     /// One colour that shines by itself.
@@ -363,7 +368,7 @@ impl Model<'_> {
     /// The colour of the board: a dark green, as boards are.
     fn deck(&self) -> Color {
         let t = &self.l.theme;
-        mix(t.bg, t.green, 0.2)
+        mix(ground(t), t.green, 0.2)
     }
 
     /// A rectangle that lies flat, from its corner at the back left.

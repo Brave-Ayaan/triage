@@ -33,7 +33,7 @@ const BREATH: u64 = 64;
 #[derive(Default)]
 pub struct Monitor {
     pub open: bool,
-    /// When each reading came, with the processor's and graphics' load in percent.
+    /// When each reading came, with the processor's and graphics' load in percent. NaN is unknown.
     pub log: VecDeque<(u64, [f32; 2])>,
     /// Revolutions a minute of the graphics card's fan.
     pub fan: Option<u32>,
@@ -41,7 +41,7 @@ pub struct Monitor {
 
 impl Monitor {
     pub fn sample(&mut self, s: &Sample, now: u64) {
-        self.log.push_back((now, [s.sys.cpu, s.sys.gpu]));
+        self.log.push_back((now, if s.sys.blind { [f32::NAN; 2] } else { [s.sys.cpu, s.sys.gpu] }));
         self.fan = s.board.as_ref().and_then(|b| b.fan_rpm);
         if self.log.len() > 240 {
             self.log.pop_front();
@@ -165,7 +165,7 @@ fn beat(app: &App) -> (u64, u64) {
 
 /// The load a wave gets that starts at `time`: the newest reading before it.
 fn load(log: &VecDeque<(u64, [f32; 2])>, which: usize, time: u64) -> Option<f32> {
-    log.iter().rev().find(|x| x.0 <= time).map(|x| x.1[which])
+    log.iter().rev().find(|x| x.0 <= time).map(|x| x.1[which]).filter(|x| !x.is_nan())
 }
 
 /// Low loads get more room than high ones, so a resting PC still shows a pulse.
@@ -214,13 +214,18 @@ fn trace(ui: &mut Ui, r: Rect, w: &Wave) {
     let from = app.monitor.log.front().map_or(u64::MAX, |x| x.0);
     let level = |back: u64| {
         let at = (now / STEP).checked_sub(back)?;
-        let load = load(&app.monitor.log, w.which, at / w.steps * w.steps * STEP).unwrap_or(0.0);
+        let start = at / w.steps * w.steps * STEP;
+        // A wave that began before the first reading rests. One without a known load is not drawn.
+        let load = if start < from { 0.0 } else { load(&app.monitor.log, w.which, start)? };
         (at * STEP >= from).then(|| row(height(load) * (w.shape)(at % w.steps)))
     };
     let mut before = level(r.width as u64);
     for x in 0..r.width {
         let back = (r.width - 1 - x) as u64;
-        let Some(y) = level(back) else { continue };
+        let Some(y) = level(back) else {
+            before = None;
+            continue;
+        };
         let old = before.replace(y).unwrap_or(y);
         // The past fades, and the newest pixels glow.
         let ink = if back < 2 { t.bright } else { mix(w.ink, t.bg, back as f32 / r.width as f32 * 0.45) };
@@ -408,6 +413,8 @@ mod tests {
         assert_eq!([999, 1000, 1999, 2000, 9000].map(|t| load(&log, 0, t)), [None, Some(20.0), Some(20.0), Some(60.0), Some(60.0)]);
         log.push_back((3000, [90.0, 1.0]));
         assert_eq!((load(&log, 0, 2500), load(&log, 1, 3000)), (Some(60.0), Some(1.0)));
+        log.push_back((4000, [f32::NAN; 2]));
+        assert_eq!(load(&log, 0, 4000), None);
         assert_eq!([0.0, 25.0, 100.0, 140.0].map(height), [0.0, 0.5, 1.0, 1.0]);
     }
 }

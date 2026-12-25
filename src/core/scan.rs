@@ -85,7 +85,9 @@ impl Scan {
     pub fn refresh(&mut self, cfg: &Config) {
         let sleep = self.snapshot.sleep.take();
         let (new, sleep) = std::thread::scope(|s| {
-            let sleep = s.spawn(|| sleep.map(Sleep::switches));
+            // Reading everything again takes seconds, but "last night" must not come from days ago.
+            let again = |s: Sleep| if crate::win::now() - s.taken < 600 { s.switches() } else { s.renew() };
+            let sleep = s.spawn(move || sleep.map(again));
             (collect::snapshot(), sleep.join().unwrap_or_default())
         });
         let old = std::mem::replace(&mut self.snapshot, new);

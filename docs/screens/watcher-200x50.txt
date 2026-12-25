@@ -18,20 +18,20 @@
  │                                           │   A scene comes undone          tell me: another program changed a setting of the scene that is on       ▸ │▓n                                     5 s │
  │ ▁▁▁▁▁                         ▃▃▃▃▃       │   A game on the slow graphics   tell me: a game from your list draws on the built-in graphics of a PC    ▸ │▓an                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃ │                                 with two chips                                                             │▓                                    1 min │
- │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ │   An exempt program is slowed   tell me: Windows slows a program you exempted from power throttling.     ▸ │▓ change                                   │
- │ 0     1     2     3     4     5     6     │                                 Only tells: the fix needs an administrator                                 │▓anels                                     │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ │   An exempt program is slowed   tell me: a program you exempted from power throttling runs in efficiency ▸ │▓ change                                   │
+ │ 0     1     2     3     4     5     6     │                                 mode. Only tells: the fix needs an administrator                           │▓anels                                     │
  └───────────────────────────────────────────│   The processor is held back    tell me: busy, plugged in, and firmware keeps the processor below full   ▸ │▓──────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ────────────────────────│                                 speed for 3 minutes                                                        │▓ ──────────────────────────────── 2:09 PM ┐
  │   APP                                     │   High temperature              tell me: 90 °C or more for 3 minutes, where Windows shows a temperature  ▸ │▓s at 60 Hz of its 165 Hz                  │
- │                                           │   A busy background program     tell me: a program you are not using keeps the processor busy for the    ▸ │▓ts rated speed                            │
+ │                                           │   A busy background program     tell me: a program that is not in front keeps the processor busy for the ▸ │▓ts rated speed                            │
  │▶▸   Browser                               │                                 time set in Settings                                                       │▓ook fine                                  │
- │ ▸   Memory compression                    │   A program that keeps growing  tell me: memory or handles of a program rise for an hour without coming  ▸ │▓ctor                                      │
- │ ▸   Code Editor                           │                                 back                                                                       │▓──────────────────────────────────────────┘
+ │ ▸   Memory compression                    │   A program that keeps growing  tell me: memory (by 300 MB and 30%) or handles (by 3000 and half) of a   ▸ │▓ctor                                      │
+ │ ▸   Code Editor                           │                                 program rise for an hour without coming back                               │▓──────────────────────────────────────────┘
  │ ▸   Chat                                  │   A drive is nearly full        tell me: the same limits as the Free space check                         ▸ │▓──────────────────────────── w shows more ┐
  │ ▸   Microsoft Defender                    │   Something new at startup      tell me: a program, service or task that starts with Windows was added   ▸ │▓                                          │
  │ ▸   Terminal                              │   Display driver crash          tell me: Windows wrote down that the display driver stopped (event 4101) ▸ │▓                                          │
  │ ▸   Desktop Window Manager                │   Battery drain while idle      tell me: over 3% an hour asleep, or over 15% an hour while nobody uses   ▸ │▓                                          │
- │ ▸   Windows Explorer                      │                                 the PC (our own limits)                                                    │▓                                          │
+ │ ▸   Windows Explorer                      │                                 the PC and no film runs (our own limits)                                   │▓                                          │
  │ ▸   Cloud Drive                           │   Graphics memory runs over     tell me: a listed game filled the card's memory and borrows from the PC  ▸ │▓                                          │
  │ ▸   Music                                 │   A pinned finding is back      tell me: a finding of Investigate you pinned costs as much as it did     ▸ │▓                                          │
  │ ▸   Search Indexer                        │                                 then                                                                       │▓                                          │

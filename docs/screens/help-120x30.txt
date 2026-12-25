@@ -4,26 +4,26 @@
  ┌─ CPU ───────────────┐│                                                                      │▓┌─ NET ──────────────┐
  │ ▄▄▄ ▄ ▄     4.8 GHz ││  MOVING                                                              │▓│ ▄▄      ▄▄         │
  │ ▄▄█ █▄█        61°C ││    1-9, 0            Switch tabs (0 is the Disk tab)                 │▓│  █       █         │
- │ █▄▄   █ %    22 thr ││    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an…    │▓│ ▄█▄  ▄  ▄█▄ MB/s   │
- │                     ││    page up/down      Move a page, or scroll a long text              │▓│      ▃█     ▃█     │
- │  ▁          ▁       ││    home, end         First or last line                              │▓│     ▅██    ▅██     │
- │ ▆█    ▂    ▆█    ▂  ││    tab               Next part, area or view (tabs 2, 3 and 0)       │▓│   ▃████  ▃████  ▃█ │
- │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ ││    enter             Open                                            │▓│ ▁▅█████▁▅█████▁▅██ │
- │ Example Core 9 185X ││    esc               Back, or cancel                                 │▓│  ↓ 1.0  ↑ 0.1 MB/s │
- └─────────────────────┘│    space             Tick, switch or pause                           │▓└────────────────────┘
- ┌─ PROCESSOR CORES ────│    h                 Heat map (on X-RAY), history (on the…           │▓─────────────────────┐
- │ performance 32%   eff│    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓               2 min │
- │                      │    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓                 5 s │
- │ ▅▅       ▃▃    ▆▆    │    page up/down      3D view: light the parts of another app         │▓n            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    f, s, x           Changes list: undo fix, undo session, free…     │▓               1 min │
- │ 0  1  2  3  4  5  6  │    x                 Where did my space go? (on the Disk tab)        │▓change               │
- └──────────────────────│    r, x, p           Investigation: measure again, show on X-RAY…    │▓nels                 │
- ┌─ APPS & PROCESSES ───│    shift+arrows      Arranging panels: change the size. Enter…       │▓─────────────────────┘
- │   APP                │    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓──────────── 2:09 PM ┐
- │                      │    tab               Battery and sleep: one day or seven             │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    ctrl+c            Stop what is running and quit                   │▓s rated speed        │
- │ ▸   Memory compressio│  EVERYWHERE                                                          │▓ok fine              │
- │ ▸   Code Editor      │    M                 Scenes: switch settings together                │▓tor                  │
+ │ █▄▄   █ %    22 thr ││    arrows, h j k l   Move (on the Dashboard and X-RAY, k ends an     │▓│ ▄█▄  ▄  ▄█▄ MB/s   │
+ │                     ││                      app)                                            │▓│      ▃█     ▃█     │
+ │  ▁          ▁       ││    page up/down      Move a page, or scroll a long text              │▓│     ▅██    ▅██     │
+ │ ▆█    ▂    ▆█    ▂  ││    home, end         First or last line                              │▓│   ▃████  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄▄▇██ ││    tab               Next part, area or view (tabs 2, 3 and 0)       │▓│ ▁▅█████▁▅█████▁▅██ │
+ │ Example Core 9 185X ││    enter             Open. On Triage Mark: start, or open a part     │▓│  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────┘│    esc               Back, or cancel                                 │▓└────────────────────┘
+ ┌─ PROCESSOR CORES ────│    space             Tick, switch or pause                           │▓─────────────────────┐
+ │ performance 32%   eff│    h                 Heat map (on X-RAY), history (on the            │▓               2 min │
+ │                      │                      Benchmark tab)                                  │▓                 5 s │
+ │ ▅▅       ▃▃    ▆▆    │    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓n            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓               1 min │
+ │ 0  1  2  3  4  5  6  │    page up/down      3D view: light the parts of another app         │▓change               │
+ └──────────────────────│    f, s, x           Changes list: undo fix, undo session, free      │▓nels                 │
+ ┌─ APPS & PROCESSES ───│                      space                                           │▓─────────────────────┘
+ │   APP                │    x                 Where did my space go? (on the Disk tab)        │▓──────────── 2:09 PM ┐
+ │                      │    r, x, p           Investigation: measure again, show on X-RAY,    │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │                      tell me if it comes back                        │▓s rated speed        │
+ │ ▸   Memory compressio│    shift+arrows      Arranging panels: change the size. Enter        │▓ok fine              │
+ │ ▸   Code Editor      │                      places                                          │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

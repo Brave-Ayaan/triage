@@ -112,12 +112,16 @@ fn status(paths: &Paths, cfg: &Config) -> Exit {
     let life = control::life(paths, cfg);
     let now = win::now();
     let beat = store::beat(paths);
+    let again = if whole(cfg) == Mode::Fix { "triage watch on --fix" } else { "triage watch on" };
     out(&match life {
         Life::Off => "The watcher is off. Nothing of Triage runs in the background.".into(),
         Life::Running => format!("The watcher is running ({}).", whole(cfg).words()),
-        Life::Stuck => "The watcher runs but has not given a sign of life for a while. Start it again with: triage watch on".into(),
-        Life::Crashed => "The watcher is on but stopped by itself. Start it again with: triage watch on".to_string(),
-        Life::Waiting => "The watcher is on but does not run. It starts at the next sign-in, or now with: triage watch on".into(),
+        Life::Stuck => format!("The watcher runs but has not given a sign of life for a while. Start it again with: {again}"),
+        Life::Crashed => format!("The watcher is on but stopped by itself. Start it again with: {again}"),
+        Life::Waiting if control::task_program().is_none() => {
+            format!("The watcher is on but does not run, and its task is missing. Put it back with: {again}")
+        }
+        Life::Waiting => format!("The watcher is on but does not run. It starts at the next sign-in, or now with: {again}"),
     });
     if let Some(b) = beat.filter(|_| life != Life::Off) {
         out(&format!("Started {}, last sign of life {}.", since(b.started, now), since(b.time, now)));

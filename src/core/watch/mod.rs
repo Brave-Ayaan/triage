@@ -103,15 +103,17 @@ impl Rule {
             Rule::Mode => "it is no longer what you, your scene or Triage set last",
             Rule::Scene => "another program changed a setting of the scene that is on",
             Rule::Game => "a game from your list draws on the built-in graphics of a PC with two chips",
-            Rule::Exempt => "Windows slows a program you exempted from power throttling. Only tells: the fix needs an administrator",
+            Rule::Exempt => {
+                "a program you exempted from power throttling runs in efficiency mode. Only tells: the fix needs an administrator"
+            }
             Rule::Throttle => "busy, plugged in, and firmware keeps the processor below full speed for 3 minutes",
             Rule::Heat => "90 °C or more for 3 minutes, where Windows shows a temperature",
-            Rule::Busy => "a program you are not using keeps the processor busy for the time set in Settings",
-            Rule::Leak => "memory or handles of a program rise for an hour without coming back",
+            Rule::Busy => "a program that is not in front keeps the processor busy for the time set in Settings",
+            Rule::Leak => "memory (by 300 MB and 30%) or handles (by 3000 and half) of a program rise for an hour without coming back",
             Rule::Disk => "the same limits as the Free space check",
             Rule::Startup => "a program, service or task that starts with Windows was added",
             Rule::Driver => "Windows wrote down that the display driver stopped (event 4101)",
-            Rule::Drain => "over 3% an hour asleep, or over 15% an hour while nobody uses the PC (our own limits)",
+            Rule::Drain => "over 3% an hour asleep, or over 15% an hour while nobody uses the PC and no film runs (our own limits)",
             Rule::Vram => "a listed game filled the card's memory and borrows from the PC",
             Rule::Pinned => "a finding of Investigate you pinned costs as much as it did then",
         }

@@ -16,12 +16,12 @@
  │   │   A scene comes undone          tell me: another program changed a setting of the scene that is on       ▸ │▓s │
  │ ▅▅│   A game on the slow graphics   tell me: a game from your list draws on the built-in graphics of a PC    ▸ │▓B │
  │ ██│                                 with two chips                                                             │▓n │
- │ 0 │   An exempt program is slowed   tell me: Windows slows a program you exempted from power throttling.     ▸ │▓  │
- └───│                                 Only tells: the fix needs an administrator                                 │▓  │
+ │ 0 │   An exempt program is slowed   tell me: a program you exempted from power throttling runs in efficiency ▸ │▓  │
+ └───│                                 mode. Only tells: the fix needs an administrator                           │▓  │
  ┌─ A│   The processor is held back    tell me: busy, plugged in, and firmware keeps the processor below full   ▸ │▓──┘
  │   │                                 speed for 3 minutes                                                        │▓M ┐
  │   │   High temperature              tell me: 90 °C or more for 3 minutes, where Windows shows a temperature  ▸ │▓  │
- │▶▸ │   A busy background program     tell me: a program you are not using keeps the processor busy for the    ▸ │▓  │
+ │▶▸ │   A busy background program     tell me: a program that is not in front keeps the processor busy for the ▸ │▓  │
  │ ▸ │                                                                                                            │▓  │
  │ ▸ │     s  start again         p  pause 1 hour         esc  close                                   ↓ 17 more  │▓  │
  │   │                                                                                                            │▓──┘

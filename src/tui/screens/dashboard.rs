@@ -485,7 +485,9 @@ pub fn findings(ui: &mut Ui, r: Rect) {
         ui.text(inner.x + 1, y, "✓", fg(t.green));
         ui.text_in(inner.x + 3, y, inner.width - 4, &format!("{fine} checks look fine"), fg(t.soft));
     }
-    ui.text(inner.x + 1, inner.bottom() - 1, format!("{}  open in Doctor", crate::tui::app::tab_key(crate::tui::app::DOCTOR)), fg(t.dim));
+    // On X-RAY, 3 is the 3D view.
+    let key = if ui.app.tab == crate::tui::app::XRAY { "1, 3" } else { "3" };
+    ui.text(inner.x + 1, inner.bottom() - 1, format!("{key}  open in Doctor"), fg(t.dim));
 }
 
 pub fn medi(ui: &mut Ui, r: Rect) {

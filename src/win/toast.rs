@@ -41,11 +41,10 @@ pub fn unregister() -> Result<(), String> {
     let link = format!(r"{CLASSES}\{SCHEME}");
     // Fails when nothing was ever shown.
     let _ = ToastNotificationManager::History().and_then(|h| h.ClearWithId(&APP.into()));
-    if reg::text(Hive::User, &link, "") == TITLE {
-        reg::remove_key(&link)?;
-    }
-    reg::remove_key(&format!(r"{APPS}\{APP}"))?;
-    reg::remove_key(&format!(r"{CHOICES}\{APP}"))
+    let ours = reg::text(Hive::User, &link, "") == TITLE;
+    // Every key is tried, and the first problem told.
+    let keys = [ours.then_some(link), Some(format!(r"{APPS}\{APP}")), Some(format!(r"{CHOICES}\{APP}"))];
+    keys.into_iter().flatten().map(|k| reg::remove_key(&k)).fold(Ok(()), Result::and)
 }
 
 fn escape(s: &str) -> String {
@@ -58,7 +57,7 @@ fn escape(s: &str) -> String {
             '"' => out += "&quot;",
             '\'' => out += "&apos;",
             // XML has no way to write these, and names of programs can hold them.
-            c if c.is_control() => out.push(' '),
+            c if c.is_control() || matches!(c, '\u{FFFE}' | '\u{FFFF}') => out.push(' '),
             c => out.push(c),
         }
     }
@@ -106,7 +105,7 @@ mod tests {
 
     #[test]
     fn names_of_programs_cannot_break_out_of_the_text() {
-        let evil = "a\"/><action content=\"x\" arguments=\"file:///c:/evil.exe\" & <b>\u{1}";
+        let evil = "a\"/><action content=\"x\" arguments=\"file:///c:/evil.exe\" & <b>\u{1}\u{FFFE}";
         let mut a = Alert::new(1, Some(Rule::Busy), evil, evil.into(), evil.into());
         a.before = vec![evil.into()];
         let a = a.link();

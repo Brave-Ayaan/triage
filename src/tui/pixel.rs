@@ -15,7 +15,14 @@ pub fn dot(buf: &mut Buffer, x: u16, py: u16, c: Color) {
     };
     let (up, down, bg) = if py.is_multiple_of(2) { (c, down, down) } else { (up, c, up) };
     cell.modifier = Modifier::empty();
-    if up == down {
+    // The terminal's own background has no colour that could be painted with.
+    if up == Color::Reset && down == Color::Reset {
+        cell.set_symbol(" ").set_bg(bg);
+    } else if up == Color::Reset {
+        cell.set_symbol("▄").set_fg(down).set_bg(up);
+    } else if down == Color::Reset {
+        cell.set_symbol("▀").set_fg(up).set_bg(down);
+    } else if up == down {
         cell.set_symbol("█").set_fg(up);
     } else if py.is_multiple_of(2) {
         cell.set_symbol("▀").set_fg(up).set_bg(bg);

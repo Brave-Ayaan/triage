@@ -60,7 +60,9 @@ pub fn page(cfg: &crate::core::config::Config, f: &Facts, now: i64) -> Page {
     for r in Rule::ALL {
         let m = if r.can_fix() { chosen(cfg, r) } else { chosen(cfg, r).min(Mode::Tell) };
         let ink = [Ink::Dim, Ink::Plain, Ink::Good][m as usize];
-        l.push(fact(r.name(), format!("{}: {}", m.words(), r.about()), ink, Some(Go::Rule(r))));
+        // The switch for all of it has the last word.
+        let idle = if m == Mode::Fix && whole(cfg) == Mode::Tell { " (but the watcher only tells)" } else { "" };
+        l.push(fact(r.name(), format!("{}{idle}: {}", m.words(), r.about()), ink, Some(Go::Rule(r))));
     }
     if !f.answers.pins.is_empty() {
         l.extend([Line::Gap, Line::Head("PINNED IN INVESTIGATE".into())]);
@@ -144,7 +146,9 @@ impl App {
                 Err(e) => self.say(sentence(&e)),
             },
             Act::Undo => match a.fixed {
-                Some(id) => self.start_undo(vec![id]),
+                // The file of alerts only names a change. It has to be one of the watcher's.
+                Some(id) if self.log.get(id).is_some_and(|r| r.by_watcher()) => self.start_undo(vec![id]),
+                Some(_) => self.say("This change is not in the list any more"),
                 None => self.say("Nothing was changed"),
             },
         }

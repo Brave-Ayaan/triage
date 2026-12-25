@@ -58,6 +58,8 @@ pub struct Now {
     pub battery: Option<f32>,
     /// Seconds since the last key or movement of the mouse.
     pub idle: u64,
+    /// Something keeps the screen on, such as a film.
+    pub awake: bool,
     /// A full-screen program, a presentation, or nobody there.
     pub busy: bool,
     pub focused: u32,
@@ -108,6 +110,11 @@ struct Before {
     written: u64,
 }
 
+/// What happens once, instead of lasting. The next one is news.
+fn once(r: Rule) -> bool {
+    matches!(r, Rule::Startup | Rule::Driver | Rule::Drain)
+}
+
 /// Memory and handles of a process, every ten minutes.
 type Growth = Vec<(u64, u32)>;
 
@@ -122,6 +129,10 @@ pub struct Engine {
     /// When a condition was first and last true.
     since: HashMap<String, (i64, i64)>,
     waiting: Vec<Alert>,
+    /// Found during a pause, for afterwards.
+    kept: Vec<Found>,
+    /// The refresh rate was not looked at, because of a game or a full-screen program.
+    skipped: bool,
     grown: HashMap<(u32, i64), Growth>,
     grown_at: i64,
     /// Time and battery at the tick before, if it ran on battery.
@@ -186,6 +197,8 @@ impl Engine {
             before: HashMap::new(),
             since: HashMap::new(),
             waiting: vec![],
+            kept: vec![],
+            skipped: false,
             grown: HashMap::new(),
             grown_at: 0,
             drained: None,
@@ -212,8 +225,10 @@ impl Engine {
         if now.time < self.tick || now.time - self.tick > 120 {
             self.since.clear();
             self.pins.clear();
+            self.grown.clear();
             self.resting = None;
         }
+        self.age(now);
         self.tick = now.time;
         self.listen(hands);
         let mut found = Vec::new();
@@ -221,16 +236,38 @@ impl Engine {
         self.drain(now, &mut found);
         self.parts(now, &mut found);
         self.growth(now, &mut found);
-        self.settings(now, hands, &mut found);
+        self.settings(cfg, now, hands, &mut found);
         if let Some(list) = &now.starts {
             self.news(list, &mut found);
         }
-        if !self.paused(now.time) {
-            for f in found {
+        if self.paused(now.time) {
+            // What lasts is found again after the pause.
+            self.kept.extend(found.into_iter().filter(|f| once(f.rule)));
+        } else {
+            for f in std::mem::take(&mut self.kept).into_iter().chain(found) {
                 self.meet(cfg, now, f, hands);
             }
         }
         self.deliver(now, hands);
+    }
+
+    /// A problem grows old only while somebody looks whether it is still there: not while the watcher
+    /// or the PC is off, on battery for a rate that is only compared on mains power, and so on.
+    fn age(&mut self, now: &Now) {
+        let (first, passed) = (self.tick == 0, now.time - self.tick);
+        let gap = !(0..=120).contains(&passed);
+        let blind = |r: Rule| match r {
+            _ if gap || self.answers.paused > now.time => true,
+            Rule::Refresh => !now.on_ac || now.busy || now.game.is_some(),
+            Rule::Game | Rule::Vram => now.game.is_none(),
+            _ => false,
+        };
+        for (k, t) in &mut self.state.open {
+            let rule = k.split('/').next().and_then(Rule::find);
+            if rule.is_some_and(|r| !once(r) && blind(r)) {
+                *t = if first { now.time } else { *t + passed };
+            }
+        }
     }
 
     /// Whether `is` has been true for `secs` seconds, short gaps aside.
@@ -317,11 +354,14 @@ impl Engine {
             .filter(|t| !cfg.games.list.iter().any(|g| same_exe(&t.0, g)))
             .cloned()
             .collect();
+        if let Some(f) = focused {
+            self.since.remove(&format!("busy/{f}"));
+        }
         let minutes = cfg.watcher.busy_minutes;
         for (name, cpu) in busy {
             if self.held(&format!("busy/{name}"), true, now.time, minutes as i64 * 60) {
                 let title = format!("{name} keeps the processor busy");
-                let text = format!("{}% of the processor for {minutes} minutes, while you were not using it.", dec(cpu as f64, 0));
+                let text = format!("{}% of the processor for {minutes} minutes, without being in front.", dec(cpu as f64, 0));
                 out.push(Found::new(Rule::Busy, &name, title, text));
             }
         }
@@ -351,8 +391,8 @@ impl Engine {
         for exe in &now.slowed {
             let name = program(file_name(exe)).to_string();
             if self.held(&format!("slow/{exe}"), true, now.time, 60) {
-                let title = format!("Windows slows {name} again");
-                let text = "You exempted it from power throttling. Putting that back needs an administrator, so do it in Triage.";
+                let title = format!("{name} runs in efficiency mode");
+                let text = "You exempted it from power throttling. If the program did not choose this itself, exempt it again in Triage, which needs an administrator.";
                 out.push(Found::new(Rule::Exempt, exe, title, text));
             }
         }
@@ -449,7 +489,7 @@ impl Engine {
                 out.push(Found::new(Rule::Drain, "sleep", "The battery drained while the PC slept", text));
             }
         }
-        if now.idle < 600 {
+        if now.idle < 600 || now.awake {
             self.resting = None;
             return;
         }
@@ -498,7 +538,7 @@ impl Engine {
     }
 
     /// Follows what the user and Triage chose, and finds what something else changed.
-    fn settings(&mut self, now: &Now, hands: &dyn Hands, out: &mut Vec<Found>) {
+    fn settings(&mut self, cfg: &Config, now: &Now, hands: &dyn Hands, out: &mut Vec<Found>) {
         if let Some(g) = now.game.as_ref()
             && self.held(&format!("small/{}", g.name), g.small, now.time, 30)
             && let setting = Setting::user(PREFS, &g.path)
@@ -524,8 +564,12 @@ impl Engine {
                 }
             }
         }
+        // Games in exclusive full screen bring a mode of their own.
+        let own_mode = now.busy || now.game.is_some();
+        self.unsure |= !own_mode && std::mem::take(&mut self.skipped);
         let Some(screens) = &now.screens else { return };
         self.unsure = false;
+        self.skipped = own_mode;
         let log = Log::open(self.paths.changes(), String::new());
         if !self.follow(&log, now.time, hands) {
             self.unsure = true;
@@ -533,7 +577,7 @@ impl Engine {
         }
         // What to compare: rates only on mains power, because Windows lowers them on battery on purpose.
         let mut list: Vec<(Setting, String)> = Vec::new();
-        for s in screens.iter().filter(|_| now.on_ac) {
+        for s in screens.iter().filter(|_| now.on_ac && !own_mode) {
             list.push((Setting::Refresh { device: s.device.clone() }, format!("Refresh rate of {}", s.title)));
         }
         list.push((Setting::PowerPlan, "Power plan".into()));
@@ -557,16 +601,35 @@ impl Engine {
         for (setting, label) in list {
             let Ok(is) = hands.read(&setting) else { continue };
             let rates = screens.iter().find(|s| matches!(&setting, Setting::Refresh { device } if *device == s.device)).map(|s| &s.rates);
-            let want = match self.state.base.iter().find(|b| b.0 == setting) {
+            let want = self.state.base.iter().find(|b| b.0 == setting).map(|b| b.1.clone());
+            let want = match want {
                 None => self.set_base(&setting, is.clone()),
-                // A rate the screen does not have belonged to another screen. A higher one is no loss.
-                Some((_, Value::Dword(hz))) if rates.is_some_and(|r| !r.iter().any(|x| x.abs_diff(*hz) <= 1) || is.num() > Some(*hz)) => {
-                    self.set_base(&setting, is.clone())
+                // Nobody looks after this one, so it is how the user has it.
+                Some(b) if b != is && mode(cfg, rule_of(&setting)) == Mode::Off => self.set_base(&setting, is.clone()),
+                Some(Value::Dword(hz)) if rates.is_some() => {
+                    let missing = rates.is_some_and(|r| !r.iter().any(|x| x.abs_diff(hz) <= 1));
+                    let more = is.num() > Some(hz) && !missing;
+                    // A higher rate is the new choice once Windows' own "keep this?" is over, which
+                    // takes 15 seconds. A rate the screen does not have belonged to another screen, or
+                    // the driver is being replaced: that takes minutes.
+                    let settled = self.held(&format!("more/{setting}"), more, now.time, 30)
+                        | self.held(&format!("other/{setting}"), missing, now.time, 900);
+                    if settled {
+                        self.set_base(&setting, is.clone())
+                    } else if more || missing {
+                        self.unsure = true;
+                        continue;
+                    } else {
+                        Value::Dword(hz)
+                    }
                 }
-                Some(b) => b.1.clone(),
+                Some(b) => b,
             };
             let near = matches!((is.num(), want.num(), rates), (Some(a), Some(b), Some(_)) if a.abs_diff(b) <= 1);
-            let differs = is != want && !near;
+            // Other choices for the same game share this value.
+            let same = matches!(&setting, Setting::Reg { path, .. } if path == PREFS)
+                && parse_pref(is.text().unwrap_or_default()) == parse_pref(want.text().unwrap_or_default());
+            let differs = is != want && !near && !same;
             let key = setting.to_string();
             let held = self.held(&format!("set/{key}"), differs, now.time, 20);
             self.unsure |= differs && !held;
@@ -666,7 +729,8 @@ impl Engine {
         if new.len() > 3 {
             let names: BTreeSet<&str> = new.values().map(|s| s.as_str()).collect();
             let title = format!("{} start with Windows now", count(new.len() as u64, "new thing"));
-            out.push(Found::new(Rule::Startup, "many", title, names.into_iter().collect::<Vec<_>>().join(", ")));
+            let names = names.into_iter().collect::<Vec<_>>().join(", ");
+            out.push(Found::new(Rule::Startup, format!("{}{names}", store::SEVERAL), title, names));
             return;
         }
         out.extend(new.into_iter().map(|(k, name)| Found::new(Rule::Startup, k, format!("{name} starts with Windows now"), text)));
@@ -681,7 +745,11 @@ impl Engine {
         }
         let last = self.state.open.get(&entry).copied();
         let told = last.is_some_and(|t| (0..NEWS_AFTER).contains(&(now.time - t)));
-        if told {
+        let ignored = f.rule == Rule::Game && self.answers.ignored.iter().any(|i| i.1 == f.rule && i.2 == f.key);
+        let free = self.state.fixes.get(f.rule.id()).is_none_or(|t| !(0..FIX_EVERY).contains(&(now.time - t)));
+        // A damaged settings file does not say any more what may be fixed.
+        let fix = how == Mode::Fix && free && !ignored && !cfg.broken && f.rule.can_fix() && f.change.is_some();
+        if told && !fix {
             // Not worth a write to the drive at every tick.
             if last.is_some_and(|t| now.time - t >= 600) {
                 (self.dirty, _) = (true, self.state.open.insert(entry, now.time));
@@ -689,10 +757,9 @@ impl Engine {
             return;
         }
         let mut a = Alert::new(now.time, Some(f.rule), &f.key, f.title, f.text);
-        a.before = self.ring.explain(now.time, 30);
-        let free = self.state.fixes.get(f.rule.id()).is_none_or(|t| !(0..FIX_EVERY).contains(&(now.time - t)));
+        a.before = self.ring.explain(now.time, 30).into_iter().map(store::clean).collect();
         a.change = f.change.filter(|_| f.rule.can_fix());
-        if let Some(c) = a.change.as_ref().filter(|_| how == Mode::Fix && free) {
+        if let Some(c) = a.change.as_ref().filter(|_| fix) {
             self.state.fixes.insert(f.rule.id().into(), now.time);
             self.dirty = true;
             // Written down first: should the fix bring the watcher down, it must not run again and again.
@@ -713,6 +780,10 @@ impl Engine {
         if a.fixed.is_none() || f.rule == Rule::Game {
             self.state.open.insert(entry, now.time);
             self.dirty = true;
+        }
+        // The user knows about the problem, and nothing came of this try.
+        if told && a.fixed.is_none() {
+            return;
         }
         let a = a.link();
         let _ = store::add_alert(&self.paths, &a);
@@ -767,6 +838,7 @@ pub fn preview(a: &Alert, cfg: &Config, read: &dyn Fn(&Setting) -> Result<Value,
     let (Some(rule), Some(c)) = (a.rule, &a.change) else { return Err("there is nothing to change for this one".into()) };
     super::guard::check(rule, c, cfg)?;
     let is = read(&c.setting)?;
+    let c = &super::guard::now(c, &is);
     if is == c.new {
         return Err(format!("{} is {} already", c.label, c.new_text));
     }
@@ -892,7 +964,7 @@ mod tests {
             t.run(20, |_, _| ());
             t.set(screen(), Value::Dword(60));
             t.run(10, |_, _| ());
-            assert!(t.pc.toasts.is_empty() && t.e.unsure, "a moment is too short");
+            assert!(t.pc.toasts.is_empty() && (t.e.unsure || how == "off"), "a moment is too short");
             t.run(60, |_, _| ());
             assert_eq!((t.pc.toasts.len(), t.pc.sys.values[&screen()].clone()), (toasts, Value::Dword(hz)), "{how}");
             match how {
@@ -1172,6 +1244,9 @@ mod tests {
         t.run(1900, |n, i| on(64.0 - i as f32 * 0.06, 700)(n, i));
         assert_eq!(t.titles()[1], "The battery drains fast while idle");
         let mut t = Test::new();
+        t.run(3000, |n, i| (on(90.0 - i as f32 * 0.06, 700)(n, i), n.awake = true).1);
+        assert!(t.pc.toasts.is_empty(), "a film is no idling");
+        let mut t = Test::new();
         t.run(0, on(90.0, 0));
         t.t += 2 * 3600;
         t.run(0, |n, _| n.battery = Some(50.0));
@@ -1188,7 +1263,7 @@ mod tests {
         t.run(700, |n, i| n.procs[0].cpu_time = i as u64 * 10 * 10_000_000 / 4);
         assert_eq!(t.titles(), ["calm is back at it"]);
         t.run(80, |n, _| n.slowed = vec![r"C:\x\Render.exe".into()]);
-        assert_eq!(t.titles()[1], "Windows slows Render again");
+        assert_eq!(t.titles()[1], "Render runs in efficiency mode");
         assert!(t.pc.toasts[1].change.is_none());
     }
 
@@ -1220,6 +1295,62 @@ mod tests {
         assert!(t.pc.toasts.is_empty() && t.pc.fixes.is_empty() && t.e.paused(t.t));
         t.run(3600, |_, _| ());
         assert_eq!(t.pc.fixes.len(), 1);
+    }
+
+    #[test]
+    fn a_rate_changes_what_the_user_wants_only_when_it_stays() {
+        let mut t = Test::new();
+        t.run(20, |_, _| ());
+        t.e.state.base.iter_mut().filter(|b| b.0 == screen()).for_each(|b| b.1 = Value::Dword(60));
+        let base = |t: &Test| t.e.state.base.iter().find(|b| b.0 == screen()).unwrap().1.clone();
+        // Windows takes a rate back that nobody confirms.
+        t.run(10, |_, _| ());
+        t.set(screen(), Value::Dword(60));
+        t.run(60, |_, _| ());
+        assert_eq!((base(&t), t.pc.toasts.len()), (Value::Dword(60), 0));
+        t.set(screen(), Value::Dword(165));
+        t.run(60, |_, _| ());
+        assert_eq!(base(&t), Value::Dword(165));
+        // While a driver is replaced, the screen has one rate for a while.
+        t.set(screen(), Value::Dword(60));
+        t.run(300, |n, _| n.screens.as_mut().unwrap()[0].rates = vec![60]);
+        assert_eq!((base(&t), t.pc.toasts.len()), (Value::Dword(165), 0));
+        // A game brings its own rate. After it the rate counts again.
+        t.run(300, |n, _| n.busy = true);
+        assert!(t.pc.toasts.is_empty());
+        t.run(60, |_, _| ());
+        assert_eq!(t.titles(), ["Refresh rate of Screen: 60 Hz instead of 165 Hz"]);
+        // Told once, however long it lasts, and also after a night.
+        for _ in 0..3 {
+            t.t += 9 * 3600;
+            t.run(5000, |n, i| n.on_ac = i > 400);
+        }
+        assert_eq!(t.pc.toasts.len(), 1);
+        // The switch to "fix" is for this one too.
+        t.rule(Rule::Refresh, "fix");
+        t.run(60, |_, _| ());
+        assert_eq!(t.pc.sys.values[&screen()], Value::Dword(165));
+        // Nothing is made good that happened while the rule was off.
+        t.rule(Rule::Refresh, "off");
+        t.set(screen(), Value::Dword(60));
+        t.run(60, |_, _| ());
+        t.rule(Rule::Refresh, "fix");
+        t.t += 4000;
+        t.run(60, |_, _| ());
+        assert_eq!((base(&t), t.pc.fixes.len()), (Value::Dword(60), 1));
+    }
+
+    #[test]
+    fn what_happens_in_a_pause_is_told_after_it() {
+        let mut t = Test::new();
+        let list = |names: &[&str]| Some(names.iter().map(|s| (s.to_lowercase(), s.to_string())).collect());
+        t.run(0, |n, _| n.starts = list(&["A"]));
+        store::answer(&t.pc.paths, Say::Pause(t.t + 100)).unwrap();
+        t.run(0, |n, _| (n.starts, n.crashes) = (list(&["A", "B"]), 1));
+        assert!(t.pc.toasts.is_empty());
+        t.run(200, |_, _| ());
+        assert_eq!(t.titles(), ["Triage noticed 2 things"]);
+        assert!(t.pc.toasts[0].text.contains("B starts with Windows now"));
     }
 
     #[test]

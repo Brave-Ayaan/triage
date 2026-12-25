@@ -68,6 +68,20 @@ pub struct Card {
     ticket: std::cell::Cell<u64>,
     result: ID3D12Resource,
     copy: ID3D12Resource,
+    /// The card may still be at work, so nothing of this may be used or freed any more.
+    dead: std::cell::Cell<bool>,
+}
+
+impl Drop for Card {
+    fn drop(&mut self) {
+        if self.dead.get() {
+            for x in [&self.result, &self.copy] {
+                std::mem::forget(x.clone());
+            }
+            let all = (self.memory.clone(), self.list.clone(), self.queue.clone(), self.root.clone(), self.fence.clone(), self.dev.clone());
+            std::mem::forget(all);
+        }
+    }
 }
 
 /// The adapters, the fastest one first.
@@ -147,6 +161,7 @@ impl Card {
                 ticket: Default::default(),
                 result: buffer(&dev, RESULT, false)?,
                 copy: buffer(&dev, RESULT, true)?,
+                dead: Default::default(),
                 dev,
             })
         }
@@ -171,6 +186,9 @@ impl Card {
     /// Between two lists every buffer falls back to the common state, from which the first use in the
     /// next one brings it into the right state, so no barriers are needed.
     fn send(&self, record: &dyn Fn(&ID3D12GraphicsCommandList)) -> Result<f64, Fault> {
+        if self.dead.get() {
+            return Err(Fault::No("the graphics card stopped answering".into()));
+        }
         // SAFETY: the last list has ended, because this function waits for each one, so its memory may
         // be used again. All objects live as long as the card.
         unsafe {
@@ -180,7 +198,10 @@ impl Card {
             record(&self.list);
             self.list.Close()?;
             let t = Instant::now();
-            self.queue.ExecuteCommandLists(&[Some(self.list.cast()?)]);
+            let list = Some(self.list.cast()?);
+            // Until the end is known for sure.
+            self.dead.set(true);
+            self.queue.ExecuteCommandLists(&[list]);
             let ticket = self.ticket.get() + 1;
             self.ticket.set(ticket);
             self.queue.Signal(&self.fence, ticket)?;
@@ -188,12 +209,8 @@ impl Card {
             // Windows resets a card that hangs, and the fence then ends too.
             let done = WaitForSingleObject(self.event.0, 10_000) == WAIT_OBJECT_0;
             self.dev.GetDeviceRemovedReason()?;
+            self.dead.set(!done);
             if !done {
-                // The card may still use all of this, so it must never be freed.
-                for x in [&self.result, &self.copy] {
-                    std::mem::forget(x.clone());
-                }
-                std::mem::forget((self.memory.clone(), self.list.clone(), self.queue.clone(), self.root.clone(), self.dev.clone()));
                 return Err(Fault::No("the graphics card stopped answering".into()));
             }
             Ok(t.elapsed().as_secs_f64())
@@ -218,7 +235,7 @@ impl Card {
                 });
                 if let Err(e) = r {
                     // The card may still be writing to it.
-                    std::mem::forget(b);
+                    std::mem::forget((b, fill, main));
                     return Err(e);
                 }
             }
@@ -245,7 +262,7 @@ impl Card {
                 }
             });
             if r.is_err() {
-                std::mem::forget(data.clone());
+                std::mem::forget((data.clone(), main.clone()));
             }
             r
         };
@@ -259,6 +276,7 @@ impl Card {
             n = next(n, batch(0, n)?);
         }
         let (mut best, mut at, mut chunks) = (0f64, 0, 0);
+        let want = if work == Work::Compute { expect_compute() } else { expect_read() };
         for _ in 0..rounds {
             let (mut time, mut done) = (0.0, 0u64);
             while time < round.as_secs_f64() || (chunks < CHUNKS && work == Work::Memory) {
@@ -271,11 +289,12 @@ impl Card {
                 n = next(n, took);
             }
             best = best.max(done as f64 * each / time / 1e9);
+            let bytes = self.read_back()?;
+            if !want.iter().zip(bytes.as_chunks::<4>().0).all(|(w, b)| w.to_le_bytes() == *b) {
+                return Err(Fault::Wrong);
+            }
         }
-        let want = if work == Work::Compute { expect_compute() } else { expect_read() };
-        let bytes = self.read_back()?;
-        let same = want.iter().zip(bytes.as_chunks::<4>().0).all(|(w, b)| w.to_le_bytes() == *b);
-        if same { Ok(best) } else { Err(Fault::Wrong) }
+        Ok(best)
     }
 
     fn read_back(&self) -> Result<Vec<u8>, Fault> {
