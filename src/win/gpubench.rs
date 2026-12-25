@@ -86,7 +86,7 @@ fn open() -> Option<Card> {
 impl Card {
     /// Runs the shader `n` times and waits for the end.
     fn batch(&self, n: u32) -> Option<Duration> {
-        let t = Instant::now();
+        let (t, mut waited) = (Instant::now(), Duration::ZERO);
         // SAFETY: calls on live objects, and `ready` is as large as the answer.
         unsafe {
             for _ in 0..n {
@@ -99,10 +99,13 @@ impl Card {
                 if ready != 0 {
                     break;
                 }
-                std::thread::sleep(Duration::from_micros(50));
-                if t.elapsed() > Duration::from_secs(3) {
+                if waited > Duration::from_secs(3) {
                     return None;
                 }
+                let nap = Instant::now();
+                std::thread::sleep(Duration::from_micros(50));
+                // A long nap means the PC slept, not that the card is slow.
+                waited += nap.elapsed().min(Duration::from_millis(100));
             }
         }
         Some(t.elapsed())

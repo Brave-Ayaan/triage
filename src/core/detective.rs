@@ -33,6 +33,8 @@ pub enum Why {
     You,
     /// Another program started it.
     Program(String),
+    /// A part of Windows started it, and Windows does not say for whom.
+    Part(String),
     /// Windows' own starter for Store apps.
     StoreApp,
     Unknown,
@@ -94,8 +96,10 @@ const CORE: [&str; 17] = [
     "explorer.exe",
 ];
 
-pub fn essential(name: &str) -> bool {
-    CORE.contains(&name.to_lowercase().as_str())
+/// `path` is empty when Windows does not show it. Anyone can call a program svchost.exe.
+pub fn essential(name: &str, path: &str) -> bool {
+    let windows = super::paths::env_dir("SystemRoot").display().to_string().to_lowercase() + "\\";
+    CORE.contains(&name.to_lowercase().as_str()) && (path.is_empty() || path.to_lowercase().starts_with(&windows))
 }
 
 /// A process id, or the name of a program with or without ".exe". Several processes of one program
@@ -141,14 +145,17 @@ pub fn startup_of<'a>(items: &'a [StartupItem], path: &str, package: Option<&str
     let (path, file) = (path.to_lowercase(), file_name(path).to_lowercase());
     // "Name_1.2_x64__hash" belongs to the family "Name_hash".
     let family = package.and_then(|p| Some(format!("{}_{}", p.split('_').next()?, p.rsplit('_').next()?)));
+    let same = |i: &StartupItem| !path.is_empty() && exe_of(&i.command).to_lowercase() == path;
     let fits = |i: &&StartupItem| {
         let c = i.command.to_lowercase();
-        let same = !path.is_empty() && exe_of(&i.command).to_lowercase() == path;
-        let named = file.len() > 4 && c.split(['"', ' ', '\\']).any(|w| w == file) && c.split_once('\\').is_some();
-        same || named || family.as_ref().is_some_and(|f| i.command.eq_ignore_ascii_case(f))
+        // The helper must live in the same folder or above: many programs have an "update.exe".
+        let home = exe_of(&i.command).to_lowercase().rsplit_once('\\').map(|h| format!("{}\\", h.0));
+        let near = home.is_some_and(|h| h.matches('\\').count() > 1 && path.starts_with(&h));
+        let named = near && file.len() > 4 && c.split(['"', ' ', '\\']).any(|w| w == file);
+        same(i) || named || family.as_ref().is_some_and(|f| i.command.eq_ignore_ascii_case(f))
     };
     let mut hits: Vec<&StartupItem> = items.iter().filter(fits).collect();
-    hits.sort_by_key(|i| !i.on);
+    hits.sort_by_key(|i| (!same(i), !i.on));
     hits.first().copied()
 }
 
@@ -158,7 +165,7 @@ fn reason(s: &Story, services: &[String], task: Option<String>, since: Option<i6
     if let Some(n) = services.first() {
         return Why::Service(if services.len() > 1 { format!("{n} and {} more", services.len() - 1) } else { n.clone() });
     }
-    if essential(&s.name) || s.critical {
+    if essential(&s.name, &s.path) || s.critical {
         return Why::Windows;
     }
     if let Some(t) = task {
@@ -174,7 +181,7 @@ fn reason(s: &Story, services: &[String], task: Option<String>, since: Option<i6
     match parent.as_str() {
         "explorer.exe" => Why::You,
         "svchost.exe" | "runtimebroker.exe" | "sihost.exe" if s.package.is_some() => Why::StoreApp,
-        "svchost.exe" | "services.exe" | "wininit.exe" | "winlogon.exe" | "userinit.exe" => Why::Windows,
+        "svchost.exe" | "services.exe" | "wininit.exe" | "winlogon.exe" | "userinit.exe" => Why::Part(s.parents[0].1.clone()),
         "" => Why::Unknown,
         _ => Why::Program(s.parents[0].1.clone()),
     }
@@ -237,7 +244,7 @@ fn remotes(pid: u32) -> Vec<Remote> {
 impl Story {
     /// Nobody should end or switch off these.
     pub fn keep(&self) -> bool {
-        self.critical || essential(&self.name)
+        self.critical || essential(&self.name, &self.path)
     }
 
     pub fn why_text(&self) -> String {
@@ -254,6 +261,7 @@ impl Story {
                 _ => "You started it, for example from the Start menu, the taskbar or by opening a file.".into(),
             },
             Why::Program(p) => format!("Another program started it: {p}."),
+            Why::Part(p) => format!("A part of Windows started it: {p}."),
             Why::StoreApp => "It is a Store app. Windows starts those when you open them, or for a notification.".into(),
             Why::Unknown => "The program that started it has closed, so Windows no longer knows.".into(),
         }
@@ -262,9 +270,10 @@ impl Story {
     pub fn signature_text(&self) -> String {
         match &self.signature {
             Signature::Valid(who) => format!("valid, from {who}"),
-            Signature::Broken => "there is one, but it does not fit this file or is not trusted".into(),
+            Signature::Broken => "there is one, but it does not fit this file or was taken back. The file may have been changed".into(),
+            Signature::Stranger => "there is one, from a maker this PC does not know, so it proves little".into(),
             Signature::Missing => "none. Many small programs have none, but then nobody vouches for it".into(),
-            Signature::Unknown => "n/a, Windows does not let Triage read the file".into(),
+            Signature::Unknown => "n/a, Windows could not check the file".into(),
         }
     }
 
@@ -359,6 +368,7 @@ mod tests {
         let list = [i.clone()];
         assert!(startup_of(&list, r"C:\Apps\Chat\app-1\Chat.exe", None).is_some());
         assert!(startup_of(&list, r"C:\Other\hat.exe", None).is_none());
+        assert!(startup_of(&list, r"C:\Other\Chat.exe", None).is_none(), "the same name elsewhere is another program");
         i.command = "Contoso.App_abc".into();
         assert!(startup_of(&[i], "", Some("Contoso.App_1.2.0.0_x64__abc")).is_some());
     }
@@ -370,6 +380,8 @@ mod tests {
             assert!(s.keep() && s.stop_text().starts_with("Leave it alone"));
         }
         assert!(!story("game.exe", "").keep());
+        let fake = Story { path: r"D:\Tools\svchost.exe".into(), ..story("svchost.exe", "svchost.exe") };
+        assert!(!fake.keep() && reason(&fake, &[], None, None) == Why::Part("svchost.exe".into()));
     }
 
     /// Reads only, on the real PC.

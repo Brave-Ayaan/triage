@@ -27,4 +27,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  save   esc  close   j/k  move                                                                     triage 0.1.0
+  enter  save   esc  close                                                                                 triage 0.1.0

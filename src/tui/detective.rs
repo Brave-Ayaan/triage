@@ -24,7 +24,7 @@ pub fn page(s: &Story, clock: &str, now: i64) -> Page {
     let ink = match s.signature {
         Signature::Valid(_) => Ink::Good,
         Signature::Broken => Ink::Bad,
-        Signature::Missing => Ink::Warn,
+        Signature::Missing | Signature::Stranger => Ink::Warn,
         Signature::Unknown => Ink::Dim,
     };
     l.push(fact("Signature", s.signature_text(), ink));

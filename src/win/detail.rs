@@ -37,60 +37,55 @@ pub struct OpenFile {
     pub written: i64,
 }
 
-/// A handle on its way to another thread.
-struct Moving(Owned);
-// SAFETY: a file handle belongs to the process, not to a thread.
-unsafe impl Send for Moving {}
+/// A file as one look saw it. The number is that of the handle in its own process.
+struct Look {
+    handle: usize,
+    path: String,
+    written: i64,
+    place: i64,
+}
 
-/// Files a process has open, those it reads or writes right now first. Some programs read in a way
-/// that does not move the place in the file, so none may look busy. `None` when Windows does not allow it.
-/// `watch` is how long to look for files that move on. Without it `moved` is always 0.
-pub fn files(pid: u32, watch: Duration) -> Option<Vec<OpenFile>> {
+/// One look at the files behind these handles, or behind all of them. Each one is copied, looked at and
+/// closed at once: as long as a copy is open, its program may not be able to rename or delete the file.
+fn look(pid: u32, which: Option<Vec<usize>>, places: bool, end: Instant) -> Option<Vec<Look>> {
     let (tx, rx) = std::sync::mpsc::channel();
     let (allowed, may) = std::sync::mpsc::channel();
     // Some pipes block whoever asks about them for good. Then only this thread waits.
     std::thread::spawn(move || {
         let p = open(pid, PROCESS_DUP_HANDLE | PROCESS_QUERY_INFORMATION | PROCESS_VM_READ);
-        let list = p.as_ref().and_then(handles);
+        let list = p.as_ref().and_then(|p| which.or_else(|| Some(handles(p)?.into_iter().map(|h| h.0 as usize).collect())));
         let _ = allowed.send(list.is_some());
         for h in list.into_iter().flatten() {
-            if let Some((h, path, written)) = p.as_ref().and_then(|p| named(p, h))
-                && tx.send((Moving(h), path, written)).is_err()
+            if let Some(l) = p.as_ref().and_then(|p| named(p, h, places))
+                && tx.send(l).is_err()
             {
                 return;
             }
         }
     });
-    let most = if watch.is_zero() { Duration::from_secs(1) } else { Duration::from_secs(3) };
-    let end = Instant::now() + most;
-    if !may.recv_timeout(most).unwrap_or(false) {
-        return None;
+    let left = || end.saturating_duration_since(Instant::now());
+    may.recv_timeout(left()).unwrap_or(false).then_some(())?;
+    Some(std::iter::from_fn(|| rx.recv_timeout(left()).ok()).collect())
+}
+
+/// Files a process has open, those it reads or writes right now first. Some programs read in a way
+/// that does not move the place in the file, so none may look busy. `None` when Windows does not allow it.
+/// `watch` is how long to look for files that move on. Without it `moved` is always 0.
+pub fn files(pid: u32, watch: Duration) -> Option<Vec<OpenFile>> {
+    let most = Duration::from_secs(if watch.is_zero() { 1 } else { 3 });
+    let places = !watch.is_zero();
+    let first = look(pid, None, places, Instant::now() + most)?;
+    let mut later: BTreeMap<usize, Look> = BTreeMap::new();
+    if places {
+        std::thread::sleep(watch);
+        let again = look(pid, Some(first.iter().map(|l| l.handle).collect()), true, Instant::now() + most);
+        later = again.into_iter().flatten().map(|l| (l.handle, l)).collect();
     }
-    let mut list = Vec::new();
-    while let Ok(f) = rx.recv_timeout(end.saturating_duration_since(Instant::now())) {
-        list.push(f);
-    }
-    let place = |h: &Moving| {
-        #[link(name = "ntdll", kind = "raw-dylib")]
-        unsafe extern "system" {
-            fn NtQueryInformationFile(h: HANDLE, status: *mut [usize; 2], out: *mut i64, size: u32, what: u32) -> i32;
-        }
-        const POSITION: u32 = 14;
-        if watch.is_zero() {
-            return 0;
-        }
-        // SetFilePointerEx would write the place back, and the program that owns the file shares it.
-        let (mut at, mut status) = (0i64, [0usize; 2]);
-        // SAFETY: a valid handle, and room for the status and for one 64-bit number. It only reads.
-        let r = unsafe { NtQueryInformationFile(h.0.0, &mut status, &mut at, 8, POSITION) };
-        if r == 0 { at } else { 0 }
-    };
-    let before: Vec<i64> = list.iter().map(|f| place(&f.0)).collect();
-    std::thread::sleep(watch);
     let mut all: BTreeMap<String, OpenFile> = BTreeMap::new();
-    for ((h, path, written), old) in list.into_iter().zip(before) {
-        let moved = place(&h).abs_diff(old);
-        let f = all.entry(path.clone()).or_insert(OpenFile { path, moved: 0, written });
+    for l in first {
+        // The number may belong to another file by now.
+        let moved = later.get(&l.handle).filter(|x| x.path == l.path).map_or(0, |x| x.place.abs_diff(l.place));
+        let f = all.entry(l.path.clone()).or_insert(OpenFile { path: l.path, moved: 0, written: l.written });
         f.moved += moved;
     }
     let mut v: Vec<_> = all.into_values().collect();
@@ -135,12 +130,17 @@ fn handles(p: &Owned) -> Option<Vec<HANDLE>> {
     }
 }
 
-/// A copy of the handle, the path and the last write, for files on a drive. Folders are left out.
-fn named(p: &Owned, theirs: HANDLE) -> Option<(Owned, String, i64)> {
+/// The path, the last write and the place in it, for files on a drive. Folders are left out.
+fn named(p: &Owned, theirs: usize, places: bool) -> Option<Look> {
+    #[link(name = "ntdll", kind = "raw-dylib")]
+    unsafe extern "system" {
+        fn NtQueryInformationFile(h: HANDLE, status: *mut [usize; 2], out: *mut i64, size: u32, what: u32) -> i32;
+    }
+    const POSITION: u32 = 14;
     let mut mine = HANDLE::default();
     // SAFETY: the copy is closed by `Owned`; buffers are passed with their size.
     unsafe {
-        DuplicateHandle(p.0, theirs, GetCurrentProcess(), &mut mine, 0, false, DUPLICATE_SAME_ACCESS).ok()?;
+        DuplicateHandle(p.0, HANDLE(theirs as *mut _), GetCurrentProcess(), &mut mine, 0, false, DUPLICATE_SAME_ACCESS).ok()?;
         let mine = Owned(mine);
         (GetFileType(mine.0) == FILE_TYPE_DISK).then_some(())?;
         let mut i = BY_HANDLE_FILE_INFORMATION::default();
@@ -152,7 +152,12 @@ fn named(p: &Owned, theirs: HANDLE) -> Option<(Owned, String, i64)> {
         let path = unwide(&b);
         let t = i.ftLastWriteTime;
         let written = super::filetime_to_unix((t.dwHighDateTime as u64) << 32 | t.dwLowDateTime as u64);
-        Some((mine, path.strip_prefix(r"\\?\").unwrap_or(&path).to_string(), written))
+        // SetFilePointerEx would write the place back, and the program that owns the file shares it.
+        let (mut place, mut status) = (0i64, [0usize; 2]);
+        if places && NtQueryInformationFile(mine.0, &mut status, &mut place, 8, POSITION) != 0 {
+            place = 0;
+        }
+        Some(Look { handle: theirs, path: path.strip_prefix(r"\\?\").unwrap_or(&path).to_string(), written, place })
     }
 }
 

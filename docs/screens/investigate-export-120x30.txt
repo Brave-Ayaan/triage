@@ -13,17 +13,17 @@
  │  ■ Browser wakes the proce│                                                            │▓                          │
  │    process 42             │  [■] Remove identifying info                               │▓all the time keep the     │
  │  ■ Status Bar wakes every │      Computer name, user name, serial numbers, IP and MAC  │▓ estimate: the whole      │
- │    …sbar\config.yaml, line│      addresses.                                            │▓                          │
+ │    …sbar\config.yaml, line│      addresses.                                            │▓ more than the program    │
  │  ■ Browser uses the graphi│  [ ] Include the lines of files it found  key l            │▓                          │
  │    process 42             │                                                            │▓                          │
  │  ■ Feed wakes every 1.00 s│  The file goes to your Downloads folder.                   │▓                          │
  │    …Refresh, feed.cs line │     enter  SAVE         esc  cancel      ←→  space         │▓                          │
  │  ■ The system timer ticks │                                                            │▓                          │
- │    the whole PC           └────────────────────────────────────────────────────────────┘▓s in 120 s, and is 5 MB   │
- │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │    the whole PC           └────────────────────────────────────────────────────────────┘▓                          │
+ │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓s in 120 s, and is 5 MB   │
+ │                                                 │ │  big                                                           │
  │                                                 │ │  · likely: Cloud Drive wrote it, because it lies in one of     │
  │                                                 │ │  its folders and the program was writing                       │
- │                                                 │ │                                                                │
  │                                                 │ │                                                                │
  │                                                 │ │    f  preview the fix       r  measure again   x  on the board │
  └─────────────────────────────────────────────────┘ └────────────────────────────────────────────────────────────────┘

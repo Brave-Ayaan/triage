@@ -840,10 +840,9 @@
 <text x="730" y="375" fill="#3F3F46" textLength="230">└─────────────────────┘</text>
 <text x="970" y="375" fill="#3F3F46" textLength="220">└────────────────────┘</text>
 <text x="10" y="395" fill="#3F3F46" textLength="20">┌─</text>
-<text x="40" y="395" fill="#FAFAFA" textLength="40" font-weight="bold">COST</text>
-<text x="90" y="395" fill="#FAFAFA" textLength="30" font-weight="bold">PER</text>
-<text x="130" y="395" fill="#FAFAFA" textLength="30" font-weight="bold">DAY</text>
-<text x="170" y="395" fill="#3F3F46" textLength="80">───────┐</text>
+<text x="40" y="395" fill="#FAFAFA" textLength="90" font-weight="bold">COST/DAY,</text>
+<text x="140" y="395" fill="#FAFAFA" textLength="80" font-weight="bold">ESTIMATE</text>
+<text x="230" y="395" fill="#3F3F46" textLength="20">─┐</text>
 <text x="260" y="395" fill="#3F3F46" textLength="20">┌─</text>
 <text x="290" y="395" fill="#FAFAFA" textLength="40" font-weight="bold">WHAT</text>
 <text x="340" y="395" fill="#FAFAFA" textLength="60" font-weight="bold">TRIAGE</text>

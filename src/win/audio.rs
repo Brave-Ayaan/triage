@@ -15,14 +15,18 @@ pub fn active() -> Vec<u32> {
             let all: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
             let devices = all.EnumAudioEndpoints(eAll, DEVICE_STATE_ACTIVE)?;
             for i in 0..devices.GetCount()? {
-                let m: IAudioSessionManager2 = devices.Item(i)?.Activate(CLSCTX_ALL, None)?;
-                let list = m.GetSessionEnumerator()?;
-                for i in 0..list.GetCount()? {
-                    let s = list.GetSession(i)?;
-                    if s.GetState()? == AudioSessionStateActive {
-                        out.push(s.cast::<IAudioSessionControl2>()?.GetProcessId()?);
+                // A device that fails says nothing about the others.
+                let _ = || -> Result<()> {
+                    let m: IAudioSessionManager2 = devices.Item(i)?.Activate(CLSCTX_ALL, None)?;
+                    let list = m.GetSessionEnumerator()?;
+                    for i in 0..list.GetCount()? {
+                        let s = list.GetSession(i)?;
+                        if s.GetState()? == AudioSessionStateActive {
+                            out.push(s.cast::<IAudioSessionControl2>()?.GetProcessId()?);
+                        }
                     }
-                }
+                    Ok(())
+                }();
             }
         }
         Ok(out)

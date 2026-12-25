@@ -183,7 +183,8 @@ fn page(a: &App, s: Stop) -> (&'static str, String, &'static str) {
             let d = f.system_disk();
             let kind = match d.and_then(|d| d.ssd) {
                 Some(false) => "It has turning disks, so it is slow with many small files.",
-                _ => "It has no moving parts, so it finds everything at once.",
+                Some(true) => "It has no moving parts, so it finds everything at once.",
+                None => "Windows does not say what kind it is.",
             };
             let text = format!("Your files and programs live here, also when the power is off. {kind} {} are free.", size(a.free));
             ("YOUR DRIVE", text, "Open a program you have not used today. READ jumps up while it loads.")
@@ -299,7 +300,7 @@ pub fn panel(ui: &mut Ui, r: Rect) {
         put(ui, s, bold(t.green));
     }
     if robot && y + 7 < end {
-        let (mood, say) = if tour.seen.is_some() { (Mood::Happy, "you did it") } else { (Mood::Idle, "try it") };
+        let (mood, say) = if tour.seen.is_some() { (Mood::Happy, "there it is") } else { (Mood::Idle, "try it") };
         ui.medi(i.right() - 17, end - 7, mood, &[say]);
     }
     let next = if tour.at + 1 < all.len() { "next" } else { "done" };

@@ -10,7 +10,7 @@
  │  BATTERY  ▪▪▪▪▪▪  87% · +41 W                                                                                      │
  │  POWER    ▪▪····  38 W to the CPU                                                                                  │
  │  FAN              rpm n/a · hottest: CPU 61°C                                                                      │
- │  Make the window at least 110 × 32 for the board view                                                              │
+ │  esc back · Status Bar wakes every 2.00 s                                                                          │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌─ BUSIEST NOW ─────────────────────────────────────────────────────────────────────────────────────────── by impact ┐
  │▌ Browser                                                                                                           │

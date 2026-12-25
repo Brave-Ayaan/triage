@@ -5,33 +5,39 @@ release build (`lto`, one codegen unit, `opt-level = 3`, `panic = "abort"`, stri
 
 | What | Goal | Measured |
 |---|---|---|
-| Size of the exe | under 10 MB | 3.8 MB |
-| Start to the first frame, including the terminal | under 150 ms | 39-53 ms (up to 0.8 s the first time) |
-| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 8.3-9.3 MB |
-| CPU on X-RAY, dots and fan moving | under 1% | 0.17% of all cores; paused 0% |
-| CPU on the Dashboard, one reading a second | under 1% | 0.21% of all cores while Medi moves and the graphs flow, 0.1% once he sleeps after a minute |
-| CPU on a still screen | 0% | not measurable in 15 s |
-| Output to the terminal on X-RAY | | about 130 KB a second, at 30 pictures a second |
-| Output to the terminal on the Dashboard | | about 57 KB a second while Medi moves, 7 KB once he sleeps |
-| CPU of the bottleneck finder | under 1% | 0.03% of all cores on the command line, 0.13% with its screen |
-| Quick scan | | 0.2-0.9 s (up to a few seconds the first time) |
-| Full scan | about 2 min | 65-90 s, 60 of them watching |
+| Size of the exe | under 10 MB | 5.8 MB |
+| Start to the first frame, including the terminal | under 150 ms | 53-56 ms (up to 1 s the first time) |
+| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 8.3 MB |
+| CPU on X-RAY, dots and fan moving | under 1% | 0.16% of all cores, 0.19% during the tour, 0.13% as a heat map; paused 0% |
+| CPU on the Dashboard, one reading a second | under 1% | 0.14% of all cores |
+| CPU on a still screen (Startup, History) | 0% | not measurable in 10 s |
+| CPU on the Clean screen | | 1-2.5% of all cores while it adds up sizes, 0% after that |
+| Output to the terminal on X-RAY | | about 140 KB a second (190 KB during the tour), at 30 pictures a second |
+| Output to the terminal on the Dashboard | | about 62 KB a second |
+| CPU of the bottleneck finder | under 1% | 0.12% of all cores, on the command line and with its screen |
+| Quick scan | | 0.6-0.7 s (up to a few seconds the first time) |
+| Full scan | about 2 min | 67 s, 60 of them watching. 0.34% of all cores |
 | Benchmark | 1-2 min | 40 s |
 
 The first start after a download can take up to a second, while Defender looks at the new file.
 
 Counting DLLs shared with other programs, the working set is about 25 MB. A full scan and the bottleneck finder also load NVIDIA's own library
 for its throttle reasons. The library does not give its 20 MB back, so after a scan on an NVIDIA PC Triage uses about
-30 MB until it is closed. The Dashboard uses Windows' own sensors to avoid that.
+30-34 MB until it is closed. X-RAY loads it too. The Dashboard uses Windows' own sensors to avoid that.
+
+A game and other programs ran during these measurements. The time of the benchmark and its noise
+below are from an earlier build, because they need a quiet PC. The stress lab uses the whole PC on purpose, so it has no
+number here.
 
 ## Investigation
 
 | What | Measured |
 |---|---|
-| CPU while it watches about 300 processes | 0.2% of all cores with its screen, 0.14-0.34% on the command line. Every report states its own number |
+| CPU while it watches about 300 processes | 0.2-0.3% of all cores with its screen, 0.14-0.34% on the command line. Every report states its own number |
 | Looks at every process | 7 to 10 a second; fewer when the PC is busy |
 | Working out the answer, after 60-90 s of watching | about 2 s, without the deep trace |
-| Memory while it runs and while the result is kept | about 33 MB |
+| CPU and output while a finding beats on the board | 0.21%, 136 KB a second |
+| Memory while it runs and while the result is kept | about 32 MB |
 | Largest recording of the deep trace | 512 MB for Windows' own events and 128 MB for programs. The newest are kept, the files are deleted after reading |
 
 The deep trace needs an administrator. Its size limits are fixed in the code and tested with a small recording of
@@ -43,11 +49,11 @@ ratatui draws into a buffer and sends only the cells that changed. Time for one 
 
 | Window | Dashboard | Doctor | Cleaner |
 |---|---|---|---|
-| 80 x 24 | 0.15 ms | 0.16 ms | 1.04 ms |
-| 120 x 36 | 0.30 ms | 0.22 ms | 1.04 ms |
-| 200 x 50 | 0.48 ms | 0.39 ms | 1.29 ms |
+| 80 x 24 | 0.08 ms | 0.11 ms | 1.04 ms |
+| 120 x 36 | 0.29 ms | 0.19 ms | 1.54 ms |
+| 200 x 50 | 0.43 ms | 0.29 ms | 1.69 ms |
 
-At 60 pictures a second there are 16 ms for each, so drawing takes under 10% of it. Measure it again with
+At 60 pictures a second there are 16 ms for each, so drawing takes under 11% of it. Measure it again with
 `cargo test --release frame_time -- --ignored --nocapture`.
 
 ## Noise of the benchmark

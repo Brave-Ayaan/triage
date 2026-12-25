@@ -12,10 +12,10 @@
 │  A│       Minutes               ‹1›  5   15                              │▓  │
 │▶ B│                                                                      │▓  │
 │  M│  This makes the PC hot and loud on purpose. It stops at once on any  │▓  │
-│  C│  key, close to a part's temperature limit, below 20% battery, or     │▓  │
-│  C│  when Windows answers too slowly. Save your work first: an unstable  │▓  │
-│  M│  PC can crash.                                                       │▓  │
-│  T│                                                                      │▓  │
+│  C│  key, close to a temperature limit, below 20% battery, or when       │▓  │
+│  C│  Windows answers too slowly. A part marked n/a shows no              │▓  │
+│  M│  temperature, and then only its own protection watches the heat.     │▓  │
+│  T│  Save your work first: an unstable PC can crash.                     │▓  │
 │  D│     enter  START         esc  cancel      space tick · ←→ minutes    │▓  │
 │  W│                                                                      │▓  │
 │  C└──────────────────────────────────────────────────────────────────────┘▓  │

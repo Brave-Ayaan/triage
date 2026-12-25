@@ -41,6 +41,7 @@ impl App {
         match Stress::start(loads, Duration::from_secs(MINUTES[l.minutes] as u64 * 60), &self.paths, end) {
             Ok(s) => {
                 self.stress = Some(s);
+                self.tour = None;
                 self.go(XRAY);
                 (self.xray.zoom, self.xray.paused) = (false, None);
                 self.note("The stress test starts");
@@ -52,6 +53,10 @@ impl App {
     /// Any key and any click ends a running test, and does nothing else.
     pub fn stop_stress(&mut self) -> bool {
         let Some(s) = &self.stress else { return false };
+        // The key that started it may still be down.
+        if self.held {
+            return true;
+        }
         s.stop();
         self.dirty = true;
         true
@@ -114,8 +119,9 @@ pub fn draw(ui: &mut Ui, l: &Lab, r: Rect) {
     let minutes = MINUTES.iter().enumerate().map(|(i, m)| if i == l.minutes { format!("‹{m}›") } else { format!(" {m} ") });
     row(ui, 5, "", "Minutes", &minutes.collect::<Vec<_>>().join(" "));
     y += 1;
-    let text = "This makes the PC hot and loud on purpose. It stops at once on any key, close to a part's temperature limit, \
-                below 20% battery, or when Windows answers too slowly. Save your work first: an unstable PC can crash.";
+    let text = "This makes the PC hot and loud on purpose. It stops at once on any key, close to a temperature limit, \
+                below 20% battery, or when Windows answers too slowly. A part marked n/a shows no temperature, and then only \
+                its own protection watches the heat. Save your work first: an unstable PC can crash.";
     for s in super::ui::wrap(text, r.width) {
         if y + 3 <= r.bottom() {
             ui.text(r.x, y, &s, fg(t.soft));
@@ -141,6 +147,20 @@ pub fn panel(ui: &mut Ui, r: Rect) {
     let mut y = i.y + 3;
     let last = s.shared.readings.lock().unwrap_or_else(|e| e.into_inner()).last().copied().unwrap_or_default();
     let mut rows: Vec<(String, String, bool)> = Vec::new();
+    let na = || "n/a".to_string();
+    let ghz = |v: Option<f32>| v.filter(|v| *v > 0.0).map_or(na(), |v| format!("{} GHz", dec(v as f64 / 1000.0, 2)));
+    let held = |x: bool| if x { " ▼" } else { "" };
+    let chip = |clock: String, c: Option<f32>, w: Option<f32>, hold: bool| {
+        format!("{clock}{} · {} · {}", held(hold), c.map_or(na(), |v| a.degrees(v)), w.map_or("W n/a".into(), |w| format!("{w:.0} W")))
+    };
+    rows.push(("CPU".into(), chip(ghz(Some(last.cpu_mhz)), last.cpu_c, last.cpu_w, last.hold.is_some()), false));
+    if last.gpu_mhz.is_some() || last.gpu_c.is_some() {
+        rows.push(("GPU".into(), chip(ghz(last.gpu_mhz), last.gpu_c, last.gpu_w, last.gpu_reasons != 0), false));
+    }
+    if let Some(c) = last.drive_c {
+        rows.push(("Drive".into(), a.degrees(c), false));
+    }
+    rows.push((String::new(), String::new(), false));
     for l in &s.loads {
         let (n, bad) = (s.shared.rounds[*l as usize].load(Relaxed), s.shared.errors[*l as usize].load(Relaxed));
         let failed = s.shared.failed.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|f| f.0 == *l);
@@ -151,20 +171,6 @@ pub fn panel(ui: &mut Ui, r: Rect) {
             _ => count(bad, "error"),
         };
         rows.push((l.title().replace("Processor, ", "CPU, "), text, bad > 0 || failed));
-    }
-    let na = || "n/a".to_string();
-    let ghz = |v: Option<f32>| v.filter(|v| *v > 0.0).map_or(na(), |v| format!("{} GHz", dec(v as f64 / 1000.0, 2)));
-    let held = |x: bool| if x { " ▼" } else { "" };
-    let chip = |clock: String, c: Option<f32>, w: Option<f32>, hold: bool| {
-        format!("{clock}{} · {} · {}", held(hold), c.map_or(na(), |v| a.degrees(v)), w.map_or("W n/a".into(), |w| format!("{w:.0} W")))
-    };
-    rows.push((String::new(), String::new(), false));
-    rows.push(("CPU".into(), chip(ghz(Some(last.cpu_mhz)), last.cpu_c, last.cpu_w, last.hold.is_some()), false));
-    if last.gpu_mhz.is_some() || last.gpu_c.is_some() {
-        rows.push(("GPU".into(), chip(ghz(last.gpu_mhz), last.gpu_c, last.gpu_w, last.gpu_reasons != 0), false));
-    }
-    if let Some(c) = last.drive_c {
-        rows.push(("Drive".into(), a.degrees(c), false));
     }
     rows.push(("▼ held back by heat or power".into(), String::new(), false));
     for (name, text, bad) in rows {
@@ -185,6 +191,7 @@ pub fn report(s: &Shared, loads: &[Load], ran: Duration, degrees: &dyn Fn(f32) -
     let seconds = ran.as_secs();
     let mut l = vec![Line::Head("RESULT".into())];
     l.push(match (wrong, calm) {
+        (0, _) if !s.complete(loads) => Line::Text("Not every part could be tested, so this says little. See below.".into(), Ink::Warn),
         (0, _) if seconds < 10 => Line::Text("Too short to say anything.".into(), Ink::Dim),
         (0, _) => Line::Text("Every result was right. No sign of an unstable PC in this time.".into(), Ink::Good),
         _ => Line::Text(
@@ -201,6 +208,7 @@ pub fn report(s: &Shared, loads: &[Load], ran: Duration, degrees: &dyn Fn(f32) -
         let (n, bad) = (s.rounds[*x as usize].load(Relaxed), s.errors[*x as usize].load(Relaxed));
         let text = match failed.iter().find(|f| f.0 == *x) {
             Some(f) => format!("did not run to the end: {}", f.1),
+            None if n == 0 => "not one check was finished".into(),
             None if bad == 0 => format!("{}, all right", count(n, "check")),
             None => format!("{} of {} wrong", bad, count(n, "check")),
         };

@@ -2,6 +2,7 @@
 
 use super::changes::{Kind, Log, Record};
 use super::delete::{self, Guard, UndoArea};
+use super::investigate::edit;
 use super::model::Change;
 use super::settings::{Setting, System, Value};
 use crate::cleaner::{Item, Method, RuleInfo};
@@ -60,6 +61,12 @@ pub fn apply(sys: &mut dyn System, log: &mut Log, fix: &str, c: &Change, now: i6
     if sys.read(&c.setting).is_ok_and(|v| v == c.new) {
         return Outcome::ok(&c.label, format!("already {}", c.new_text), 0);
     }
+    // The line may have another number than the one in the preview.
+    if let (Setting::Line { .. }, Ok(Value::Text(old)), Value::Text(new)) = (&c.setting, sys.read(&c.setting), &c.new)
+        && edit::numbers(&old, new).is_none_or(|n| n.0 != c.old_text)
+    {
+        return Outcome::err(&c.label, "the file changed since the preview, so it was left alone");
+    }
     let id = match log_setting(sys, log, fix, c, now) {
         Ok(id) => id,
         Err(e) => return Outcome::err(&c.label, format!("could not start: {e}")),
@@ -89,17 +96,26 @@ pub fn undo_step(r: &Record) -> Option<Undo> {
 }
 
 /// Whether undoing a record would do harm: a newer change of the same setting is still active, or
-/// something else changed it since. `Ok(true)` means the old value is already back.
-pub fn undo_check(sys: &dyn System, log: &Log, r: &Record) -> Result<bool, String> {
-    let Kind::Setting { setting, old, new, .. } = &r.kind else { return Ok(false) };
+/// something else changed it since. `Ok(Some(why))` means there is nothing left to write.
+pub fn undo_check(sys: &dyn System, log: &Log, r: &Record) -> Result<Option<String>, String> {
+    let Kind::Setting { setting, old, new, .. } = &r.kind else { return Ok(None) };
     if let Some(n) = log.newer_same(r.id).first() {
         return Err(format!("change {n} set the same thing later. Undo that one first"));
     }
-    let now = sys.read(setting)?;
+    // A scene ends as a whole. What the user set by hand meanwhile must not keep it on for good.
+    let scene = r.fix.starts_with(super::scene::TITLE);
+    let now = match sys.read(setting) {
+        Err(e) if scene => return Ok(Some(format!("left as it is, because it cannot be read now: {e}"))),
+        r => r?,
+    };
     if now != *new && now != *old {
-        return Err(format!("it was changed again since, to {now}, so Triage left it alone"));
+        return if scene {
+            Ok(Some(format!("left at {now}, because it was changed again since")))
+        } else {
+            Err(format!("it was changed again since, to {now}, so Triage left it alone"))
+        };
     }
-    Ok(now == *old && now != *new)
+    Ok((now == *old && now != *new).then(|| "was already back".into()))
 }
 
 /// Reverses one record that needs no admin rights.
@@ -111,8 +127,11 @@ pub fn undo(sys: &mut dyn System, area: &UndoArea, log: &mut Log, id: u32, now: 
     }
     let result = match undo_step(&r) {
         Some(Undo::Set(s, old)) => match undo_check(sys, log, &r) {
-            Ok(true) => Ok("was already back".to_string()),
-            Ok(false) => sys.write(&s, &old).map(|_| "put back".to_string()),
+            Ok(Some(why)) => Ok(why),
+            Ok(None) => sys.write(&s, &old).map(|_| match sys.keep(&s) {
+                Ok(()) => "put back".to_string(),
+                Err(e) => format!("put back until you sign out. It could not be saved: {e}"),
+            }),
             Err(e) => Err(e),
         },
         Some(Undo::Restore { batch, .. }) => match area.restore(&batch) {

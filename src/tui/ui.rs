@@ -92,18 +92,25 @@ pub fn cut(s: &str, max: u16) -> String {
     out
 }
 
-/// Breaks a text into lines at spaces.
+/// Breaks a text into lines at spaces. A path or link longer than a line goes on in the next one.
 pub fn wrap(s: &str, max: u16) -> Vec<String> {
     let mut out = vec![String::new()];
     for word in s.split_whitespace() {
         let line = out.last_mut().expect("never empty");
-        if line.is_empty() {
-            *line = cut(word, max);
-        } else if width(line) + 1 + width(word) <= max {
+        if !line.is_empty() && width(line) + 1 + width(word) <= max {
             line.push(' ');
             line.push_str(word);
-        } else {
-            out.push(cut(word, max));
+            continue;
+        }
+        if !line.is_empty() {
+            out.push(String::new());
+        }
+        for c in word.chars() {
+            let line = out.last_mut().expect("never empty");
+            if !line.is_empty() && width(line) + width(c.encode_utf8(&mut [0; 4])) > max {
+                out.push(String::new());
+            }
+            out.last_mut().expect("never empty").push(c);
         }
     }
     out

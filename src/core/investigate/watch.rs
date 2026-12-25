@@ -134,6 +134,8 @@ pub struct Total {
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Recording {
     pub seconds: f32,
+    /// Unix seconds.
+    pub began: i64,
     pub items: Vec<Item>,
     pub total: Total,
     /// What Triage itself used meanwhile, in percent of the processor. It is in no other number.
@@ -156,7 +158,7 @@ struct Log {
     first: Proc,
     last: Proc,
     from: usize,
-    threads: HashMap<u32, Line>,
+    threads: HashMap<(u32, i64), Line>,
     io: Vec<u32>,
     /// Processor time at the start of each second.
     marks: Vec<u64>,
@@ -180,6 +182,7 @@ struct Extra {
 
 pub struct Watcher {
     begin: Instant,
+    began: i64,
     times: Vec<f64>,
     logs: HashMap<(u32, i64), Log>,
     extra: HashMap<(u32, i64), Extra>,
@@ -199,6 +202,7 @@ impl Watcher {
         sampler.sample(false);
         Watcher {
             begin: Instant::now(),
+            began: crate::win::now(),
             times: vec![],
             logs: HashMap::new(),
             extra: HashMap::new(),
@@ -255,7 +259,7 @@ impl Watcher {
                 g.io.push(n as u32);
             }
             for t in &p.threads {
-                match g.threads.get_mut(&t.id) {
+                match g.threads.get_mut(&(t.id, t.created)) {
                     Some(l) => {
                         let more = t.switches.wrapping_sub(l.last.1);
                         if more > 0 {
@@ -266,7 +270,7 @@ impl Watcher {
                         }
                     }
                     None => {
-                        g.threads.insert(t.id, Line { last: (t.time, t.switches), ..Default::default() });
+                        g.threads.insert((t.id, t.created), Line { last: (t.time, t.switches), ..Default::default() });
                     }
                 }
             }
@@ -348,13 +352,19 @@ impl Watcher {
         let cores = self.cores;
         let pct = |t: u64, over: f64| (t as f64 / 1e5 / over.max(0.1) / cores) as f32;
         let mut own_cpu = 0.0;
+        let exe = std::env::current_exe().unwrap_or_default();
         let mut items: Vec<Item> = Vec::new();
         for (key, g) in &self.logs {
             let e = self.extra.get(key).cloned().unwrap_or_default();
             let since = |f: fn(&Proc) -> u64| f(&g.last).saturating_sub(f(&g.first));
             let used = since(|p| p.cpu_time);
             if key.0 == me {
-                own_cpu = pct(g.last.cpu_time.saturating_sub(self.own.unwrap_or(0)), seconds);
+                own_cpu += pct(g.last.cpu_time.saturating_sub(self.own.unwrap_or(0)), seconds);
+                continue;
+            }
+            // Triage's own helper, which records the deep trace.
+            if !e.path.is_empty() && Path::new(&e.path) == exe {
+                own_cpu += pct(used, seconds);
                 continue;
             }
             let n = e.n.max(1);
@@ -371,7 +381,7 @@ impl Watcher {
                 services: services.iter().filter(|s| s.0 == key.0).map(|s| s.1.clone()).collect(),
                 cpu: pct(used, seconds),
                 cpu_peak: peak.min(100.0),
-                thread_top: top.map_or((0.0, 0), |(id, l)| ((l.cpu as f64 / 1e5 / seconds) as f32, *id)),
+                thread_top: top.map_or((0.0, 0), |(id, l)| ((l.cpu as f64 / 1e5 / seconds) as f32, id.0)),
                 wakes: (g.threads.values().map(|l| l.wakes).sum::<u64>() as f64 * 60.0 / seconds) as f32,
                 mem: g.last.mem,
                 growth: growth(&g.size),
@@ -403,7 +413,7 @@ impl Watcher {
                 audio: audio.contains(&key.0),
             });
         }
-        let all = (items.iter().map(|i| i.cpu).sum::<f32>(), items.iter().map(|i| i.gpu).sum::<f32>());
+        let all = (items.iter().map(|i| i.cpu).sum::<f32>() + own_cpu, items.iter().map(|i| i.gpu).sum::<f32>());
         for i in &mut items {
             i.watts = draw.as_ref().map(|d| d.of((i.cpu, i.gpu), all));
         }
@@ -429,10 +439,12 @@ impl Watcher {
             by.entry((parent, name)).or_default().push(t);
         }
         let mut starts: Vec<_> =
-            by.into_iter().filter(|x| x.1.len() >= 3).map(|((p, n), t)| (p, n, t.len() as u32, cadence::find(&t, STEP))).collect();
+            by.into_iter().map(|((p, n), t)| (p, n, t.len() as u32, cadence::find(&t, STEP), spread(&t, seconds))).collect();
+        starts.retain(|s| s.0 != me && s.2 >= 3 && (s.3.is_some() || s.4));
+        let mut starts: Vec<_> = starts.into_iter().map(|s| (s.0, s.1, s.2, s.3)).collect();
         starts.sort_by_key(|s| std::cmp::Reverse(s.2));
         let total = Total {
-            cpu: mean(|s| s.cpu),
+            cpu: (mean(|s| s.cpu) - own_cpu).max(0.0),
             wakes: items.iter().map(|i| i.wakes).sum(),
             dpc: mean(|s| s.dpc),
             interrupt: mean(|s| s.interrupt),
@@ -442,24 +454,27 @@ impl Watcher {
             cores: self.cores as u32,
             processes: items.iter().filter(|i| i.present > 0.0).count() as u32,
         };
-        Recording { seconds: seconds as f32, items, total, own_cpu, looks: end as u32, starts }
+        Recording { seconds: seconds as f32, began: self.began, items, total, own_cpu, looks: end as u32, starts }
     }
 
     /// The rhythms of a process, the one that uses most first.
     fn beats(&self, g: &Log, seconds: f64) -> Vec<Beat> {
         let at = |v: &[u32]| -> Vec<f64> { v.iter().map(|i| self.times[*i as usize]).collect() };
         let mut out: Vec<Beat> = Vec::new();
-        let mut list: Vec<(&u32, &Line)> = g.threads.iter().filter(|t| t.1.when.len() >= 5).collect();
+        // A busy PC makes the looks slower than planned.
+        let step = (seconds / self.times.len().max(1) as f64).max(STEP);
+        // Active at more than half of all looks, a rhythm may be faster than Triage can look.
+        let blurred = |n: usize, c: Option<Cadence>| n as f64 > self.times.len() as f64 * 0.55 && c.is_none_or(|c| c.period < step * 4.5);
+        let mut list: Vec<(&(u32, i64), &Line)> = g.threads.iter().filter(|t| t.1.when.len() >= 5).collect();
         list.sort_by_key(|t| std::cmp::Reverse((t.1.cpu, t.1.wakes)));
         for (id, l) in list.into_iter().take(10) {
             let cpu = (l.cpu as f64 / 1e5 / seconds / self.cores) as f32;
-            // Awake at nearly every look: only how often is known, not when.
-            let c = if l.when.len() as f64 > self.times.len() as f64 * 0.7 {
+            let mut c = cadence::find(&cadence::onsets(&at(&l.when), step * 1.5), step);
+            // Only how often is known then, not when.
+            if blurred(l.when.len(), c) {
                 let each = seconds / l.wakes as f64;
-                (each < STEP * 2.0).then_some(Cadence { period: each, spread: each, beats: l.wakes as u32, sure: 0.3 })
-            } else {
-                cadence::find(&cadence::onsets(&at(&l.when), STEP * 1.5), STEP)
-            };
+                c = (each < step * 2.0).then_some(Cadence { period: each, spread: each, beats: l.wakes as u32, sure: 0.3 });
+            }
             let Some(c) = c else { continue };
             let with_files = l.when.iter().filter(|w| g.io.binary_search(w).is_ok()).count() * 10 >= l.when.len() * 8;
             // Programs that read and write all the time do so at every beat of anything.
@@ -467,10 +482,11 @@ impl Watcher {
             let what = if with_files && !always { What::WakeAndFiles } else { What::Wake };
             match out.iter_mut().find(|b| (b.cadence.period - c.period).abs() < c.period * 0.01) {
                 Some(b) => b.cpu += cpu,
-                None => out.push(Beat { cadence: c, what, thread: Some(*id), cpu }),
+                None => out.push(Beat { cadence: c, what, thread: Some(id.0), cpu }),
             }
         }
-        if let Some(c) = cadence::find(&cadence::onsets(&at(&g.io), STEP * 1.5), STEP)
+        if let Some(c) = cadence::find(&cadence::onsets(&at(&g.io), step * 1.5), step)
+            && !blurred(g.io.len(), Some(c))
             && !out.iter().any(|b| (b.cadence.period - c.period).abs() < c.period * 0.01)
         {
             out.push(Beat { cadence: c, what: What::Files, thread: None, cpu: 0.0 });
@@ -531,6 +547,14 @@ fn growth(v: &[Size]) -> (f64, f64, f64) {
     (one(&|s| s.1 as f64, 2_000_000.0), one(&|s| s.2 as f64, 12.0), one(&|s| s.3 as f64, 4.0))
 }
 
+/// Whether something happened in several parts of the recording. One start of a browser starts many
+/// helpers at once, and that is not "again and again".
+fn spread(t: &[f64], seconds: f64) -> bool {
+    let mut parts: Vec<u32> = t.iter().map(|t| (t / seconds.max(0.1) * 10.0) as u32).collect();
+    parts.dedup();
+    parts.len() >= 3
+}
+
 /// Folders a program is likely to keep its files in, by its own name and the names of its folders.
 pub fn folders(exe: &Path, app: &str) -> Vec<PathBuf> {
     let clean = |s: &str| s.to_lowercase().replace([' ', '-', '_', '.'], "");
@@ -538,24 +562,54 @@ pub fn folders(exe: &Path, app: &str) -> Vec<PathBuf> {
     if crate::core::delete::inside(exe, &windows) || exe.as_os_str().is_empty() {
         return vec![];
     }
-    let general = ["bin", "app", "x64", "release", "debug", "target", "program", "programs", "current", "application", "win32", "dist"];
+    // These hold the files of many programs.
+    const GENERAL: [&str; 24] = [
+        "bin",
+        "app",
+        "x64",
+        "release",
+        "debug",
+        "target",
+        "program",
+        "programs",
+        "current",
+        "application",
+        "win32",
+        "dist",
+        "users",
+        "appdata",
+        "local",
+        "roaming",
+        "documents",
+        "desktop",
+        "downloads",
+        "tools",
+        "microsoft",
+        "windowsapps",
+        "packages",
+        "code",
+    ];
     let mut names: Vec<String> = exe.file_stem().map(|s| clean(&s.to_string_lossy())).into_iter().chain([clean(app)]).collect();
-    names.extend(exe.ancestors().skip(1).take(3).filter_map(|p| p.file_name()).map(|n| clean(&n.to_string_lossy())));
-    names.retain(|n| {
-        n.len() > 2
-            && !general.contains(&n.as_str())
-            && !n.starts_with("programfiles")
-            && !["users", "appdata", "local", "roaming"].contains(&n.as_str())
-    });
-    let mut out: Vec<PathBuf> = exe.parent().map(Path::to_path_buf).into_iter().collect();
     let home = crate::core::paths::env_dir("USERPROFILE");
+    let user = home.file_name().map(|n| clean(&n.to_string_lossy())).unwrap_or_default();
+    let own = |n: &String| n.len() > 2 && !GENERAL.contains(&n.as_str()) && !n.starts_with("programfiles") && *n != user;
+    let mut around = exe.ancestors().skip(1).take(3).filter_map(|p| p.file_name()).map(|n| clean(&n.to_string_lossy())).filter(own);
+    names.extend(around.next());
+    names.retain(own);
+    // Further out is often the maker, with a folder for each of its programs.
+    let makers: Vec<String> = around.collect();
+    let mut out: Vec<PathBuf> = exe.parent().map(Path::to_path_buf).into_iter().collect();
     let places = [crate::core::paths::env_dir("APPDATA"), crate::core::paths::env_dir("LOCALAPPDATA"), home.join(".config"), home];
-    for d in places {
-        let hits = std::fs::read_dir(&d).into_iter().flatten().flatten().filter(|e| {
+    let below = |d: &Path, names: &[String]| -> Vec<PathBuf> {
+        let hits = std::fs::read_dir(d).into_iter().flatten().flatten().filter(|e| {
             let n = clean(&e.file_name().to_string_lossy());
             e.file_type().is_ok_and(|t| t.is_dir()) && names.contains(&n)
         });
-        out.extend(hits.map(|e| e.path()).filter(|p| !private(p)));
+        hits.map(|e| e.path()).filter(|p| !private(p)).collect()
+    };
+    for d in places {
+        out.extend(below(&d, &names));
+        out.extend(below(&d, &makers).iter().flat_map(|m| below(m, &names)));
     }
     out.dedup();
     out
@@ -642,6 +696,28 @@ mod tests {
         assert_eq!((i.beats.len(), i.beats[0].what), (1, What::WakeAndFiles));
         assert!((i.beats[0].cadence.period - 2.0).abs() < 0.02 && (i.wakes - 30.0).abs() < 1.0, "{i:?}");
         assert_eq!(i.growth, (0.0, 0.0, 0.0));
+    }
+
+    #[test]
+    fn a_reused_thread_number_is_a_new_thread() {
+        let mut w = Watcher::new();
+        for i in 0..100u32 {
+            // Every second a new thread with the same number, which begins to count from 1 again.
+            let t = Thread { id: 1, created: i as i64 / 10, time: 0, switches: i % 10 + 1 };
+            let p = Proc { pid: 900_000, created: 1, name: "toy.exe".into(), threads: vec![t], ..Default::default() };
+            w.take(vec![p], i as f64 * STEP);
+        }
+        let i = w.finish().items.remove(0);
+        assert!(i.wakes < 700.0, "{}", i.wakes);
+    }
+
+    #[test]
+    fn fast_rhythms_are_not_told_too_slow() {
+        // 150 ms, seen by looks every 100 ms.
+        let beat = |i: usize| (i * 2 / 3) != ((i + 1) * 2 / 3);
+        let i = play(60.0, |i| (beat(i), 1000, false, 9));
+        assert!((i.beats[0].cadence.period - 0.15).abs() < 0.01, "{:?}", i.beats);
+        assert!(spread(&[1.0, 20.0, 50.0], 60.0) && !spread(&[1.0, 1.1, 1.2, 1.3], 60.0));
     }
 
     #[test]

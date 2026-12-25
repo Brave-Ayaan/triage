@@ -13,11 +13,11 @@
 │▶ B│    space             Tick, switch or pause                           │▓  │
 │  M│    h                 Heat map (on X-RAY), history (on the…           │▓  │
 │  C│    f, s, x           Changes list: undo fix, undo session, free…     │▓  │
-│  C│    ctrl+c            Stop what is running and quit                   │▓  │
-│  M│  EVERYWHERE                                                          │▓  │
-│  T│    m                 Scenes: switch settings together                │▓  │
-│  D│    w                 What Triage is doing, opened or closed          │▓  │
-│  W│    b                 Run the benchmark                               │▓  │
+│  C│    r, x              Investigation: measure again, show on X-RAY     │▓  │
+│  M│    ctrl+c            Stop what is running and quit                   │▓  │
+│  T│  EVERYWHERE                                                          │▓  │
+│  D│    m                 Scenes: switch settings together                │▓  │
+│  W│    w                 What Triage is doing, opened or closed          │▓  │
 │  C│                                                              ↓ more  │▓  │
 │ en└──────────────────────────────────────────────────────────────────────┘▓  │
 └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘

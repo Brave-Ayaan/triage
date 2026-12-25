@@ -6,6 +6,7 @@
 use super::wide;
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use windows::Win32::Foundation::{ERROR_SUCCESS, WIN32_ERROR};
 use windows::Win32::System::Diagnostics::Etw::*;
 use windows::core::{GUID, PCWSTR, PWSTR};
@@ -91,7 +92,8 @@ impl Session {
 
     /// Everything the kernel does that says who worked, who waited and who used which file.
     pub fn kernel(dir: &Path) -> Result<Self, String> {
-        stop_left_over();
+        clean(dir);
+        guard();
         let flags = EVENT_TRACE_FLAG_PROCESS
             | EVENT_TRACE_FLAG_THREAD
             | EVENT_TRACE_FLAG_IMAGE_LOAD
@@ -106,7 +108,7 @@ impl Session {
             | EVENT_TRACE_FLAG_INTERRUPT;
         let mode = EVENT_TRACE_FILE_MODE_CIRCULAR | EVENT_TRACE_SYSTEM_LOGGER_MODE;
         let guid = GUID::from_u128(0x4d8a3b1c_52f6_4b8e_9a77_8c1e5b0f2d41);
-        let s = Session::start(NAMES[0], guid, mode, KERNEL_MB, flags, dir.join("kernel.etl"))?;
+        let s = Session::start(NAMES[0], guid, mode, KERNEL_MB, flags, dir.join(KERNEL_FILE))?;
         // Samples, switches, opening and reading and writing files, and opening and reading keys.
         let with_stack = [(PERF, 46u8), (THREAD, 36), (FILE, 64), (FILE, 67), (FILE, 68), (REGISTRY, 11), (REGISTRY, 16)];
         let list = with_stack.map(|(g, t)| CLASSIC_EVENT_ID { EventGuid: g, Type: t, Reserved: [0; 7] });
@@ -119,7 +121,7 @@ impl Session {
     /// What programs tell about themselves: pictures shown, .NET code and PowerShell scripts.
     pub fn apps(dir: &Path) -> Result<Self, String> {
         let guid = GUID::from_u128(0x7b0c6b0e_1f0a_4d57_b2a4_4f0d9d1c7a35);
-        let s = Session::start(NAMES[1], guid, EVENT_TRACE_FILE_MODE_CIRCULAR, APPS_MB, EVENT_TRACE_FLAG(0), dir.join("apps.etl"))?;
+        let s = Session::start(NAMES[1], guid, EVENT_TRACE_FILE_MODE_CIRCULAR, APPS_MB, EVENT_TRACE_FLAG(0), dir.join(APPS_FILE))?;
         s.enable(DXGI, 4, 0x2);
         s.enable(D3D9, 4, 0x2);
         s.enable(DOTNET, 5, DOTNET_WORDS);
@@ -160,6 +162,44 @@ impl Drop for Session {
 }
 
 const NAMES: [&str; 2] = ["Triage investigation (kernel)", "Triage investigation (apps)"];
+
+/// Whether this process may have a recording running.
+static RUNS: AtomicBool = AtomicBool::new(false);
+
+/// Ends the recordings when the program ends without cleaning up: Ctrl+C, a closed window or a crash.
+fn guard() {
+    unsafe extern "system" fn ended(_: u32) -> windows::core::BOOL {
+        stop_running();
+        false.into()
+    }
+    if !RUNS.swap(true, Relaxed) {
+        // SAFETY: the handler is a plain function that lives as long as the program.
+        let _ = unsafe { windows::Win32::System::Console::SetConsoleCtrlHandler(Some(ended), true) };
+        let old = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |p| {
+            stop_running();
+            old(p);
+        }));
+    }
+}
+
+/// Before the program ends.
+pub fn stop_running() {
+    if RUNS.load(Relaxed) {
+        stop_left_over();
+    }
+}
+
+/// Removes what a program that was stopped by force left behind.
+pub fn clean(dir: &Path) {
+    stop_left_over();
+    for f in [KERNEL_FILE, APPS_FILE] {
+        let _ = std::fs::remove_file(dir.join(f));
+    }
+}
+
+const KERNEL_FILE: &str = "kernel.etl";
+const APPS_FILE: &str = "apps.etl";
 
 /// Ends recordings of a helper that was stopped by force. Windows keeps them running otherwise.
 pub fn stop_left_over() {

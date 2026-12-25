@@ -34,7 +34,8 @@ const HELP: &str = "\
 Triage, the honest PC doctor. Run it without arguments to open the app.
 
   triage scan [--quick] [--json]        find what slows this PC down (changes nothing)
-         [--keep-names]                 JSON with user name and addresses left in
+         [--keep-names]                 leave user name and addresses in the JSON. So do changes,
+                                        what and baseline diff
   triage report --html FILE | --md FILE save the last scan as a file
          [--keep-names]                 keep computer name, user name, serial and addresses
   triage fix ID... [--yes] [--bench]    preview and apply one-click fixes
@@ -124,8 +125,9 @@ pub fn run(args: &[String]) -> i32 {
         "report" => &["--html=", "--md=", "--keep-names"],
         "fix" => &["--yes", "--bench", "--restore-point"],
         "undo" => &["--last", "--session"],
-        "changes" | "bench" | "what" => &["--json"],
-        "baseline" => &["--json", "--yes"],
+        "changes" | "what" => &["--json", "--keep-names"],
+        "bench" => &["--json"],
+        "baseline" => &["--json", "--yes", "--keep-names"],
         "scene" => &["--yes"],
         "bottleneck" => &["--seconds=", "--json"],
         "investigate" => &["--seconds=", "--app=", "--deep", "--online", "--json", "--html=", "--md=", "--keep-names"],
@@ -158,6 +160,9 @@ pub fn run(args: &[String]) -> i32 {
     FINISH.store(matches!(cmd, "fix" | "undo" | "clean" | "scene" | "uninstall"), std::sync::atomic::Ordering::Relaxed);
     if cmd == "report" && a.value("--html").is_some() == a.value("--md").is_some() {
         return usage("report needs --html FILE or --md FILE");
+    }
+    if cmd == "investigate" && ["--json", "--html", "--md"].iter().filter(|f| a.has(f) || a.value(f).is_some()).count() > 1 {
+        return usage("investigate takes one of --json, --html FILE or --md FILE");
     }
     let (usual, range) = if cmd == "investigate" { (120, 10..=300) } else { (bottleneck::SECONDS, bottleneck::RANGE) };
     let seconds = a.value("--seconds").map_or(Ok(usual), str::parse);
@@ -321,7 +326,7 @@ impl Cli {
         if a.has("--json") {
             let mut v = serde_json::to_value(&s).map_err(|e| e.to_string())?;
             (v["why_text"], v["how_to_stop"]) = (s.why_text().into(), s.stop_text().into());
-            out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?);
+            json(v, a)?;
         } else {
             tui::print_story(&s, &self.cfg).iter().for_each(|l| out(l));
         }
@@ -365,8 +370,7 @@ impl Cli {
         };
         let list = diff(&old, &now);
         if a.has("--json") {
-            let v = serde_json::json!({ "baseline": old.taken, "taken": now.taken, "changes": list });
-            out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?);
+            json(serde_json::json!({ "baseline": old.taken, "taken": now.taken, "changes": list }), a)?;
             return Ok(OK);
         }
         out(&format!("Since the baseline of {}:", locale::date(old.taken)));
@@ -555,8 +559,7 @@ impl Cli {
         let log = self.log();
         let list = log.changes();
         if a.has("--json") {
-            let v: Vec<_> = list.iter().map(|(r, s)| serde_json::json!({"change": r, "state": format!("{s:?}")})).collect();
-            out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?.to_string());
+            json(list.iter().map(|(r, s)| serde_json::json!({"change": r, "state": format!("{s:?}")})).collect(), a)?;
             return Ok(OK);
         }
         if list.is_empty() {
@@ -717,6 +720,15 @@ impl Cli {
 }
 
 /// Reads only, and keeps nothing.
+/// JSON without the names of this PC and its user, unless they are wanted.
+fn json(mut v: serde_json::Value, a: &Args) -> Result<(), String> {
+    if !a.has("--keep-names") {
+        Secrets::here().remove_json(&mut v);
+    }
+    out(&serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
 fn limits(seconds: usize, json: bool) -> Exit {
     if !json {
         out(&format!("Switch to your game or program now. Triage measures for {seconds} seconds and changes nothing."));

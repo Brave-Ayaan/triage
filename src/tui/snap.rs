@@ -920,6 +920,7 @@ fn heat_map() {
 fn price_is_typed() {
     let t = TempDir::new();
     let mut a = app(&t);
+    let first = a.cfg.clone();
     a.go(SETTINGS);
     let row = |k| super::screens::settings::options().iter().position(|o| o.key == ("power", k)).unwrap();
     a.sel[SETTINGS] = row("price");
@@ -938,6 +939,8 @@ fn price_is_typed() {
     a.key(KeyEvent::from(KeyCode::Enter));
     assert!(a.modal.is_some(), "too long, so it asks again");
     a.key(KeyEvent::from(KeyCode::Backspace));
+    // Saving read the settings again, and with them the personal ones.
+    a.cfg = config::Config { power: a.cfg.power.clone(), ..first };
     a.cfg.look.screenshot_mode = true;
     check("typing", &a);
     a.key(KeyEvent::from(KeyCode::Enter));
@@ -980,7 +983,7 @@ fn process_detective() {
     check("detective", &a);
     let Some(Modal::Page(p)) = &a.modal else { panic!() };
     assert!(p.keys.iter().any(|k| k.0 == 'x'));
-    s.name = "lsass.exe".into();
+    (s.name, s.path) = ("lsass.exe".into(), String::new());
     let p = super::detective::page(&s, "12", NOW);
     assert!(p.keys.is_empty() && !p.lines.iter().any(|l| matches!(l, super::page::Line::Fact(_, _, _, Some(_)))));
 }
@@ -1684,6 +1687,7 @@ fn investigation() -> crate::core::investigate::Report {
     let mut browser = item("Browser", 42);
     (browser.cpu, browser.wakes, browser.gpu, browser.seen, browser.watts) = (0.6, 5200.0, 3.0, Seen::Minimised, Some(1.1));
     let mut sync = item("Cloud Drive", 43);
+    sync.write = 1.6e6;
     sync.rewrites = vec![Rewrite { path: r"D:\home\casey\Cloud\state.db".into(), times: 40, size: 5 * MB }];
     let mut r = recording(vec![bar, feed, browser, sync]);
     r.total = Total { cpu: 4.0, wakes: 9600.0, timer: Some((1.0, 15.6)), processes: 212, cores: 22, ..Default::default() };

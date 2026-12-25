@@ -275,8 +275,8 @@ pub fn undo(
                 let newer = log.newer_same(*id);
                 let chained = !newer.is_empty() && newer.iter().all(|n| admin.iter().any(|a| a.0 == *n));
                 let o = match step.as_ref().map(|r| fix::undo_check(sys, log, r)) {
-                    Some(Ok(true)) if !chained => {
-                        let mut o = Outcome::ok(&label, "was already back", 0);
+                    Some(Ok(Some(why))) if !chained => {
+                        let mut o = Outcome::ok(&label, why, 0);
                         fix::note(log, "undo", Kind::Undone { of: *id }, &mut o);
                         Some(o)
                     }

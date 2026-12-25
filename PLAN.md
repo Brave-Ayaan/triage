@@ -54,7 +54,8 @@ with `inventory`. Adding a check is adding a file.
   admin-only folder.
 - **Effects are in-house** instead of tachyonfx: four small functions on the ratatui buffer
   (reveal, open, dim, glide) are all it needs.
-- **No WMI.** SMBIOS, PDH, the registry and device IOCTLs give the same facts faster.
+- **Little WMI.** SMBIOS, PDH, the registry and device IOCTLs give the same facts faster. Only the process detective and the
+  survey of an investigation ask it, for command lines, names of addresses and subscriptions, which have no simpler function.
 - **Few dependencies:** ratatui, crossterm, windows, serde, serde_json, toml, inventory.
 
 ## Screens
@@ -100,4 +101,4 @@ The first plan. `CHECKS.md` is written from the code and lists every check and r
 ## Never
 
 Registry cleaning, RAM boosters, TCP optimizers, driver installs, weakening security, background
-processes, network use outside the checks marked [online].
+processes, network use without [online] being started by the user.

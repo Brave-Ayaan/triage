@@ -15,6 +15,8 @@ use std::time::{Duration, Instant};
 #[derive(Default)]
 pub struct Control {
     pub cancel: AtomicBool,
+    /// Nobody wants what was found so far, so nothing has to be worked out from it.
+    pub drop: AtomicBool,
     pub pause: AtomicBool,
 }
 
@@ -25,6 +27,9 @@ impl Control {
     }
     pub fn cancelled(&self) -> bool {
         self.cancel.load(Relaxed)
+    }
+    pub fn dropped(&self) -> bool {
+        self.drop.load(Relaxed)
     }
     /// Waits while paused. False when the task should stop.
     pub fn go(&self) -> bool {

@@ -74,6 +74,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
                 }
             }
             Modal::Info(..) | Modal::Welcome => v.truncate(1),
+            Modal::Type(_) => v.truncate(2),
             Modal::Confirm(c) => {
                 v.truncate(2);
                 if c.then.for_good() {
@@ -83,6 +84,9 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             _ => {}
         }
         return v;
+    }
+    if a.tour.is_some() && a.tab == app::XRAY && !a.xray.zoom {
+        return vec![fixed("left/right", "turn the page", None), fixed("esc", "end the tour", Some(Hit::Esc)), help];
     }
     let running = a.job.as_ref().map(|j| j.kind);
     let mut v = match a.tab {

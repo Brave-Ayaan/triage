@@ -15,10 +15,10 @@
  │ performance 32%   eff│       Minutes               ‹1›  5   15                              │▓               2 min │
  │                      │                                                                      │▓                 5 s │
  │ ▅▅       ▃▃    ▆▆    │  This makes the PC hot and loud on purpose. It stops at once on any  │▓n            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │  key, close to a part's temperature limit, below 20% battery, or     │▓               1 min │
- │ 0  1  2  3  4  5  6  │  when Windows answers too slowly. Save your work first: an unstable  │▓change               │
- └──────────────────────│  PC can crash.                                                       │▓ort                  │
- ┌─ APPS & PROCESSES ───│                                                                      │▓─────────────────────┘
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │  key, close to a temperature limit, below 20% battery, or when       │▓               1 min │
+ │ 0  1  2  3  4  5  6  │  Windows answers too slowly. A part marked n/a shows no              │▓change               │
+ └──────────────────────│  temperature, and then only its own protection watches the heat.     │▓ort                  │
+ ┌─ APPS & PROCESSES ───│  Save your work first: an unstable PC can crash.                     │▓─────────────────────┘
  │   APP                │     enter  START         esc  cancel      space tick · ←→ minutes    │▓──────────── 2:09 PM ┐
  │                      │                                                                      │▓ at 60 Hz of its…    │
  │▶▸   Browser          └──────────────────────────────────────────────────────────────────────┘▓s rated speed        │

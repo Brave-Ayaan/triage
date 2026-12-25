@@ -7,10 +7,14 @@ use super::scripts::{self, is_script};
 use super::trace::{self, Traced};
 use super::watch::{What, folders, readable};
 use crate::win::symbols::{self, Symbols};
+use crate::win::symserver::Server;
 use crate::win::{detail, wmi};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
+
+/// Percent of the work a function must do to be named as the cause.
+const LEAST: f32 = 25.0;
 
 /// How a file is known to belong to a process, the surest first.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
@@ -118,8 +122,13 @@ pub fn match_lines(files: &Files, period: f64, error: f64) -> Vec<(Place, Option
             for t in configs::timings(&text, &kind) {
                 let c = configs::closeness(&t, period, error) * bonus;
                 if c > 0.0 {
-                    let edit =
-                        slower(&t, line(t.line), period).map(|(old, new, what)| Edit { file: p.clone(), line: t.line, old, new, what });
+                    let edit = slower(&t, line(t.line), period).filter(|_| super::edit::editable(p)).map(|(old, new, what)| Edit {
+                        file: p.clone(),
+                        line: t.line,
+                        old,
+                        new,
+                        what,
+                    });
                     let reason = format!("`{}: {}` stands for {}", t.key, t.value, seconds(period_of(&t, period)));
                     out.push((place(Spot::Config, t.line, reason, c), edit, *tie));
                 }
@@ -169,7 +178,7 @@ pub struct Trail {
 }
 
 impl Trail {
-    pub fn new(online: Option<PathBuf>) -> Self {
+    pub fn new(online: Option<Server>) -> Self {
         Trail { files: HashMap::new(), modules: HashMap::new(), lines: wmi::command_lines(), symbols: Symbols::new(online) }
     }
 
@@ -209,11 +218,19 @@ impl Trail {
                 Some(w) => (w.by.clone(), w.by.iter().map(|b| b.1).sum(), "of these wakeups go on in"),
                 None => return false,
             },
+            Kind::Rewrite => {
+                let label = f.place.as_ref().map(|p| p.label.clone()).unwrap_or_default();
+                let by = p.files.iter().find(|u| u.name.eq_ignore_ascii_case(&label)).and_then(|u| u.by.clone());
+                (by.map(|b| (b, 1)).into_iter().collect(), 1, "of these writes come from")
+            }
+            // What burns most processor time is not what leaks or starts programs.
+            Kind::Leak | Kind::Starts | Kind::Swarm => return false,
             _ => (p.hot.clone(), p.samples, "of its processor time is spent in"),
         };
         let Some((at, share)) = self.busiest(&list, all) else { return false };
         f.chain.push(match f.kind {
             Kind::Polling => format!("traced: most of these requests come from {}", at.text()),
+            Kind::Rewrite => format!("traced: most of these writes come from {}", at.text()),
             _ => format!("traced: {}% {what} {}", share.round(), at.text()),
         });
         if at.function.is_none() {
@@ -222,6 +239,8 @@ impl Trail {
         let place = function(&at, "the callers in the trace lead here");
         // A line of a settings file says how to change it. A function says who does it.
         let better = match &f.place {
+            // A small part of the work explains little.
+            _ if share < LEAST => false,
             None => true,
             Some(p) => p.spot == Spot::File && at.function.is_some() || matches!(f.kind, Kind::Busy | Kind::Background),
         };

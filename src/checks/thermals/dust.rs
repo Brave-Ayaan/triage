@@ -28,14 +28,19 @@ const SLOWER: f32 = 0.08;
 
 /// Same power source, mode and plan, and a start within 5 °C, which stands for the same room.
 fn alike(a: &Bench, b: &Bench) -> bool {
-    let start = a.temp_c.zip(b.temp_c).is_some_and(|(x, y)| (x - y).abs() <= 5.0);
+    let start = match (a.temp_c, b.temp_c) {
+        (Some(x), Some(y)) => (x - y).abs() <= 5.0,
+        // Without a sensor nobody knows. The result then counts as a hint only.
+        (x, y) => x == y,
+    };
     a.on_ac == b.on_ac && a.mode == b.mode && a.plan == b.plan && start
 }
 
 fn middle(v: impl Iterator<Item = f32>) -> Option<f32> {
     let mut v: Vec<f32> = v.collect();
     v.sort_by(f32::total_cmp);
-    v.get(v.len() / 2).copied()
+    // Of two runs neither is the odd one.
+    Some((v.get(v.len() / 2)? + v[(v.len() - 1) / 2]) / 2.0)
 }
 
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
@@ -168,6 +173,9 @@ mod tests {
         let blind = |day, mhz| Bench { heat: Some(Heat { cpu_mhz: Some(mhz), ..Default::default() }), ..at(day, 0.0, 0.0) };
         assert_eq!(of(vec![blind(0, 3000.0), blind(100, 2700.0)]).severity, Severity::Fine);
         assert_eq!(of(vec![blind(0, 3000.0), blind(100, 2400.0)]).severity, Severity::Info);
+        let none = |day, mhz| Bench { temp_c: None, ..blind(day, mhz) };
+        assert_eq!(of(vec![none(0, 3000.0), none(100, 2400.0)]).severity, Severity::Info, "a PC without any sensor");
+        assert_eq!(of(vec![none(0, 3000.0), blind(100, 2400.0)]).severity, Severity::Skipped);
         // One odd run between normal ones does not count.
         let v = vec![at(0, 80.0, 4000.0), at(99, 81.0, 4000.0), at(100, 81.0, 4000.0), at(101, 92.0, 4000.0)];
         assert_eq!(of(v).severity, Severity::Fine);

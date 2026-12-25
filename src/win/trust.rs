@@ -1,6 +1,5 @@
 //! Digital signatures: who made a program, and whether it was changed since.
 
-use super::disks::open;
 use super::{unwide, wide};
 use serde::Serialize;
 use windows::Win32::Foundation::{HANDLE, HWND};
@@ -14,11 +13,24 @@ use windows::core::{PCWSTR, w};
 pub enum Signature {
     /// Valid, and whose it is.
     Valid(String),
-    /// There is one, but it does not fit the file or is not trusted.
+    /// There is one, but it does not fit the file, or somebody took the trust back.
     Broken,
+    /// There is one, from a maker this PC does not know.
+    Stranger,
     Missing,
     /// The file could not be read.
     Unknown,
+}
+
+/// What Windows says about a signature that is not valid.
+fn bad(code: i32) -> Signature {
+    match code as u32 {
+        // TRUST_E_BAD_DIGEST, TRUST_E_EXPLICIT_DISTRUST, CERT_E_REVOKED
+        0x8009_6010 | 0x800B_0111 | 0x800B_010C => Signature::Broken,
+        // CERT_E_UNTRUSTEDROOT, CERT_E_CHAINING, CERT_E_UNTRUSTEDCA, CERT_E_EXPIRED
+        0x800B_0109 | 0x800B_010A | 0x800B_0112 | 0x800B_0101 => Signature::Stranger,
+        _ => Signature::Unknown,
+    }
 }
 
 const NOT_SIGNED: i32 = 0x800B_0100u32 as i32;
@@ -36,8 +48,8 @@ pub fn check(path: &str) -> Signature {
     let inside = verify(WTD_CHOICE_FILE, WINTRUST_DATA_0 { pFile: &mut file });
     match inside {
         Err(NOT_SIGNED) => catalog(path, &name).unwrap_or(Signature::Missing),
-        Err(_) if open(path).is_none() => Signature::Unknown,
-        Err(_) => Signature::Broken,
+        Err(_) if std::fs::File::open(path).is_err() => Signature::Unknown,
+        Err(e) => bad(e),
         Ok(who) => Signature::Valid(who),
     }
 }
@@ -118,7 +130,7 @@ fn catalog(path: &str, name: &[u16]) -> Option<Signature> {
                 ..Default::default()
             };
             let r = verify(WTD_CHOICE_CATALOG, WINTRUST_DATA_0 { pCatalog: &mut c });
-            Some(r.map_or(Signature::Broken, Signature::Valid))
+            Some(r.map_or_else(bad, Signature::Valid))
         };
         let r = look();
         let _ = CryptCATAdminReleaseContext(admin, 0);
@@ -138,5 +150,21 @@ mod tests {
         let me = std::env::current_exe().unwrap().display().to_string();
         assert_eq!(check(&me), Signature::Missing);
         assert_eq!(check(r"C:\no such file.exe"), Signature::Unknown);
+        // One changed byte in a signed program.
+        let t = crate::testutil::TempDir::new();
+        let signed = ["explorer.exe", r"System32\ntdll.dll"].iter().map(|n| crate::core::paths::env_dir("SystemRoot").join(n));
+        let signed = signed.filter(|p| matches!(check(&p.display().to_string()), Signature::Valid(_)));
+        for p in signed {
+            let (copy, mut b) = (t.path().join("copy.exe"), std::fs::read(&p).unwrap());
+            std::fs::write(&copy, &b).unwrap();
+            if !matches!(check(&copy.display().to_string()), Signature::Valid(_)) {
+                continue; // Signed by a catalog, which does not matter here.
+            }
+            let at = b.len() / 2;
+            b[at] ^= 1;
+            std::fs::write(&copy, &b).unwrap();
+            assert!(!matches!(check(&copy.display().to_string()), Signature::Valid(_)), "{}", p.display());
+        }
+        assert_eq!((bad(0x8009_6010u32 as i32), bad(0x800B_0109u32 as i32)), (Signature::Broken, Signature::Stranger));
     }
 }

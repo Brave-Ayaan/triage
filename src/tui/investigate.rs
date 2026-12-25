@@ -100,12 +100,16 @@ fn glow(period: f64, age: u64) -> (f32, Option<u64>) {
 type Remedies = (Vec<(bool, What)>, Vec<String>);
 
 /// What Triage can change about a finding, and what the user should know first.
-fn remedies(f: &Found, startup: &[StartupItem], sys: &dyn System) -> Result<Remedies, String> {
+fn remedies(f: &Found, startup: &[StartupItem], sys: &dyn System) -> Remedies {
     let mut rows = Vec::new();
     let mut notes = Vec::new();
     let set = |area, change: Change, note: &str| What::Set { title: f.title.clone(), area, change, note: note.into() };
-    if let Some(e) = &f.edit {
-        rows.push((true, set(Area::Cpu, edit::change(e)?, "")));
+    let change = f.edit.as_ref().map(edit::change);
+    if let Some(Err(e)) = &change {
+        notes.push(format!("The settings file: {e}."));
+    }
+    if let Some(Ok(c)) = change {
+        rows.push((true, set(Area::Cpu, c, "")));
         notes.push(format!(
             "Changes only this number in the file. Undo writes the old line back. {} may have to be restarted before it notices.",
             f.app
@@ -141,7 +145,7 @@ fn remedies(f: &Found, startup: &[StartupItem], sys: &dyn System) -> Result<Reme
     if rows.iter().any(|r| matches!(&r.1, What::Set { change, .. } if change.setting.needs_admin())) {
         rows.push((false, What::RestorePoint));
     }
-    Ok((rows, notes))
+    (rows, notes)
 }
 
 /// The entry that starts the program with Windows. Windows' own programs start much more than one thing.
@@ -230,8 +234,13 @@ impl App {
             return self.open(Modal::Page(Box::new(page)));
         }
         let n = r.findings.len() as u64;
+        let refused = r.survey.gaps.iter().find(|g| p.deep && r.trace.is_none() && g.starts_with("The deep trace")).cloned();
         (p.report, p.sel, p.open, self.scroll) = (Some(r), 0, true, 0);
         self.report_at = self.now;
+        if let Some(why) = refused {
+            let more = "What you see comes from the look without it: programs and rhythms, but no functions.";
+            self.open(Modal::Info("WITHOUT THE DEEP TRACE".into(), vec![why, more.into()]));
+        }
         self.say(if n == 0 {
             "Investigation done. Nothing stood out".into()
         } else {
@@ -251,6 +260,8 @@ impl App {
         }
         if self.probing() {
             match k.code {
+                // The key that started it may still be down.
+                KeyCode::Enter if self.held => {}
                 KeyCode::Enter if self.probe.step == 1 => {
                     self.probe.keep = true;
                     self.job.iter().for_each(|j| j.ctl.cancel.store(true, Relaxed));
@@ -259,6 +270,8 @@ impl App {
                 KeyCode::Enter => {}
                 KeyCode::Esc => {
                     self.probe.keep = false;
+                    // Whatever it is doing, nobody waits for the answer any more.
+                    self.job.iter().for_each(|j| j.ctl.drop.store(true, Relaxed));
                     self.stop();
                 }
                 _ => return false,
@@ -287,9 +300,11 @@ impl App {
         let Some(f) = self.probe.found() else { return };
         let startup = self.facts.as_ref().map(|s| s.startup.as_slice()).unwrap_or_default();
         match remedies(f, startup, &crate::core::settings::RealSystem) {
-            Err(e) => self.say(e),
-            Ok((rows, _)) if rows.is_empty() => self.say("There is nothing here that Triage can switch. WHAT HELPS says what you can do"),
-            Ok((rows, notes)) => {
+            (rows, notes) if rows.is_empty() => self.say(match notes.into_iter().next() {
+                Some(n) => n,
+                None => "There is nothing here that Triage can switch. WHAT HELPS says what you can do".into(),
+            }),
+            (rows, notes) => {
                 let title = format!("FIX {}", f.app.to_uppercase());
                 self.open(Modal::Preview(Preview { title, rows, notes, ..Default::default() }));
             }
@@ -297,13 +312,15 @@ impl App {
     }
 
     /// A short measurement of the program behind the selected finding.
-    fn measure_again(&mut self) {
+    pub fn measure_again(&mut self) {
         let Some(f) = self.probe.found() else { return };
         let app = match f.pid {
             0 => None,
             _ => {
                 let all = procs::list(false);
-                let same = |p: &&procs::Proc| p.pid == f.pid || (!f.exe.is_empty() && procs::path(p.pid).is_some_and(|x| x == f.exe));
+                let same = |p: &&procs::Proc| {
+                    if f.exe.is_empty() { p.pid == f.pid } else { procs::path(p.pid).is_some_and(|x| x.eq_ignore_ascii_case(&f.exe)) }
+                };
                 let mine: Vec<_> = all.iter().filter(same).collect();
                 let Some(pid) = main_one(&mine) else {
                     let text = format!("{} is not running. Start it, then press r", f.app);
@@ -316,7 +333,7 @@ impl App {
         self.investigate(investigate::Ask { seconds: AGAIN, app, ..Default::default() }, about, true);
     }
 
-    fn show_beat(&mut self) {
+    pub fn show_beat(&mut self) {
         if self.probe.found().is_none() {
             return;
         }
@@ -329,7 +346,8 @@ impl App {
     /// The finding that beats on the board, how bright it is now, and in how many ms that changes.
     pub fn beat(&self) -> Option<(&Found, f32, Option<u64>)> {
         let (from, f) = (self.probe.pulse?, self.probe.found()?);
-        let period = f.cadence.map(|c| c.period).filter(|_| !self.still());
+        // In a window behind others it only shines.
+        let period = f.cadence.map(|c| c.period).filter(|_| !self.still() && self.away.is_none());
         let (lit, next) = period.map_or((1.0, None), |p| glow(p, self.now.saturating_sub(from)));
         Some((f, lit, next))
     }
@@ -362,9 +380,14 @@ fn compare(old: &Report, f: &Found, new: &Report) -> Page {
         row("Power, estimate", x, y, "W", 1, 0.1);
     }
     if let Some(c) = f.cadence {
-        let same =
-            new.findings.iter().find(|n| n.kind == f.kind && n.cadence.is_some()).or(new.findings.iter().find(|n| n.cadence.is_some()));
-        let now = same.and_then(|n| n.cadence).map_or("no steady rhythm found".into(), |c| c.text());
+        // The same thread is sure. A program that was started again has new threads, so then the same
+        // kind of work counts, and of those the rhythm that is closest.
+        let beats = || new.findings.iter().filter(|n| n.app == f.app).filter_map(|n| Some((n, n.cadence?)));
+        let far = |n: &crate::core::investigate::cadence::Cadence| (n.period / c.period).ln().abs();
+        let near = |a: &(&Found, _), b: &(&Found, _)| far(&a.1).total_cmp(&far(&b.1));
+        let same = beats().find(|n| f.thread.is_some() && n.0.thread == f.thread && n.0.pid == f.pid);
+        let same = same.or(beats().filter(|n| n.0.kind == f.kind && n.0.what == f.what).min_by(near));
+        let now = same.map_or("not found any more".into(), |n| n.1.text());
         l.push(Line::Fact("Rhythm".into(), format!("{} → {now}", c.text()), Ink::Plain, None));
     }
     l.extend([
@@ -751,11 +774,11 @@ mod tests {
         let mut sys = MockSystem::default();
         let mut startup = crate::core::sample::typical().startup;
         startup.truncate(1);
-        assert!(remedies(&f, &startup, &sys).unwrap().0.is_empty(), "nothing fits");
+        assert!(remedies(&f, &startup, &sys).0.is_empty(), "nothing fits");
         // The program starts with Windows.
         startup[0].command = format!("\"{}\" --quiet", f.exe);
         startup[0].on = true;
-        assert_eq!(changes(&remedies(&f, &startup, &sys).unwrap()).len(), 1 + startup[0].setting.needs_admin() as usize);
+        assert_eq!(changes(&remedies(&f, &startup, &sys)).len(), 1 + startup[0].setting.needs_admin() as usize);
         // A line of its settings file comes first, and only that one is ticked.
         let t = TempDir::new();
         let file = t.path().join("bar.yaml");
@@ -763,14 +786,14 @@ mod tests {
         let old = "every: 2000".to_string();
         f.edit = Some(findings::Edit { file, line: 1, new: "every: 10000".into(), old, what: Default::default() });
         f.confidence = Confidence::Possible;
-        let r = remedies(&f, &startup, &sys).unwrap();
+        let r = remedies(&f, &startup, &sys);
         assert!(r.0[0].0 && !r.0[1].0 && r.1.iter().any(|n| n.contains("possible, not certain")));
         // A scheduled task, which only an administrator can switch.
         f.edit = None;
         f.task = Some(r"\Vendor".into());
-        assert!(remedies(&f, &[], &sys).unwrap().0.is_empty(), "it is off already");
+        assert!(remedies(&f, &[], &sys).0.is_empty(), "it is off already");
         sys.values.insert(Setting::Task { path: r"\Vendor".into() }, Value::Dword(1));
-        assert_eq!(changes(&remedies(&f, &[], &sys).unwrap()), [(true, r"task \Vendor".into()), (false, "point".into())]);
+        assert_eq!(changes(&remedies(&f, &[], &sys)), [(true, r"task \Vendor".into()), (false, "point".into())]);
     }
 
     #[test]
@@ -782,6 +805,11 @@ mod tests {
         let p = compare(&old, &f, &new).plain().join("\n");
         assert!(p.contains("0.8 → 0.2 % · 75% less") || p.contains("0.80 → 0.20 % · 75% less"), "{p}");
         assert!(p.contains("1,900 → 1,850 a minute · about the same") && p.contains("every 2.00 s ±0.02 → every 10.00 s"), "{p}");
+        // Another rhythm of the same program is not the one that was changed.
+        let mut other = new.findings[0].clone();
+        (other.kind, other.thread, other.cadence) = (Kind::Leak, Some(77), Some(beat(5.0, 0.1).cadence));
+        new.findings = vec![other];
+        assert!(compare(&old, &f, &new).plain().join(" ").contains("not found any more"));
         new.recording.items.clear();
         assert!(compare(&old, &f, &new).plain().join(" ").contains("closed before"));
     }

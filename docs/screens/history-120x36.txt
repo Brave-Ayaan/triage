@@ -17,7 +17,7 @@
  │  ██ ██ ██ ██ ██ ██  │ │  ██ ██ ██ ██ ██ ██  │ │  ██ ██ ██ ██ ██ ██  │ │  ██ ██ ██ ██ ██ ██  │ │  ██ ██ ██ ██ ██    │
  │  Oct 24     Dec 23  │ │  Oct 24     Dec 23  │ │  Oct 24     Dec 23  │ │  Nov 12     Dec 23  │ │  Nov 8   Dec 23    │
  └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └────────────────────┘
- ┌─ COST PER DAY ───────┐ ┌─ WHAT TRIAGE CHANGED ─────────────────────────────────────────── U opens changes and undo ┐
+ ┌─ COST/DAY, ESTIMATE ─┐ ┌─ WHAT TRIAGE CHANGED ─────────────────────────────────────────── U opens changes and undo ┐
  │  ▄▄▄     ▄▄▄ ▄▄▄     │ │                                                                                           │
  │  █ █     ▄▄█ █▄█     │ │  Dec 23     Cleaned Temporary files                   1.8 GB in the undo area             │
  │  █▄█  ▄  █▄▄ █▄█ $   │ │  Dec 22     Power mode (plugged in): Balanced         memory bandwidth +17.5%             │

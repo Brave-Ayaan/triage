@@ -211,7 +211,9 @@ impl Secrets {
         for (secret, mark) in &self.0 {
             // "Al" or "Max" is also an ordinary word, so a short name only counts inside a path.
             if secret.chars().count() < 4 {
-                t = replace_word(&t, &format!("\\{secret}\\"), &format!("\\{mark}\\"));
+                for c in ['\\', '/'] {
+                    t = replace_word(&t, &format!("{c}{secret}{c}"), &format!("{c}{mark}{c}"));
+                }
             } else {
                 t = replace_word(&t, secret, mark);
             }
@@ -250,8 +252,8 @@ impl Secrets {
 /// Replaces whole words, ignoring case.
 fn replace_word(text: &str, word: &str, with: &str) -> String {
     let same = |a: char, b: char| a == b || a.to_lowercase().eq(b.to_lowercase());
-    // A word that starts or ends with a backslash brings its own edge.
-    let edge = |c: Option<char>| word.starts_with('\\') || !c.is_some_and(char::is_alphanumeric);
+    // A word that starts or ends with a slash brings its own edge.
+    let edge = |c: Option<char>| word.starts_with(['\\', '/']) || !c.is_some_and(char::is_alphanumeric);
     let (t, w): (Vec<char>, Vec<char>) = (text.chars().collect(), word.chars().collect());
     let (mut out, mut i) = (String::with_capacity(text.len()), 0);
     while i < t.len() {
@@ -270,11 +272,12 @@ fn replace_word(text: &str, word: &str, with: &str) -> String {
     out
 }
 
-/// The number Windows gives an account: "S-1-5-21-" and four more parts.
+/// The number Windows gives an account: "S-1-5-21-", or "S-1-12-1-" for one of a company, and four more parts.
 fn accounts(text: &str) -> String {
     let mut out = String::new();
     let mut rest = text;
-    while let Some(i) = rest.find("S-1-5-21-") {
+    const KINDS: [&str; 2] = ["S-1-5-21-", "S-1-12-1-"];
+    while let Some(i) = KINDS.iter().filter_map(|k| rest.find(k)).min() {
         out += &rest[..i];
         out += "[account]";
         rest = rest[i + 9..].trim_start_matches(|c: char| c.is_ascii_digit() || c == '-');
@@ -308,7 +311,11 @@ fn addresses(text: &str) -> String {
         // "version 1.2.3.4" is not an address.
         let before = out.trim_end().to_lowercase();
         let version = ["version", "driver", "build", "firmware", "bios"].iter().any(|w| before.ends_with(w));
-        out += &if version { token.clone() } else { mark(&token) };
+        // "thread::add::begin" is the name of a function, although parts of it look like an address.
+        let hex = |c: char| c.is_ascii_hexdigit();
+        let after = out.ends_with(char::is_alphanumeric) && token.trim_start_matches(hex).starts_with("::");
+        let code = after || c.is_alphabetic() && token.trim_end_matches(hex).ends_with("::");
+        out += &if version || code { token.clone() } else { mark(&token) };
         token.clear();
         if c != '\0' {
             out.push(c);
@@ -346,7 +353,18 @@ mod tests {
     }
 
     #[test]
+    fn names_of_functions_are_no_addresses() {
+        for s in ["std::sys::thread::windows::Thread", "std::add(x)", "add::begin", "core::cafe"] {
+            assert_eq!(addresses(s), s);
+        }
+        for s in ["fe80::1", "at 2001:db8::1, up", "node:10.0.0.1", "[::1234]"] {
+            assert!(addresses(s).contains("[IP address]"), "{s}");
+        }
+    }
+
+    #[test]
     fn account_numbers_are_removed() {
+        assert_eq!(accounts("a S-1-12-1-36-13-17-1001 b"), "a [account] b");
         assert_eq!(accounts(r"\X\S-1-5-21-36-13-17-1001\T and S-1-5-18"), r"\X\[account]\T and S-1-5-18");
     }
 

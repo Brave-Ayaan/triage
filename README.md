@@ -50,7 +50,7 @@ switch the question off in Settings. When the last check is a week old, it offer
   step. For scripts: `triage scene game --yes` and `triage scene off`
 - **Explain my PC (key `L`):** a tour of the parts in plain words, with your own hardware and something to try at each stop
 - **Stress lab (key `T`):** load on purpose, with every result checked. Finds heat problems and unstable parts, and stops
-  itself before anything gets dangerous
+  itself close to a temperature limit. Where a PC shows no temperature, it says n/a and the part's own protection remains
 - **Heat map (`h` on X-RAY):** every part in the colour of its temperature. Parts without a sensor stay grey
 - **Electricity cost:** what the PC and each app cost per hour, day and month on X-RAY's power part, and per day in
   History. Measured at the battery, or from the processor's and card's own meters plus a labelled estimate

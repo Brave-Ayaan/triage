@@ -394,9 +394,9 @@
 <text x="30" y="235" fill="#494950" textLength="20">Ex</text>
 <text x="50" y="235" fill="#DF8CA3" textLength="10">│</text>
 <text x="70" y="235" fill="#DF8CA3" textLength="10">▌</text>
-<text x="90" y="235" fill="#FAFAFA" textLength="100" font-weight="bold">Benchmark,</text>
-<text x="200" y="235" fill="#FAFAFA" textLength="60" font-weight="bold">Memory</text>
-<text x="270" y="235" fill="#FAFAFA" textLength="100" font-weight="bold">bandwidth:</text>
+<text x="90" y="235" fill="#FAFAFA" textLength="60" font-weight="bold">Memory</text>
+<text x="160" y="235" fill="#FAFAFA" textLength="100" font-weight="bold">bandwidth,</text>
+<text x="270" y="235" fill="#FAFAFA" textLength="100" font-weight="bold">benchmark:</text>
 <text x="380" y="235" fill="#FAFAFA" textLength="60" font-weight="bold">+25.3%</text>
 <text x="460" y="235" fill="#8DBF9A" textLength="40">66.6</text>
 <text x="510" y="235" fill="#8DBF9A" textLength="10">→</text>
@@ -407,9 +407,9 @@
 <text x="1180" y="235" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="255" fill="#3F3F46" textLength="40">└───</text>
 <text x="50" y="255" fill="#DF8CA3" textLength="10">│</text>
-<text x="90" y="255" fill="#A1A1AA" textLength="100">Benchmark,</text>
-<text x="200" y="255" fill="#A1A1AA" textLength="60">Memory</text>
-<text x="270" y="255" fill="#A1A1AA" textLength="80">latency:</text>
+<text x="90" y="255" fill="#A1A1AA" textLength="60">Memory</text>
+<text x="160" y="255" fill="#A1A1AA" textLength="80">latency,</text>
+<text x="250" y="255" fill="#A1A1AA" textLength="100">benchmark:</text>
 <text x="360" y="255" fill="#A1A1AA" textLength="60">+17.9%</text>
 <text x="460" y="255" fill="#8DBF9A" textLength="30">117</text>
 <text x="500" y="255" fill="#8DBF9A" textLength="10">→</text>

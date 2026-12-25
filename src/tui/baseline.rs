@@ -4,7 +4,7 @@ use super::app::{App, BENCH, DISK};
 use super::modal::{Confirm, Modal, Then};
 use super::page::{Go, Ink, Line, Page};
 use crate::core::baseline::{Baseline, Difference, Link, diff, grouped};
-use crate::core::snapshot::Snapshot;
+use crate::core::collect;
 use crate::win::locale;
 use std::sync::Arc;
 
@@ -40,10 +40,6 @@ pub fn page(old: &Baseline, list: &[Difference]) -> Page {
     p
 }
 
-fn same(s: Option<Snapshot>) -> Result<Snapshot, String> {
-    s.ok_or_else(|| "Triage is still reading this PC. Try again in a moment".into())
-}
-
 impl App {
     /// The comparison, or the offer to save a first baseline.
     pub fn show_baseline(&mut self) {
@@ -51,10 +47,9 @@ impl App {
             Err(e) => self.say(super::app::sentence(&e)),
             Ok(None) => self.ask_baseline(),
             Ok(Some(old)) => {
-                self.need_facts();
-                let (facts, paths) = (self.facts.clone(), self.paths.clone());
+                let paths = self.paths.clone();
                 self.say("Comparing this PC with the baseline");
-                self.make_page(move || Ok(page(&old, &diff(&old, &Baseline::read(&same(facts)?, &paths)))));
+                self.make_page(move || Ok(page(&old, &diff(&old, &Baseline::read(&collect::snapshot(), &paths)))));
             }
         }
     }
@@ -77,12 +72,12 @@ impl App {
     }
 
     pub fn save_baseline(&mut self) {
-        self.need_facts();
-        let (facts, paths) = (self.facts.clone(), self.paths.clone());
+        let paths = self.paths.clone();
         self.say("Saving the baseline");
         // Errors and success both end on the message line.
         self.make_page(move || {
-            let b = Baseline::read(&same(facts)?, &paths);
+            // What Triage knows may be hours old.
+            let b = Baseline::read(&collect::snapshot(), &paths);
             b.save(&paths)?;
             Err(format!("saved the baseline: {} apps, {} drivers, {} startup items", b.apps.len(), b.drivers.len(), b.startup.len()))
         });

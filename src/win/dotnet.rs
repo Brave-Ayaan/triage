@@ -37,8 +37,9 @@ impl<'a> Cut<'a> {
     }
 }
 
-/// Where the statement at `il` of a method begins. `token` is the number of the method in its module.
-pub fn line(pdb: &[u8], token: u32, il: u32) -> Option<(PathBuf, u32)> {
+/// Where the statement at `il` of a method begins. `token` is the number of the method in its module,
+/// and `id` that of the build. A PDB of another build would name wrong lines.
+pub fn line(pdb: &[u8], id: [u8; 16], token: u32, il: u32) -> Option<(PathBuf, u32)> {
     let mut c = Cut(pdb);
     if c.take(4)? != b"BSJB" {
         return None;
@@ -57,6 +58,7 @@ pub fn line(pdb: &[u8], token: u32, il: u32) -> Option<(PathBuf, u32)> {
         match name {
             b"#~" => tables = Some(data),
             b"#Blob" => blobs = Some(data),
+            b"#Pdb" if data.get(..16)? != id => return None,
             _ => {}
         }
     }
@@ -135,16 +137,24 @@ pub fn line(pdb: &[u8], token: u32, il: u32) -> Option<(PathBuf, u32)> {
     Some((parts.join(if sep == "\0" { "" } else { &sep }).into(), u32::try_from(line).ok()?))
 }
 
-/// The PDB of a module: next to it, or where it was built. Never on another PC.
-pub fn pdb_of(module: &Path) -> Option<PathBuf> {
-    let near = module.with_extension("pdb");
-    if near.is_file() {
-        return Some(near);
-    }
+/// Where the PDB of a module was made, and the number of that build.
+pub fn embedded(module: &Path) -> Option<(String, [u8; 16])> {
     let data = std::fs::read(module).ok()?;
     let f = object::File::parse(&*data).ok()?;
-    let p = PathBuf::from(String::from_utf8_lossy(f.pdb_info().ok()??.path()).into_owned());
-    (p.is_absolute() && !p.to_string_lossy().starts_with(r"\\") && p.is_file()).then_some(p)
+    let c = f.pdb_info().ok()??;
+    Some((String::from_utf8_lossy(c.path()).into_owned(), c.guid()))
+}
+
+/// The PDB of a module and the number of its build: next to it, or where it was built. Never on
+/// another PC.
+pub fn pdb_of(module: &Path) -> Option<(PathBuf, [u8; 16])> {
+    let (made, id) = embedded(module)?;
+    let near = module.with_extension("pdb");
+    if near.is_file() {
+        return Some((near, id));
+    }
+    let p = PathBuf::from(&made);
+    (p.is_absolute() && !super::remote(&made) && p.is_file()).then_some((p, id))
 }
 
 #[cfg(test)]
@@ -213,19 +223,21 @@ if (-not $r.Success) { $r.Diagnostics | % { [Console]::Error.WriteLine($_) }; ex
     fn a_portable_pdb_leads_to_file_and_line() {
         let t = TempDir::new();
         let Some(dll) = build(&t, true) else { return };
-        let pdb = std::fs::read(pdb_of(&dll).unwrap()).unwrap();
+        let (pdb, id) = pdb_of(&dll).unwrap();
+        let pdb = std::fs::read(pdb).unwrap();
         // The first method in the file is Refresh.
-        let at = |il| line(&pdb, 0x0600_0001, il).unwrap();
+        let at = |il| line(&pdb, id, 0x0600_0001, il).unwrap();
         assert!(at(0).0.ends_with("feed.cs"), "{:?}", at(0));
         let lines: Vec<u32> = (0..40).map(|il| at(il).1).collect();
         assert!([4, 5, 7, 8, 9].iter().all(|n| lines.contains(n)) && lines.iter().all(|n| (4..=10).contains(n)), "{lines:?}");
-        assert_eq!((line(&pdb, 0x0600_0099, 0), line(&pdb, 0, 0)), (None, None));
+        assert_eq!((line(&pdb, id, 0x0600_0099, 0), line(&pdb, id, 0, 0)), (None, None));
+        assert_eq!(line(&pdb, [7; 16], 0x0600_0001, 0), None, "the PDB of another build");
         // Damaged files are no reason to stop.
         for n in 0..pdb.len().min(600) {
             let mut bad = pdb.clone();
             bad[n] ^= 0xFF;
-            let _ = line(&bad, 0x0600_0001, 9);
-            let _ = line(&pdb[..n], 0x0600_0001, 9);
+            let _ = line(&bad, id, 0x0600_0001, 9);
+            let _ = line(&pdb[..n], id, 0x0600_0001, 9);
         }
     }
 }

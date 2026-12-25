@@ -355,14 +355,14 @@
 <text x="10" y="235" fill="#3F3F46" textLength="10">│</text>
 <text x="20" y="235" fill="#DF8CA3" textLength="10">▌</text>
 <text x="60" y="235" fill="#71717A" textLength="220">…\casey\Cloud\state.db</text>
-<text x="290" y="235" fill="#DF8CA3" textLength="30">5.9</text>
+<text x="290" y="235" fill="#DF8CA3" textLength="30">5.4</text>
 <text x="330" y="235" fill="#DF8CA3" textLength="40">GB/h</text>
 <text x="380" y="235" fill="#DF8CA3" textLength="20">on</text>
 <text x="410" y="235" fill="#DF8CA3" textLength="30">the</text>
 <text x="450" y="235" fill="#DF8CA3" textLength="50">drive</text>
 <text x="510" y="235" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="235" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="235" fill="#DF8CA3" textLength="30">5.9</text>
+<text x="560" y="235" fill="#DF8CA3" textLength="30">5.4</text>
 <text x="600" y="235" fill="#DF8CA3" textLength="40">GB/h</text>
 <text x="650" y="235" fill="#DF8CA3" textLength="20">on</text>
 <text x="680" y="235" fill="#DF8CA3" textLength="30">the</text>
@@ -435,11 +435,17 @@
 <text x="490" y="315" fill="#D6B26E" textLength="10">W</text>
 <text x="510" y="315" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="315" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="315" fill="#E5E7EB" textLength="50">file,</text>
-<text x="620" y="315" fill="#E5E7EB" textLength="40">each</text>
-<text x="670" y="315" fill="#E5E7EB" textLength="40">time</text>
-<text x="720" y="315" fill="#E5E7EB" textLength="20">it</text>
-<text x="750" y="315" fill="#E5E7EB" textLength="80">changed.</text>
+<text x="560" y="315" fill="#E5E7EB" textLength="40">file</text>
+<text x="610" y="315" fill="#E5E7EB" textLength="40">each</text>
+<text x="660" y="315" fill="#E5E7EB" textLength="40">time</text>
+<text x="710" y="315" fill="#E5E7EB" textLength="20">it</text>
+<text x="740" y="315" fill="#E5E7EB" textLength="80">changed,</text>
+<text x="830" y="315" fill="#E5E7EB" textLength="30">but</text>
+<text x="870" y="315" fill="#E5E7EB" textLength="50">never</text>
+<text x="930" y="315" fill="#E5E7EB" textLength="40">more</text>
+<text x="980" y="315" fill="#E5E7EB" textLength="40">than</text>
+<text x="1030" y="315" fill="#E5E7EB" textLength="30">the</text>
+<text x="1070" y="315" fill="#E5E7EB" textLength="70">program</text>
 <text x="1180" y="315" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="335" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="335" fill="#D6B26E" textLength="10">■</text>
@@ -451,6 +457,7 @@
 <text x="370" y="335" fill="#E5E7EB" textLength="90">although…</text>
 <text x="510" y="335" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="335" fill="#3F3F46" textLength="10">│</text>
+<text x="560" y="335" fill="#E5E7EB" textLength="60">wrote.</text>
 <text x="1180" y="335" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="355" fill="#71717A" textLength="70">process</text>
@@ -462,7 +469,6 @@
 <text x="490" y="355" fill="#D6B26E" textLength="10">W</text>
 <text x="510" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="355" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="355" fill="#71717A" textLength="50" font-weight="bold">WHERE</text>
 <text x="1180" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="375" fill="#D6B26E" textLength="10">■</text>
@@ -473,9 +479,7 @@
 <text x="280" y="375" fill="#E5E7EB" textLength="10">s</text>
 <text x="510" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="375" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="375" fill="#A1A1AA" textLength="70">changed</text>
-<text x="640" y="375" fill="#A1A1AA" textLength="20">40</text>
-<text x="670" y="375" fill="#A1A1AA" textLength="50">times</text>
+<text x="560" y="375" fill="#71717A" textLength="50" font-weight="bold">WHERE</text>
 <text x="1180" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="395" fill="#71717A" textLength="90">…Refresh,</text>
@@ -489,6 +493,9 @@
 <text x="490" y="395" fill="#D6B26E" textLength="10">W</text>
 <text x="510" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="395" fill="#3F3F46" textLength="10">│</text>
+<text x="560" y="395" fill="#A1A1AA" textLength="70">changed</text>
+<text x="640" y="395" fill="#A1A1AA" textLength="20">40</text>
+<text x="670" y="395" fill="#A1A1AA" textLength="50">times</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="415" fill="#A1A1AA" textLength="10">■</text>
@@ -502,11 +509,6 @@
 <text x="420" y="415" fill="#E5E7EB" textLength="80">instead…</text>
 <text x="510" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="415" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="415" fill="#71717A" textLength="30" font-weight="bold">HOW</text>
-<text x="600" y="415" fill="#71717A" textLength="60" font-weight="bold">TRIAGE</text>
-<text x="670" y="415" fill="#71717A" textLength="50" font-weight="bold">KNOWS</text>
-<text x="730" y="415" fill="#71717A" textLength="10" font-weight="bold">·</text>
-<text x="750" y="415" fill="#71717A" textLength="60" font-weight="bold">likely</text>
 <text x="1180" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="60" y="435" fill="#71717A" textLength="30">the</text>
@@ -514,88 +516,93 @@
 <text x="160" y="435" fill="#71717A" textLength="20">PC</text>
 <text x="510" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="435" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="435" fill="#A1A1AA" textLength="10">·</text>
-<text x="580" y="435" fill="#A1A1AA" textLength="90">measured:</text>
-<text x="680" y="435" fill="#A1A1AA" textLength="30">the</text>
-<text x="720" y="435" fill="#A1A1AA" textLength="40">file</text>
-<text x="770" y="435" fill="#A1A1AA" textLength="70">changed</text>
-<text x="850" y="435" fill="#A1A1AA" textLength="20">40</text>
-<text x="880" y="435" fill="#A1A1AA" textLength="50">times</text>
-<text x="940" y="435" fill="#A1A1AA" textLength="20">in</text>
-<text x="970" y="435" fill="#A1A1AA" textLength="30">120</text>
-<text x="1010" y="435" fill="#A1A1AA" textLength="20">s,</text>
-<text x="1040" y="435" fill="#A1A1AA" textLength="30">and</text>
-<text x="1080" y="435" fill="#A1A1AA" textLength="20">is</text>
-<text x="1110" y="435" fill="#A1A1AA" textLength="10">5</text>
-<text x="1130" y="435" fill="#A1A1AA" textLength="20">MB</text>
+<text x="560" y="435" fill="#71717A" textLength="30" font-weight="bold">HOW</text>
+<text x="600" y="435" fill="#71717A" textLength="60" font-weight="bold">TRIAGE</text>
+<text x="670" y="435" fill="#71717A" textLength="50" font-weight="bold">KNOWS</text>
+<text x="730" y="435" fill="#71717A" textLength="10" font-weight="bold">·</text>
+<text x="750" y="435" fill="#71717A" textLength="60" font-weight="bold">likely</text>
 <text x="1180" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="455" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="455" fill="#A1A1AA" textLength="30">big</text>
+<text x="560" y="455" fill="#A1A1AA" textLength="10">·</text>
+<text x="580" y="455" fill="#A1A1AA" textLength="90">measured:</text>
+<text x="680" y="455" fill="#A1A1AA" textLength="30">the</text>
+<text x="720" y="455" fill="#A1A1AA" textLength="40">file</text>
+<text x="770" y="455" fill="#A1A1AA" textLength="70">changed</text>
+<text x="850" y="455" fill="#A1A1AA" textLength="20">40</text>
+<text x="880" y="455" fill="#A1A1AA" textLength="50">times</text>
+<text x="940" y="455" fill="#A1A1AA" textLength="20">in</text>
+<text x="970" y="455" fill="#A1A1AA" textLength="30">120</text>
+<text x="1010" y="455" fill="#A1A1AA" textLength="20">s,</text>
+<text x="1040" y="455" fill="#A1A1AA" textLength="30">and</text>
+<text x="1080" y="455" fill="#A1A1AA" textLength="20">is</text>
+<text x="1110" y="455" fill="#A1A1AA" textLength="10">5</text>
+<text x="1130" y="455" fill="#A1A1AA" textLength="20">MB</text>
 <text x="1180" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="475" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="475" fill="#A1A1AA" textLength="10">·</text>
-<text x="580" y="475" fill="#A1A1AA" textLength="70">likely:</text>
-<text x="660" y="475" fill="#A1A1AA" textLength="50">Cloud</text>
-<text x="720" y="475" fill="#A1A1AA" textLength="50">Drive</text>
-<text x="780" y="475" fill="#A1A1AA" textLength="50">wrote</text>
-<text x="840" y="475" fill="#A1A1AA" textLength="30">it,</text>
-<text x="880" y="475" fill="#A1A1AA" textLength="70">because</text>
-<text x="960" y="475" fill="#A1A1AA" textLength="20">it</text>
-<text x="990" y="475" fill="#A1A1AA" textLength="40">lies</text>
-<text x="1040" y="475" fill="#A1A1AA" textLength="20">in</text>
-<text x="1070" y="475" fill="#A1A1AA" textLength="30">one</text>
-<text x="1110" y="475" fill="#A1A1AA" textLength="20">of</text>
+<text x="560" y="475" fill="#A1A1AA" textLength="30">big</text>
 <text x="1180" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="495" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="495" fill="#A1A1AA" textLength="30">its</text>
-<text x="600" y="495" fill="#A1A1AA" textLength="70">folders</text>
-<text x="680" y="495" fill="#A1A1AA" textLength="30">and</text>
-<text x="720" y="495" fill="#A1A1AA" textLength="30">the</text>
-<text x="760" y="495" fill="#A1A1AA" textLength="70">program</text>
-<text x="840" y="495" fill="#A1A1AA" textLength="30">was</text>
-<text x="880" y="495" fill="#A1A1AA" textLength="70">writing</text>
+<text x="560" y="495" fill="#A1A1AA" textLength="10">·</text>
+<text x="580" y="495" fill="#A1A1AA" textLength="70">likely:</text>
+<text x="660" y="495" fill="#A1A1AA" textLength="50">Cloud</text>
+<text x="720" y="495" fill="#A1A1AA" textLength="50">Drive</text>
+<text x="780" y="495" fill="#A1A1AA" textLength="50">wrote</text>
+<text x="840" y="495" fill="#A1A1AA" textLength="30">it,</text>
+<text x="880" y="495" fill="#A1A1AA" textLength="70">because</text>
+<text x="960" y="495" fill="#A1A1AA" textLength="20">it</text>
+<text x="990" y="495" fill="#A1A1AA" textLength="40">lies</text>
+<text x="1040" y="495" fill="#A1A1AA" textLength="20">in</text>
+<text x="1070" y="495" fill="#A1A1AA" textLength="30">one</text>
+<text x="1110" y="495" fill="#A1A1AA" textLength="20">of</text>
 <text x="1180" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="515" fill="#3F3F46" textLength="10">│</text>
+<text x="560" y="515" fill="#A1A1AA" textLength="30">its</text>
+<text x="600" y="515" fill="#A1A1AA" textLength="70">folders</text>
+<text x="680" y="515" fill="#A1A1AA" textLength="30">and</text>
+<text x="720" y="515" fill="#A1A1AA" textLength="30">the</text>
+<text x="760" y="515" fill="#A1A1AA" textLength="70">program</text>
+<text x="840" y="515" fill="#A1A1AA" textLength="30">was</text>
+<text x="880" y="515" fill="#A1A1AA" textLength="70">writing</text>
 <text x="1180" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="535" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="535" fill="#71717A" textLength="40" font-weight="bold">WHAT</text>
-<text x="610" y="535" fill="#71717A" textLength="50" font-weight="bold">HELPS</text>
 <text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="555" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="555" fill="#E5E7EB" textLength="40">Look</text>
-<text x="610" y="555" fill="#E5E7EB" textLength="30">for</text>
-<text x="650" y="555" fill="#E5E7EB" textLength="10">a</text>
-<text x="670" y="555" fill="#E5E7EB" textLength="30">log</text>
-<text x="710" y="555" fill="#E5E7EB" textLength="60">level,</text>
-<text x="780" y="555" fill="#E5E7EB" textLength="20">or</text>
-<text x="810" y="555" fill="#E5E7EB" textLength="30">for</text>
-<text x="850" y="555" fill="#E5E7EB" textLength="30">how</text>
-<text x="890" y="555" fill="#E5E7EB" textLength="50">often</text>
-<text x="950" y="555" fill="#E5E7EB" textLength="20">it</text>
-<text x="980" y="555" fill="#E5E7EB" textLength="60">saves,</text>
-<text x="1050" y="555" fill="#E5E7EB" textLength="20">in</text>
-<text x="1080" y="555" fill="#E5E7EB" textLength="30">its</text>
+<text x="560" y="555" fill="#71717A" textLength="40" font-weight="bold">WHAT</text>
+<text x="610" y="555" fill="#71717A" textLength="50" font-weight="bold">HELPS</text>
 <text x="1180" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="575" fill="#3F3F46" textLength="10">│</text>
-<text x="560" y="575" fill="#E5E7EB" textLength="90">settings.</text>
+<text x="560" y="575" fill="#E5E7EB" textLength="40">Look</text>
+<text x="610" y="575" fill="#E5E7EB" textLength="30">for</text>
+<text x="650" y="575" fill="#E5E7EB" textLength="10">a</text>
+<text x="670" y="575" fill="#E5E7EB" textLength="30">log</text>
+<text x="710" y="575" fill="#E5E7EB" textLength="60">level,</text>
+<text x="780" y="575" fill="#E5E7EB" textLength="20">or</text>
+<text x="810" y="575" fill="#E5E7EB" textLength="30">for</text>
+<text x="850" y="575" fill="#E5E7EB" textLength="30">how</text>
+<text x="890" y="575" fill="#E5E7EB" textLength="50">often</text>
+<text x="950" y="575" fill="#E5E7EB" textLength="20">it</text>
+<text x="980" y="575" fill="#E5E7EB" textLength="60">saves,</text>
+<text x="1050" y="575" fill="#E5E7EB" textLength="20">in</text>
+<text x="1080" y="575" fill="#E5E7EB" textLength="30">its</text>
 <text x="1180" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="530" y="595" fill="#3F3F46" textLength="10">│</text>
+<text x="560" y="595" fill="#E5E7EB" textLength="90">settings.</text>
 <text x="1180" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="510" y="615" fill="#3F3F46" textLength="10">│</text>

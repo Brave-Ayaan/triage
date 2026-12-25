@@ -369,6 +369,9 @@ pub fn helper(token: &str, parent: u32) -> Result<(), String> {
             return Ok(());
         }
     };
+    if let Ok(dir) = fix::private_temp() {
+        win::etw::clean(&dir);
+    }
     serve(&mut wire, &mut RealSystem, &area);
     Ok(())
 }

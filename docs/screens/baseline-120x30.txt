@@ -6,8 +6,8 @@
  │ ▄▄│   Compared with the healthy baseline of 10/24/2026. What most likely matters comes first.                  │▓  │
  │ █▄│                                                                                                            │▓  │
  │   │  SPEED                                                                                                     │▓  │
- │  ▁│ ▌ Benchmark, Memory bandwidth: +25.3%  66.6 → 83.4                                                       ▸ │▓  │
- │ ▆█│   Benchmark, Memory latency: +17.9%    117 → 99.6                                                        ▸ │▓█ │
+ │  ▁│ ▌ Memory bandwidth, benchmark: +25.3%  66.6 → 83.4                                                       ▸ │▓  │
+ │ ▆█│   Memory latency, benchmark: +17.9%    117 → 99.6                                                        ▸ │▓█ │
  │ ██│   More background CPU use              1.4% → 2.8%                                                       ▸ │▓█ │
  │ Ex│                                                                                                            │▓s │
  └───│  STARTS WITH WINDOWS                                                                                       │▓──┘

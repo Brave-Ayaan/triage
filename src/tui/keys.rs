@@ -73,7 +73,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 30] = [
 ];
 
 /// Keys that cannot be changed.
-pub const FIXED: [(&str, &str); 11] = [
+pub const FIXED: [(&str, &str); 12] = [
     ("1-9, 0", "switch tabs (0 is the Disk tab)"),
     ("arrows, h j k l", "move (on the Dashboard and X-RAY, k ends an app)"),
     ("page up/down", "move a page, or scroll a long text"),
@@ -84,6 +84,7 @@ pub const FIXED: [(&str, &str); 11] = [
     ("space", "tick, switch or pause"),
     ("h", "heat map (on X-RAY), history (on the Benchmark tab)"),
     ("f, s, x", "changes list: undo fix, undo session, free space"),
+    ("r, x", "investigation: measure again, show on X-RAY"),
     ("ctrl+c", "stop what is running and quit"),
 ];
 

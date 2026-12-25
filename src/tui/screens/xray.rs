@@ -520,7 +520,12 @@ fn list(ui: &mut Ui, r: Rect, wide: bool) {
         }
         ui.hit(row, Hit::Part(*p as usize));
     }
-    ui.text_in(inner.x + 2, inner.bottom() - 1, inner.width - 3, "Make the window at least 110 × 32 for the board view", fg(t.dim));
+    // The legend of the board has no room here.
+    let (text, ink) = match beat {
+        Some((f, ..)) => (format!("esc back · {}", f.title), t.accent),
+        None => ("Make the window at least 110 × 32 for the board view".into(), t.dim),
+    };
+    ui.text_in(inner.x + 2, inner.bottom() - 1, inner.width - 3, &text, fg(ink));
     busiest(ui, below, if wide { 2 } else { 1 });
 }
 
@@ -800,8 +805,15 @@ fn zoom(ui: &mut Ui, r: Rect, p: Part) {
                     y += 1;
                 }
             }
-            let all = a.apps.iter().fold((0.0, 0.0), |s, x| (s.0 + x.cpu, s.1 + x.gpu));
-            let of = |x: &AppRow| d.of((x.cpu, x.gpu), all);
+            // Only NVIDIA cards say what they draw. Work on another chip is no part of that.
+            let gpus = facts(a).map(|f| f.gpus.as_slice()).unwrap_or_default();
+            let card = gpus.iter().find(|g| gpus.len() > 1 && g.name.to_lowercase().contains("nvidia")).map(|g| g.luid);
+            let gpu = |x: &AppRow| match card {
+                Some(id) => x.procs.iter().filter(|p| p.gpu_luid == id).map(|p| p.gpu).sum(),
+                None => x.gpu,
+            };
+            let all = a.apps.iter().fold((0.0, 0.0), |s, x| (s.0 + x.cpu, s.1 + gpu(x)));
+            let of = |x: &AppRow| d.of((x.cpu, gpu(x)), all);
             let list = top(a, of, 0.05, |x| format!("{} W · {} a day", dec(of(x) as f64, 1), energy::cost(hour(of(x)) * 24.0, c)));
             who(ui, right, right.y, "WHO USES THE CPU AND GPU POWER (ESTIMATE)", &list);
         }

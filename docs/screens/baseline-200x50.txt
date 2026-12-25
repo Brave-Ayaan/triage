@@ -16,8 +16,8 @@
  ┌─ PROCESSOR CORES ─────────────────────────│   Compared with the healthy baseline of 10/24/2026. What most likely matters comes first.                  │▓──────────────────────────────────────────┐
  │ performance 32%   efficiency 34%   busiest│                                                                                                            │▓                                    2 min │
  │                                           │  SPEED                                                                                                     │▓n                                     5 s │
- │ ▁▁▁▁▁                         ▃▃▃▃▃       │ ▌ Benchmark, Memory bandwidth: +25.3%  66.6 → 83.4                                                       ▸ │▓an                                33.6 GB │
- │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃ │   Benchmark, Memory latency: +17.9%    117 → 99.6                                                        ▸ │▓                                    1 min │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃       │ ▌ Memory bandwidth, benchmark: +25.3%  66.6 → 83.4                                                       ▸ │▓an                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃ │   Memory latency, benchmark: +17.9%    117 → 99.6                                                        ▸ │▓                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ │   More background CPU use              1.4% → 2.8%                                                       ▸ │▓ change                                   │
  │ 0     1     2     3     4     5     6     │                                                                                                            │▓port                                      │
  └───────────────────────────────────────────│  STARTS WITH WINDOWS                                                                                       │▓──────────────────────────────────────────┘

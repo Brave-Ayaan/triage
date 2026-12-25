@@ -17,6 +17,7 @@ pub mod watch;
 use crate::core::config::Config;
 use crate::core::elevate::{self, Action};
 use crate::core::scan::Control;
+use crate::win::symserver::Server;
 use findings::Found;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -88,7 +89,8 @@ pub const THINKING: [&str; 3] = ["the deep trace", "tasks, services and what kee
 /// Findings that are followed to their cause. The others cost next to nothing.
 const FOLLOWED: usize = 25;
 
-pub fn run(ask: &Ask, ctl: &Control, emit: &mut dyn FnMut(Step)) -> Report {
+/// When `ctl` says that nobody wants the result, it ends early with an empty report.
+pub fn run(ask: &Ask, ctl: &'static Control, emit: &mut dyn FnMut(Step)) -> Report {
     let mut refused = None;
     if ask.deep {
         emit(Step::Asking);
@@ -102,6 +104,10 @@ pub fn run(ask: &Ask, ctl: &Control, emit: &mut dyn FnMut(Step)) -> Report {
     });
     let mut recording = watch::run(ask.seconds, ctl, &mut |f, n| emit(Step::Watching(f, n)));
     traced.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+    if ctl.dropped() {
+        // The helper ends its recording and deletes it by itself.
+        return Report::default();
+    }
     let begin = std::time::Instant::now();
     if tracer.is_some() {
         emit(Step::Thinking(0));
@@ -117,6 +123,9 @@ pub fn run(ask: &Ask, ctl: &Control, emit: &mut dyn FnMut(Step)) -> Report {
         }
         _ => None,
     };
+    if ctl.dropped() {
+        return Report::default();
+    }
     emit(Step::Thinking(1));
     let mut survey = survey::read();
     if let Some(t) = &trace {
@@ -135,8 +144,8 @@ pub fn run(ask: &Ask, ctl: &Control, emit: &mut dyn FnMut(Step)) -> Report {
     }
     let mut list = findings::find(&recording, &survey, trace.as_ref(), ask.app.is_some());
     emit(Step::Thinking(2));
-    let mut trail = trail::Trail::new(ask.online.clone());
-    for f in list.iter_mut().take(FOLLOWED) {
+    let mut trail = trail::Trail::new(ask.online.clone().map(|dir| Server::new(dir, ctl)));
+    for f in list.iter_mut().take(FOLLOWED).take_while(|_| !ctl.dropped()) {
         trail.follow(f, trace.as_ref());
     }
     Report {

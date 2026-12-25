@@ -2,26 +2,55 @@
 //! investigation. What leaves the PC is the name of a Windows file and the number of its build.
 
 use super::wide;
+use crate::core::scan::Control;
 use object::Object;
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 use windows::Win32::Networking::WinHttp::*;
 use windows::core::{PCWSTR, w};
 
-/// The folder with the PDB of a module, loaded when it is not there yet. Only for Microsoft's own
-/// files: the server knows no others, and their names are nobody's business.
-pub fn fetch(module: &Path, cache: &Path) -> Option<PathBuf> {
-    if !super::procs::describe(&module.to_string_lossy()).1.starts_with("Microsoft") {
-        return None;
+/// Bytes one investigation loads at most.
+const MOST: usize = 600 << 20;
+
+/// The server, for one investigation.
+pub struct Server {
+    cache: PathBuf,
+    left: usize,
+    /// It did not answer once. Every further file would wait as long.
+    gone: bool,
+    ctl: &'static Control,
+}
+
+impl Server {
+    pub fn new(cache: PathBuf, ctl: &'static Control) -> Self {
+        Server { cache, left: MOST, gone: false, ctl }
     }
-    let (name, id) = build(module)?;
-    let dir = cache.join(&name).join(&id);
-    if !dir.join(&name).exists() {
-        let data = get(&format!("/download/symbols/{name}/{id}/{name}"))?;
-        std::fs::create_dir_all(&dir).ok()?;
-        crate::core::paths::replace_file(&dir.join(&name), &data).ok()?;
+
+    /// The folder with the PDB of a module, loaded when it is not there yet. Only for Microsoft's own
+    /// files: the server knows no others, and their names are nobody's business.
+    pub fn fetch(&mut self, module: &Path) -> Option<PathBuf> {
+        if !super::procs::describe(&module.to_string_lossy()).1.starts_with("Microsoft") {
+            return None;
+        }
+        let (name, id) = build(module)?;
+        let dir = self.cache.join(&name).join(&id);
+        if !dir.join(&name).exists() {
+            if self.gone || self.ctl.dropped() {
+                return None;
+            }
+            let data = match get(&format!("/download/symbols/{name}/{id}/{name}"), self.left, self.ctl) {
+                Ok(d) => d?,
+                Err(()) => {
+                    self.gone = true;
+                    return None;
+                }
+            };
+            self.left -= data.len();
+            std::fs::create_dir_all(&dir).ok()?;
+            crate::core::paths::replace_file(&dir.join(&name), &data).ok()?;
+        }
+        Some(dir)
     }
-    Some(dir)
 }
 
 /// The name of the PDB a program was built with, and the number of that build.
@@ -51,16 +80,16 @@ impl Drop for Net {
     }
 }
 
-/// One file from the server, up to 300 MB.
-fn get(path: &str) -> Option<Vec<u8>> {
-    const MOST: usize = 300 << 20;
+/// One file from the server, of up to `most` bytes. `None` when it does not have it or it is too big,
+/// an error when it does not answer.
+fn get(path: &str, most: usize, ctl: &Control) -> Result<Option<Vec<u8>>, ()> {
     let path = wide(path);
-    let keep = |h: *mut c_void| (!h.is_null()).then_some(Net(h));
+    let keep = |h: *mut c_void| if h.is_null() { Err(()) } else { Ok(Net(h)) };
     // SAFETY: strings end with a zero and outlive the calls, handles are closed by `Net`, and each
     // read says how much room there is.
     unsafe {
         let s = keep(WinHttpOpen(w!("Triage"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0))?;
-        WinHttpSetTimeouts(s.0, 5000, 5000, 10_000, 15_000).ok()?;
+        WinHttpSetTimeouts(s.0, 5000, 5000, 10_000, 15_000).map_err(drop)?;
         let c = keep(WinHttpConnect(s.0, w!("msdl.microsoft.com"), INTERNET_DEFAULT_HTTPS_PORT, 0))?;
         let r = WinHttpOpenRequest(
             c.0,
@@ -72,25 +101,27 @@ fn get(path: &str) -> Option<Vec<u8>> {
             WINHTTP_FLAG_SECURE,
         );
         let r = keep(r)?;
-        WinHttpSendRequest(r.0, None, None, 0, 0, 0).ok()?;
-        WinHttpReceiveResponse(r.0, std::ptr::null_mut()).ok()?;
-        let (mut code, mut n) = (0u32, 4u32);
-        let what = WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER;
-        WinHttpQueryHeaders(r.0, what, PCWSTR::null(), Some((&raw mut code).cast()), &mut n, std::ptr::null_mut()).ok()?;
-        if code != 200 {
-            return None;
+        WinHttpSendRequest(r.0, None, None, 0, 0, 0).map_err(drop)?;
+        WinHttpReceiveResponse(r.0, std::ptr::null_mut()).map_err(drop)?;
+        let number = |what: u32| {
+            let (mut v, mut n) = (0u32, 4u32);
+            let what = what | WINHTTP_QUERY_FLAG_NUMBER;
+            WinHttpQueryHeaders(r.0, what, PCWSTR::null(), Some((&raw mut v).cast()), &mut n, std::ptr::null_mut()).ok().map(|_| v)
+        };
+        if number(WINHTTP_QUERY_STATUS_CODE) != Some(200) || number(WINHTTP_QUERY_CONTENT_LENGTH).is_some_and(|n| n as usize > most) {
+            return Ok(None);
         }
         let mut out = Vec::new();
         let mut part = vec![0u8; 1 << 16];
         loop {
             let mut n = 0;
-            WinHttpReadData(r.0, part.as_mut_ptr().cast(), part.len() as u32, &mut n).ok()?;
+            WinHttpReadData(r.0, part.as_mut_ptr().cast(), part.len() as u32, &mut n).map_err(drop)?;
             if n == 0 {
-                return Some(out);
+                return Ok(Some(out));
             }
             out.extend_from_slice(&part[..n as usize]);
-            if out.len() > MOST {
-                return None;
+            if out.len() > most || ctl.dropped() {
+                return Ok(None);
             }
         }
     }
@@ -108,6 +139,6 @@ mod tests {
         assert!(name.eq_ignore_ascii_case("ntdll.pdb") && id.len() >= 33, "{name} {id}");
         // Somebody else's program never leads to a request.
         let t = crate::testutil::TempDir::new();
-        assert!(fetch(&std::env::current_exe().unwrap(), t.path()).is_none());
+        assert!(Server::new(t.path().into(), Control::new()).fetch(&std::env::current_exe().unwrap()).is_none());
     }
 }

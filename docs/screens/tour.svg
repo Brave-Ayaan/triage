@@ -563,22 +563,12 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M860 680h330v20h-330z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 680h10v20h-10z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 700h10v20h-10z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h50v20h-50z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M60 700h120v20h-120z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M180 700h70v20h-70z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M250 700h70v20h-70z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M320 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M350 700h70v20h-70z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M420 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M450 700h100v20h-100z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M550 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M580 700h80v20h-80z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M660 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M690 700h120v20h-120z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M810 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M840 700h80v20h-80z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M920 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M950 700h250v20h-250z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h120v20h-120z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M130 700h160v20h-160z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M290 700h50v20h-50z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M340 700h150v20h-150z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M490 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M520 700h680v20h-680z"/>
 <path fill="url(#d0)" d="M40 100h10v20h-10z"/>
 <path fill="url(#d0)" d="M60 100h10v20h-10z"/>
 <path fill="url(#d0)" d="M80 100h10v20h-10z"/>
@@ -1304,25 +1294,16 @@
 <text x="770" y="695" fill="#52525B" textLength="40">live</text>
 <text x="820" y="695" fill="#3F3F46" textLength="30">──┘</text>
 <text x="860" y="695" fill="#3F3F46" textLength="330">└───────────────────────────────┘</text>
-<text x="20" y="715" fill="#0E0E10" textLength="30" font-weight="bold">tab</text>
-<text x="70" y="715" fill="#71717A" textLength="40">next</text>
-<text x="120" y="715" fill="#71717A" textLength="40">part</text>
-<text x="190" y="715" fill="#0E0E10" textLength="50" font-weight="bold">enter</text>
-<text x="260" y="715" fill="#71717A" textLength="40">zoom</text>
-<text x="330" y="715" fill="#0E0E10" textLength="10" font-weight="bold">h</text>
-<text x="360" y="715" fill="#71717A" textLength="40">heat</text>
-<text x="430" y="715" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
-<text x="460" y="715" fill="#71717A" textLength="30">end</text>
-<text x="500" y="715" fill="#71717A" textLength="30">app</text>
-<text x="560" y="715" fill="#0E0E10" textLength="10" font-weight="bold">p</text>
-<text x="590" y="715" fill="#71717A" textLength="50">pause</text>
-<text x="670" y="715" fill="#0E0E10" textLength="10" font-weight="bold">g</text>
-<text x="700" y="715" fill="#71717A" textLength="50">other</text>
-<text x="760" y="715" fill="#71717A" textLength="30">GPU</text>
-<text x="820" y="715" fill="#0E0E10" textLength="10" font-weight="bold">L</text>
-<text x="850" y="715" fill="#71717A" textLength="50">learn</text>
-<text x="930" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
-<text x="960" y="715" fill="#71717A" textLength="40">help</text>
+<text x="20" y="715" fill="#0E0E10" textLength="100" font-weight="bold">left/right</text>
+<text x="140" y="715" fill="#71717A" textLength="40">turn</text>
+<text x="190" y="715" fill="#71717A" textLength="30">the</text>
+<text x="230" y="715" fill="#71717A" textLength="40">page</text>
+<text x="300" y="715" fill="#0E0E10" textLength="30" font-weight="bold">esc</text>
+<text x="350" y="715" fill="#71717A" textLength="30">end</text>
+<text x="390" y="715" fill="#71717A" textLength="30">the</text>
+<text x="430" y="715" fill="#71717A" textLength="40">tour</text>
+<text x="500" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="530" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
 <text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
 </svg>

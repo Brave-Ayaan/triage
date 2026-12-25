@@ -21,4 +21,4 @@
 │   Free the undo area now                enter  │ │                           │
 │   Remove everything                     enter  │ │                           │
 └────────────────────────────────────────────────┘ └───────────────────────────┘
-  enter  save   esc  close   j/k  move
+  enter  save   esc  close

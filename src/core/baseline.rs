@@ -110,9 +110,9 @@ impl Baseline {
     pub fn read(s: &Snapshot, paths: &Paths) -> Self {
         use crate::win::{pci, services, tasks};
         let outside = |exe: &str| super::collect::third_party(&super::collect::exe_of(exe), "");
-        // What starts with Windows is in the startup list already.
         let listed = |set: Setting| s.startup.iter().any(|i| i.setting == set);
-        let services = services::list().into_iter().filter(|x| outside(&x.exe) && !listed(Setting::Service { name: x.name.clone() }));
+        // A service leaves the startup list when it is switched to manual, so it is noted here too.
+        let services = services::list().into_iter().filter(|x| outside(&x.exe));
         let services = services.map(|x| (stable(&x.title).to_string(), x.start == 2));
         let tasks = tasks::all().into_iter().filter(|t| !listed(Setting::Task { path: t.0.clone() }));
         Self::of(s, &History::load(paths), services.collect(), tasks.collect(), pci::drivers())
@@ -199,7 +199,7 @@ pub fn diff(old: &Baseline, new: &Baseline) -> Vec<Difference> {
             let worse = c.differs.is_empty().then_some(*d < 0.0);
             add(
                 Group::Speed,
-                format!("Benchmark, {}: {}{note}", p.title(), percent(*d)),
+                format!("{}, benchmark: {}{note}", p.title(), percent(*d)),
                 p.text(*x),
                 p.text(*y),
                 weight,
@@ -223,17 +223,31 @@ pub fn diff(old: &Baseline, new: &Baseline) -> Vec<Difference> {
         add(Group::Speed, what.into(), s(a), s(b), 50.0 + (b - a).abs() * 4.0, Some(b > a), Link::Check("background_tax"));
     }
 
+    // Services are in both lists, because one that is switched to manual leaves the startup list.
+    let service = |b: &Baseline, n: &str| b.startup.iter().any(|x| matches!(x.setting, Setting::Service { .. }) && stable(&x.name) == n);
+    let still = |b: &Baseline, x: &Start| {
+        let there = matches!(x.setting, Setting::Service { .. }) && b.services.iter().any(|s| s.0 == stable(&x.name));
+        if there { Some("off") } else { None }
+    };
     for n in &new.startup {
         let link = Link::Startup(n.setting.clone());
         let cost = n.cost.unwrap_or(0.0);
         match old.startup.iter().find(|o| o.setting == n.setting) {
-            None if n.on => add(Group::Startup, n.name.clone(), "not there".into(), seconds(n.cost), 45.0 + cost * 8.0, Some(true), link),
+            None if n.on => add(
+                Group::Startup,
+                n.name.clone(),
+                still(old, n).unwrap_or("not there").into(),
+                seconds(n.cost),
+                45.0 + cost * 8.0,
+                Some(true),
+                link,
+            ),
             Some(o) if o.on != n.on => add(Group::Startup, n.name.clone(), on(o.on), on(n.on), 40.0 + cost * 8.0, Some(n.on), link),
             _ => {}
         }
     }
     for o in old.startup.iter().filter(|o| o.on && !new.startup.iter().any(|n| n.setting == o.setting)) {
-        add(Group::Startup, o.name.clone(), "on".into(), "gone".into(), 10.0, Some(false), Link::None);
+        add(Group::Startup, o.name.clone(), "on".into(), still(new, o).unwrap_or("gone").into(), 10.0, Some(false), Link::None);
     }
 
     let all: Vec<_> = checks().into_iter().map(|c| (c.info(), c.reads())).collect();
@@ -267,7 +281,9 @@ pub fn diff(old: &Baseline, new: &Baseline) -> Vec<Difference> {
     }
     for (list, was, what) in [(&new.services, &old.services, "service"), (&new.tasks, &old.tasks, "scheduled task")] {
         let (more, less, other) = sides(was, list);
-        for (n, v) in more {
+        // Told above.
+        let told = |n: &str| what == "service" && (service(old, n) || service(new, n));
+        for (n, v) in more.into_iter().filter(|x| !told(&x.0)) {
             add(
                 Group::Services,
                 format!("New {what}: {n}"),
@@ -278,10 +294,10 @@ pub fn diff(old: &Baseline, new: &Baseline) -> Vec<Difference> {
                 Link::None,
             );
         }
-        for (n, a, b) in other {
+        for (n, a, b) in other.into_iter().filter(|x| !told(x.0)) {
             add(Group::Services, format!("{n} ({what})"), on(*a), on(*b), 25.0, Some(*b), Link::None);
         }
-        for (n, _) in less {
+        for (n, _) in less.into_iter().filter(|x| !told(&x.0)) {
             add(Group::Services, format!("{n} ({what})"), "there".into(), "gone".into(), 4.0, None, Link::None);
         }
     }
@@ -367,6 +383,22 @@ mod tests {
         assert_eq!(d.len(), 10);
         assert_eq!(grouped(&d).iter().map(|g| g.1.len()).sum::<usize>(), d.len());
         assert_eq!(grouped(&d)[0].0, d[0].group);
+    }
+
+    #[test]
+    fn a_service_that_was_switched_is_told_once() {
+        let (mut auto, _) = base();
+        let start = |on| Start { name: "Helper".into(), setting: Setting::Service { name: "helper".into() }, on, cost: None };
+        let mut manual = auto.clone();
+        auto.startup.push(start(true));
+        manual.services[0].1 = false;
+        let told = |a: &Baseline, b: &Baseline| diff(a, b).into_iter().map(|d| (d.old, d.new)).collect::<Vec<_>>();
+        assert_eq!(told(&auto, &manual), [("on".into(), "off".into())]);
+        assert_eq!(told(&manual, &auto).len(), 1);
+        assert_eq!(told(&manual, &auto)[0].0, "off");
+        // A baseline of an older Triage has it in the startup list only.
+        let old = Baseline { services: vec![], ..auto.clone() };
+        assert_eq!(told(&old, &auto), []);
     }
 
     #[test]

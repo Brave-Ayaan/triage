@@ -27,4 +27,4 @@
  │                                                                                                                    │
  │  ←→  next   esc  end                                                                                               │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  tab  next part   enter  zoom   h  heat   k  end app   p  pause   g  other GPU   L  learn   ?  help       triage 0.1.0
+  left/right  turn the page   esc  end the tour   ?  help                                                  triage 0.1.0

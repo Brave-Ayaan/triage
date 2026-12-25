@@ -56,7 +56,7 @@ pub fn set_plan(guid: &str) -> Result<(), String> {
 /// Who keeps the PC awake, as Windows words it: "[PROCESS] ...". Only administrators may ask.
 pub fn requests() -> Vec<String> {
     let o = powercfg().arg("/requests").output();
-    let text = o.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+    let text = o.map(|o| super::console_text(&o.stdout)).unwrap_or_default();
     text.lines().map(str::trim).filter(|l| l.starts_with('[')).map(String::from).collect()
 }
 

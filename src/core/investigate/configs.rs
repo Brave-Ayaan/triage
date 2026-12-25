@@ -108,16 +108,25 @@ fn meaning(key: &str) -> (f32, Option<f64>) {
         Some(-1.0)
     } else if has(&["s", "sec", "secs", "second", "seconds"]) {
         Some(1.0)
-    } else if has(&["min", "mins", "minute", "minutes"]) && !has(&["max"]) {
+    // "min_interval" is the least one, "interval_min" counts minutes.
+    } else if has(&["mins", "minute", "minutes"]) || has(&["min"]) && !has(&["max"]) && (w.len() == 1 || w[0] != "min") {
         Some(60.0)
     } else if has(&["hour", "hours"]) {
         Some(3600.0)
     } else {
         None
     };
-    // Names often run together: "refreshinterval".
-    let all = w.concat();
-    let any = |list: &[&str]| list.iter().any(|x| all.contains(x));
+    // Names often run together: "refreshinterval". Short words are also parts of others, such as
+    // "strategy" and "sticky", so what is left must be a word of time too.
+    const SHORT: [&str; 6] = ["poll", "tick", "rate", "wait", "every", "fps"];
+    const LONG: [&str; 13] =
+        ["interval", "refresh", "update", "frame", "sample", "time", "ms", "sec", "secs", "seconds", "hz", "max", "min"];
+    let fits = |w: &str, x: &str| match w.split_once(x) {
+        None => false,
+        Some(_) if !SHORT.contains(&x) => true,
+        Some((a, b)) => [a, b].iter().all(|r| ["", "s", "ing", "er"].contains(r) || SHORT.contains(r) || LONG.contains(r)),
+    };
+    let any = |list: &[&str]| w.iter().any(|w| list.iter().any(|x| fits(w, x)));
     let weight = if any(&["interval", "refresh", "poll", "every", "frequency", "cadence", "heartbeat", "fps", "framerate", "tick"])
         || has(&["hz"])
     {
@@ -196,30 +205,29 @@ fn code<'a>(line: &'a str, kind: &str, block: &mut Option<&'static str>) -> &'a 
         "properties" => (&["#", "!"], None),
         _ => (&["#"], None),
     };
-    let mut end = line.len();
-    if let Some((open, close)) = many
-        && let Some(i) = line.find(open)
-    {
-        end = i;
-        if !line[i..].contains(close) {
-            *block = Some(close);
-        }
-    }
+    // In XML a quote may stand alone in the text.
+    let quotes = !matches!(kind, "xml" | "config");
     let (mut quote, mut before) = (None, ' ');
-    for (i, c) in line[..end].char_indices() {
-        match quote {
-            Some(q) if c == q && before != '\\' => quote = None,
-            Some(_) => {}
-            None if c == '"' || c == '\'' => quote = Some(c),
-            // A "#" inside a word belongs to it, as in a colour.
-            None if one.iter().any(|m| line[i..end].starts_with(m)) && (before.is_whitespace() || one[0].len() > 1) => {
+    for (i, c) in line.char_indices() {
+        match (quote, many) {
+            (Some(q), _) if c == q && before != '\\' => quote = None,
+            (Some(_), _) => {}
+            (None, _) if quotes && (c == '"' || c == '\'') => quote = Some(c),
+            (None, Some((open, close))) if line[i..].starts_with(open) => {
+                if !line[i..].contains(close) {
+                    *block = Some(close);
+                }
                 return &line[..i];
             }
-            None => {}
+            // A "#" inside a word belongs to it, as in a colour.
+            _ if one.iter().any(|m| line[i..].starts_with(m)) && (before.is_whitespace() || one[0].len() > 1) => {
+                return &line[..i];
+            }
+            _ => {}
         }
         before = c;
     }
-    &line[..end]
+    line
 }
 
 /// Every number in the text whose name speaks of time, with its line.
@@ -356,9 +364,10 @@ pub fn trim_number(v: f64) -> String {
 
 /// How well a value explains a rhythm, from 0 to 1. 0 when it does not.
 pub fn closeness(t: &Timing, period: f64, error: f64) -> f32 {
-    let allowed = (period * 0.02).max(error);
     let rank = |(i, s): (usize, &f64)| {
         let off = (s - period).abs();
+        // The work comes on top of the pause, as in a script, so a rhythm may be a little slower.
+        let allowed = (period * 0.02).max(error).max(if period > *s { 0.02 } else { 0.0 });
         if off > allowed {
             return 0.0;
         }
@@ -371,7 +380,8 @@ pub fn closeness(t: &Timing, period: f64, error: f64) -> f32 {
 /// The text of a settings file, or nothing when it is private, too big or no text.
 pub fn read(p: &Path) -> Option<String> {
     const MOST: u64 = 2 << 20;
-    if private(p) || std::fs::metadata(p).ok().is_none_or(|m| !m.is_file() || m.len() > MOST) {
+    // Debug information names files of the PC it was made on, which may be on a network.
+    if private(p) || crate::win::remote(&p.to_string_lossy()) || std::fs::metadata(p).ok().is_none_or(|m| !m.is_file() || m.len() > MOST) {
         return None;
     }
     let b = std::fs::read(p).ok()?;
@@ -387,6 +397,25 @@ mod tests {
         let mut v: Vec<_> = timings(text, kind).into_iter().map(|t| (closeness(&t, period, 0.0), t)).filter(|x| x.0 > 0.0).collect();
         v.sort_by(|a, b| b.0.total_cmp(&a.0));
         v.into_iter().map(|x| (x.1.line, x.1.key)).collect()
+    }
+
+    #[test]
+    fn only_whole_words_speak_of_time() {
+        for (line, s) in [("strategy = 2", 2.0), ("separate: 2", 2.0), ("sticky = 2", 2.0), ("everyone = 2", 2.0)] {
+            assert_eq!(best(line, "toml", s), [], "{line}");
+        }
+        for line in ["pollrate = 2", "poll_ms = 2000", "tickInterval = 2", "polling = 2", "refreshinterval = 2", "min_interval = 2"] {
+            assert_eq!(best(line, "toml", 2.0).len(), 1, "{line}");
+        }
+        assert_eq!(best("interval_min = 5", "toml", 300.0).len(), 1);
+        // The work of 12 ms comes on top.
+        assert_eq!((best("poll_ms = 300", "toml", 0.312).len(), best("poll_ms = 312", "toml", 0.3).len()), (1, 0));
+    }
+
+    #[test]
+    fn a_comment_mark_in_a_text_opens_no_comment() {
+        let json = "{\n \"exclude\": [\"**/*.log\"], /* a */\n \"poll_ms\": 2000\n}\n";
+        assert_eq!(best(json, "json", 2.0), [(3, "poll_ms".to_string())]);
     }
 
     #[test]

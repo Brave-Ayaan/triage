@@ -9,7 +9,7 @@ use super::snapshot::{GB, Hold, SysSample};
 use crate::win::{disks, gpubench, power};
 use std::hint::black_box;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -91,7 +91,7 @@ impl Reading {
         let hot = |what: &str, c: Option<f32>, most: f32| {
             c.filter(|c| *c >= most).map(|c| format!("The {what} reached {c:.0} °C, which is close to its limit"))
         };
-        hot("processor", self.cpu_c, CPU_C)
+        hot("PC's heat sensor", self.cpu_c, CPU_C)
             .or_else(|| hot("graphics card", self.gpu_c, GPU_C))
             .or_else(|| hot("drive", self.drive_c, DRIVE_C))
             .or_else(|| (self.gpu_reasons & HW_THERMAL != 0).then(|| "The graphics card pulled its emergency brake because of heat".into()))
@@ -120,11 +120,21 @@ pub struct Shared {
     pub failed: Mutex<Vec<(Load, String)>>,
     pub readings: Mutex<Vec<Reading>>,
     end: Mutex<Option<String>>,
+    /// The loads end by themselves then, should the guard hang in a driver.
+    until: OnceLock<Instant>,
 }
 
 impl Shared {
     fn stopped(&self) -> bool {
-        self.stop.load(Relaxed)
+        self.stop.load(Relaxed) || self.until.get().is_some_and(|t| Instant::now() > *t)
+    }
+    /// The loads that could not run or gave up.
+    pub fn lost(&self, l: Load) -> bool {
+        self.failed.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|f| f.0 == l)
+    }
+    /// Whether every part was really checked, so that no errors means something.
+    pub fn complete(&self, loads: &[Load]) -> bool {
+        loads.iter().all(|l| !self.lost(*l) && self.rounds[*l as usize].load(Relaxed) > 0)
     }
     fn round(&self, l: Load, ok: bool) {
         self.rounds[l as usize].fetch_add(1, Relaxed);
@@ -188,9 +198,31 @@ impl Drop for Stress {
     }
 }
 
-/// Whether the PC or the window hangs. `late` is how much longer a short nap took than planned.
-fn hangs(late: Duration, since_beat: Duration) -> Option<&'static str> {
-    if late > Duration::from_secs(2) {
+/// How long the PC has worked since it started, without the time it slept.
+fn awake() -> Duration {
+    let mut t = 0u64;
+    // SAFETY: writes one number.
+    unsafe {
+        let _ = windows::Win32::System::WindowsProgramming::QueryUnbiasedInterruptTime(&mut t);
+    }
+    Duration::from_nanos(t * 100)
+}
+
+/// While a test runs, the PC does not go to sleep by itself.
+fn no_sleep(on: bool) {
+    use windows::Win32::System::Power::{ES_CONTINUOUS, ES_SYSTEM_REQUIRED, SetThreadExecutionState};
+    // SAFETY: only sets a flag of this thread, which Windows drops with it.
+    unsafe {
+        SetThreadExecutionState(if on { ES_CONTINUOUS | ES_SYSTEM_REQUIRED } else { ES_CONTINUOUS });
+    }
+}
+
+/// Whether the PC or the window hangs. `late` is how much longer a short nap took than planned, and
+/// `slept` how much of that the PC was asleep.
+fn hangs(late: Duration, slept: Duration, since_beat: Duration) -> Option<&'static str> {
+    if slept > Duration::from_secs(1) {
+        Some("The PC went to sleep")
+    } else if late > Duration::from_secs(2) {
         Some("Windows answered too slowly")
     } else if since_beat > Duration::from_secs(20) {
         Some("Triage's window stopped answering")
@@ -212,6 +244,8 @@ fn priority(up: bool) {
 /// Starts the loads, watches over them and ends them.
 fn guard(s: &Shared, loads: &[Load], time: Duration, paths: &Paths) {
     priority(true);
+    no_sleep(true);
+    let _ = s.until.set(Instant::now() + time + Duration::from_secs(3));
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
     let start = Instant::now();
     std::thread::scope(|scope| {
@@ -235,7 +269,7 @@ fn guard(s: &Shared, loads: &[Load], time: Duration, paths: &Paths) {
                         }
                     }
                     Load::Gpu => {
-                        if gpubench::stress(&|| s.stopped(), &|ok| s.round(l, ok)).is_none() {
+                        if gpubench::stress(&|| s.stopped(), &|ok| s.round(l, ok)).is_none() && !s.stopped() {
                             // A card that worked and then does not is as bad as a wrong result.
                             let worked = s.rounds[l as usize].load(Relaxed) > 0;
                             s.errors[l as usize].fetch_add(worked as u64, Relaxed);
@@ -249,14 +283,17 @@ fn guard(s: &Shared, loads: &[Load], time: Duration, paths: &Paths) {
         let mut sampler = Sampler::new(true);
         let mut looked = Instant::now();
         while !s.stopped() {
-            let nap = Instant::now();
+            let (nap, up) = (Instant::now(), awake());
             std::thread::sleep(Duration::from_millis(100));
             let late = nap.elapsed().saturating_sub(Duration::from_millis(100));
             let silent = start.elapsed().saturating_sub(Duration::from_millis(s.beat.load(Relaxed)));
-            if let Some(why) = hangs(late, silent).map(String::from).or_else(battery) {
+            let slept = nap.elapsed().saturating_sub(awake().saturating_sub(up));
+            if let Some(why) = hangs(late, slept, silent).map(String::from).or_else(battery) {
                 s.finish(&why);
             } else if start.elapsed() >= time {
                 s.finish(DONE);
+            } else if loads.iter().all(|l| s.lost(*l)) {
+                s.finish("Nothing was left to test");
             } else if looked.elapsed() >= Duration::from_secs(1) {
                 looked = Instant::now();
                 let r = Reading::of(&sampler.sample(false).sys, disks::system_temp());
@@ -267,6 +304,7 @@ fn guard(s: &Shared, loads: &[Load], time: Duration, paths: &Paths) {
             }
         }
     });
+    no_sleep(false);
 }
 
 /// A fixed calculation: sorting, square roots and long rows of multiplications.
@@ -422,7 +460,8 @@ mod tests {
         }
         assert!(low(false, 19).is_some() && low(false, 20).is_none() && low(true, 5).is_none() && low(false, 255).is_none());
         let s = Duration::from_secs;
-        assert!(hangs(s(3), s(0)).is_some() && hangs(s(0), s(21)).is_some() && hangs(s(1), s(5)).is_none());
+        assert!(hangs(s(3), s(0), s(0)).is_some() && hangs(s(0), s(0), s(21)).is_some() && hangs(s(1), s(0), s(5)).is_none());
+        assert_eq!(hangs(s(60), s(59), s(60)), Some("The PC went to sleep"));
     }
 
     #[test]
@@ -459,6 +498,7 @@ mod tests {
             s.stop();
             rx.recv_timeout(Duration::from_secs(10)).unwrap();
             assert!(at.elapsed() < Duration::from_secs(5), "{l:?} took {:?} to stop", at.elapsed());
+            assert!(s.shared.complete(&[l]), "{l:?}: {:?}", s.shared.failed);
             assert_eq!((s.shared.wrong(), s.shared.ended().as_deref()), (0, Some(KEY)), "{l:?}");
         }
         assert_eq!(std::fs::read_dir(&paths.data).map_or(0, |d| d.count()), 0, "the test file is gone");

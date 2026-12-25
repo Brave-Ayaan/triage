@@ -14,10 +14,10 @@
 └────────│  [ ] Include the lines of files it found  key l            │▓───────┘
 ┌─ CLOUD │                                                            │▓───────┐
 │  D:\hom│  The file goes to your Downloads folder.                   │▓       │
-│  5.9 GB│     enter  SAVE         esc  cancel      ←→  space         │▓       │
+│  5.4 GB│     enter  SAVE         esc  cancel      ←→  space         │▓       │
 │        │                                                            │▓       │
 │  Logs a└────────────────────────────────────────────────────────────┘▓       │
-│  resting▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ged.   │
+│  resting▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ed,    │
 │                                                                              │
 │    f  preview the fix       r  measure again   x  on the board  ↓ page down  │
 └──────────────────────────────────────────────────────────────────────────────┘

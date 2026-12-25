@@ -9,10 +9,10 @@
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌─ FINDINGS ──────────────────────────────────────────────────────── 1 of 6 · by cost ┐ ┌─ CLOUD DRIVE WRITES STATE.DB AGAIN AND AGAIN ──────────────────────────────────────────────────────────────┐
  │▌ ■ Cloud Drive writes state.db again and again                                      │ │  D:\home\casey\Cloud\state.db                                                                              │
- │▌   D:\home\casey\Cloud\state.db                               5.9 GB/h on the drive │ │  5.9 GB/h on the drive                                                                                     │
+ │▌   D:\home\casey\Cloud\state.db                               5.4 GB/h on the drive │ │  5.4 GB/h on the drive                                                                                     │
  │  ■ Browser wakes the processor 5,200 times a minute                                 │ │                                                                                                            │
  │    process 42                                                     0.6% CPU · ≈1.1 W │ │  Logs and state files that are saved all the time keep the drive from resting. The amount is an estimate:  │
- │  ■ Status Bar wakes every 2.00 s                                                    │ │  the whole file, each time it changed.                                                                     │
+ │  ■ Status Bar wakes every 2.00 s                                                    │ │  the whole file each time it changed, but never more than the program wrote.                               │
  │    ~\.config\statusbar\config.yaml, line 32                       0.8% CPU · ≈0.4 W │ │                                                                                                            │
  │  ■ Browser uses the graphics chip although nobody sees it                           │ │  WHERE                                                                                                     │
  │    process 42                                                     0.6% CPU · ≈1.1 W │ │  changed 40 times                                                                                          │

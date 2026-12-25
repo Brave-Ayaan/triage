@@ -106,13 +106,14 @@ impl Scene {
 }
 
 /// How the log names the changes of a scene.
+pub const TITLE: &str = "Scene: ";
 pub fn title(name: &str) -> String {
-    format!("Scene: {name}")
+    format!("{TITLE}{name}")
 }
 
 /// The scene that is on, and its changes, newest first.
 pub fn active(log: &Log) -> Option<(String, Vec<u32>)> {
-    let name = |id: &u32| log.get(*id).and_then(|r| r.fix.strip_prefix("Scene: ")).map(String::from);
+    let name = |id: &u32| log.get(*id).and_then(|r| r.fix.strip_prefix(TITLE)).map(String::from);
     let ids: Vec<u32> = log.active().into_iter().filter(|i| name(i).is_some()).collect();
     Some((name(ids.first()?)?, ids))
 }
@@ -129,8 +130,16 @@ pub struct Plan {
 pub fn plan(s: &Scene, facts: &Snapshot, programs: &[String], cfg: &Config, sys: &dyn System, log: &Log) -> Plan {
     let mut out = Plan::default();
     let left = active(log).map(|a| a.1).unwrap_or_default();
-    // The oldest record of a setting holds the value from before any scene.
+    // The oldest record of a setting holds the value from before any scene. It only comes back when
+    // the scene's value is still there: what was set by hand since stays.
     let before = |x: &Setting| {
+        let mine = |i: &&u32| matches!(log.get(**i).map(|r| &r.kind), Some(Kind::Setting { setting, .. }) if setting == x);
+        let newest = log.get(*left.iter().find(mine)?)?;
+        let Kind::Setting { old, new, .. } = &newest.kind else { return None };
+        let now = sys.read(x).ok()?;
+        if !log.newer_same(newest.id).is_empty() || now != *old && now != *new {
+            return None;
+        }
         left.iter().rev().find_map(|i| match &log.get(*i)?.kind {
             Kind::Setting { setting, old, .. } if setting == x => Some(old.clone()),
             _ => None,
@@ -316,6 +325,26 @@ mod tests {
         ops::undo(&mut sys, &paths, &cfg, &mut log, &ids, Control::new(), &mut |_| ());
         assert_eq!(sys, at_first);
         assert!(active(&log).is_none());
+    }
+
+    #[test]
+    fn what_was_set_by_hand_does_not_keep_a_scene_on() {
+        let t = TempDir::new();
+        let paths = Paths { config: t.path().join("c"), data: t.path().join("d") };
+        let (s, mut sys) = pc();
+        let (cfg, mut log) = (Config::default(), Log::open(paths.changes(), "s".into()));
+        let scenes = all(&cfg);
+        let sets: Vec<_> = plan(&scenes["game"], &s, &[], &cfg, &sys, &log).changes.into_iter().map(|c| (title("game"), c)).collect();
+        ops::apply(&mut sys, &paths, &cfg, &mut log, &Job { sets, ..Default::default() }, Control::new(), &mut |_| ());
+        let screen = Setting::Refresh { device: s.displays[0].device.clone() };
+        sys.values.insert(screen.clone(), Value::Dword(144));
+        let next = plan(&scenes["battery"], &s, &[], &cfg, &sys, &log);
+        let hz = next.changes.iter().find(|c| c.setting == screen).unwrap();
+        assert_eq!(hz.old_text, "144 Hz", "not the rate from before the scene");
+        let ids = active(&log).unwrap().1;
+        let done = ops::undo(&mut sys, &paths, &cfg, &mut log, &ids, Control::new(), &mut |_| ());
+        assert!(done.iter().all(|o| o.ok) && done.iter().any(|o| o.message.starts_with("left at 144")), "{done:?}");
+        assert!(active(&log).is_none() && sys.values[&screen] == Value::Dword(144));
     }
 
     #[test]

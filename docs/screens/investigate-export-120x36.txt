@@ -13,21 +13,21 @@
  │  ■ Browser wakes the proce│                                                            │▓                          │
  │    process 42             │  (■) HTML page, opens in any browser                       │▓all the time keep the     │
  │  ■ Status Bar wakes every │  ( ) Markdown text, for forums and issue pages             │▓ estimate: the whole      │
- │    …sbar\config.yaml, line│                                                            │▓                          │
+ │    …sbar\config.yaml, line│                                                            │▓ more than the program    │
  │  ■ Browser uses the graphi│  [■] Remove identifying info                               │▓                          │
  │    process 42             │      Computer name, user name, serial numbers, IP and MAC  │▓                          │
  │  ■ Feed wakes every 1.00 s│      addresses.                                            │▓                          │
  │    …Refresh, feed.cs line │  [ ] Include the lines of files it found  key l            │▓                          │
  │  ■ The system timer ticks │                                                            │▓                          │
- │    the whole PC           │  The file goes to your Downloads folder.                   │▓s in 120 s, and is 5 MB   │
- │                           │     enter  SAVE         esc  cancel      ←→  space         │▓                          │
- │                           │                                                            │▓use it lies in one of     │
- │                           └────────────────────────────────────────────────────────────┘▓ing                       │
- │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │    the whole PC           │  The file goes to your Downloads folder.                   │▓                          │
+ │                           │     enter  SAVE         esc  cancel      ←→  space         │▓s in 120 s, and is 5 MB   │
+ │                           │                                                            │▓                          │
+ │                           └────────────────────────────────────────────────────────────┘▓use it lies in one of     │
+ │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ing                       │
+ │                                                 │ │                                                                │
  │                                                 │ │  WHAT HELPS                                                    │
  │                                                 │ │  Look for a log level, or for how often it saves, in its       │
  │                                                 │ │  settings.                                                     │
- │                                                 │ │                                                                │
  │                                                 │ │                                                                │
  │                                                 │ │                                                                │
  │                                                 │ │                                                                │

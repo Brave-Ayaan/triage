@@ -9,7 +9,7 @@
 │ ██ ██ ██ ██  ││ ██ ██ ██ ██  ││ ██ ██ ██ ██  ││ ██ ██ ██ ██  ││ ██ ██ ██ ██  │
 │ Nov 23       ││ Nov 23       ││ Nov 23       ││ Dec 1        ││ Nov 23       │
 └──────────────┘└──────────────┘└──────────────┘└──────────────┘└──────────────┘
-┌─ COST PER DAY ───────┐ ┌─ WHAT TRIAGE CHANGED ───── U opens changes and undo ┐
+┌─ COST/DAY, ESTIMATE ─┐ ┌─ WHAT TRIAGE CHANGED ───── U opens changes and undo ┐
 │ 0.28 $     ▲ 0.046 $ │ │  Dec 23     Cleaned Temporary… 1.8 GB in the undo…  │
 │                      │ │  Dec 22     Power mode…        memory bandwidth…    │
 │          ▄▄       ▄▄ │ │                                                     │

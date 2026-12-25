@@ -3,6 +3,7 @@
 //! Two sources: debug information inside the file (programs built with GNU tools), and PDB files
 //! through Windows' DbgHelp library. Without either there is no name, and none is guessed.
 
+use super::symserver::Server;
 use super::{Owned, unwide, wide};
 use object::{Object, ObjectSection, ObjectSymbol, SymbolKind};
 use serde::{Deserialize, Serialize};
@@ -49,19 +50,21 @@ pub struct Symbols {
 }
 
 impl Symbols {
-    /// `online` is a folder for symbols from Microsoft's public server, when the user turned that on.
-    pub fn new(online: Option<PathBuf>) -> Self {
+    /// `online` is Microsoft's public server, when the user turned that on.
+    pub fn new(online: Option<Server>) -> Self {
         Symbols { inside: HashMap::new(), pdb: Pdb::new(online) }
     }
 
-    /// Where the statement at `il` of a .NET method begins. `name` comes from .NET itself.
-    pub fn method(&mut self, module: &str, name: &str, token: u32, il: u32) -> Place {
+    /// Where the statement at `il` of a .NET method begins. `name` comes from .NET itself. Without
+    /// `il` nobody knows the line.
+    pub fn method(&mut self, module: &str, name: &str, token: u32, il: Option<u32>) -> Place {
         let mut p = Place { module: module.into(), offset: 0, function: Some(name.into()), ..Default::default() };
         let path = Path::new(module);
-        if !module.starts_with(r"\\")
-            && let Some(pdb) = super::dotnet::pdb_of(path)
+        if !super::remote(module)
+            && let Some(il) = il
+            && let Some((pdb, id)) = super::dotnet::pdb_of(path)
         {
-            let portable = std::fs::read(&pdb).ok().and_then(|b| super::dotnet::line(&b, token, il));
+            let portable = std::fs::read(&pdb).ok().and_then(|b| super::dotnet::line(&b, id, token, il));
             if let Some((file, line)) = portable.or_else(|| self.pdb.method(module, token, il)) {
                 (p.file, p.line) = (Some(file), Some(line));
             }
@@ -72,7 +75,7 @@ impl Symbols {
     pub fn find(&mut self, module: &str, offset: u32) -> Place {
         let mut p = Place { module: module.into(), offset, ..Default::default() };
         // A program on a network share would send a request there.
-        if module.starts_with(r"\\") {
+        if super::remote(module) {
             return p;
         }
         let i = self.inside.entry(module.into()).or_insert_with(|| Inside::open(Path::new(module)));
@@ -170,7 +173,7 @@ struct Pdb {
     id: HANDLE,
     ready: bool,
     loaded: HashMap<String, u64>,
-    online: Option<PathBuf>,
+    online: Option<Server>,
 }
 
 fn lock() -> MutexGuard<'static, ()> {
@@ -183,7 +186,7 @@ fn local_places(path: &str) -> Vec<&str> {
 }
 
 impl Pdb {
-    fn new(online: Option<PathBuf>) -> Self {
+    fn new(online: Option<Server>) -> Self {
         static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0x7001);
         let n = NEXT.fetch_add(4, std::sync::atomic::Ordering::Relaxed);
         Pdb { id: HANDLE(n as *mut _), ready: false, loaded: HashMap::new(), online }
@@ -193,11 +196,16 @@ impl Pdb {
         if let Some(b) = self.loaded.get(module) {
             return *b;
         }
+        // DbgHelp also looks where the PDB was made, which may be another PC.
+        if super::dotnet::embedded(Path::new(module)).is_some_and(|x| super::remote(&x.0)) {
+            self.loaded.insert(module.into(), 0);
+            return 0;
+        }
         let dir = Path::new(module).parent().map(|p| p.display().to_string()).unwrap_or_default();
         let mut path = vec![dir];
         path.extend(local_places(&std::env::var("_NT_SYMBOL_PATH").unwrap_or_default()).into_iter().map(String::from));
-        if let Some(cache) = &self.online
-            && let Some(d) = super::symserver::fetch(Path::new(module), cache)
+        if let Some(s) = &mut self.online
+            && let Some(d) = s.fetch(Path::new(module))
         {
             path.push(d.display().to_string());
         }
@@ -450,7 +458,7 @@ fn main() {
         let t = TempDir::new();
         let Some(exe) = crate::win::dotnet::tests::build(&t, false) else { return };
         let mut s = Symbols::new(None);
-        let lines: Vec<Place> = (0..40).map(|il| s.method(&exe.to_string_lossy(), "Feed.Disk.Refresh", 0x0600_0001, il)).collect();
+        let lines: Vec<Place> = (0..40).map(|il| s.method(&exe.to_string_lossy(), "Feed.Disk.Refresh", 0x0600_0001, Some(il))).collect();
         let has = |n: u32| lines.iter().any(|p| p.line == Some(n) && p.file.as_ref().is_some_and(|f| f.ends_with("feed.cs")));
         assert!([5, 7, 8, 9].into_iter().all(has), "{lines:?}");
     }

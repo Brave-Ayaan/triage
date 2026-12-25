@@ -9,21 +9,21 @@
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
  ┌─ FINDINGS ──────────────────── 1 of 6 · by cost ┐ ┌─ CLOUD DRIVE WRITES STATE.DB AGAIN AND AGAIN ──────────────────┐
  │▌ ■ Cloud Drive writes state.db again and again  │ │  D:\home\casey\Cloud\state.db                                  │
- │▌   …\casey\Cloud\state.db 5.9 GB/h on the drive │ │  5.9 GB/h on the drive                                         │
+ │▌   …\casey\Cloud\state.db 5.4 GB/h on the drive │ │  5.4 GB/h on the drive                                         │
  │  ■ Browser wakes the processor 5,200 times a…   │ │                                                                │
  │    process 42                 0.6% CPU · ≈1.1 W │ │  Logs and state files that are saved all the time keep the     │
  │  ■ Status Bar wakes every 2.00 s                │ │  drive from resting. The amount is an estimate: the whole      │
- │    …sbar\config.yaml, line 32 0.8% CPU · ≈0.4 W │ │  file, each time it changed.                                   │
- │  ■ Browser uses the graphics chip although…     │ │                                                                │
- │    process 42                 0.6% CPU · ≈1.1 W │ │  WHERE                                                         │
- │  ■ Feed wakes every 1.00 s                      │ │  changed 40 times                                              │
- │    …Refresh, feed.cs line 214 0.5% CPU · ≈0.2 W │ │                                                                │
- │  ■ The system timer ticks every 1.0 ms instead… │ │  HOW TRIAGE KNOWS · likely                                     │
- │    the whole PC                                 │ │  · measured: the file changed 40 times in 120 s, and is 5 MB   │
+ │    …sbar\config.yaml, line 32 0.8% CPU · ≈0.4 W │ │  file each time it changed, but never more than the program    │
+ │  ■ Browser uses the graphics chip although…     │ │  wrote.                                                        │
+ │    process 42                 0.6% CPU · ≈1.1 W │ │                                                                │
+ │  ■ Feed wakes every 1.00 s                      │ │  WHERE                                                         │
+ │    …Refresh, feed.cs line 214 0.5% CPU · ≈0.2 W │ │  changed 40 times                                              │
+ │  ■ The system timer ticks every 1.0 ms instead… │ │                                                                │
+ │    the whole PC                                 │ │  HOW TRIAGE KNOWS · likely                                     │
+ │                                                 │ │  · measured: the file changed 40 times in 120 s, and is 5 MB   │
  │                                                 │ │  big                                                           │
  │                                                 │ │  · likely: Cloud Drive wrote it, because it lies in one of     │
  │                                                 │ │  its folders and the program was writing                       │
- │                                                 │ │                                                                │
  │                                                 │ │                                                                │
  │                                                 │ │    f  preview the fix       r  measure again   x  on the board │
  └─────────────────────────────────────────────────┘ └────────────────────────────────────────────────────────────────┘

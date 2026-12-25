@@ -24,7 +24,7 @@ Tests use temporary folders and made-up data. They never change the PC they run 
 3. Every fix can be undone. What cannot be undone says so before it runs and is never ticked for the user.
    The one exception is the Delivery Optimization cache: Windows downloads it again when it needs to, so it is ticked.
 4. No drivers, no services, nothing in the background, no telemetry. The network is used only by checks marked
-   `.online()`, and only when the user starts them.
+   `.online()` and by an investigation with [online] ticked, and only when the user starts them.
 5. Nothing that uses location. Windows counts reading Wi-Fi names, bands or signal as location access.
 6. No registry cleaning, no RAM boosters, no weaker security, no "tweaks" without a documented effect.
 7. Administrator rights go through the helper in `src/core/elevate.rs`, which accepts a fixed list of settings.

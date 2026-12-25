@@ -1195,8 +1195,9 @@ impl App {
                 self.xray.clear();
             }
         }
-        if let Some(d) =
-            energy::draw(std::iter::once(&s.sys), self.laptop()).filter(|d| self.facts.is_some() && (d.battery || s.board.is_some()))
+        // A stress test is no normal day.
+        if let Some(d) = energy::draw(std::iter::once(&s.sys), self.laptop())
+            .filter(|d| self.stress.is_none() && self.facts.is_some() && (d.battery || s.board.is_some()))
         {
             self.meter.add(locale::day_number(self.clock), d.watts, self.now.saturating_sub(self.live_at) as f64 / 1000.0);
             self.save_meter(false);
@@ -1433,16 +1434,20 @@ impl App {
             JobKind::Clean if good > 0 => Some(Cleaned { done: d.outcomes.clone(), bytes, back, at: self.now }),
             _ => None,
         };
+        let failed: Vec<String> = d.outcomes.iter().filter(|o| !o.ok).map(|o| format!("✗ {}: {}", o.label, o.message)).collect();
         if bad > 0 {
-            let lines = d.outcomes.iter().filter(|o| !o.ok).map(|o| format!("✗ {}: {}", o.label, o.message)).collect();
+            let lines = failed.clone();
             let title = if good > 0 { "SOME STEPS DID NOT WORK" } else { "THAT DID NOT WORK" };
             self.open(Modal::Info(title.into(), lines));
         }
         if j.kind == JobKind::Apply && !screens.is_empty() {
             self.keep = Some((screens, self.now + KEEP_MS));
+            // This window takes the place of the one above.
+            let ask = format!("Without an answer it goes back after {} seconds, in case you cannot see this.", KEEP_MS / 1000);
+            let more = (bad > 0).then(|| "These steps did not work:".to_string());
             self.open(Modal::Confirm(Confirm {
                 title: "KEEP THIS REFRESH RATE?".into(),
-                lines: vec![format!("Without an answer it goes back after {} seconds, in case you cannot see this.", KEEP_MS / 1000)],
+                lines: std::iter::once(ask).chain(more).chain(failed).collect(),
                 yes: "keep it",
                 then: Then::Keep,
                 other: None,
@@ -2047,6 +2052,10 @@ impl App {
     }
 
     pub fn move_by(&mut self, d: i32) {
+        // The list is not on the screen while a measurement runs, and "measure again" needs its place.
+        if self.probe_shown() && self.probing() {
+            return;
+        }
         let at = match self.tab {
             DOCTOR if self.probe.open => self.probe.sel,
             DOCTOR if self.area.is_some() => self.finding,
@@ -2669,7 +2678,9 @@ impl App {
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
                     Some(Hit::Esc) => self.key(key(KeyCode::Esc)),
                     Some(Hit::Heat) => self.key(key(KeyCode::Char('h'))),
-                    Some(Hit::Beat) => self.key(key(KeyCode::Char('x'))),
+                    // The letters may belong to other actions, by the user's own keys.
+                    Some(Hit::Beat) => self.show_beat(),
+                    Some(Hit::Other) if self.modal.is_none() => self.measure_again(),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),
                     Some(Hit::Key(i)) => {
                         if let Some(Modal::Page(p)) = &self.modal

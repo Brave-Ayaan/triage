@@ -24,7 +24,7 @@ and the score counts up after a scan. *Reduce motion* in Settings switches all o
 The Clean screen explains the selected line: what it is, what happens when it goes, whether that can be undone, and what
 takes the most space in it. The map of the drive is only on the Disk screen now (`0`).
 
-A second review of everything since the first one: 75 findings, all fixed (`REVIEW.md`). The two that mattered most: a
+A second review of everything since the first one: 75 findings, all fixed. The two that mattered most: a
 file in overlapping folders could be offered as its own duplicate, and a refused power exemption counted as done.
 
 What changed since it was fast? Save a healthy baseline in Settings, and `v` (or `triage baseline diff`) lists every change
@@ -54,3 +54,10 @@ The number in a settings file can be changed after a preview and put back exactl
 
 Scenes (key `m`, or `triage scene NAME`): settings that change together. Game, Battery and Quiet are ready to use and to
 edit in config.toml, and any setup can be saved as a new one. Leaving a scene puts everything back in one step.
+
+A third review, of the baseline, the dust detector, the process detective, costs, the heat map, the stress lab, the tour, the
+investigation and the scenes: 57 findings, all worked through. The
+ones that mattered most: reading an open file's position could move it in the program that owns the file, a rate of 1 was
+offered as 5, a scene could stay on for good after a change by hand, and a stress test that checked nothing said that
+everything was right. The stress lab now also keeps the PC awake and says when it went to sleep, and the JSON of `what`,
+`changes` and `baseline diff` leaves out names unless `--keep-names` is given.

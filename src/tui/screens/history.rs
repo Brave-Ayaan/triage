@@ -36,9 +36,11 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     let today = locale::day_number(app.clock);
     let days = app.meter.per_day(&app.awake).into_iter().filter(|d| d.0 != today);
     let cost: Vec<_> = days.map(|(d, kwh)| (app.clock - (today - d) * 86_400, kwh)).collect();
-    chart(ui, l, wide && l.height > 7, "COST PER DAY", &cost, &|v| energy::split(v, &app.cfg.power), false);
+    chart(ui, l, wide && l.height > 7, COST, &cost, &|v| energy::split(v, &app.cfg.power), false);
     changes(ui, right, wide);
 }
+
+const COST: &str = "COST/DAY, ESTIMATE";
 
 type Text<'a> = &'a dyn Fn(f64) -> (String, String);
 
@@ -50,8 +52,8 @@ fn chart(ui: &mut Ui, r: Rect, wide: bool, title: &str, v: &[(i64, f64)], text: 
         use crate::core::snapshot::Reading;
         let locked = ui.app.facts.as_ref().is_some_and(|f| matches!(f.boot, Reading::NeedsAdmin));
         let why = match title {
-            "COST PER DAY" if ui.app.meter.days.is_empty() => ["No reading yet", "keep X-RAY open"],
-            "COST PER DAY" => ["n/a yet", "a full day adds it"],
+            COST if ui.app.meter.days.is_empty() => ["No reading yet", "keep X-RAY open"],
+            COST => ["n/a yet", "a full day adds it"],
             "BENCHMARK" => ["No result yet", "press b to measure"],
             _ if ui.app.history.scans.is_empty() => ["No scans yet", "press s to start"],
             "CPU TAX" => ["No reading yet", "a full scan adds it"],

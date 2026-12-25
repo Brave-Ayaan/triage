@@ -18,10 +18,10 @@
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │       Minutes               ‹1›  5   15                              │▓               1 min │
  │ 0  1  2  3  4  5  6  │                                                                      │▓change               │
  └──────────────────────│  This makes the PC hot and loud on purpose. It stops at once on any  │▓ort                  │
- ┌─ APPS & PROCESSES ───│  key, close to a part's temperature limit, below 20% battery, or     │▓─────────────────────┘
- │   APP                │  when Windows answers too slowly. Save your work first: an unstable  │▓──────────── 2:09 PM ┐
- │                      │  PC can crash.                                                       │▓ at 60 Hz of its…    │
- │▶▸   Browser          │                                                                      │▓s rated speed        │
+ ┌─ APPS & PROCESSES ───│  key, close to a temperature limit, below 20% battery, or when       │▓─────────────────────┘
+ │   APP                │  Windows answers too slowly. A part marked n/a shows no              │▓──────────── 2:09 PM ┐
+ │                      │  temperature, and then only its own protection watches the heat.     │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │  Save your work first: an unstable PC can crash.                     │▓s rated speed        │
  │ ▸   Memory compressio│     enter  START         esc  cancel      space tick · ←→ minutes    │▓ok fine              │
  │ ▸   Code Editor      │                                                                      │▓tor                  │
  │ ▸   Chat             └──────────────────────────────────────────────────────────────────────┘▓─────────────────────┘

@@ -25,10 +25,10 @@
  │   APP                                                        │       Minutes               ‹1›  5   15                              │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                              │                                                                      │▓  │ │ ! RAM below its rated speed                            │
  │▶▸   Browser                                                  │  This makes the PC hot and loud on purpose. It stops at once on any  │▓  │ │ ✓ 59 checks look fine                                  │
- │ ▸   Memory compression                                       │  key, close to a part's temperature limit, below 20% battery, or     │▓  │ │ 3  open in Doctor                                      │
- │ ▸   Code Editor                                              │  when Windows answers too slowly. Save your work first: an unstable  │▓  │ └────────────────────────────────────────────────────────┘
- │ ▸   Chat                                                     │  PC can crash.                                                       │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │                                                                      │▓  │ │ Nothing yet                                            │
+ │ ▸   Memory compression                                       │  key, close to a temperature limit, below 20% battery, or when       │▓  │ │ 3  open in Doctor                                      │
+ │ ▸   Code Editor                                              │  Windows answers too slowly. A part marked n/a shows no              │▓  │ └────────────────────────────────────────────────────────┘
+ │ ▸   Chat                                                     │  temperature, and then only its own protection watches the heat.     │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                       │  Save your work first: an unstable PC can crash.                     │▓  │ │ Nothing yet                                            │
  │ ▸   Terminal                                                 │     enter  START         esc  cancel      space tick · ←→ minutes    │▓  │ │                                                        │
  │ ▸   Desktop Window Manager                                   │                                                                      │▓  │ │                                                        │
  │ ▸   Windows Explorer                                         └──────────────────────────────────────────────────────────────────────┘▓  │ │                                                        │

@@ -13,23 +13,23 @@
  └─────────────────────┘│    space             Tick, switch or pause                           │▓└────────────────────┘
  ┌─ PROCESSOR CORES ────│    h                 Heat map (on X-RAY), history (on the…           │▓─────────────────────┐
  │ performance 32%   eff│    f, s, x           Changes list: undo fix, undo session, free…     │▓               2 min │
- │                      │    ctrl+c            Stop what is running and quit                   │▓                 5 s │
- │ ▅▅       ▃▃    ▆▆    │  EVERYWHERE                                                          │▓n            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    m                 Scenes: switch settings together                │▓               1 min │
- │ 0  1  2  3  4  5  6  │    w                 What Triage is doing, opened or closed          │▓change               │
- └──────────────────────│    b                 Run the benchmark                               │▓ort                  │
- ┌─ APPS & PROCESSES ───│    u                 Undo the last change                            │▓─────────────────────┘
- │   APP                │    U                 Changes and undo                                │▓──────────── 2:09 PM ┐
- │                      │    v                 What changed since the healthy baseline         │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    /                 Filter the list                                 │▓s rated speed        │
- │ ▸   Memory compressio│    ?                 All keys                                        │▓ok fine              │
- │ ▸   Code Editor      │    q                 Quit                                            │▓tor                  │
- │ ▸   Chat             │  DASHBOARD                                                           │▓─────────────────────┘
- │ ▸   Microsoft Defende│    k                 End the selected app (also on X-RAY)            │▓
- │ ▸   Terminal         │    i                 What is this, why does it run, how to stop it…  │▓           ▀▀▀
- │ ▸   Desktop Window Ma│    <                 Sort by the column to the left                  │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer │    >                 Sort by the column to the right                 │▓──╮   ██▄█▄█▄█▄████
- │ ▸   Cloud Drive      │  X-RAY                                                               │▓x │   █████▄▄▄▄███▄
+ │                      │    r, x              Investigation: measure again, show on X-RAY     │▓                 5 s │
+ │ ▅▅       ▃▃    ▆▆    │    ctrl+c            Stop what is running and quit                   │▓n            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │  EVERYWHERE                                                          │▓               1 min │
+ │ 0  1  2  3  4  5  6  │    m                 Scenes: switch settings together                │▓change               │
+ └──────────────────────│    w                 What Triage is doing, opened or closed          │▓ort                  │
+ ┌─ APPS & PROCESSES ───│    b                 Run the benchmark                               │▓─────────────────────┘
+ │   APP                │    u                 Undo the last change                            │▓──────────── 2:09 PM ┐
+ │                      │    U                 Changes and undo                                │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    v                 What changed since the healthy baseline         │▓s rated speed        │
+ │ ▸   Memory compressio│    /                 Filter the list                                 │▓ok fine              │
+ │ ▸   Code Editor      │    ?                 All keys                                        │▓tor                  │
+ │ ▸   Chat             │    q                 Quit                                            │▓─────────────────────┘
+ │ ▸   Microsoft Defende│  DASHBOARD                                                           │▓
+ │ ▸   Terminal         │    k                 End the selected app (also on X-RAY)            │▓           ▀▀▀
+ │ ▸   Desktop Window Ma│    i                 What is this, why does it run, how to stop it…  │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer │    <                 Sort by the column to the left                  │▓──╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive      │    >                 Sort by the column to the right                 │▓x │   █████▄▄▄▄███▄
  │                      │                                                              ↓ more  │▓┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓        ▀▀▀▀▀▀▀▀▀

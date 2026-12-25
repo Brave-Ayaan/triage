@@ -24,8 +24,8 @@ pub struct Spot {
 pub struct Method {
     pub name: String,
     pub token: u32,
-    /// The instruction before it was compiled, which leads to a line.
-    pub il: u32,
+    /// The instruction before it was compiled, which leads to a line. .NET does not always tell.
+    pub il: Option<u32>,
 }
 
 /// How a process used a file or a key of the registry.
@@ -238,7 +238,7 @@ impl Names {
             let off = (at - start) as u32;
             let il = self.maps.get(&(pid, c.id)).and_then(|m| Some(m[m.partition_point(|x| x.0 <= off).checked_sub(1)?].1));
             let module = self.modules.get(&(pid, c.module)).cloned().unwrap_or_default();
-            let method = Method { name: c.name.clone(), token: c.token, il: il.unwrap_or(0) };
+            let method = Method { name: c.name.clone(), token: c.token, il };
             return Some(Spot { module, offset: 0, method: Some(method) });
         }
         let i = self.image(pid, at)?;
@@ -383,16 +383,24 @@ impl Count<'_> {
                 });
             }
             // Opening a key names it from an open one. Reading a value names the value.
-            (etw::REGISTRY, 11 | 16, _) => {
+            (etw::REGISTRY, 11 | 14 | 16, _) => {
                 let (handle, name) = (d.u64(16)?, d.text(24)?.0);
                 let key = self.n.keys.get(&handle).map_or("", String::as_str);
                 let full = [key, name.as_str()].iter().filter(|s| !s.is_empty()).copied().collect::<Vec<_>>().join("\\");
                 if full.is_empty() {
                     return None;
                 }
+                // A value that is written changes its key as well.
+                if e.op == 14 && !key.is_empty() {
+                    let id = self.id(key.to_string());
+                    self.used(e.time, e.tid, id, For::Key(id), |u| u.writes += 1);
+                }
                 let id = self.id(full);
-                let open = e.op == 11;
-                self.used(e.time, e.tid, id, For::Key(id), |u| if open { u.opens += 1 } else { u.reads += 1 });
+                self.used(e.time, e.tid, id, For::Key(id), |u| match e.op {
+                    11 => u.opens += 1,
+                    14 => u.writes += 1,
+                    _ => u.reads += 1,
+                });
             }
             (etw::TCP | etw::UDP, 10 | 11 | 26 | 27, _) => {
                 let (pid, size) = (d.u32(0)?, d.u32(4)? as u64);
@@ -549,7 +557,8 @@ pub fn record(dir: &Path, seconds: u32, go: &mut dyn FnMut() -> bool) -> Result<
     let mut apps = etw::Session::apps(dir).ok();
     let end = Instant::now() + Duration::from_secs(seconds as u64);
     while Instant::now() < end && go() {
-        std::thread::sleep(Duration::from_millis(50));
+        // Longer pauses keep Triage itself out of the recording.
+        std::thread::sleep(Duration::from_millis(200));
     }
     kernel.stop();
     if let Some(a) = &mut apps {
@@ -629,6 +638,7 @@ pub mod tests {
             let read = [0u64, 0, 77, 0].map(u64::to_le_bytes).concat();
             t.add(etw::FILE, 67, now + 2, TID, &[&read, &TID.to_le_bytes(), &512u32.to_le_bytes(), &[0; 4]]);
             t.add(etw::REGISTRY, 16, now + 3, TID, &[&[0; 16], &9u64.to_le_bytes(), &wide("Speed")]);
+            t.add(etw::REGISTRY, 14, now + 3, TID, &[&[0; 16], &8u64.to_le_bytes(), &wide("Count")]);
             t.add(etw::TCP, 10, now + 4, 0, &[&PID.to_le_bytes(), &100u32.to_le_bytes(), &[0; 12]]);
             for k in 5..9 {
                 t.add(etw::PERF, 46, now + k, 0, &[&(dll + 1).to_le_bytes(), &TID.to_le_bytes(), &[1, 0, 0, 0]]);
@@ -642,6 +652,7 @@ pub mod tests {
         }
         t.add(etw::THREAD, 4, 901, 0, &[&PID.to_le_bytes(), &TID.to_le_bytes(), &[0; 40]]);
         t.add(etw::REGISTRY, 25, 902, 0, &[&[0; 16], &9u64.to_le_bytes(), &wide(r"\REGISTRY\MACHINE\Feed")]);
+        t.add(etw::REGISTRY, 25, 902, 0, &[&[0; 16], &8u64.to_le_bytes(), &wide(r"\REGISTRY\MACHINE\Mine")]);
         t.image(exe, PID, r"\Device\HarddiskVolume3\Apps\feed\feed.exe");
         t.image(dll, PID, r"\Device\HarddiskVolume3\Windows\System32\ntdll.dll");
         t.image(KERNEL + 0x20_0000, 0, r"\SystemRoot\System32\drivers\toy.sys");
@@ -673,7 +684,7 @@ pub mod tests {
         let p = t.list.iter().find(|p| p.pid == PID).unwrap();
         assert_eq!((p.samples, p.net, p.pictures), (40, (1000, 0), 10));
         let native = Spot { module: r"C:\Apps\feed\feed.exe".into(), offset: 0x300, method: None };
-        let dotnet = Method { name: "Feed.Disk.Refresh".into(), token: 0x0600_0001, il: 7 };
+        let dotnet = Method { name: "Feed.Disk.Refresh".into(), token: 0x0600_0001, il: Some(7) };
         assert_eq!(p.hot.len(), 2, "{:?}", p.hot);
         assert!(
             p.hot.contains(&(native, 20))
@@ -682,7 +693,9 @@ pub mod tests {
         let f = &p.files[0];
         assert_eq!((f.name.as_str(), f.opens, f.reads, f.read_bytes), (r"C:\Apps\feed\config.yaml", 10, 10, 5120));
         assert_eq!(f.by.as_ref().unwrap().offset, 0x200, "the kernel's part of the callers comes first");
-        assert_eq!((p.keys[0].name.as_str(), p.keys[0].reads), (r"\REGISTRY\MACHINE\Feed\Speed", 10));
+        let key = |n: &str| p.keys.iter().find(|k| k.name == n).map(|k| (k.reads, k.writes));
+        assert_eq!(key(r"\REGISTRY\MACHINE\Feed\Speed"), Some((10, 0)));
+        assert_eq!((key(r"\REGISTRY\MACHINE\Mine"), key(r"\REGISTRY\MACHINE\Mine\Count")), (Some((0, 10)), Some((0, 10))));
         // The first time nobody saw it go to sleep.
         assert_eq!((p.wakes[0].tid, p.wakes[0].count, p.wakes[0].by[0].0.offset), (TID, 9, 0x100));
         assert_eq!(t.drivers[0].0, "toy.sys");

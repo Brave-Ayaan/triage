@@ -52,7 +52,8 @@ keeps the newest, reads them after the recording, and deletes them. Stopping or 
 
 **[online]**, off unless you tick it: names of functions in Windows' own modules come from
 [Microsoft's symbol server](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/microsoft-public-symbols).
-It is told the file name and build number of a module, never anything from inside a file.
+It is told the file name and build number of a module that came from Microsoft, never anything from inside a file. The names
+are kept in Triage's own data folder. One investigation downloads at most 600 MB.
 
 **What it can change.** One number in one line of a settings file, and only in a plain-text settings file inside your user
 folder that no program has open for writing. Undo writes the old line back, byte for byte. It never touches programs,

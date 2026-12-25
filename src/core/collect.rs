@@ -214,11 +214,14 @@ fn switched() -> Vec<String> {
     mine.collect()
 }
 
-/// Whether a change Triage made to this setting is still in place.
-pub fn changed(s: &Setting) -> bool {
+/// The value of the newest change Triage made to this setting that is still in place.
+pub fn last_set(s: &Setting) -> Option<super::settings::Value> {
     use super::changes::{Kind, Log};
     let log = Log::open(super::paths::Paths::find().changes(), String::new());
-    log.active().into_iter().any(|id| matches!(log.get(id).map(|r| &r.kind), Some(Kind::Setting { setting, .. }) if setting == s))
+    log.active().into_iter().find_map(|id| match &log.get(id)?.kind {
+        Kind::Setting { setting, new, .. } if setting == s => Some(new.clone()),
+        _ => None,
+    })
 }
 
 fn gpus() -> Vec<Gpu> {

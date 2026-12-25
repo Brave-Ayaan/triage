@@ -5,13 +5,13 @@
  │                                                                                                              │ │                                                                                   │
  │   Graphs                                                                                               bars  │ │  Currency                                                                         │
  │   Meters                                                                                              solid  │ │  Auto follows your Windows region. Enter to type another sign                     │
- │   Icons                                                                                                nerd  │ │                                                                                   │
+ │   Icons                                                                                                auto  │ │                                                                                   │
  │   Clock                                                                                                  12  │ │  THEME                                                                            │
  │   Temperatures                                                                                            c  │ │  ████████████████████████████████████████████                                     │
  │   Transparent background                                                                                OFF  │ │  ████████████████████████████████████████████                                     │
  │   CRT mode                                                                                              OFF  │ │                                                                                   │
  │   Screenshot mode                                                                                       ON   │ │  undo area  1.8 GB                                                                │
- │   Medi the robot medic                                                                                  ON   │ │  protected  7 of your own                                                         │
+ │   Medi the robot medic                                                                                  ON   │ │  protected  0 of your own                                                         │
  │   Medi's shell                                                                                        steel  │ │  network    off, except [online] checks                                           │
  │                                                                                                              │ │  file       config.toml                                                           │
  │  MOTION & INPUT                                                                                              │ │  o  opens it: keys, games, protected                                              │
@@ -47,4 +47,4 @@
  │   Free the undo area now                                                                              enter  │ │                                                                                   │
  │   Remove everything                                                                                   enter  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
-  enter  save   esc  close   j/k  move                                                                                                                                                     triage 0.1.0
+  enter  save   esc  close                                                                                                                                                                 triage 0.1.0

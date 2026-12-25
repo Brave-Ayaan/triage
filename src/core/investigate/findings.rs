@@ -79,7 +79,8 @@ impl Cost {
             });
         }
         if let Some(n) = self.net.filter(|n| *n >= 5.0) {
-            v.push(format!("{} MB/h network", dec(n as f64, 0)));
+            // Without the trace this is everything besides files that a program with a connection did.
+            v.push(format!("≈{} MB/h network", dec(n as f64, 0)));
         }
         v
     }
@@ -220,6 +221,10 @@ impl Group<'_> {
     fn background(&self) -> bool {
         self.items.iter().all(|i| i.background())
     }
+    /// Browsers and others draw in a process that never has a window, so all of them count.
+    fn unseen(&self) -> bool {
+        self.items.iter().all(|i| matches!(i.seen, Seen::Hidden | Seen::Minimised))
+    }
 }
 
 /// No path means that Windows keeps the process to itself.
@@ -258,12 +263,13 @@ pub fn find(r: &Recording, s: &Survey, t: Option<&Traced>, asked: bool) -> Vec<F
             out.truncate(first);
             out.push(swarm(&g, cost));
         }
-        let hidden = |i: &&&Item| matches!(i.seen, Seen::Hidden | Seen::Minimised) && (i.gpu >= 1.0 || i.pictures >= 5.0);
+        let draws_much = |i: &&&Item| i.gpu >= 1.0 || i.pictures >= 5.0;
         // The program that puts all windows together has no window of its own.
         let draws = !["dwm.exe", "csrss.exe", "system"].contains(&top.exe.to_lowercase().as_str());
         if quiet
             && draws
-            && let Some(i) = g.items.iter().find(hidden)
+            && g.unseen()
+            && let Some(i) = g.items.iter().find(draws_much)
         {
             let mut f = Found::new(Kind::Hidden, &g.name, format!("{} uses the graphics chip although nobody sees it", g.name));
             (f.pid, f.exe) = (i.pid, i.path.clone());
@@ -318,16 +324,24 @@ pub fn find(r: &Recording, s: &Survey, t: Option<&Traced>, asked: bool) -> Vec<F
 /// Files and registry values that are asked for again and again, although nothing changed.
 fn polls(r: &Recording, t: &Traced, asked: bool) -> Vec<Found> {
     let minute = 60.0 / t.seconds.max(1.0);
-    let began = crate::win::now() - r.seconds as i64 - 60;
-    let unchanged = |u: &Use| std::fs::metadata(&u.name).and_then(|m| m.modified()).is_ok_and(|m| crate::win::unix(m) < began);
+    // Whole looks at the file. A big one that is read once arrives in many parts.
+    let looks = |u: &Use, size: u64| u.opens.max((u.read_bytes / size.max(1)).min(u.reads as u64) as u32);
+    let unchanged = |u: &Use| {
+        let m = std::fs::metadata(&u.name).ok()?;
+        (crate::win::unix(m.modified().ok()?) < r.began).then(|| looks(u, m.len()))
+    };
+    let written: std::collections::HashSet<&str> =
+        t.list.iter().flat_map(|p| &p.keys).filter(|k| k.writes > 0).map(|k| k.name.as_str()).collect();
     let mut out = Vec::new();
     for p in &t.list {
         let Some(i) = r.items.iter().find(|i| i.pid == p.pid).filter(|i| asked || !part_of_windows(&i.path)) else { continue };
-        let often = |u: &&Use| u.writes == 0 && u.opens.max(u.reads) as f32 * minute >= 20.0;
-        let file = p.files.iter().filter(often).filter(|u| unchanged(u)).max_by_key(|u| u.opens.max(u.reads));
-        let key = p.keys.iter().filter(often).max_by_key(|u| u.opens.max(u.reads));
-        for (u, registry) in [(file, false), (key, true)].into_iter().filter_map(|(u, r)| Some((u?, r))) {
-            let n = u.opens.max(u.reads);
+        let often = |n: u32| n as f32 * minute >= 20.0;
+        let quiet = |u: &&Use| u.writes == 0 && often(u.opens.max(u.reads));
+        let files = p.files.iter().filter(quiet).filter_map(|u| Some((u, unchanged(u)?)));
+        let file = files.filter(|x| often(x.1)).max_by_key(|x| x.1);
+        let keys = p.keys.iter().filter(quiet).filter(|u| !written.contains(u.name.as_str()));
+        let key = keys.map(|u| (u, u.opens.max(u.reads))).max_by_key(|x| x.1);
+        for ((u, n), registry) in [(file, false), (key, true)].into_iter().filter_map(|(u, r)| Some((u?, r))) {
             let short = u.name.rsplit('\\').next().unwrap_or(&u.name);
             let mut f = Found::new(
                 Kind::Polling,
@@ -356,7 +370,7 @@ fn polls(r: &Recording, t: &Traced, asked: bool) -> Vec<Found> {
             )];
             f.chain.extend(f.cadence.map(|c| format!("traced: {}", c.text())));
             f.chain.push(if registry {
-                "traced: it wrote nothing there meanwhile".into()
+                "traced: nobody was seen writing there meanwhile".into()
             } else {
                 "read: the file did not change meanwhile".into()
             });
@@ -422,6 +436,9 @@ fn activity(g: &Group, cost: &Cost, least_cpu: f32, least_wakes: f32, seconds: f
     beats.sort_by(|a, b| (b.1.cpu + b.1.cadence.sure * 0.05).total_cmp(&(a.1.cpu + a.1.cadence.sure * 0.05)));
     let mut out = Vec::new();
     let mut periods: Vec<f64> = Vec::new();
+    let mut told = 0.0;
+    // Whether the rhythms are what the program works on. If not, they only get their own part.
+    let main = beats.iter().map(|b| b.1.cpu).sum::<f32>() >= cost.cpu * 0.5 || cost.cpu < 1.0;
     for (i, b) in beats {
         if periods.iter().any(|p| (p - b.cadence.period).abs() < p * 0.02) || out.len() >= 3 {
             continue;
@@ -431,6 +448,7 @@ fn activity(g: &Group, cost: &Cost, least_cpu: f32, least_wakes: f32, seconds: f
             continue;
         }
         periods.push(b.cadence.period);
+        told += b.cpu;
         let does = match b.what {
             What::WakeAndFiles => "wakes and reads or writes files",
             What::Files => "reads or writes files",
@@ -439,9 +457,9 @@ fn activity(g: &Group, cost: &Cost, least_cpu: f32, least_wakes: f32, seconds: f
         };
         let mut f = base(Kind::Timer, format!("{} {does} {}", g.name, short(&b.cadence)));
         (f.pid, f.exe, f.cadence, f.what, f.thread) = (i.pid, i.path.clone(), Some(b.cadence), Some(b.what), b.thread);
-        if !out.is_empty() {
+        if !out.is_empty() || !main {
             f.cost = Cost { cpu: b.cpu, wakes: 60.0 / b.cadence.period as f32, ..Default::default() };
-            f.score = b.cpu;
+            f.score = b.cpu + 0.01;
         }
         f.chain.push(format!(
             "measured: {}{} {}, {} seen, {}% steady",
@@ -460,19 +478,23 @@ fn activity(g: &Group, cost: &Cost, least_cpu: f32, least_wakes: f32, seconds: f
         f.help = if windows { LEAVE } else { "Make it look less often, if its settings allow that." }.into();
         out.push(f);
     }
-    if !out.is_empty() {
+    if !out.is_empty() && (main || cost.cpu - told < 1.0) {
         return out;
     }
     if cost.cpu >= 1.0 {
-        let mut f = base(Kind::Background, format!("{} works hard in the background", g.name));
+        let quiet = g.background();
+        let mut f = base(Kind::Background, format!("{} works hard{}", g.name, if quiet { " in the background" } else { "" }));
         f.thread = Some(top.thread_top.1).filter(|t| *t > 0);
         f.confidence = Confidence::Likely;
         f.explain = format!(
-            "It used {}% of the whole processor while something else was in use. There is no steady rhythm in it, so it is real work and not a timer.",
-            dec(cost.cpu as f64, 1)
+            "It used {}% of the whole processor{}. {}, so it is real work and not a timer.",
+            dec(cost.cpu as f64, 1),
+            if quiet { " while something else was in use" } else { "" },
+            if out.is_empty() { "There is no steady rhythm in it" } else { "Its timers explain only a small part of that" }
         );
         f.help = if windows { LEAVE } else { "If you do not need it now, close it, or keep it from starting with Windows." }.into();
-        return vec![f];
+        out.push(f);
+        return out;
     }
     if cost.wakes >= least_wakes.max(600.0) {
         let mut f = base(Kind::Wakes, format!("{} wakes the processor {} times a minute", g.name, thousands(cost.wakes as u64)));
@@ -494,7 +516,8 @@ fn rewrite(g: &Group, i: &Item, w: &Rewrite, seconds: f32) -> Found {
     let name = w.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let mut f = Found::new(Kind::Rewrite, &g.name, format!("{} writes {name} again and again", g.name));
     (f.pid, f.exe) = (i.pid, i.path.clone());
-    let hour = w.times as f32 * 3600.0 / seconds * w.size as f32 / MB;
+    // A log grows at its end, so the program wrote much less than the whole file each time.
+    let hour = (w.times as f32 * 3600.0 / seconds * w.size as f32).min(i.write * 3600.0) / MB;
     f.cost = Cost { disk: hour, ..Default::default() };
     f.cadence = i.beats.iter().find(|b| b.what == What::Rewrite).map(|b| b.cadence);
     f.what = Some(What::Rewrite);
@@ -512,7 +535,7 @@ fn rewrite(g: &Group, i: &Item, w: &Rewrite, seconds: f32) -> Found {
         format!("likely: {} wrote it, because it lies in one of its folders and the program was writing", g.name),
     ];
     f.confidence = Confidence::Likely;
-    f.explain = "Logs and state files that are saved all the time keep the drive from resting. The amount is an estimate: the whole file, each time it changed.".into();
+    f.explain = "Logs and state files that are saved all the time keep the drive from resting. The amount is an estimate: the whole file each time it changed, but never more than the program wrote.".into();
     f.help = "Look for a log level, or for how often it saves, in its settings.".into();
     f.score = (hour / 1500.0).min(3.0) + 0.05;
     f
@@ -768,6 +791,7 @@ pub mod tests {
         (used.cpu, used.seen, used.beats) = (3.0, Seen::Foreground, vec![beat(1.0, 2.0)]);
         let mut writer = item("Logger", 6);
         writer.rewrites = vec![Rewrite { path: r"C:\Apps\Logger\state.json".into(), times: 24, size: 4_000_000 }];
+        writer.write = 100_000.0;
         let mut idle = item("Idle", 7);
         idle.wakes = 5.0;
         let tabs = (0..9).map(|i| Item { wakes: 80.0, ..item("Browser", 100 + i) });
@@ -813,6 +837,56 @@ pub mod tests {
         r.items.retain(|i| i.app == "Editor");
         r.starts.clear();
         assert_eq!(find(&r, &s, None, true).iter().map(|f| f.kind).collect::<Vec<_>>(), [Kind::Timer]);
+    }
+
+    #[test]
+    fn a_small_timer_does_not_hide_the_work() {
+        let mut i = item("Indexer", 1);
+        (i.cpu, i.wakes, i.beats) = (5.0, 900.0, vec![beat(10.0, 0.0)]);
+        let f = find(&recording(vec![i]), &Survey::default(), None, false);
+        assert_eq!(f.iter().map(|f| (f.kind, f.cost.cpu)).collect::<Vec<_>>(), [(Kind::Background, 5.0), (Kind::Timer, 0.0)]);
+    }
+
+    #[test]
+    fn a_browser_on_a_second_screen_is_seen() {
+        let mut card = item("Browser", 1);
+        card.gpu = 9.0;
+        let window = Item { seen: Seen::Background, ..item("Browser", 2) };
+        assert!(find(&recording(vec![card.clone(), window]), &Survey::default(), None, false).is_empty());
+        assert_eq!(find(&recording(vec![card]), &Survey::default(), None, false)[0].kind, Kind::Hidden);
+    }
+
+    #[test]
+    fn a_log_costs_what_was_written() {
+        let mut i = item("Logger", 1);
+        i.write = 1000.0;
+        i.rewrites = vec![Rewrite { path: r"C:\a.log".into(), times: 120, size: 200 << 20 }];
+        let f = find(&recording(vec![i]), &Survey::default(), None, false);
+        assert!(f[0].cost.disk < 4.0, "{:?}", f[0].cost);
+    }
+
+    /// One file read once in many parts, and one opened again and again.
+    #[test]
+    fn asking_again_is_not_reading_a_big_file() {
+        let t = crate::testutil::TempDir::new();
+        let (big, small) = (t.file("big.bin", 1 << 20), t.file("small.ini", 100));
+        let of = |p: &std::path::Path, opens, reads, read_bytes| Use {
+            name: p.display().to_string(),
+            opens,
+            reads,
+            read_bytes,
+            ..Default::default()
+        };
+        let process = |f| super::super::trace::Process { pid: 1, files: vec![f], ..Default::default() };
+        let look = |f, began| {
+            let r = Recording { began, ..recording(vec![item("Bar", 1)]) };
+            let t = Traced { seconds: 60.0, list: vec![process(f)], ..Default::default() };
+            find(&r, &Survey::default(), Some(&t), false).iter().filter(|f| f.kind == Kind::Polling).count()
+        };
+        let later = crate::win::now() + 60;
+        assert_eq!(look(of(&big, 1, 256, 1 << 20), later), 0);
+        assert_eq!(look(of(&small, 60, 60, 6000), later), 1);
+        assert_eq!(look(of(&small, 60, 60, 6000), later - 7200), 0, "it changed after the recording began");
     }
 
     #[test]

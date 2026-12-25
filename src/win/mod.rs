@@ -54,6 +54,14 @@ pub unsafe fn from_pwstr(p: PWSTR) -> String {
     if p.is_null() { String::new() } else { unsafe { p.to_string() }.unwrap_or_default() }
 }
 
+/// Whether a path leads to another PC. Even asking whether such a file exists sends a request there,
+/// and with it the user's sign-in.
+pub fn remote(path: &str) -> bool {
+    let b = path.as_bytes();
+    b.len() > 1 && b[..2].iter().all(|c| matches!(c, b'\\' | b'/')) && !path.starts_with(r"\\?\")
+        || path.to_lowercase().starts_with(r"\\?\unc\")
+}
+
 /// A buffer aligned for any Windows struct.
 pub fn aligned(bytes: usize) -> Vec<u64> {
     vec![0; bytes.div_ceil(8)]

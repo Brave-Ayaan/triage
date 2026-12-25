@@ -173,6 +173,10 @@ impl fmt::Display for Value {
 pub trait System {
     fn read(&self, s: &Setting) -> Result<Value, String>;
     fn write(&mut self, s: &Setting, v: &Value) -> Result<(), String>;
+    /// Makes a value that was put back last. Only some settings need more than the write.
+    fn keep(&mut self, _: &Setting) -> Result<(), String> {
+        Ok(())
+    }
     /// Makes a System Restore point.
     fn restore_point(&mut self) -> Result<(), String>;
 }
@@ -192,7 +196,8 @@ impl System for RealSystem {
             Setting::PowerMode => win::power::mode(true).map(Value::Text),
             Setting::ModeOn { ac } => win::power::mode(*ac).map(Value::Text),
             Setting::Processor { plan, id, ac } => win::power::processor(plan, id, *ac).map(Value::Dword),
-            Setting::FullSpeed { .. } => Ok(if super::collect::changed(s) { Value::Dword(1) } else { Value::Absent }),
+            // Windows does not tell, so this is what Triage set last.
+            Setting::FullSpeed { .. } => Ok(super::collect::last_set(s).unwrap_or(Value::Absent)),
             Setting::Animations => win::display::animations().map(|b| Value::Dword(b as u32)),
             Setting::Line { file, line } => edit::read(file.as_ref(), *line).map(Value::Text),
             Setting::Dns { adapter } => {
@@ -225,6 +230,13 @@ impl System for RealSystem {
             Setting::Animations => win::display::set_animations(v.num().ok_or_else(bad)? != 0),
             Setting::Line { file, line } => edit::write(file.as_ref(), *line, v.text().ok_or_else(bad)?),
             Setting::Dns { adapter } => win::net::set_dns(adapter, v.text().ok_or_else(bad)?),
+        }
+    }
+
+    fn keep(&mut self, s: &Setting) -> Result<(), String> {
+        match s {
+            Setting::Refresh { device } => crate::win::display::keep_refresh(device),
+            _ => Ok(()),
         }
     }
 

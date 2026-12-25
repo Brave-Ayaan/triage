@@ -7,7 +7,8 @@ use windows::Win32::System::Wmi::*;
 use windows::core::{BSTR, HSTRING, PCWSTR, Result};
 
 /// One row for each object, with the wanted properties as text. Missing ones are empty.
-/// Any failure gives an empty list.
+/// Any failure gives an empty list. A broken WMI can hold this up for two minutes, so only threads
+/// in the background ask.
 pub fn query(space: &str, wql: &str, names: &[&str]) -> Vec<Vec<String>> {
     let go = || -> Result<Vec<Vec<String>>> {
         let mut out = Vec::new();

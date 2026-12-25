@@ -1,6 +1,6 @@
-//! The only code that uses the network. It runs when the user starts an [online] check, sends
-//! DNS questions for a few well-known names, and opens a few empty connections. Nothing about
-//! the PC is sent.
+//! The network checks. They run when the user starts an [online] check, send DNS questions for a few
+//! well-known names, and open a few empty connections. Nothing about the PC is sent. The only other
+//! code that uses the network is `win/symserver.rs`, for an investigation with [online] ticked.
 
 use super::scan::Control;
 use super::snapshot::{Adapter, Online};

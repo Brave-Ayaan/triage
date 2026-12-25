@@ -76,6 +76,8 @@ pub struct Proc {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Thread {
     pub id: u32,
+    /// Windows gives the numbers of ended threads to new ones, so this tells them apart.
+    pub created: i64,
     /// Processor time used so far, in 100 ns units.
     pub time: u64,
     /// How often it got a processor so far.
@@ -97,7 +99,7 @@ impl Proc {
 struct RawThread {
     kernel: i64,
     user: i64,
-    _created: i64,
+    created: i64,
     _wait: u32,
     _start: usize,
     _pid: usize,
@@ -140,7 +142,12 @@ pub fn list(threads: bool) -> Vec<Proc> {
                     out.push(Proc {
                         threads: list
                             .iter()
-                            .map(|t| Thread { id: t.tid as u32, time: (t.kernel + t.user) as u64, switches: t.switches })
+                            .map(|t| Thread {
+                                id: t.tid as u32,
+                                created: t.created,
+                                time: (t.kernel + t.user) as u64,
+                                switches: t.switches,
+                            })
                             .collect(),
                         pid: p.pid as u32,
                         parent: p.parent as u32,
@@ -299,25 +306,29 @@ pub fn priorities(pid: u32) -> (String, String) {
     (class.into(), io.into())
 }
 
-/// Processes with a window that is minimised.
+/// Processes whose windows are all minimised.
 pub fn minimised() -> HashSet<u32> {
+    type Both = [HashSet<u32>; 2];
     unsafe extern "system" fn each(h: HWND, out: LPARAM) -> BOOL {
-        // SAFETY: `out` is the set passed below, alive for the whole enumeration.
+        // SAFETY: `out` is the pair passed below, alive for the whole enumeration.
         unsafe {
-            if IsWindowVisible(h).as_bool() && IsIconic(h).as_bool() {
+            let small = IsIconic(h).as_bool();
+            // Many programs have windows without a title that nobody ever sees.
+            if IsWindowVisible(h).as_bool() && (small || GetWindowTextLengthW(h) > 0) {
                 let mut pid = 0;
                 GetWindowThreadProcessId(h, Some(&mut pid));
-                (*(out.0 as *mut HashSet<u32>)).insert(pid);
+                (&mut *(out.0 as *mut Both))[small as usize].insert(pid);
             }
         }
         true.into()
     }
-    let mut set = HashSet::new();
+    let mut set = Both::default();
     // SAFETY: the callback only runs during this call.
     unsafe {
         let _ = EnumWindows(Some(each), LPARAM(&raw mut set as isize));
     }
-    set
+    let [open, small] = set;
+    &small - &open
 }
 
 /// The process whose window has the keyboard, or 0.
