@@ -200,7 +200,7 @@ pub fn read(pid: u32, startup: &[StartupItem], usage: Usage) -> Result<Story, St
         why: Why::Unknown,
         startup: item.map(|i| (i.name.clone(), i.on, i.setting.clone())),
         usage,
-        files: detail::files(pid),
+        files: detail::files(pid, std::time::Duration::from_secs(1)),
         remotes: remotes(pid),
         critical: detail::critical(pid),
         package,

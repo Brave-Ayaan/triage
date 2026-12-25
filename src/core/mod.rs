@@ -12,6 +12,7 @@ pub mod energy;
 pub mod fix;
 pub mod fmt;
 pub mod history;
+pub mod investigate;
 pub mod model;
 pub mod online;
 pub mod ops;

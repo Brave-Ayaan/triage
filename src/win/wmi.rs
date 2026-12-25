@@ -59,6 +59,12 @@ pub fn command_line(pid: u32) -> String {
     query(r"ROOT\CIMV2", &q, &["CommandLine"]).pop().and_then(|mut r| r.pop()).unwrap_or_default()
 }
 
+/// The same for every process at once, which takes hardly longer than for one.
+pub fn command_lines() -> std::collections::HashMap<u32, String> {
+    let rows = query(r"ROOT\CIMV2", "SELECT ProcessId, CommandLine FROM Win32_Process", &["ProcessId", "CommandLine"]);
+    rows.into_iter().filter_map(|mut r| Some((r[0].parse().ok()?, r.remove(1)))).collect()
+}
+
 /// (address, name) of what Windows' own DNS cache knows right now. Nothing is looked up.
 pub fn dns_cache() -> Vec<(String, String)> {
     let rows = query(r"ROOT\StandardCimv2", "SELECT Entry, Data, Type FROM MSFT_DNSClientCache", &["Data", "Entry", "Type"]);

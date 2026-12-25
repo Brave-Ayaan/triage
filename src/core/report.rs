@@ -78,7 +78,7 @@ fn shown(s: &Scan, keep: bool) -> (Vec<(&'static str, String)>, Vec<Finding>) {
 
 /// Program names can contain anything, even a link to a picture that loads when the text is
 /// pasted into a forum.
-fn md(s: &str) -> String {
+pub fn md(s: &str) -> String {
     let mut o = String::new();
     for c in s.chars() {
         if matches!(c, '\\' | '`' | '*' | '_' | '[' | ']' | '<' | '>' | '|' | '#' | '!') {
@@ -115,7 +115,7 @@ pub fn markdown(s: &Scan, keep: bool) -> String {
     o
 }
 
-fn esc(s: &str) -> String {
+pub fn esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
@@ -157,7 +157,7 @@ pub fn html(s: &Scan, keep: bool) -> String {
     o + "</main></html>"
 }
 
-const HEAD: &str = "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width'>\
+pub const HEAD: &str = "<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width'>\
 <title>Triage report</title><style>\
 body{background:#0e0e10;color:#e5e7eb;font:15px/1.5 ui-monospace,Consolas,monospace}\
 main{max-width:52rem;margin:2rem auto;padding:0 1rem}h1,h2,b{color:#fafafa}h2{font-size:1rem;margin-top:2rem}\
@@ -176,10 +176,19 @@ const NO_SERIAL: [&str; 8] =
 
 impl Secrets {
     pub fn new(s: &Scan, users: &[&str], home: &str) -> Self {
-        let p = &s.snapshot;
-        let serial = p.pc.serial.trim();
+        Self::of(&s.snapshot.pc.name, &s.snapshot.pc.serial, users, home, "[home folder]")
+    }
+    /// The names of this PC and its user, without a scan. Paths begin with "~".
+    pub fn here() -> Self {
+        let var = |n| std::env::var(n).unwrap_or_default();
+        let users = [var("USERNAME"), crate::win::security::display_name()];
+        Self::of(&var("COMPUTERNAME"), "", &[&users[0], &users[1]], &var("USERPROFILE"), "~")
+    }
+    /// `mark` stands for the user's own folder.
+    pub fn of(pc: &str, serial: &str, users: &[&str], home: &str, mark: &'static str) -> Self {
+        let serial = serial.trim();
         let real = serial.len() > 4 && serial.chars().any(|c| c != '0') && !NO_SERIAL.contains(&serial.to_lowercase().as_str());
-        let mut v = vec![(home.trim_end_matches('\\').to_string(), "[home folder]"), (p.pc.name.clone(), "[computer name]")];
+        let mut v = vec![(home.trim_end_matches('\\').to_string(), mark), (pc.to_string(), "[computer name]")];
         v.extend(real.then(|| (serial.to_string(), "[serial number]")));
         v.extend(users.iter().map(|u| (u.trim().to_string(), "[user name]")));
         // The folder can have another name than the account.
@@ -207,7 +216,7 @@ impl Secrets {
                 t = replace_word(&t, secret, mark);
             }
         }
-        addresses(&t)
+        accounts(&addresses(&t))
     }
 
     fn finding(&self, f: &mut Finding) {
@@ -259,6 +268,18 @@ fn replace_word(text: &str, word: &str, with: &str) -> String {
         }
     }
     out
+}
+
+/// The number Windows gives an account: "S-1-5-21-" and four more parts.
+fn accounts(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(i) = rest.find("S-1-5-21-") {
+        out += &rest[..i];
+        out += "[account]";
+        rest = rest[i + 9..].trim_start_matches(|c: char| c.is_ascii_digit() || c == '-');
+    }
+    out + rest
 }
 
 fn hex(s: &str, n: usize) -> bool {
@@ -322,6 +343,11 @@ mod tests {
         let mut s = Scan { quick: false, snapshot: crate::core::sample::troubled(), findings: vec![] };
         s.recheck(&Config::default());
         s
+    }
+
+    #[test]
+    fn account_numbers_are_removed() {
+        assert_eq!(accounts(r"\X\S-1-5-21-36-13-17-1001\T and S-1-5-18"), r"\X\[account]\T and S-1-5-18");
     }
 
     #[test]

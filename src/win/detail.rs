@@ -44,7 +44,8 @@ unsafe impl Send for Moving {}
 
 /// Files a process has open, those it reads or writes right now first. Some programs read in a way
 /// that does not move the place in the file, so none may look busy. `None` when Windows does not allow it.
-pub fn files(pid: u32) -> Option<Vec<OpenFile>> {
+/// `watch` is how long to look for files that move on. Without it `moved` is always 0.
+pub fn files(pid: u32, watch: Duration) -> Option<Vec<OpenFile>> {
     let (tx, rx) = std::sync::mpsc::channel();
     let (allowed, may) = std::sync::mpsc::channel();
     // Some pipes block whoever asks about them for good. Then only this thread waits.
@@ -60,8 +61,9 @@ pub fn files(pid: u32) -> Option<Vec<OpenFile>> {
             }
         }
     });
-    let end = Instant::now() + Duration::from_secs(3);
-    if !may.recv_timeout(Duration::from_secs(3)).unwrap_or(false) {
+    let most = if watch.is_zero() { Duration::from_secs(1) } else { Duration::from_secs(3) };
+    let end = Instant::now() + most;
+    if !may.recv_timeout(most).unwrap_or(false) {
         return None;
     }
     let mut list = Vec::new();
@@ -74,7 +76,7 @@ pub fn files(pid: u32) -> Option<Vec<OpenFile>> {
         unsafe { SetFilePointerEx(h.0.0, 0, Some(&mut at), FILE_CURRENT) }.map_or(0, |_| at)
     };
     let before: Vec<i64> = list.iter().map(|f| place(&f.0)).collect();
-    std::thread::sleep(Duration::from_millis(1000));
+    std::thread::sleep(watch);
     let mut all: BTreeMap<String, OpenFile> = BTreeMap::new();
     for ((h, path, written), old) in list.into_iter().zip(before) {
         let moved = place(&h).abs_diff(old);
@@ -161,7 +163,7 @@ mod tests {
                 std::thread::sleep(Duration::from_millis(50));
             }
         });
-        let v = files(std::process::id()).unwrap();
+        let v = files(std::process::id(), Duration::from_secs(1)).unwrap();
         let hit = v.iter().find(|f| f.path.ends_with("busy.bin")).unwrap_or_else(|| panic!("{v:?}"));
         assert!(hit.moved > 0 && hit.written > 0, "{hit:?}");
         reader.join().unwrap();

@@ -136,12 +136,12 @@ pub fn outermost(all: Vec<PathBuf>) -> Vec<PathBuf> {
 }
 
 /// Replaces a file in one step, so a crash or a full disk leaves the old one intact.
-pub fn replace_file(file: &Path, text: &str) -> std::io::Result<()> {
+pub fn replace_file(file: &Path, text: impl AsRef<[u8]>) -> std::io::Result<()> {
     use std::io::Write;
     let tmp = file.with_extension("tmp");
     let write = || {
         let mut f = std::fs::File::create(&tmp)?;
-        f.write_all(text.as_bytes())?;
+        f.write_all(text.as_ref())?;
         f.sync_all()?;
         drop(f);
         std::fs::rename(&tmp, file)

@@ -1,0 +1,107 @@
+//! Investigate: watches everything that runs, finds what wastes work, and follows it to its cause.
+//!
+//! It knows no program by name. Everything comes from what programs do, from numbers in their own
+//! settings files and scripts, and from debug information that is on this PC.
+
+pub mod cadence;
+pub mod configs;
+pub mod export;
+pub mod findings;
+pub mod scripts;
+pub mod survey;
+pub mod trail;
+pub mod watch;
+
+use crate::core::scan::Control;
+use findings::Found;
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+/// How sure Triage is that it named the cause.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Confidence {
+    /// One of several things that would explain it.
+    #[default]
+    Possible,
+    /// It fits closely, but nobody saw the last step.
+    Likely,
+    /// Measured, or read, all the way.
+    Certain,
+}
+
+impl Confidence {
+    pub fn word(self) -> &'static str {
+        match self {
+            Confidence::Possible => "possible",
+            Confidence::Likely => "likely",
+            Confidence::Certain => "certain",
+        }
+    }
+}
+
+/// What the user wants to know.
+#[derive(Clone, Debug, Default)]
+pub struct Ask {
+    pub seconds: u32,
+    /// Only the program this process belongs to, with every process of it.
+    pub app: Option<u32>,
+    /// The folder for symbols from Microsoft's server, when the user turned that on.
+    pub online: Option<PathBuf>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Report {
+    /// Unix seconds.
+    pub at: i64,
+    pub app: Option<String>,
+    pub deep: bool,
+    pub summary: String,
+    /// (program, wakeups a minute), most first.
+    pub wakers: Vec<(String, f32)>,
+    pub findings: Vec<Found>,
+    pub recording: watch::Recording,
+    pub survey: survey::Survey,
+    /// Seconds it took to work out the answer after the recording.
+    pub thinking: f32,
+}
+
+pub enum Step {
+    /// Recording: the share that is done, and how many processes were seen.
+    Watching(f32, usize),
+    /// Working out what it means.
+    Thinking(&'static str),
+}
+
+/// Findings that are followed to their cause. The others cost next to nothing.
+const FOLLOWED: usize = 25;
+
+pub fn run(ask: &Ask, ctl: &Control, emit: &mut dyn FnMut(Step)) -> Report {
+    let mut recording = watch::run(ask.seconds, ctl, &mut |f, n| emit(Step::Watching(f, n)));
+    let begin = std::time::Instant::now();
+    emit(Step::Thinking("tasks, services and what keeps the PC awake"));
+    let survey = survey::read();
+    let (summary, wakers) = findings::summary(&recording);
+    let app = ask.app.and_then(|pid| recording.items.iter().find(|i| i.pid == pid)).map(|i| i.app.clone());
+    if ask.app.is_some() {
+        recording.items.retain(|i| Some(&i.app) == app.as_ref());
+        recording.starts.retain(|s| recording.items.iter().any(|i| i.pid == s.0));
+    }
+    let mut list = findings::find(&recording, &survey, ask.app.is_some());
+    emit(Step::Thinking("settings files, scripts and functions"));
+    let mut trail = trail::Trail::new(ask.online.clone());
+    for f in list.iter_mut().take(FOLLOWED) {
+        trail.follow(f, None);
+    }
+    Report {
+        at: crate::win::now(),
+        app,
+        deep: false,
+        summary,
+        wakers,
+        findings: list,
+        recording,
+        survey,
+        thinking: begin.elapsed().as_secs_f32(),
+    }
+}

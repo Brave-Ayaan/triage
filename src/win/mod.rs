@@ -2,6 +2,7 @@
 //! `core::delete` (file handles), and in a few calls in `core::collect`, `core::sampler` and
 //! `core::bench`. Each wrapper returns plain data and never keeps raw pointers.
 
+pub mod audio;
 pub mod battery;
 pub mod detail;
 pub mod dirs;
@@ -22,6 +23,8 @@ pub mod reg;
 pub mod security;
 pub mod services;
 pub mod shell;
+pub mod symbols;
+pub mod symserver;
 pub mod tasks;
 pub mod trust;
 pub mod wmi;

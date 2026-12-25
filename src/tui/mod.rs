@@ -50,6 +50,7 @@ use std::sync::atomic::Ordering::Relaxed;
 use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
 use std::time::{Duration, Instant};
 use theme::Depth;
+pub use ui::wrap;
 use ui::{Hit, Ui, bold, fg, width};
 
 /// While the window changes its size, wait for this long without a new size before drawing.

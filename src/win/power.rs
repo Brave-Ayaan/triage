@@ -53,6 +53,15 @@ pub fn set_plan(guid: &str) -> Result<(), String> {
     unsafe { PowerSetActiveScheme(None, Some(&g)).ok().map_err(|e| e.message()) }
 }
 
+/// Whether something keeps the PC, or its screen, from going to sleep.
+pub fn kept_awake() -> Option<(bool, bool)> {
+    const EXECUTION_STATE: POWER_INFORMATION_LEVEL = POWER_INFORMATION_LEVEL(16);
+    let mut s = 0u32;
+    // SAFETY: Windows fills the four bytes of `s`.
+    let r = unsafe { CallNtPowerInformation(EXECUTION_STATE, None, 0, Some((&raw mut s).cast()), 4) };
+    r.is_ok().then_some((s & ES_SYSTEM_REQUIRED.0 != 0, s & ES_DISPLAY_REQUIRED.0 != 0))
+}
+
 pub fn status() -> SYSTEM_POWER_STATUS {
     let mut s = SYSTEM_POWER_STATUS::default();
     // SAFETY: `s` is a valid out pointer.

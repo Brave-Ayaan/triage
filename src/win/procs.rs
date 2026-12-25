@@ -1,7 +1,7 @@
 //! Processes: one system call lists them all, so sampling once a second stays cheap.
 
 use super::{Owned, aligned, unwide, wide};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ffi::c_void;
 use windows::Win32::Foundation::*;
 use windows::Win32::Storage::FileSystem::*;
@@ -27,16 +27,18 @@ struct Raw {
     _priority: i32,
     pid: usize,
     parent: usize,
-    _handles: u32,
+    handles: u32,
     session: u32,
     _key: usize,
     _sizes: [usize; 2],
-    _faults: u32,
+    faults: u32,
     _peak_ws: usize,
     _ws: usize,
     _pools: [usize; 4],
-    _pagefile: [usize; 3],
-    _ops: [i64; 3],
+    /// Page file use now and at its highest, and private bytes.
+    pagefile: [usize; 3],
+    /// How often it read, wrote and asked for something else.
+    ops: [i64; 3],
     read: i64,
     write: i64,
     other: i64,
@@ -61,13 +63,32 @@ pub struct Proc {
     pub read_bytes: u64,
     pub write_bytes: u64,
     pub other_bytes: u64,
-    /// (thread id, processor time), only when asked for.
-    pub threads: Vec<(u32, u64)>,
+    pub read_ops: u64,
+    pub write_ops: u64,
+    pub handles: u32,
+    pub faults: u32,
+    /// Memory only this process can use, also when it is not in the RAM.
+    pub private: u64,
+    /// Only when asked for.
+    pub threads: Vec<Thread>,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Thread {
+    pub id: u32,
+    /// Processor time used so far, in 100 ns units.
+    pub time: u64,
+    /// How often it got a processor so far.
+    pub switches: u32,
 }
 
 impl Proc {
     pub fn work(&self) -> [u64; 4] {
         [self.cpu_time, self.read_bytes, self.write_bytes, self.other_bytes]
+    }
+    /// How often it read or wrote.
+    pub fn ops(&self) -> u64 {
+        self.read_ops + self.write_ops
     }
 }
 
@@ -81,7 +102,9 @@ struct RawThread {
     _start: usize,
     _pid: usize,
     tid: usize,
-    _rest: [u32; 6],
+    _priority: [u32; 2],
+    switches: u32,
+    _state: [u32; 3],
 }
 
 pub fn list(threads: bool) -> Vec<Proc> {
@@ -115,7 +138,10 @@ pub fn list(threads: bool) -> Vec<Proc> {
                     let n = n.min((got as usize - first) / size_of::<RawThread>());
                     let list = std::slice::from_raw_parts(base.add(first).cast::<RawThread>(), n);
                     out.push(Proc {
-                        threads: list.iter().map(|t| (t.tid as u32, (t.kernel + t.user) as u64)).collect(),
+                        threads: list
+                            .iter()
+                            .map(|t| Thread { id: t.tid as u32, time: (t.kernel + t.user) as u64, switches: t.switches })
+                            .collect(),
                         pid: p.pid as u32,
                         parent: p.parent as u32,
                         name,
@@ -125,6 +151,11 @@ pub fn list(threads: bool) -> Vec<Proc> {
                         read_bytes: p.read as u64,
                         write_bytes: p.write as u64,
                         other_bytes: p.other as u64,
+                        read_ops: p.ops[0] as u64,
+                        write_ops: p.ops[1] as u64,
+                        handles: p.handles,
+                        faults: p.faults,
+                        private: p.pagefile[2] as u64,
                     });
                 }
                 if p.next == 0 {
@@ -234,6 +265,59 @@ pub fn describe(path: &str) -> (String, String) {
         };
         (get("FileDescription"), get("CompanyName"))
     }
+}
+
+/// The priority class of a process and of its drive work, as Task Manager and its makers call them.
+pub fn priorities(pid: u32) -> (String, String) {
+    #[link(name = "ntdll", kind = "raw-dylib")]
+    unsafe extern "system" {
+        fn NtQueryInformationProcess(h: HANDLE, class: u32, buf: *mut c_void, len: u32, ret: *mut u32) -> i32;
+    }
+    const IO_PRIORITY: u32 = 33;
+    let na = || "n/a".to_string();
+    let Some(h) = open(pid, PROCESS_QUERY_LIMITED_INFORMATION) else { return (na(), na()) };
+    let mut io = u32::MAX;
+    // SAFETY: a valid handle, and a buffer of the size Windows expects for this question.
+    let (class, ok) =
+        unsafe { (GetPriorityClass(h.0), NtQueryInformationProcess(h.0, IO_PRIORITY, (&raw mut io).cast(), 4, std::ptr::null_mut())) };
+    let class = match PROCESS_CREATION_FLAGS(class) {
+        IDLE_PRIORITY_CLASS => "low",
+        BELOW_NORMAL_PRIORITY_CLASS => "below normal",
+        NORMAL_PRIORITY_CLASS => "normal",
+        ABOVE_NORMAL_PRIORITY_CLASS => "above normal",
+        HIGH_PRIORITY_CLASS => "high",
+        REALTIME_PRIORITY_CLASS => "realtime",
+        _ => "n/a",
+    };
+    let io = match (ok, io) {
+        (0, 0) => "very low",
+        (0, 1) => "low",
+        (0, 2) => "normal",
+        (0, 3) => "high",
+        _ => "n/a",
+    };
+    (class.into(), io.into())
+}
+
+/// Processes with a window that is minimised.
+pub fn minimised() -> HashSet<u32> {
+    unsafe extern "system" fn each(h: HWND, out: LPARAM) -> BOOL {
+        // SAFETY: `out` is the set passed below, alive for the whole enumeration.
+        unsafe {
+            if IsWindowVisible(h).as_bool() && IsIconic(h).as_bool() {
+                let mut pid = 0;
+                GetWindowThreadProcessId(h, Some(&mut pid));
+                (*(out.0 as *mut HashSet<u32>)).insert(pid);
+            }
+        }
+        true.into()
+    }
+    let mut set = HashSet::new();
+    // SAFETY: the callback only runs during this call.
+    unsafe {
+        let _ = EnumWindows(Some(each), LPARAM(&raw mut set as isize));
+    }
+    set
 }
 
 /// The process whose window has the keyboard, or 0.

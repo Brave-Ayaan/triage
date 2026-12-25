@@ -8,6 +8,7 @@ use crate::core::changes::{Log, State};
 use crate::core::config::{self, Config};
 use crate::core::detective::{self, Usage};
 use crate::core::fmt::{ago, count, size};
+use crate::core::investigate::{self, Ask, Step, export};
 use crate::core::model::{Area, Fix, Severity, checks};
 use crate::core::ops::{self, Job, Progress};
 use crate::core::paths::{Paths, append_line};
@@ -46,6 +47,9 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
   triage bench [--json]                 run the benchmark (about a minute)
   triage bottleneck [--seconds 60] [--json]
                                         what limits a game: play while it measures (30 to 120 s)
+  triage investigate [--seconds 120] [--app NAME | PID] [--json | --html FILE | --md FILE]
+                                        what wakes and works on this PC, down to the file and line
+         [--keep-names]                 leave the user name and lines of files in it
   triage what NAME | PID [--json]       the full story of a program: why it runs, how to stop it
   triage baseline save [--yes]          remember how this PC is set up while it is fast
   triage baseline diff [--json]         show what changed since then
@@ -122,6 +126,7 @@ pub fn run(args: &[String]) -> i32 {
         "baseline" => &["--json", "--yes"],
         "scene" => &["--yes"],
         "bottleneck" => &["--seconds=", "--json"],
+        "investigate" => &["--seconds=", "--app=", "--json", "--html=", "--md=", "--keep-names"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
         "remind" => &[],
@@ -152,9 +157,10 @@ pub fn run(args: &[String]) -> i32 {
     if cmd == "report" && a.value("--html").is_some() == a.value("--md").is_some() {
         return usage("report needs --html FILE or --md FILE");
     }
-    let seconds = a.value("--seconds").map_or(Ok(bottleneck::SECONDS), str::parse);
-    let Some(seconds) = seconds.ok().filter(|s| bottleneck::RANGE.contains(s)) else {
-        return usage("--seconds goes from 30 to 120");
+    let (usual, range) = if cmd == "investigate" { (120, 10..=300) } else { (bottleneck::SECONDS, bottleneck::RANGE) };
+    let seconds = a.value("--seconds").map_or(Ok(usual), str::parse);
+    let Some(seconds) = seconds.ok().filter(|s| range.contains(s)) else {
+        return usage(&format!("--seconds goes from {} to {}", range.start(), range.end()));
     };
     let paths = Paths::find();
     let (cfg, problem) = config::load(&paths);
@@ -174,6 +180,7 @@ pub fn run(args: &[String]) -> i32 {
         "baseline" => c.baseline(&a),
         "scene" => c.scene(&a),
         "bottleneck" => limits(seconds, a.has("--json")),
+        "investigate" => investigation(seconds, &a),
         "uninstall" => c.uninstall(&a),
         _ => remind(),
     };
@@ -740,6 +747,44 @@ fn limits(seconds: usize, json: bool) -> Exit {
     out("\nWhat usually helps");
     v.helps().iter().for_each(|h| out(&format!("  {h}")));
     out("  Nobody can say how many frames it brings.");
+    Ok(OK)
+}
+
+fn investigation(seconds: usize, a: &Args) -> Exit {
+    let app = a.value("--app").map(detective::find).transpose()?;
+    let ask = Ask { seconds: seconds as u32, app, ..Default::default() };
+    let r = investigate::run(&ask, Control::new(), &mut |s| match s {
+        Step::Watching(f, n) => status(&format!("{:3.0}% · watching {n} processes, changing nothing", f * 100.0)),
+        Step::Thinking(what) => status(&format!("Looking at {what}")),
+    });
+    status("");
+    let keep = a.has("--keep-names");
+    let file = a.value("--html").or(a.value("--md"));
+    if a.has("--json") || file.is_some() {
+        let r = if keep { r } else { export::clean(&r, false, &Secrets::here())? };
+        let Some(file) = file else {
+            out(&serde_json::to_string_pretty(&r).map_err(|e| e.to_string())?);
+            return Ok(OK);
+        };
+        let text = if a.has("--html") { export::html(&r, keep) } else { export::markdown(&r, keep) };
+        std::fs::write(file, text).map_err(|e| format!("{file}: {e}"))?;
+        out(&format!("Saved as {file}. Nothing was sent anywhere."));
+        return Ok(OK);
+    }
+    out(&r.summary);
+    for (i, f) in r.findings.iter().enumerate() {
+        out(&format!("\n{:>2}. {}\n    where         {}\n    cost          {}", i + 1, f.title, export::spot(f), export::cost(f)));
+        for (k, v) in export::details(f, true) {
+            for (n, l) in tui::wrap(&v, 90).iter().enumerate() {
+                out(&format!("    {:<14}{l}", if n == 0 { k } else { "" }));
+            }
+        }
+    }
+    if r.findings.is_empty() {
+        out("Nothing stood out: what runs is quiet.");
+    }
+    out("");
+    export::method(&r).iter().for_each(|l| out(l));
     Ok(OK)
 }
 

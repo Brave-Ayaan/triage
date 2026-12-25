@@ -1,5 +1,6 @@
 //! Scheduled tasks that run at startup or sign-in, through the Task Scheduler COM interface.
 
+use crate::core::investigate::survey::{Repeat, iso_seconds};
 use windows::Win32::System::Com::*;
 use windows::Win32::System::TaskScheduler::*;
 use windows::Win32::System::Variant::VARIANT;
@@ -92,6 +93,51 @@ pub fn all() -> Vec<(String, bool)> {
     each(&|t| unsafe { Ok(Some((text(&t.Path()?), t.Enabled()?.as_bool()))) })
 }
 
+/// Tasks with a trigger that repeats, also those of Windows, the most frequent first.
+pub fn repeating() -> Vec<Repeat> {
+    let one = |t: &IRegisteredTask| -> Result<Option<Repeat>> {
+        // SAFETY: COM calls on a task the walk found, with valid out pointers.
+        unsafe {
+            let def = t.Definition()?;
+            let (triggers, mut n) = (def.Triggers()?, 0);
+            triggers.Count(&mut n)?;
+            let mut every: Option<u32> = None;
+            for i in 1..=n {
+                let g = triggers.get_Item(i)?;
+                let (mut on, mut s) = (Default::default(), BSTR::new());
+                g.Enabled(&mut on)?;
+                g.Repetition()?.Interval(&mut s)?;
+                if on.as_bool()
+                    && let Some(e) = iso_seconds(&text(&s))
+                {
+                    every = Some(every.map_or(e, |x| x.min(e)));
+                }
+            }
+            let Some(every) = every else { return Ok(None) };
+            let (mut exe, mut arguments) = (BSTR::new(), BSTR::new());
+            if let Ok(a) = def.Actions()?.get_Item(1)
+                && let Ok(x) = a.cast::<IExecAction>()
+            {
+                x.Path(&mut exe)?;
+                x.Arguments(&mut arguments)?;
+            }
+            // Days since the end of 1899, in local time.
+            let last = t.LastRunTime().map_or(0, |d| if d > 40_000.0 { ((d - 25_569.0) * 86_400.0) as i64 } else { 0 });
+            Ok(Some(Repeat {
+                path: text(&t.Path()?),
+                every,
+                exe: crate::core::paths::expand(text(&exe).trim_matches('"')),
+                arguments: text(&arguments),
+                on: t.Enabled()?.as_bool(),
+                last,
+            }))
+        }
+    };
+    let mut v = visit(&one, true);
+    v.sort_by_key(|t| t.every);
+    v
+}
+
 /// (path, process) of every task that runs right now, as far as this user may see them.
 pub fn running() -> Vec<(String, u32)> {
     let get = || -> Result<Vec<(String, u32)>> {
@@ -111,7 +157,12 @@ pub fn running() -> Vec<(String, u32)> {
 type Get<'a, T> = &'a dyn Fn(&IRegisteredTask) -> Result<Option<T>>;
 
 fn each<T>(get: Get<T>) -> Vec<T> {
-    fn walk<T>(f: &ITaskFolder, get: Get<T>, out: &mut Vec<T>) -> Result<()> {
+    visit(get, false)
+}
+
+/// `all` also looks at the tasks that belong to Windows itself.
+fn visit<T>(get: Get<T>, all: bool) -> Vec<T> {
+    fn walk<T>(f: &ITaskFolder, get: Get<T>, all: bool, out: &mut Vec<T>) -> Result<()> {
         // SAFETY: as above.
         unsafe {
             let tasks = f.GetTasks(TASK_ENUM_HIDDEN.0)?;
@@ -123,8 +174,8 @@ fn each<T>(get: Get<T>) -> Vec<T> {
             let folders = f.GetFolders(0)?;
             for i in 1..=folders.Count()? {
                 let sub = folders.get_Item(&VARIANT::from(i))?;
-                if text(&sub.Path()?) != "\\Microsoft" {
-                    let _ = walk(&sub, get, out);
+                if all || text(&sub.Path()?) != "\\Microsoft" {
+                    let _ = walk(&sub, get, all, out);
                 }
             }
         }
@@ -133,7 +184,7 @@ fn each<T>(get: Get<T>) -> Vec<T> {
     let mut out = Vec::new();
     // SAFETY: as above.
     if let Ok(root) = service().and_then(|s| unsafe { s.GetFolder(&BSTR::from("\\")) }) {
-        let _ = walk(&root, get, &mut out);
+        let _ = walk(&root, get, all, &mut out);
     }
     out
 }

@@ -254,7 +254,7 @@ impl Sampler {
             // Speeds need two readings. Waiting a moment is better than a second without numbers.
             self.board = Query::new(&BOARD);
             self.board.as_ref()?.collect();
-            self.threads = procs::list(true).into_iter().flat_map(|p| p.threads).collect();
+            self.threads = procs::list(true).into_iter().flat_map(|p| p.threads).map(|t| (t.id, t.time)).collect();
             self.threaded = Instant::now();
             std::thread::sleep(std::time::Duration::from_millis(150));
         }
@@ -460,7 +460,8 @@ impl Sampler {
             let key = (p.pid, p.created);
             let now = p.work();
             let (cpu, [read_bps, write_bps, other_bps]) = rates(&self.prev, key, now, dt, self.cores);
-            let busy = busy_threads(&old, &p.threads, since);
+            let threads: Vec<(u32, u64)> = p.threads.iter().map(|t| (t.id, t.time)).collect();
+            let busy = busy_threads(&old, &threads, since);
             let thread = busy.first().and_then(|(id, pct)| Some((procs::ideal_core(*id)?, *pct)));
             let mut runs: Vec<(usize, f32)> = Vec::new();
             for (core, pct) in busy.into_iter().filter_map(|(id, pct)| Some((procs::ideal_core(id)?, pct))) {
@@ -469,7 +470,7 @@ impl Sampler {
                     None => runs.push((core, pct)),
                 }
             }
-            self.threads.extend(p.threads);
+            self.threads.extend(threads);
             prev.insert(key, now);
             if p.name == "Memory Compression" {
                 s.compressed = p.mem;
