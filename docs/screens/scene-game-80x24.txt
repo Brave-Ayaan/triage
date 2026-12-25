@@ -10,7 +10,7 @@
  C│    ~ Refresh rate of the built-in…       60 Hz → 165 Hz                  │▓
 ┌─│                                                                          │▓┐
 │ │  UNDO                                                                    │▓│
-│▶│  One step: open the scenes (m) and leave it.                             │▓│
+│▶│  One step: open the scenes (M) and leave it.                             │▓│
 │ │  other: Triage does not know where it is. Start it once, then try again  │▓│
 │ │                                                                          │▓│
 │ │                                                                          │▓│

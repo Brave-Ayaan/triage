@@ -23,7 +23,7 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     if w.samples.iter().all(|x| x.temp_c.is_none()) {
         return Finding::skipped(i, "This PC has no temperature sensor that Windows can read without a driver.");
     }
-    let hot = w.samples.iter().filter(|x| x.temp_c.is_some_and(|t| t >= 90.0)).count();
+    let hot = w.samples.iter().filter(|x| x.temp_c.is_some_and(|t| t >= HOT_C)).count();
     let share = hot * 100 / n;
     if share < 25 {
         return Finding::fine(i, "No sustained heat");

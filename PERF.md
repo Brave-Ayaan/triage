@@ -52,6 +52,19 @@ The deep trace needs an administrator. One run of 60 seconds with 330 processes 
 | Most memory | 364 MB for Triage and 159 MB for the helper, counting shared DLLs |
 | Time the recording still covered at the end | 37 of 60 s. A busy PC fills the file sooner, and the newest events are kept |
 
+## Monitor
+
+Processor time of `triage.exe` over 30 s in a hidden console window, measured while other builds ran.
+
+| What | Goal | Measured |
+|---|---|---|
+| CPU at 120 x 36 | as the Dashboard | 0.10-0.11% of all cores (Dashboard 0.13%, X-RAY 0.17% in the same way) |
+| CPU at 200 x 50 | under 1% | 0.06-0.11% of all cores |
+| CPU with *reduce motion*, one step a second | | 0.05% of all cores |
+
+The traces move 20 times a second, and once a second while the window is in the background. The monitor takes the same
+readings as X-RAY, so on an NVIDIA PC it loads the library of the card too.
+
 ## Drawing
 
 ratatui draws into a buffer and sends only the cells that changed. Time for one whole frame, without the terminal:

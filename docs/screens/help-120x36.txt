@@ -16,20 +16,20 @@
  │                      │    r, x              Investigation: measure again, show on X-RAY     │▓                 5 s │
  │ ▅▅       ▃▃    ▆▆    │    ctrl+c            Stop what is running and quit                   │▓n            33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │  EVERYWHERE                                                          │▓               1 min │
- │ 0  1  2  3  4  5  6  │    m                 Scenes: switch settings together                │▓change               │
- └──────────────────────│    w                 What Triage is doing, opened or closed          │▓ort                  │
- ┌─ APPS & PROCESSES ───│    b                 Run the benchmark                               │▓─────────────────────┘
- │   APP                │    u                 Undo the last change                            │▓──────────── 2:09 PM ┐
- │                      │    U                 Changes and undo                                │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    v                 What changed since the healthy baseline         │▓s rated speed        │
- │ ▸   Memory compressio│    /                 Filter the list                                 │▓ok fine              │
- │ ▸   Code Editor      │    ?                 All keys                                        │▓tor                  │
- │ ▸   Chat             │    q                 Quit                                            │▓─────────────────────┘
- │ ▸   Microsoft Defende│  DASHBOARD                                                           │▓
- │ ▸   Terminal         │    k                 End the selected app (also on X-RAY)            │▓           ▀▀▀
- │ ▸   Desktop Window Ma│    i                 What is this, why does it run, how to stop it…  │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer │    <                 Sort by the column to the left                  │▓──╮   ██▄█▄█▄█▄████
- │ ▸   Cloud Drive      │    >                 Sort by the column to the right                 │▓x │   █████▄▄▄▄███▄
+ │ 0  1  2  3  4  5  6  │    M                 Scenes: switch settings together                │▓change               │
+ └──────────────────────│    m                 Monitor: load, heat and power at a glance       │▓ort                  │
+ ┌─ APPS & PROCESSES ───│    w                 What Triage is doing, opened or closed          │▓─────────────────────┘
+ │   APP                │    b                 Run the benchmark                               │▓──────────── 2:09 PM ┐
+ │                      │    u                 Undo the last change                            │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    U                 Changes and undo                                │▓s rated speed        │
+ │ ▸   Memory compressio│    v                 What changed since the healthy baseline         │▓ok fine              │
+ │ ▸   Code Editor      │    /                 Filter the list                                 │▓tor                  │
+ │ ▸   Chat             │    ?                 All keys                                        │▓─────────────────────┘
+ │ ▸   Microsoft Defende│    q                 Quit                                            │▓
+ │ ▸   Terminal         │  DASHBOARD                                                           │▓           ▀▀▀
+ │ ▸   Desktop Window Ma│    k                 End the selected app (also on X-RAY)            │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer │    i                 What is this, why does it run, how to stop it…  │▓──╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive      │    <                 Sort by the column to the left                  │▓x │   █████▄▄▄▄███▄
  │                      │                                                              ↓ more  │▓┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓        ▀▀▀▀▀▀▀▀▀

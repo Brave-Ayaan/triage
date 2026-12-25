@@ -47,12 +47,12 @@ impl Load {
 
 pub const MINUTES: [u32; 3] = [1, 5, 15];
 /// Where parts are close to the temperature at which they protect themselves.
-const CPU_C: f32 = 97.0;
-const GPU_C: f32 = 90.0;
+pub const CPU_C: f32 = 97.0;
+pub const GPU_C: f32 = 90.0;
 const DRIVE_C: f32 = 78.0;
 const BATTERY_PCT: u8 = 20;
 /// NVML: the card's own emergency brake for heat.
-const HW_THERMAL: u64 = 0x40;
+pub const HW_THERMAL: u64 = 0x40;
 const FILE: u64 = 512 << 20;
 /// The file is written again this often. Every write wears a drive a little, reading does not.
 const REWRITE: Duration = Duration::from_secs(30);

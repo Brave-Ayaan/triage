@@ -13,7 +13,7 @@
  └────────────────────│    ~ Refresh rate of the built-in…       60 Hz → 165 Hz                  │▓───────────────────┘
  ┌─ PROCESSOR CORES ──│                                                                          │▓───────────────────┐
  │ performance 32%   e│  UNDO                                                                    │▓             2 min │
- │                    │  One step: open the scenes (m) and leave it.                             │▓               5 s │
+ │                    │  One step: open the scenes (M) and leave it.                             │▓               5 s │
  │ ▅▅       ▃▃    ▆▆  │  other: Triage does not know where it is. Start it once, then try again  │▓           33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│                                                                          │▓             1 min │
  │ 0  1  2  3  4  5  6│                                                                          │▓ange               │
