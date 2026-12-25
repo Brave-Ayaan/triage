@@ -27,9 +27,9 @@
  │ ▸   Chat             │    q                 Quit                                            │▓─────────────────────┘
  │ ▸   Microsoft Defende│  DASHBOARD                                                           │▓
  │ ▸   Terminal         │    k                 End the selected app (also on X-RAY)            │▓           ▀▀▀
- │ ▸   Desktop Window Ma│    i                 What is this, why does it run, how to stop it…  │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer │    <                 Sort by the column to the left                  │▓──╮   ██▄█▄█▄█▄████
- │ ▸   Cloud Drive      │    >                 Sort by the column to the right                 │▓x │   █████▄▄▄▄███▄
+ │ ▸   Desktop Window Ma│    R                 Free memory: ask apps to close (also on X-RAY)  │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer │    i                 What is this, why does it run, how to stop it…  │▓──╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive      │    <                 Sort by the column to the left                  │▓x │   █████▄▄▄▄███▄
  │                      │                                                              ↓ more  │▓┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓        ▀▀▀▀▀▀▀▀▀

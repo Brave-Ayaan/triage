@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─┌─ FREE MEMORY ────────────── you choose, and each app may ask you to save ┐─┐
+│ │                                                                          │▓│
+│ │  MEMORY  █████████████████████████▌           22.7 GB of 32.0 GB in use  │▓│
+│ │                                                                          │▓│
+│ │       APP                       MEMORY  UNSAVED WORK?     LAST USED      │▓│
+│ │ ▌ [ ] Browser                   5.3 GB  has a window      just now       │▓│
+└─│   [ ] Code Editor               1.1 GB  document open     15 min ago     │▓┘
+ C│   [ ] Chat                      920 MB  has a window      n/a            │▓
+┌─│    ·  Cloud Drive               123 MB  none seen         n/a            │▓┐
+│ │                                                                ↓ 2 more  │▓│
+│▶│  Browser has a window, and Triage saw no document open. Some work may    │▓│
+│ │  still be unsaved.                                                       │▓│
+│ │  Each app is asked as with its X, so it can ask you to save. Nothing is  │▓│
+│ │  forced.                                                                 │▓│
+│ │  Last used: when Triage last saw it in front. Not listed: Triage, its    │▓│
+│ │  terminal, Windows, and what Triage may not look into.                   │▓│
+│ │                                                                          │▓│
+│ │     enter  CLOSE TICKED         esc  cancel      space tick · x end      │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  enter  close ticked   esc  close   j/k  move

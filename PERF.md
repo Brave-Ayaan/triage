@@ -52,6 +52,15 @@ The deep trace needs an administrator. One run of 60 seconds with 330 processes 
 | Most memory | 364 MB for Triage and 159 MB for the helper, counting shared DLLs |
 | Time the recording still covered at the end | 37 of 60 s. A busy PC fills the file sooner, and the newest events are kept |
 
+## Free memory (`R`)
+
+Debug build, measured while other builds ran. Nothing of this runs before `R` is pressed or after the window closes.
+
+| What | Measured |
+|---|---|
+| Making the list, in the background | 1.0 s. A program that does not answer about its open files is given up after 1 s |
+| One look at which apps still run, 4 times a second for 10 s, then once a second | 4 ms |
+
 ## Drawing
 
 ratatui draws into a buffer and sends only the cells that changed. Time for one whole frame, without the terminal:

@@ -39,6 +39,7 @@ pub enum Modal {
     /// The selected scene.
     Scenes(usize),
     Investigate(super::investigate::Start),
+    Ram(Box<super::freeram::View>),
 }
 
 /// One line the user types.
@@ -178,6 +179,9 @@ pub fn scroll(app: &mut App, d: i32) {
     if let Some(Modal::Page(p)) = &mut app.modal {
         return p.move_by(d);
     }
+    if let Some(Modal::Ram(v)) = &mut app.modal {
+        return v.move_by(d);
+    }
     let last = rows(app).saturating_sub(1) as i32;
     if let Some(
         Modal::Preview(Preview { sel, .. })
@@ -233,6 +237,10 @@ pub fn click(app: &mut App, i: usize) {
         Some(Modal::Investigate(s)) => {
             s.sel = i;
             super::investigate::key(app, KeyCode::Char(' '));
+        }
+        Some(Modal::Ram(v)) => {
+            v.sel = i;
+            super::freeram::key(app, KeyCode::Char(' '));
         }
         Some(Modal::Export { html, redact, lines }) => match i {
             3 => *lines = lines.map(|l| !l),
@@ -291,6 +299,7 @@ pub fn key(app: &mut App, k: KeyEvent) {
         Modal::Lab(_) => super::lab::key(app, k.code),
         Modal::Investigate(_) => super::investigate::key(app, k.code),
         Modal::Scenes(_) => super::scenes::key(app, k.code),
+        Modal::Ram(_) => super::freeram::key(app, k.code),
         Modal::Page(_) => super::page::key(app, k.code),
         Modal::Preview(p) => match k.code {
             KeyCode::Right | KeyCode::Char('l') if !files(p).is_empty() => {
@@ -440,6 +449,7 @@ fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
         Modal::Info(_, l) => (76, lines(l, 76) + 6),
         Modal::Export { lines, .. } => (62, 13 + lines.is_some() as u16),
         Modal::Investigate(_) => (76, 20),
+        Modal::Ram(v) => (92, v.rows.len().clamp(3, 14) as u16 + 16),
         Modal::Welcome => (76, 23),
         Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
         Modal::Page(p) => p.wanted(screen),
@@ -496,6 +506,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Page(p) => (p.title.as_str(), p.info),
         Modal::Type(t) => (t.title, ""),
         Modal::Investigate(_) => ("INVESTIGATE", "changes nothing"),
+        Modal::Ram(_) => ("FREE MEMORY", "you choose, and each app may ask you to save"),
         Modal::Lab(_) => ("STRESS LAB", "load on purpose, every result checked"),
         Modal::Scenes(_) => ("SCENES", "settings that change together"),
     };
@@ -540,6 +551,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Themes(sel) => themes(ui, *sel, body),
         Modal::Page(p) => super::page::draw(ui, p, body),
         Modal::Lab(l) => super::lab::draw(ui, l, body),
+        Modal::Ram(v) => super::freeram::draw(ui, v, body),
         Modal::Investigate(s) => super::investigate::ask(ui, s, body),
         Modal::Scenes(sel) => super::scenes::draw(ui, *sel, body),
         Modal::Type(p) => {

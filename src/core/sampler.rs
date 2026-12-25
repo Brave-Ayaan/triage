@@ -598,14 +598,34 @@ pub fn part_of_windows(app: &str) -> bool {
     matches!(app, "Windows" | "Desktop Window Manager" | "Memory compression")
 }
 
-/// (physical memory in use, committed memory) in bytes.
-pub fn memory() -> (u64, u64) {
+fn performance() -> windows::Win32::System::ProcessStatus::PERFORMANCE_INFORMATION {
     use windows::Win32::System::ProcessStatus::*;
     let mut i = PERFORMANCE_INFORMATION::default();
     // SAFETY: `i` is passed with its own size.
     unsafe {
         let _ = GetPerformanceInfo(&mut i, size_of::<PERFORMANCE_INFORMATION>() as u32);
     }
+    i
+}
+
+/// Physical memory in bytes: in use, in Windows' own cache, and all of it.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Ram {
+    pub used: u64,
+    pub cache: u64,
+    pub total: u64,
+}
+
+pub fn ram() -> Ram {
+    let i = performance();
+    let page = i.PageSize as u64;
+    let used = i.PhysicalTotal.saturating_sub(i.PhysicalAvailable) as u64;
+    Ram { used: used * page, cache: i.SystemCache as u64 * page, total: i.PhysicalTotal as u64 * page }
+}
+
+/// (physical memory in use, committed memory) in bytes.
+pub fn memory() -> (u64, u64) {
+    let i = performance();
     let page = i.PageSize as u64;
     ((i.PhysicalTotal - i.PhysicalAvailable) as u64 * page, i.CommitTotal as u64 * page)
 }

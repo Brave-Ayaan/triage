@@ -34,6 +34,17 @@ fn token(pid: u32) -> Option<Owned> {
     }
 }
 
+/// The account a process runs under, as a SID string. `None` when Windows does not show it.
+pub fn user(pid: u32) -> Option<String> {
+    let t = token(pid)?;
+    let (mut b, mut n) = (super::aligned(256), 0);
+    // SAFETY: the buffer is aligned and passed with its size; the SID points into it and is copied.
+    unsafe {
+        GetTokenInformation(t.0, TokenUser, Some(b.as_mut_ptr().cast()), 256, &mut n).ok()?;
+        sid_text((*b.as_ptr().cast::<TOKEN_USER>()).User.Sid)
+    }
+}
+
 pub fn elevated() -> bool {
     let Some(t) = token(std::process::id()) else { return false };
     let (mut e, mut n) = (TOKEN_ELEVATION::default(), 0);

@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄    ┌─ FREE MEMORY ────────────────────────────── you choose, and each app may ask you to save ┐ ▄▄         │
+ │ ▄▄█ █▄█    │                                                                                          │▓ █         │
+ │ █▄▄   █ %  │  MEMORY  ████████████████████████████████████▉                22.7 GB of 32.0 GB in use  │▓▄█▄ MB/s   │
+ │            │                                                                                          │▓    ▃█     │
+ │  ▁         │       APP                                       MEMORY  UNSAVED WORK?     LAST USED      │▓   ▅██     │
+ │ ▆█    ▂    │ ▌ [ ] Browser                                   5.3 GB  has a window      just now       │▓ ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅│   [ ] Code Editor                               1.1 GB  document open     15 min ago     │▓▅█████▁▅██ │
+ │ Example Cor│   [ ] Chat                                      920 MB  has a window      n/a            │▓↑ 0.1 MB/s │
+ └────────────│    ·  Cloud Drive                               123 MB  none seen         n/a            │▓───────────┘
+ ┌─ PROCESSOR │    ·  Photos                                    110 MB  has a window      n/a            │▓───────────┐
+ │ performance│    ·  Music                                      92 MB  n/a               2 h 5 min ago  │▓     2 min │
+ │            │                                                                                          │▓       5 s │
+ │ ▅▅       ▃▃│                                                                                          │▓   33.6 GB │
+ │ ██ ▇▇ ▂▂ ██│                                                                                          │▓     1 min │
+ │ 0  1  2  3 │  Browser has a window, and Triage saw no document open. Some work may still be unsaved.  │▓           │
+ └────────────│  Each app is asked as with its X, so it can ask you to save. Nothing is forced.          │▓           │
+ ┌─ APPS & PRO│  Last used: when Triage last saw it in front. Not listed: Triage, its terminal,          │▓───────────┘
+ │   APP      │  Windows, and what Triage may not look into.                                             │▓── 2:09 PM ┐
+ │            │                                                                                          │▓of its…    │
+ │▶▸   Browser│     enter  CLOSE TICKED         esc  cancel      space tick · x end                      │▓eed        │
+ │ ▸   Memory │                                                                                          │▓           │
+ │ ▸   Code Ed└──────────────────────────────────────────────────────────────────────────────────────────┘▓           │
+ │             ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓───────────┘
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │
+ └─────────────────────────────────────────────────────────────────────────────┘
+  enter  close ticked   esc  close   j/k  move                                                             triage 0.1.0
