@@ -52,6 +52,15 @@ The deep trace needs an administrator. One run of 60 seconds with 330 processes 
 | Most memory | 364 MB for Triage and 159 MB for the helper, counting shared DLLs |
 | Time the recording still covered at the end | 37 of 60 s. A busy PC fills the file sooner, and the newest events are kept |
 
+## Battery and sleep
+
+Measured while other builds ran. The data of the screen is read when it opens, after a change to a setting, and once per scan. Nothing is read in between.
+
+| What | Measured |
+|---|---|
+| Reading a week of events, the last wake-up and all devices | 1-5 s in the background, about 1.4 s of it for the devices |
+| Energy log, battery report and sleep study, as administrator | n/a, not measured yet |
+
 ## Drawing
 
 ratatui draws into a buffer and sends only the cells that changed. Time for one whole frame, without the terminal:

@@ -1,43 +1,43 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                                                                                                            EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 61 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 65 checks ┐
  │  ▄▄▄                                                                                                                                                                                   ▄▄▄         │
  │  ▄▄█  things worth fixing                                                                                     HEALTH                                                              ▄▄▄▄▄▄▄▄▄▄▄▄▄    │
- │  █▄▄  0 problems · 59 checks fine                                                                             ████████████████████▏    84                                         ████▀▀▀█▄▀▀▀▄▄   │
+ │  █▄▄  0 problems · 63 checks fine                                                                             ████████████████████▏    84                                         ████▀▀▀█▄▀▀▀▄▄   │
  │                                                                                                               Dec 14: 79  ▲ +5                                                    █████▄▄▄▄▀▀█▄    │
  │  Display runs at 60 Hz of its 165 Hz: 165 instead of 60 pictures a second                                                                                                         ▀▀▀▀▀▀▀▀▀▀▀▀▀    │
  │  1 can be fixed with one click (press f), 1 guided.                                                                                                                                ▀██▀▄█▄▄██ ▀    │
  │                                                                                                                                                                                     ▀▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
- ┌─ CPU ─────────────────────────────────────────┐ ┌─ GPU ─────────────────────────────────────────┐ ┌─ MEMORY ──────────────────────────────────────┐ ┌─ STORAGE ────────────────────────────────────┐
- │      ▄█                                       │ │   ██                                          │ │   ██                                          │ │      ▄█                                      │
- │ █▄ ▄█▀   FINE                                 │ │   ██     WORTH FIXING                         │ │   ██     WORTH FIXING                         │ │ █▄ ▄█▀   FINE                                │
- │  ▀█▀                                          │ │   ▄▄                                          │ │   ▄▄                                          │ │  ▀█▀                                         │
- │                                               │ │                                               │ │                                               │ │                                              │
- │ No background CPU hogs. Your PC spends less   │ │ Display runs at 60 Hz of its 165 Hz.          │ │ RAM below its rated speed.                    │ │ No background disk hogs. C: has 287 GB free. │
- │ than 1% of its CPU on things you didn't open. │ │                                               │ │                                               │ │ Example NVMe 1TB: health 98%. TRIM is on.    │
- │ Heavy programs run on the fast cores. No app  │ │                                               │ │                                               │ │ Windows is on an SSD.                        │
- │ is slowed down to save power. Drivers use     │ │                                               │ │                                               │ │                                              │
- │ 0.5% of the CPU. No restart needed (up 1 d 3  │ │                                               │ ▶                                               │ │                                              │
- │ h). Power mode is Balanced, plugged in. None  │ │                                               │ │                                               │ │                                              │
- │ of the hidden settings limits the CPU. No     │ │                                               │ │                                               │ │                                              │
- │ throttling seen (the PC was not busy enough   │ │                                               │ │                                               │ │                                              │
- │ to tell). The system timer rests.             │ │                                               │ │                                               │ │                                              │
- │                                               │ │                                               │ │                                               │ │                                              │
- │                                               │ │                                               │ │                                               │ │                                              │
- │ 0 to fix                                      │ │ 1 to fix · one click                          │ │ 1 to fix · guided                             │ │ 5.0 GB cleanable                             │
- └───────────────────────────────────────────────┘ └───────────────────────────────────────────────┘ └───────────────────────────────────────────────┘ └──────────────────────────────────────────────┘
- ┌─ THERMALS & POWER ────────────────────────────┐ ┌─ STARTUP & BOOT ──────────────────────────────┐ ┌─ NETWORK ─────────────────────────────────────┐ ┌─ WINDOWS SETTINGS ───────────────────────────┐
+ ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ MEMORY ────────────────────────────┐ ┌─ STORAGE ───────────────────────────┐ ┌─ THERMALS & POWER ─────────────────┐
+ │      ▄█                             │ │   ██                                │ │   ██                                │ │      ▄█                             │ │      ▄█                            │
+ │ █▄ ▄█▀   FINE                       │ │   ██     WORTH FIXING               │ │   ██     WORTH FIXING               │ │ █▄ ▄█▀   FINE                       │ │ █▄ ▄█▀   FINE                      │
+ │  ▀█▀                                │ │   ▄▄                                │ │   ▄▄                                │ │  ▀█▀                                │ │  ▀█▀                               │
+ │                                     │ │                                     │ │                                     │ │                                     │ │                                    │
+ │ No background CPU hogs. Your PC     │ │ Display runs at 60 Hz of its 165    │ │ RAM below its rated speed.          │ │ No background disk hogs. C: has 287 │ │ Charging at 36 W. No sustained     │
+ │ spends less than 1% of its CPU on   │ │ Hz.                                 │ │                                     │ │ GB free. Example NVMe 1TB: health   │ │ heat. Temperatures are fine        │
+ │ things you didn't open. Heavy       │ │                                     │ │                                     │ │ 98%. TRIM is on. Windows is on an   │ │ (highest 61 °C).                   │
+ │ programs run on the fast cores. No  │ │                                     │ │                                     │ │ SSD.                                │ │                                    │
+ │ app is slowed down to save power.   │ │                                     │ ▶                                     │ │                                     │ │                                    │
+ │ Drivers use 0.5% of the CPU. No     │ │                                     │ │                                     │ │                                     │ │                                    │
+ │ restart needed (up 1 d 3 h). Power  │ │                                     │ │                                     │ │                                     │ │                                    │
+ │ mode is Balanced, plugged in. None  │ │                                     │ │                                     │ │                                     │ │                                    │
+ │ of the hidden settings limits the   │ │                                     │ │                                     │ │                                     │ │                                    │
+ │ CPU. No throttling seen (the PC…    │ │                                     │ │                                     │ │                                     │ │                                    │
+ │                                     │ │                                     │ │                                     │ │                                     │ │                                    │
+ │ 0 to fix                            │ │ 1 to fix · one click                │ │ 1 to fix · guided                   │ │ 5.0 GB cleanable                    │ │ 0 to fix                           │
+ └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘ └────────────────────────────────────┘
+ ┌─ STARTUP & BOOT ──────────────────────────────┐ ┌─ NETWORK ─────────────────────────────────────┐ ┌─ WINDOWS SETTINGS ────────────────────────────┐ ┌─ BATTERY & SLEEP ────────────────────────────┐
  │      ▄█                                       │ │      ▄█                                       │ │      ▄█                                       │ │      ▄█                                      │
  │ █▄ ▄█▀   FINE                                 │ │ █▄ ▄█▀   FINE                                 │ │ █▄ ▄█▀   FINE                                 │ │ █▄ ▄█▀   FINE                                │
  │  ▀█▀                                          │ │  ▀█▀                                          │ │  ▀█▀                                          │ │  ▀█▀                                         │
  │                                               │ │                                               │ │                                               │ │                                              │
- │ Battery holds 93% of its original charge.     │ │ Boot takes 9.0 s. Fast Startup: on. No known  │ │ Wi-Fi is never switched off. Nothing          │ │ Animation effects: on. Online speech         │
- │ Charging at 36 W. No sustained heat.          │ │ preinstalled extras. 6 startup apps. No large │ │ downloads in the background (0 B/s in total). │ │ recognition: off. Search indexes your own    │
- │ Temperatures are fine (highest 61 °C).        │ │ unused apps.                                  │ │ DNS answers in 11 ms. Connection delay is 14  │ │ folders only (Classic). Transparency         │
- │                                               │ │                                               │ │ ms. Wi-Fi link at 1201 Mbit/s.                │ │ effects: on.                                 │
+ │ Boot takes 9.0 s. Fast Startup: on. No known  │ │ Wi-Fi is never switched off. Nothing          │ │ Animation effects: on. Online speech          │ │ Battery holds 93% of its original charge.    │
+ │ preinstalled extras. 6 startup apps. No large │ │ downloads in the background (0 B/s in total). │ │ recognition: off. Search indexes your own     │ │ Nothing woke the PC last night. 3 devices    │
+ │ unused apps.                                  │ │ DNS answers in 11 ms. Connection delay is 14  │ │ folders only (Classic). Transparency effects: │ │ may wake the PC, none does it for nothing.   │
+ │                                               │ │ ms. Wi-Fi link at 1201 Mbit/s.                │ │ on.                                           │ │ Wake timers on battery: important ones only. │
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
@@ -45,6 +45,6 @@
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
  │                                               │ │                                               │ │                                               │ │                                              │
- │ 0 to fix                                      │ │ 0 to fix                                      │ │ 0 to fix                                      │ │ 9 tips                                       │
+ │ 0 to fix                                      │ │ 0 to fix                                      │ │ 9 tips                                        │ │ 1 tip                                        │
  └───────────────────────────────────────────────┘ └───────────────────────────────────────────────┘ └───────────────────────────────────────────────┘ └──────────────────────────────────────────────┘
   enter  open area   f  fix all safe   s  rescan   I  investigate   t  network   e  export   arrows  move   ?  help                                                                        triage 0.1.0

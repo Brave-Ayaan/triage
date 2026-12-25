@@ -25,6 +25,7 @@ pub mod reg;
 pub mod security;
 pub mod services;
 pub mod shell;
+pub mod sleep;
 pub mod symbols;
 pub mod symserver;
 pub mod tasks;

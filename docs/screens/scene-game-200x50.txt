@@ -24,7 +24,7 @@
  ┌─ APPS & PROCESSES ─────────────────────────────────────────│                                                                          │▓┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                      │  UNDO                                                                    │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                            │  One step: open the scenes (m) and leave it.                             │▓│ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                │  other: Triage does not know where it is. Start it once, then try again  │▓│ │ ✓ 59 checks look fine                                  │
+ │▶▸   Browser                                                │  other: Triage does not know where it is. Start it once, then try again  │▓│ │ ✓ 63 checks look fine                                  │
  │ ▸   Memory compression                                     │                                                                          │▓│ │ 3  open in Doctor                                      │
  │ ▸   Code Editor                                            │                                                                          │▓│ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                   │                                                                          │▓│ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐

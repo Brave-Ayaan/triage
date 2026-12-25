@@ -1,7 +1,7 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 61 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 65 checks ┐
  │  ▄▄▄                                                                                                   ▀▀▀         │
  │  ▄▄█  things worth ┌─ APPLY 2 FIXES ─────────────────────── nothing changes until you confirm ┐   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
  │  █▄▄  0 problems · │                                                                          │▓  ██▄█▄█▄█▄████    │
@@ -11,20 +11,20 @@
  │  1 can be fixed wit│                                                                          │▓    ▀▀▀▀▀▀▀▀▀      │
  └────────────────────│  ALSO                                                                    │▓───────────────────┘
                       │    + Create a System Restore point first                                 │▓
- ┌─ CPU ──────────────│    + Benchmark before and after (about 2 min)                            │▓GE ────────────────┐
- │ FINE               │                                                                          │▓                   │
- │ No background CPU h│  UNDO                                                                    │▓kground disk hogs. │
- │ Your PC spends less│  Settings: one click in Changes (U).                                     │▓ 287 GB free.      │
- ▶ 1% of its CPU on th│  Windows will ask for administrator approval.                            │▓e NVMe 1TB: health │
- │ you didn't open. He│  Good to know: Slightly more power use and fan noise while the PC is     │▓RIM is on…         │
- │ 0 to fix           │  busy.                                                                   │▓ cleanable         │
+ ┌─ CPU ──────────────│    + Benchmark before and after (about 2 min)                            │▓ THERMALS & POWER ─┐
+ │ FINE               │                                                                          │▓FINE               │
+ │ No background CPU  │  UNDO                                                                    │▓Charging at 36 W.  │
+ │ hogs. Your PC      │  Settings: one click in Changes (U).                                     │▓No sustained heat. │
+ ▶ spends less than 1%│  Windows will ask for administrator approval.                            │▓Temperatures are   │
+ │ of its CPU on…     │  Good to know: Slightly more power use and fan noise while the PC is     │▓fine (highest 61…  │
+ │ 0 to fix           │  busy.                                                                   │▓0 to fix           │
  └────────────────────│                                                                          │▓───────────────────┘
- ┌─ THERMALS & POWER ─│                                                                          │▓WS SETTINGS ───────┐
+ ┌─ STARTUP & BOOT ───│                                                                          │▓RY & SLEEP ────────┐
  │ FINE               │     enter  APPLY         esc  cancel      space tick                     │▓                   │
- │ Battery holds 93% o│                                                                          │▓ion effects: on.   │
- │ original charge. Ch└──────────────────────────────────────────────────────────────────────────┘▓ speech            │
- │ at 36 W. No sustaine▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ition: off. Search │
- │ heat. Temperatures are…   │ │ startup apps. No large…   │ │ total). DNS answers in…   │ │ indexes your own…        │
- │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                   │
+ │ Boot takes 9.0 s. F│                                                                          │▓y holds 93% of its │
+ │ Startup: on. No kno└──────────────────────────────────────────────────────────────────────────┘▓al charge. Nothing │
+ │ preinstalled extras.▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓he PC last night.  │
+ │ startup apps. No large…   │ │ total). DNS answers in…   │ │ indexes your own folders… │ │ 3 devices may wake the…  │
+ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                    │ │ 1 tip                    │
  └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
   enter  apply   esc  close   j/k  move                                                                    triage 0.1.0

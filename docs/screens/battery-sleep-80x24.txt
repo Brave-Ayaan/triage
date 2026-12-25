@@ -1,0 +1,24 @@
+  IDLE  ▸ One moment: Triage is still reading
+  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ LAST 24 HOURS ──────────────────────────────────────────── 59% · on battery ┐
+│ 100%                  ▄▄▄▄▄███████████████████████████████▄▄▄▄▄              │
+│                     ▄███████████████████████████████████████████████▄▄▄▄▄▄   │
+│  50% ██▄▄▄▄       ▄█████████████████████████████████████████████████████████ │
+│      ██████████▄▄███████████████████████████████████████████████████████████ │
+│   0% ███████████████████████████████████████████████████████████████████████ │
+│ sleep                          █████████████████████████             ████    │
+│ woke                            ▲ ▲▲ ▲ ▲▲ ▲ ▲▲ ▲▲ ▲ ▲▲ ▲                ▲    │
+│                 6:00 PM          12:00 AM          6:00 AM                   │
+│ ■ Chat 18%  ■ Browser 16%  ■ Code Editor 8%  ■ Music 2%  ■ asleep            │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ WHAT STANDS OUT ─────────────── 16 wake-ups ┐ ┌─ BATTERY HEALTH ────────────┐
+│ ! Woken 14 times last night, mostly by…      │ │ 93% of what it held new     │
+│ ! Example Wi-Fi 6E woke the PC 13 times for… │ │      ▀▀▄▄▄▄▄▄▄              │
+│                                              │ │               ▀▀ ▀ ▀ ▀ ▄ ▄  │
+│▌▲ 1:00 PM   the lid             slept 60 min │ │ 80%  ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄ ▄  │
+│ ▲ 7:17 AM   power button        slept 30 min │ │                             │
+│ ▲ 6:44 AM   Example Wi-Fi 6E    slept 30 min │ │ Estimate: 80% in about 30   │
+│ ▲ 6:11 AM   Example Wi-Fi 6E    slept 30 min │ │ months, if it goes on like  │
+│ ▲ 5:38 AM   Example Wi-Fi 6E    slept 30 min │ │ this                        │
+└──────────────────────────────────────────────┘ └─────────────────────────────┘
+  f  what may wake it   tab  7 days   enter  details   esc  back   ?  help

@@ -1,0 +1,50 @@
+  IDLE  ▸ Press s to find out what slows this PC down. It changes nothing                                                                                                         EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ LAST 24 HOURS ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── no battery ┐
+ │ This PC has no battery, so this shows only when it slept.                                                                                                                                          │
+ │ sleep                                                                     ██████████████████████████████████████████████████████████████████                                    █████████          │
+ │ woke                                                                          ▲   ▲    ▲   ▲   ▲    ▲   ▲   ▲    ▲   ▲   ▲    ▲   ▲   ▲    ▲                                            ▲          │
+ │                                   6:00 PM                                        12:00 AM                                        6:00 AM                                        12:00 PM           │
+ │                                                                                                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ ┌─ WHAT STANDS OUT ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 16 wake-ups ┐
+ │ ! Woken 14 times last night, mostly by: Example Wi-Fi 6E                                                                                                                                           │
+ │ ! Example Wi-Fi 6E woke the PC 13 times for nothing                                                                                                                                                │
+ │                                                                                                                                                                                                    │
+ │▌▲ 1:00 PM   the lid                                                                                                                                                                   slept 60 min │
+ │ ▲ 7:17 AM   power button                                                                                                                                                              slept 30 min │
+ │ ▲ 6:44 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 6:11 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 5:38 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 5:05 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 4:32 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 3:59 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 3:26 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 2:53 AM   timer of Backup                                                                                                                                                           slept 30 min │
+ │ ▲ 2:20 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 1:47 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 1:14 AM   Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 12:41 AM  Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 12:08 AM  Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │ ▲ 11:35 PM  Example Wi-Fi 6E                                                                                                                                                          slept 30 min │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  f  what may wake it   tab  7 days   enter  details   esc  back   A  sleep study   ?  help                                                                                                triage 0.1.0

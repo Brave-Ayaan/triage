@@ -24,7 +24,7 @@
  ┌─ APPS & PROCESSES ────────────────────────────────────────│   3 · quiet            best efficiency · processor boost off               │▓ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                     │                                                                            │▓ │ ! Display runs at 60 Hz of its 165 Hz                  │
  │                                                           │  Nothing switches by itself. You see every change before it happens, and   │▓ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                               │  leaving a scene puts everything back.                                     │▓ │ ✓ 59 checks look fine                                  │
+ │▶▸   Browser                                               │  leaving a scene puts everything back.                                     │▓ │ ✓ 63 checks look fine                                  │
  │ ▸   Memory compression                                    │                                                                            │▓ │ 3  open in Doctor                                      │
  │ ▸   Code Editor                                           │                                                                            │▓ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                  │     enter  SWITCH      n new from now · e edit                             │▓ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐

@@ -5,7 +5,7 @@ use crate::core::prelude::*;
 static CHECK: Simple = Simple::new(
     Info {
         id: "battery_wear",
-        area: Area::Thermals,
+        area: Area::Sleep,
         name: "Battery wear",
         explain: "How much charge the battery still holds compared with when it was new.",
         why: "A worn battery lasts less long, and some laptops may slow down when it cannot deliver enough power.",
@@ -36,6 +36,9 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let mut f = if b.relative { f } else { f.ev("when new", wh(b.design_mwh)).ev("now", wh(b.full_mwh)) };
     if b.cycles > 0 {
         f = f.ev("charge cycles", b.cycles.to_string());
+    }
+    if let Some(d) = &s.sleep {
+        f = f.ev("forecast", d.forecast_text());
     }
     if sev == Severity::Fine {
         return vec![f];

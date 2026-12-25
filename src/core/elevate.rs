@@ -20,6 +20,7 @@ use super::investigate::trace::{self, Traced};
 use super::paths::{admin_root, env_dir};
 use super::scan::Control;
 use super::settings::{Hive, RealSystem, Setting, System, Value};
+use super::sleep;
 use crate::cleaner::{self, Ctx, Item, Method};
 use crate::win::pipe::{self, Wire};
 use crate::win::{self, Owned, security};
@@ -62,13 +63,21 @@ pub enum Action {
     Trace {
         seconds: u32,
     },
+    /// Reads what Windows knows about battery use and sleep: its energy log, sleep study and battery
+    /// report. Changes nothing.
+    Sleep,
     /// Part of "remove everything": deletes the elevated folder.
     RemoveAll,
 }
 
 impl Action {
+    /// What the checks need an administrator for. `timers` and `sleep` take several seconds each.
+    pub fn reads(timers: bool, sleep: bool) -> Vec<Action> {
+        std::iter::once(Action::Read { timers }).chain(sleep.then_some(Action::Sleep)).collect()
+    }
+
     fn changes(&self) -> bool {
-        !matches!(self, Action::Read { .. } | Action::Measure { .. } | Action::Sizes(_) | Action::Trace { .. })
+        !matches!(self, Action::Read { .. } | Action::Measure { .. } | Action::Sizes(_) | Action::Trace { .. } | Action::Sleep)
     }
 }
 
@@ -107,6 +116,7 @@ pub enum Reply {
     Found(HashMap<String, Vec<Item>>),
     Sizes(Vec<Sizes>),
     Traced(Box<Traced>),
+    Sleep(Box<sleep::Locked>),
     /// An expired undo batch was emptied.
     Purged(String),
     End,
@@ -119,6 +129,7 @@ pub struct Results {
     pub found: HashMap<String, Vec<Item>>,
     pub sizes: Vec<Sizes>,
     pub traced: Option<Traced>,
+    pub sleep: Option<sleep::Locked>,
     pub purged: Vec<String>,
     /// Why the steps without a result have none.
     pub lost: Option<String>,
@@ -132,6 +143,7 @@ impl Results {
             Reply::Found(f) => self.found = f,
             Reply::Sizes(s) => self.sizes = s,
             Reply::Traced(t) => self.traced = Some(*t),
+            Reply::Sleep(s) => self.sleep = Some(*s),
             Reply::Purged(b) => self.purged.push(b),
             Reply::Now(_) | Reply::Bytes(_) | Reply::End => {}
         }
@@ -184,6 +196,9 @@ pub fn allowed(s: &Setting, v: &Value) -> bool {
             };
             win::power::parse_guid(plan).is_some() && win::power::PROCESSOR.iter().any(|p| p.0 == id) && v.num().is_some_and(|n| n <= max)
         }
+        Setting::WakeTimers { plan } => win::power::parse_guid(plan).is_some() && v.num().is_some_and(|n| n <= 2),
+        // Only what Windows itself lists as switchable, by its exact name.
+        Setting::WakeDevice { name } => v.num().is_some_and(|n| n <= 1) && win::sleep::may_wake(name).is_ok(),
         // A program file on this PC that is not part of Windows.
         Setting::FullSpeed { exe } => {
             let p = Path::new(exe);
@@ -292,6 +307,12 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
             let r = fix::private_temp().and_then(|dir| trace::record(&dir, (*seconds).clamp(5, 1800), &mut || go(None)));
             done(r.map(|t| {
                 go(Some(Reply::Traced(Box::new(t))));
+            }))
+        }
+        Action::Sleep => {
+            let r = fix::private_temp().map(|dir| sleep::locked(&dir, &mut || go(None)));
+            done(r.map(|s| {
+                go(Some(Reply::Sleep(Box::new(s))));
             }))
         }
         Action::RemoveAll => done(delete::remove_own(&[admin_root()], &admin_root())),
@@ -527,6 +548,11 @@ mod tests {
         assert!(allowed(&cpu(win::power::MAX_STATE), &Value::Dword(100)) && allowed(&cpu(win::power::BOOST), &Value::Dword(1)));
         assert!(!allowed(&cpu(win::power::MAX_STATE), &Value::Dword(101)) && !allowed(&cpu(win::power::BOOST), &Value::Absent));
         assert!(!allowed(&cpu("7516b95f-f776-4464-8c53-06167f40cc99"), &Value::Dword(1)), "only processor settings");
+        let timers = |plan: &str, n| allowed(&Setting::WakeTimers { plan: plan.into() }, &Value::Dword(n));
+        assert!(timers(win::power::BALANCED, 0) && !timers(win::power::BALANCED, 3) && !timers("x & calc", 0));
+        for name in ["", "NONE", "/all", "no such device\" & calc"] {
+            assert!(!allowed(&Setting::WakeDevice { name: name.into() }, &Value::Dword(0)), "{name}");
+        }
         let app = |p: &str| allowed(&Setting::FullSpeed { exe: p.into() }, &Value::Dword(1));
         assert!(app(r"C:\Apps\Editor\editor.exe"));
         assert!(!app(r"C:\Apps\a.exe /x") && !app(r"C:\Apps\..\Windows\a.exe") && !app(r"\server\a.exe") && !app("a.exe"));

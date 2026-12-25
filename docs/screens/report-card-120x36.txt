@@ -1,36 +1,36 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 61 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 65 checks ┐
  │  ▄▄▄                                                                                                   ▄▄▄         │
  │  ▄▄█  things worth fixing                                        HEALTH                           ▄▄▄▄▄▄▄▄▄▄▄▄▄    │
- │  █▄▄  0 problems · 59 checks fine                                ████████████████████▏    84      ████▀▀▀█▄▀▀▀▄▄   │
+ │  █▄▄  0 problems · 63 checks fine                                ████████████████████▏    84      ████▀▀▀█▄▀▀▀▄▄   │
  │                                                                  Dec 14: 79  ▲ +5                 █████▄▄▄▄▀▀█▄    │
  │  Display runs at 60 Hz of its 165 Hz: 165 instead of 60                                           ▀▀▀▀▀▀▀▀▀▀▀▀▀    │
  │  pictures a second                                                                                 ▀██▀▄█▄▄██ ▀    │
  │  1 can be fixed with one click (press f), 1 guided.                                                 ▀▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 
- ┌─ CPU ─────────────────────┐ ┌─ GPU ─────────────────────┐ ┌─ MEMORY ──────────────────┐ ┌─ STORAGE ────────────────┐
- │      ▄█                   │ │   ██                      │ │   ██                      │ │      ▄█                  │
- │ █▄ ▄█▀   FINE             │ │   ██     WORTH FIXING     │ │   ██     WORTH FIXING     │ │ █▄ ▄█▀   FINE            │
- │  ▀█▀                      │ │   ▄▄                      │ │   ▄▄                      │ │  ▀█▀                     │
- │                           │ │                           │ │                           │ │                          │
- │ No background CPU hogs.   │ │ Display runs at 60 Hz of  │ ▶ RAM below its rated       │ │ No background disk hogs. │
- │ Your PC spends less than  │ │ its 165 Hz.               │ │ speed.                    │ │ C: has 287 GB free.      │
- │ 1% of its CPU on things…  │ │                           │ │                           │ │ Example NVMe 1TB…        │
- │                           │ │                           │ │                           │ │                          │
- │ 0 to fix                  │ │ 1 to fix · one click      │ │ 1 to fix · guided         │ │ 5.0 GB cleanable         │
- └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
- ┌─ THERMALS & POWER ────────┐ ┌─ STARTUP & BOOT ──────────┐ ┌─ NETWORK ─────────────────┐ ┌─ WINDOWS SETTINGS ───────┐
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ MEMORY ────────────┐ ┌─ STORAGE ───────────┐ ┌─ THERMALS & POWER ─┐
+ │      ▄█             │ │   ██                │ │   ██                │ │      ▄█             │ │      ▄█            │
+ │ █▄ ▄█▀   FINE       │ │   ██   WORTH FIXING │ │   ██   WORTH FIXING │ │ █▄ ▄█▀   FINE       │ │ █▄ ▄█▀   FINE      │
+ │  ▀█▀                │ │   ▄▄                │ │   ▄▄                │ │  ▀█▀                │ │  ▀█▀               │
+ │                     │ │                     │ │                     │ │                     │ │                    │
+ │ No background CPU   │ │ Display runs at 60  │ ▶ RAM below its rated │ │ No background disk  │ │ Charging at 36 W.  │
+ │ hogs. Your PC       │ │ Hz of its 165 Hz.   │ │ speed.              │ │ hogs. C: has 287 GB │ │ No sustained heat. │
+ │ spends less than…   │ │                     │ │                     │ │ free. Example NVMe… │ │ Temperatures are…  │
+ │                     │ │                     │ │                     │ │                     │ │                    │
+ │ 0 to fix            │ │ 1 to fix · one…     │ │ 1 to fix · guided   │ │ 5.0 GB cleanable    │ │ 0 to fix           │
+ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └─────────────────────┘ └────────────────────┘
+ ┌─ STARTUP & BOOT ──────────┐ ┌─ NETWORK ─────────────────┐ ┌─ WINDOWS SETTINGS ────────┐ ┌─ BATTERY & SLEEP ────────┐
  │      ▄█                   │ │      ▄█                   │ │      ▄█                   │ │      ▄█                  │
  │ █▄ ▄█▀   FINE             │ │ █▄ ▄█▀   FINE             │ │ █▄ ▄█▀   FINE             │ │ █▄ ▄█▀   FINE            │
  │  ▀█▀                      │ │  ▀█▀                      │ │  ▀█▀                      │ │  ▀█▀                     │
  │                           │ │                           │ │                           │ │                          │
- │ Battery holds 93% of its  │ │ Boot takes 9.0 s. Fast    │ │ Wi-Fi is never switched   │ │ Animation effects: on.   │
- │ original charge. Charging │ │ Startup: on. No known     │ │ off. Nothing downloads in │ │ Online speech            │
- │ at 36 W. No sustained…    │ │ preinstalled extras. 6…   │ │ the background (0 B/s in… │ │ recognition: off…        │
+ │ Boot takes 9.0 s. Fast    │ │ Wi-Fi is never switched   │ │ Animation effects: on.    │ │ Battery holds 93% of its │
+ │ Startup: on. No known     │ │ off. Nothing downloads in │ │ Online speech             │ │ original charge. Nothing │
+ │ preinstalled extras. 6…   │ │ the background (0 B/s in… │ │ recognition: off. Search… │ │ woke the PC last night…  │
  │                           │ │                           │ │                           │ │                          │
- │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                   │
+ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                    │ │ 1 tip                    │
  └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
   enter  open area   f  fix all safe   s  rescan   I  investigate   t  network   e  export   ?  help       triage 0.1.0

@@ -1,6 +1,7 @@
 //! Made-up PCs for tests and screenshots: one healthy, one with everything wrong.
 
 use super::settings::{Setting, Value};
+use super::sleep::{Level, Locked, Session, Sleep, Use, Who};
 use super::snapshot::*;
 
 pub const NOW: i64 = 1_798_035_240;
@@ -61,6 +62,55 @@ fn module(slot: &str, configured: u32) -> Module {
         soldered: false,
         channel: slot[slot.len() - 1..].into(),
     }
+}
+
+/// A week with this battery: used from 8:00 to 18:00, charged in the evening, asleep at night.
+fn sleep() -> Sleep {
+    const HOUR: i64 = 3600;
+    let morning = NOW - 6 * HOUR - 840;
+    let (mut levels, mut sessions, mut uses) = (vec![], vec![], vec![]);
+    for day in (0..7).rev() {
+        let at = |h: i64| morning + h * HOUR - day * DAY;
+        let points = [(0, 97.0), (2, 84.0), (4, 71.0), (5, 70.0), (7, 55.0), (10, 31.0), (12, 88.0), (15, 100.0), (23, 98.0)];
+        levels.extend(points.map(|(h, pct)| Level { at: at(h), pct, plugged: h > 10 }));
+        sessions.push(Session { from: at(4), to: at(5), who: Who::Person, by: "the lid".into() });
+        sessions.push(Session { from: at(15), to: at(24) - 300, who: Who::Person, by: "power button".into() });
+        for (app, mwh) in [("Chat", 1170.0), ("Browser", 900.0), ("Code Editor", 520.0), ("Music", 130.0), ("Terminal", 40.0)] {
+            // The game is not always the same app.
+            let more = |h: i64| if app == "Browser" && matches!(h, 1 | 8) { 1500.0 } else { mwh };
+            uses.extend([0, 1, 2, 3, 5, 6, 7, 8, 9].map(|h| Use { at: at(h).div_euclid(HOUR) * HOUR, app: app.into(), mwh: more(h) }));
+        }
+    }
+    levels.retain(|l| l.at <= NOW);
+    levels.push(Level { at: NOW, pct: 59.0, plugged: false });
+    sessions.retain(|s| s.to <= NOW);
+    uses.retain(|u| u.at < NOW);
+    Sleep {
+        taken: NOW,
+        battery: Some(Battery { design_mwh: 70_000, full_mwh: 65_100, cycles: 131, relative: false }),
+        levels,
+        capacity: (0..=13).map(|i| (NOW - (13 - i) * 30 * DAY, 69_000 - 300 * i as u32)).collect(),
+        sessions,
+        devices: [("Example Wi-Fi 6E", true), ("Example Mouse", true), ("Example Keyboard", true), ("Example LAN", false)]
+            .map(|d| (d.0.to_string(), d.1))
+            .into(),
+        timers: Some((crate::win::power::BALANCED.into(), 2)),
+        last_wake: vec!["Wake History Count - 1".into(), "Type: Power Button".into()],
+        locked: Some(Locked { uses, at: NOW, ..Default::default() }),
+    }
+}
+
+/// Woken 14 times last night, and asleep again soon.
+fn restless(s: &mut Sleep) {
+    let night = s.sessions.pop_if(|x| x.to - x.from < 2 * 3600);
+    let last = s.sessions.pop().expect("a night");
+    let by = |i: i64| if i == 6 { (Who::Itself, "timer of Backup") } else { (Who::Device, "Example Wi-Fi 6E") };
+    for i in 0..15 {
+        let from = last.from + 300 + i * 1980;
+        let (who, by) = if i == 14 { (Who::Person, "power button") } else { by(i) };
+        s.sessions.push(Session { from, to: from + 1800, who, by: by.into() });
+    }
+    s.sessions.extend(night);
 }
 
 pub fn healthy() -> Snapshot {
@@ -238,6 +288,7 @@ pub fn healthy() -> Snapshot {
             sent: 10,
         }),
         cleanable: Some((3 * GB, 5 * GB)),
+        sleep: Some(sleep()),
         ..Default::default()
     }
 }
@@ -276,6 +327,12 @@ pub fn troubled() -> Snapshot {
     }
     s.settings.retain(|(k, _)| *k != Setting::Animations);
     s.settings.push((Setting::Animations, Value::Dword(1)));
+    let d = s.sleep.as_mut().unwrap();
+    d.timers.as_mut().unwrap().1 = 1;
+    restless(d);
+    let may_wake = Setting::WakeDevice { name: "Example Wi-Fi 6E".into() };
+    let timers = Setting::WakeTimers { plan: crate::win::power::BALANCED.into() };
+    s.settings.extend([(may_wake, Value::Dword(1)), (timers, Value::Dword(1))]);
     s.overlays = vec!["Xbox Game Bar".into(), "Steam".into()];
     s.driver_crashes = vec![(NOW - DAY, "stopped responding and recovered".into()); 3];
     let cap = |id: &str, ac| Setting::Processor { plan: crate::win::power::POWER_SAVER.into(), id: id.into(), ac };

@@ -29,7 +29,7 @@ fn welcome(ui: &mut Ui, r: Rect) {
     let k = |a| ui.app.keys.label(a).to_string();
     let (s, q) = (k(Action::Scan), k(Action::QuickScan));
     let y = inner.y + inner.height.saturating_sub(12) / 2;
-    ui.center(inner, y, "A scan looks at 8 areas and explains what it finds in plain words.", fg(t.text));
+    ui.center(inner, y, &format!("A scan looks at {} areas and explains what it finds in plain words.", Area::ALL.len()), fg(t.text));
     ui.center(inner, y + 1, "It only reads. Nothing is changed.", fg(t.soft));
     for (i, (key, what, a)) in
         [(&s, "full scan, watches the PC for a minute", Action::Scan), (&q, "quick scan, a few seconds", Action::QuickScan)]
@@ -244,11 +244,15 @@ fn progress(ui: &mut Ui, r: Rect, wide: bool) {
             Some(Area::Startup) => "what starts up",
             Some(Area::Network) => "your network",
             Some(Area::Windows) => "Windows settings",
+            Some(Area::Sleep) => "battery and sleep",
             None => "your PC",
         };
         ui.medi(inner.right() - 18, inner.bottom() - 7, Mood::Scan, &["hmm… let me look at", what]);
     }
 }
+
+/// Tiles in the first row of the report card. The second has the rest.
+pub const TOP: usize = 5;
 
 fn report(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
     let (top, rest) = rows(r, if wide { 9 } else { 5 }, wide as u16);
@@ -261,7 +265,8 @@ fn report(ui: &mut Ui, r: Rect, wide: bool, s: &Scan) {
         ui.animate();
     }
     let (a, b) = rows(rest, rest.height / 2, 0);
-    for (i, c) in columns(a, 4, wide as u16).into_iter().chain(columns(b, 4, wide as u16)).enumerate() {
+    for (i, c) in columns(a, TOP as u16, wide as u16).into_iter().chain(columns(b, (Area::ALL.len() - TOP) as u16, wide as u16)).enumerate()
+    {
         tile(ui, i, c, wide, s);
         // Tiles appear one after another.
         if ui.app.report_at > 0 && !ui.app.still() && ui.app.poke <= ui.app.report_at {
@@ -422,7 +427,7 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool, s: &Scan) {
     let tall = wide && inner.height >= 8;
     let body = if tall {
         ui.sprite(x, inner.y, art);
-        ui.text(x + 9, inner.y + 1, word, bold(c));
+        ui.text((x + 9).min(inner.right() - 1 - width(word)), inner.y + 1, word, bold(c));
         inner.y + 4
     } else {
         ui.text(x, inner.y, word, bold(c));

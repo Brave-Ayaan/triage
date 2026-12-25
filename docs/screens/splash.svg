@@ -203,10 +203,10 @@
 <text x="370" y="415" fill="#A1A1AA" textLength="80">hardware</text>
 <text x="240" y="435" fill="#8DBF9A" textLength="40">[ok]</text>
 <text x="290" y="435" fill="#A1A1AA" textLength="70">loading</text>
-<text x="370" y="435" fill="#A1A1AA" textLength="20">67</text>
+<text x="370" y="435" fill="#A1A1AA" textLength="20">70</text>
 <text x="400" y="435" fill="#A1A1AA" textLength="60">checks</text>
 <text x="470" y="435" fill="#A1A1AA" textLength="10">·</text>
-<text x="490" y="435" fill="#A1A1AA" textLength="20">37</text>
+<text x="490" y="435" fill="#A1A1AA" textLength="20">35</text>
 <text x="520" y="435" fill="#A1A1AA" textLength="70">cleaner</text>
 <text x="600" y="435" fill="#A1A1AA" textLength="50">rules</text>
 <text x="240" y="455" fill="#8DBF9A" textLength="40">[ok]</text>

@@ -110,29 +110,50 @@ pub const PROCESSOR: [(&str, &str); 8] = [
     ("36687f9e-e3a5-4dbf-b1dc-15eb381c6863", "energy preference (0 fast, 100 saving)"),
 ];
 
+/// The sleep settings of a plan, and in them "Allow wake timers": 0 no, 1 yes, 2 only important ones.
+const SUB_SLEEP: GUID = GUID::from_u128(0x238c9fa8_0aad_41ed_83f4_97be242c8f20);
+const WAKE_TIMERS: &str = "bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d";
+
 /// One processor setting of a power plan.
 pub fn processor(plan: &str, id: &str, ac: bool) -> Result<u32, String> {
+    index(plan, &SUB_PROCESSOR, id, ac)
+}
+
+pub fn set_processor(plan: &str, id: &str, ac: bool, v: u32) -> Result<(), String> {
+    set_index(plan, &SUB_PROCESSOR, id, ac, v)
+}
+
+/// Whether timers may wake the PC on battery.
+pub fn wake_timers(plan: &str) -> Result<u32, String> {
+    index(plan, &SUB_SLEEP, WAKE_TIMERS, false)
+}
+
+pub fn set_wake_timers(plan: &str, v: u32) -> Result<(), String> {
+    set_index(plan, &SUB_SLEEP, WAKE_TIMERS, false, v)
+}
+
+fn index(plan: &str, group: &GUID, id: &str, ac: bool) -> Result<u32, String> {
     let (p, i) = parse_guid(plan).zip(parse_guid(id)).ok_or("not a power setting")?;
     let mut v = 0;
     // SAFETY: valid GUIDs and an out pointer.
     let e = unsafe {
         if ac {
-            PowerReadACValueIndex(None, Some(&p), Some(&SUB_PROCESSOR), Some(&i), &mut v).0
+            PowerReadACValueIndex(None, Some(&p), Some(group), Some(&i), &mut v).0
         } else {
-            PowerReadDCValueIndex(None, Some(&p), Some(&SUB_PROCESSOR), Some(&i), &mut v)
+            PowerReadDCValueIndex(None, Some(&p), Some(group), Some(&i), &mut v)
         }
     };
     if e == 0 { Ok(v) } else { Err(format!("Windows has no such power setting (error {e})")) }
 }
 
-pub fn set_processor(plan: &str, id: &str, ac: bool, v: u32) -> Result<(), String> {
+fn set_index(plan: &str, group: &GUID, id: &str, ac: bool, v: u32) -> Result<(), String> {
     let (p, i) = parse_guid(plan).zip(parse_guid(id)).ok_or("not a power setting")?;
     // SAFETY: valid GUIDs.
     let e = unsafe {
         if ac {
-            PowerWriteACValueIndex(None, &p, Some(&SUB_PROCESSOR), Some(&i), v).0
+            PowerWriteACValueIndex(None, &p, Some(group), Some(&i), v).0
         } else {
-            PowerWriteDCValueIndex(None, &p, Some(&SUB_PROCESSOR), Some(&i), v)
+            PowerWriteDCValueIndex(None, &p, Some(group), Some(&i), v)
         }
     };
     if e != 0 {
@@ -142,7 +163,7 @@ pub fn set_processor(plan: &str, id: &str, ac: bool, v: u32) -> Result<(), Strin
     if self::plan()?.0 == plan { set_plan(plan) } else { Ok(()) }
 }
 
-fn powercfg() -> std::process::Command {
+pub(super) fn powercfg() -> std::process::Command {
     use std::os::windows::process::CommandExt;
     let mut c = super::shell::clean_command("powercfg.exe");
     const NO_WINDOW: u32 = 0x0800_0000;
@@ -171,18 +192,7 @@ pub fn set_full_speed(exe: &str, on: bool) -> Result<(), String> {
 /// Which programs asked for a faster system timer in the next ten seconds, and its period in
 /// milliseconds, from Windows' own energy report. Needs administrator rights.
 pub fn timer_users(dir: &std::path::Path) -> Result<Vec<(String, f32)>, String> {
-    let file = dir.join("energy.xml");
-    let o = powercfg().args(["/energy", "/xml", "/duration", "10", "/output"]).arg(&file).current_dir(dir).output();
-    let text = std::fs::read(&file).map_err(|e| e.to_string());
-    let _ = std::fs::remove_file(&file);
-    o.map_err(|e| e.to_string())?;
-    let b = text?;
-    // The file can be UTF-16.
-    let text = if b.starts_with(&[0xFF, 0xFE]) {
-        String::from_utf16_lossy(&b[2..].as_chunks().0.iter().map(|c| u16::from_le_bytes(*c)).collect::<Vec<_>>())
-    } else {
-        String::from_utf8_lossy(&b).into_owned()
-    };
+    let text = super::sleep::report(dir, "energy.xml", &["/energy", "/xml", "/duration", "10"])?;
     Ok(parse_timers(&text))
 }
 

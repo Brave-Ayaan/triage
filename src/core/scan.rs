@@ -4,6 +4,7 @@ use super::config::Config;
 use super::model::{Check, Finding, Severity, checks, health};
 use super::paths::{Paths, append_line};
 use super::sampler::{Sample, Sampler, Watcher};
+use super::sleep::Sleep;
 use super::snapshot::{PciLink, Snapshot, SysSample};
 use super::{collect, online};
 use crate::{cleaner, win};
@@ -82,9 +83,15 @@ impl Scan {
     }
     /// Reads the PC again after a fix. The watch and other slow measurements are kept.
     pub fn refresh(&mut self, cfg: &Config) {
-        let old = std::mem::replace(&mut self.snapshot, collect::snapshot());
+        let sleep = self.snapshot.sleep.take();
+        let (new, sleep) = std::thread::scope(|s| {
+            let sleep = s.spawn(|| sleep.map(Sleep::switches));
+            (collect::snapshot(), sleep.join().unwrap_or_default())
+        });
+        let old = std::mem::replace(&mut self.snapshot, new);
         let s = &mut self.snapshot;
         (s.watch, s.online, s.cleanable, s.timers) = (old.watch, old.online, old.cleanable, old.timers);
+        s.sleep = sleep;
         if s.boot.ok().is_none() {
             s.boot = old.boot;
         }
@@ -144,14 +151,23 @@ pub fn enabled(cfg: &Config) -> Vec<&'static dyn Check> {
 /// Runs a scan. `None` when it was cancelled. Changes nothing on the PC.
 pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit: &mut dyn FnMut(Event)) -> Option<Scan> {
     emit(Event::Stage("reading hardware and settings".into(), 0.0));
-    let mut snap = collect::snapshot();
+    // Both wait for Windows most of the time.
+    let (mut snap, mut sleep) = std::thread::scope(|s| {
+        let sleep = s.spawn(Sleep::read);
+        (collect::snapshot(), sleep.join().unwrap_or_default())
+    });
     // Only when the user already allowed it. A scan never shows the Windows prompt.
     if super::elevate::active()
-        && let Ok(r) = super::elevate::run(cfg, vec![super::elevate::Action::Read { timers: false }], ctl, &mut |_| ())
-        && let Some(a) = r.readings
+        && let Ok(r) = super::elevate::run(cfg, super::elevate::Action::reads(false, !quick), ctl, &mut |_| ())
     {
-        a.merge(&mut snap);
+        if let Some(a) = r.readings {
+            a.merge(&mut snap);
+        }
+        if let Some(l) = r.sleep {
+            sleep.unlock(l);
+        }
     }
+    snap.sleep = Some(sleep);
     ctl.go().then_some(())?;
     // Quick scans jump from here to the checks.
     let (cleaned, watched) = if quick { (0.6, 0.6) } else { (0.3, 0.95) };

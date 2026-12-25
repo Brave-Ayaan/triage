@@ -75,6 +75,9 @@ pub struct Snapshot {
     /// Benchmarks that also noted temperatures, oldest first.
     #[serde(default)]
     pub benches: Vec<super::bench::Bench>,
+    /// Battery levels, sleep and wake-ups of the last week.
+    #[serde(default)]
+    pub sleep: Option<super::sleep::Sleep>,
     /// Bytes the cleaner could free: (safe, everything).
     pub cleanable: Option<(u64, u64)>,
 }
@@ -295,7 +298,7 @@ impl Power {
     }
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Battery {
     pub design_mwh: u32,
     pub full_mwh: u32,
