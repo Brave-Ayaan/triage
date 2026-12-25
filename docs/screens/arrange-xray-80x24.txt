@@ -12,13 +12,13 @@
 │  Make the window at least 110 × 32 for the board view                        │
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ BUSIEST NOW ───────────────────────────────────────────────────── by impact ┐
-│▌ Browser                    12% · 5.3G · GPU 3% · disk 1.0M · net 1.1M      │
-│  Microsoft Defender         3% · 0.3G · disk 3.2M                           │
-│  Desktop Window Manager     2% · 0.3G · GPU 4%                              │
-│  Code Editor                1% · 1.1G · disk 0.2M                           │
-│  Chat                       0.8% · 0.9G · GPU 1%                            │
-│  Terminal                   0.2% · 0.3G                                     │
-│  Windows Explorer           0.2%                                            │
-│  Search Indexer             0.1% · disk 0.5M                                │
+│▌ Browser                     12% · 5.3G · GPU 3% · disk 1.0M · net 1.1M      │
+│  Microsoft Defender          3% · 0.3G · disk 3.2M                           │
+│  Desktop Window Manager      2% · 0.3G · GPU 4%                              │
+│  Code Editor                 1% · 1.1G · disk 0.2M                           │
+│  Chat                        0.8% · 0.9G · GPU 1%                            │
+│  Terminal                    0.2% · 0.3G                                     │
+│  Windows Explorer            0.2%                                            │
+│  Search Indexer              0.1% · disk 0.5M                                │
 └──────────────────────────────────────────────────────────────────────────────┘
   arrows  move   shift  size   enter  place   esc  leave   a  add   x  remove

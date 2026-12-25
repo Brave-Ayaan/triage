@@ -2318,10 +2318,17 @@ fn mouse(a: &mut App, kind: MouseEventKind, (column, row): (u16, u16)) {
     a.update(Msg::Input(Event::Mouse(MouseEvent { kind, column, row, modifiers: KeyModifiers::NONE })));
 }
 
+/// A new layout reads the settings file again. Without this, a personal build brings its own look.
+fn plain(a: &mut App) {
+    a.set_config("look", "icons", "plain");
+    a.set_config("look", "clock", "12");
+}
+
 #[test]
 fn shipped_layouts() {
     let t = TempDir::new();
     let mut a = app(&t);
+    plain(&mut a);
     for name in ["minimal", "gamer"] {
         for (tab, screen) in [(DASH, "dashboard"), (XRAY, "xray")] {
             a.use_layout(name);
@@ -2373,6 +2380,7 @@ fn arranging_starts_from_what_is_on_the_screen() {
 fn panels_are_arranged_with_keys() {
     let t = TempDir::new();
     let mut a = app(&t);
+    plain(&mut a);
     let big = (120, 36);
     seen(&mut a, (80, 24));
     press(&mut a, "e");
@@ -2444,6 +2452,7 @@ fn panels_are_arranged_with_the_mouse() {
         (MouseEventKind::Down(MouseButton::Left), MouseEventKind::Drag(MouseButton::Left), MouseEventKind::Up(MouseButton::Left));
     let t = TempDir::new();
     let mut a = app(&t);
+    plain(&mut a);
     a.use_layout("minimal");
     let place = |a: &App, i| a.hits.iter().rev().find(|h| h.1 == Hit::Panel(i)).unwrap().0;
     seen(&mut a, (120, 36));

@@ -652,7 +652,6 @@
 <text x="10" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="20" y="355" fill="#DF8CA3" textLength="10">▶</text>
 <text x="30" y="355" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="355" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="355" fill="#FAFAFA" textLength="70" font-weight="bold">Browser</text>
 <text x="710" y="355" fill="#71717A" textLength="20">26</text>
 <text x="770" y="355" fill="#E5E7EB" textLength="50">11.6%</text>
@@ -666,7 +665,6 @@
 <text x="1180" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="375" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="375" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="375" fill="#E5E7EB" textLength="60">Memory</text>
 <text x="140" y="375" fill="#E5E7EB" textLength="110">compression</text>
 <text x="720" y="375" fill="#71717A" textLength="10">1</text>
@@ -680,7 +678,6 @@
 <text x="1180" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="395" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="395" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="395" fill="#E5E7EB" textLength="40">Code</text>
 <text x="120" y="395" fill="#E5E7EB" textLength="60">Editor</text>
 <text x="720" y="395" fill="#71717A" textLength="10">4</text>
@@ -695,7 +692,6 @@
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="415" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="415" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="415" fill="#E5E7EB" textLength="40">Chat</text>
 <text x="720" y="415" fill="#71717A" textLength="10">7</text>
 <text x="780" y="415" fill="#71717A" textLength="40">0.8%</text>
@@ -709,7 +705,6 @@
 <text x="1180" y="415" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="435" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="435" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="435" fill="#E5E7EB" textLength="90">Microsoft</text>
 <text x="170" y="435" fill="#E5E7EB" textLength="80">Defender</text>
 <text x="720" y="435" fill="#71717A" textLength="10">1</text>
@@ -724,7 +719,6 @@
 <text x="1180" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="455" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="455" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="455" fill="#E5E7EB" textLength="80">Terminal</text>
 <text x="720" y="455" fill="#71717A" textLength="10">3</text>
 <text x="780" y="455" fill="#71717A" textLength="40">0.2%</text>
@@ -737,7 +731,6 @@
 <text x="1180" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="475" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="475" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="475" fill="#E5E7EB" textLength="70">Desktop</text>
 <text x="150" y="475" fill="#E5E7EB" textLength="60">Window</text>
 <text x="220" y="475" fill="#E5E7EB" textLength="70">Manager</text>
@@ -753,7 +746,6 @@
 <text x="1180" y="475" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="495" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="495" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="495" fill="#E5E7EB" textLength="70">Windows</text>
 <text x="150" y="495" fill="#E5E7EB" textLength="80">Explorer</text>
 <text x="720" y="495" fill="#71717A" textLength="10">2</text>
@@ -766,7 +758,6 @@
 <text x="1180" y="495" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="515" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="515" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="515" fill="#E5E7EB" textLength="50">Cloud</text>
 <text x="130" y="515" fill="#E5E7EB" textLength="50">Drive</text>
 <text x="720" y="515" fill="#71717A" textLength="10">1</text>
@@ -779,7 +770,6 @@
 <text x="1180" y="515" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="535" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="535" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="535" fill="#E5E7EB" textLength="50">Music</text>
 <text x="720" y="535" fill="#71717A" textLength="10">5</text>
 <text x="780" y="535" fill="#71717A" textLength="40">0.1%</text>
@@ -791,7 +781,6 @@
 <text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="555" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="555" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="555" fill="#E5E7EB" textLength="60">Search</text>
 <text x="140" y="555" fill="#E5E7EB" textLength="70">Indexer</text>
 <text x="720" y="555" fill="#71717A" textLength="10">2</text>

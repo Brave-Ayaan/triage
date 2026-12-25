@@ -1191,7 +1191,6 @@
 <text x="10" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="20" y="535" fill="#DF8CA3" textLength="10">▶</text>
 <text x="30" y="535" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="535" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="535" fill="#FAFAFA" textLength="70" font-weight="bold">Browser</text>
 <text x="310" y="535" fill="#71717A" textLength="20">26</text>
 <text x="370" y="535" fill="#E5E7EB" textLength="50">11.6%</text>
@@ -1218,7 +1217,6 @@
 <text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="555" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="555" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="555" fill="#E5E7EB" textLength="60">Memory</text>
 <text x="140" y="555" fill="#E5E7EB" textLength="110">compression</text>
 <text x="320" y="555" fill="#71717A" textLength="10">1</text>
@@ -1234,7 +1232,6 @@
 <text x="1180" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="575" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="575" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="575" fill="#E5E7EB" textLength="40">Code</text>
 <text x="120" y="575" fill="#E5E7EB" textLength="60">Editor</text>
 <text x="320" y="575" fill="#71717A" textLength="10">4</text>
@@ -1251,7 +1248,6 @@
 <text x="1180" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="595" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="595" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="595" fill="#E5E7EB" textLength="40">Chat</text>
 <text x="320" y="595" fill="#71717A" textLength="10">7</text>
 <text x="380" y="595" fill="#71717A" textLength="40">0.8%</text>
@@ -1266,7 +1262,6 @@
 <text x="800" y="595" fill="#3F3F46" textLength="390">└─────────────────────────────────────┘</text>
 <text x="10" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="615" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="615" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="615" fill="#E5E7EB" textLength="90">Microsoft</text>
 <text x="170" y="615" fill="#E5E7EB" textLength="80">Defender</text>
 <text x="320" y="615" fill="#71717A" textLength="10">1</text>
@@ -1287,7 +1282,6 @@
 <text x="1180" y="615" fill="#3F3F46" textLength="10">┐</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="635" fill="#71717A" textLength="10">▸</text>
-<text x="50" y="635" fill="#A1A1AA" textLength="10"></text>
 <text x="70" y="635" fill="#E5E7EB" textLength="80">Terminal</text>
 <text x="320" y="635" fill="#71717A" textLength="10">3</text>
 <text x="380" y="635" fill="#71717A" textLength="40">0.2%</text>
