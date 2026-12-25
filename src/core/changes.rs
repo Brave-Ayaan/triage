@@ -209,12 +209,23 @@ impl Log {
         self.pick(|x| x.id > id && matches!(&x.kind, Kind::Setting { setting: s, .. } if s == setting))
     }
 
+    /// Whether the watcher's record `r` only repeats an older active change that is in `ids` too.
+    pub fn repeats(&self, r: &Record, ids: &[u32]) -> bool {
+        let Kind::Setting { setting, new, .. } = &r.kind else { return false };
+        let same = |x: &Record| matches!(&x.kind, Kind::Setting { setting: s, new: n, .. } if s == setting && n == new);
+        r.by_watcher() && self.active().iter().any(|i| *i < r.id && ids.contains(i) && self.get(*i).is_some_and(same))
+    }
+
     fn pick(&self, f: impl Fn(&Record) -> bool) -> Vec<u32> {
         self.active().into_iter().filter(|i| self.get(*i).is_some_and(&f)).collect()
     }
 }
 
 impl Record {
+    /// Whether the watcher made this change by itself.
+    pub fn by_watcher(&self) -> bool {
+        self.session == super::watch::guard::SESSION
+    }
     pub fn label(&self) -> &str {
         match &self.kind {
             Kind::Setting { label, .. } | Kind::Files { label, .. } | Kind::Permanent { label, .. } => label,
@@ -227,7 +238,9 @@ impl Record {
     /// "60 Hz → 180 Hz" or "214 files, 1.8 GB".
     pub fn detail(&self) -> String {
         match &self.kind {
-            Kind::Setting { old_text, new_text, .. } => format!("{old_text} → {new_text}"),
+            Kind::Setting { old_text, new_text, .. } => {
+                format!("{old_text} → {new_text}{}", if self.by_watcher() { " · by the watcher" } else { "" })
+            }
             Kind::Files { count, bytes, .. } => {
                 format!("{} · {}", super::fmt::count(*count as u64, "item"), super::fmt::size(*bytes))
             }

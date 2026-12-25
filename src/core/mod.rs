@@ -32,3 +32,4 @@ pub mod sleep;
 pub mod snapshot;
 pub mod space;
 pub mod stress;
+pub mod watch;

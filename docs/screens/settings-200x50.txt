@@ -44,7 +44,7 @@
  │   Developer junk older than                                                                         30 days  │ │                                                                                   │
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
- │  ELECTRICITY                                                                                                 │ │                                                                                   │
- │   Price of one kWh                                                                                    $0.31  │ │                                                                                   │
+ │  WATCHER                                                                                                     │ │                                                                                   │
+ │   Watcher                                                                                               off  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.1.0

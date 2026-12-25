@@ -3,6 +3,7 @@
 //! `core::bench`. Each wrapper returns plain data and never keeps raw pointers.
 
 pub mod aio;
+pub mod ask;
 pub mod audio;
 pub mod battery;
 pub mod close;
@@ -18,6 +19,7 @@ pub mod firmware;
 pub mod gpu;
 pub mod gpu12;
 pub mod gpubench;
+pub mod listen;
 pub mod locale;
 pub mod net;
 pub mod pci;
@@ -33,6 +35,7 @@ pub mod sleep;
 pub mod symbols;
 pub mod symserver;
 pub mod tasks;
+pub mod toast;
 pub mod trust;
 pub mod wmi;
 

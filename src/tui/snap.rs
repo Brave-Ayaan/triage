@@ -931,6 +931,86 @@ fn since_the_baseline() {
     assert!(a.tab == STARTUP && a.startup_items()[a.sel[STARTUP]].name == now.startup[0].name);
 }
 
+/// A made-up watcher: its window, one alert, the question before it starts, and the switches.
+#[test]
+fn the_watcher() {
+    use super::watcher::{Facts, page};
+    use crate::core::watch::control::Life;
+    use crate::core::watch::store::{self, Act, Alert, Pin, Say};
+    use crate::core::watch::{Mode, Rule};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let alert = |ago, r, key: &str, title: &str, text: &str, fixed| {
+        let mut x = Alert::new(NOW - ago, Some(r), key, title.into(), text.into());
+        x.before = vec!["Processor 71% on average, most of it exporter".into(), "Disk 48 MB a second, most of it exporter".into()];
+        x.fixed = fixed;
+        x.link()
+    };
+    let list = vec![
+        alert(7200, Rule::Refresh, "screen", "Display set back to 180 Hz", "It had dropped to 60 Hz while plugged in.", Some(4)),
+        alert(300, Rule::Busy, "exporter", "exporter keeps the processor busy", "It used 12% of the processor for 10 minutes.", None),
+    ];
+    let mut answers = store::Answers { never: [(Rule::Leak, "browser".to_string())].into(), ..Default::default() };
+    answers.pins.push(Pin {
+        program: "exporter.exe".into(),
+        title: "exporter reads one file 40 times a second".into(),
+        cpu: 1.0,
+        disk: 0.0,
+    });
+    let facts = |life, alerts| Facts { life, started: NOW - 10_800, beat: NOW - 1200, other: None, alerts, answers: answers.clone() };
+    a.cfg.watcher.mode = "fix".into();
+    a.cfg.watcher.rules.insert("refresh".into(), "fix".into());
+    // A rule that may never fix shows what is true, not what the file says.
+    a.cfg.watcher.rules.insert("busy".into(), "fix".into());
+    a.show_page(0, Ok(page(&a.cfg, &facts(Life::Running, list.clone()), NOW)));
+    settle(&mut a);
+    let all = text(&draw(&a, (200, 60)));
+    assert!(all.contains("tell me and fix: plugged in") && all.contains("tell me: a program you are not using"), "{all}");
+    check("watcher", &a);
+    let gone = page(&a.cfg, &facts(Life::Crashed, vec![]), NOW).plain().join(" ");
+    assert!(gone.contains("stopped by itself") && gone.contains("Nothing in the last 30 days"));
+    a.modal = None;
+
+    // An alert opens from its id. "Never again" is written down, and nothing else happens.
+    list.iter().for_each(|x| store::add_alert(&a.paths, x).unwrap());
+    // The list drops what is older than a month, by the real clock, and made-up time stands still.
+    a.open(Modal::Page(Box::new(super::watcher::alert_page(&list[1], &a))));
+    settle(&mut a);
+    check("watcher-alert", &a);
+    a.now += 1000;
+    press(&mut a, "n");
+    assert!(a.modal.is_none() && a.job.is_none());
+    assert_eq!(store::answers(&a.paths).never.into_iter().collect::<Vec<_>>(), [(Rule::Busy, "exporter".to_string())]);
+    a.show_alert("nonsense");
+    assert!(a.message.text.contains("not in the list") || a.event.as_ref().is_some_and(|e| e.0.contains("not in the list")));
+    a.do_alert(&list[1], Act::Fix);
+    assert!(a.modal.is_none(), "nothing to change, so nothing is offered");
+
+    // It never starts without the question.
+    a.cfg.watcher.mode = "off".into();
+    press(&mut a, "9");
+    a.sel[SETTINGS] = super::screens::settings::options().iter().position(|o| o.key == ("watcher", "mode")).unwrap();
+    press(&mut a, "\n");
+    // Without this the settings behind it show the path of the temporary folder.
+    a.cfg.look.screenshot_mode = true;
+    settle(&mut a);
+    assert!(matches!(&a.modal, Some(Modal::Confirm(c)) if matches!(c.then, Then::Watcher(Mode::Tell))));
+    check("watcher-on", &a);
+    press(&mut a, "\x1b");
+    assert_eq!(a.cfg.watcher.mode, "off");
+
+    // Enter on a rule goes through what it may be, and says so in the settings file.
+    for want in ["fix", "off", "tell"] {
+        a.watcher_go(super::page::Go::Rule(Rule::Mode));
+        assert_eq!(a.cfg.watcher.rules["mode"], want);
+    }
+    a.watcher_go(super::page::Go::Rule(Rule::Disk));
+    assert_eq!(a.cfg.watcher.rules["disk"], "off", "this one cannot fix");
+    store::answer(&a.paths, Say::Pin(answers.pins[0].clone())).unwrap();
+    a.watcher_go(super::page::Go::Unpin("exporter.exe".into()));
+    assert!(store::answers(&a.paths).pins.is_empty());
+}
+
 /// The window, the preview, and a scene of the user's own.
 #[test]
 fn scenes() {

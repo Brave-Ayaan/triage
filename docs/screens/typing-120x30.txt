@@ -3,20 +3,20 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   Shortcuts                                                ON   │ │  Currency                                      │
- │   Top findings                                             ON   │ │  Auto follows your Windows region. Enter to    │
- │   Activity                                                 ON   │ │  type another sign                             │
+ │   First tab                                               dash  │ │  Currency                                      │
+ │   Ask for administrator rights                             ON   │ │  Auto follows your Windows region. Enter to    │
+ │   Offer a check after                         7 days (0 never)  │ │  type another sign                             │
  │                                                                 │ │                                                │
- │  WHEN TRIAGE OPENS                                              │ │  THEME                                         │
- │   First tab               ┌─ CURRENCY ─────────────────────────────────────────────────┐█████████████████████████  │
- │   Ask for administrator ri│                                                            │▓████████████████████████  │
- │   Offer a check after     │  A sign or a short name, such as € or CHF. An empty line   │▓                          │
- │                           │  follows your Windows region.                              │▓                          │
- │  SCAN & CLEANER           │                                                            │▓ own                      │
- │   Watch time              │   qkj y█                                                   │▓pt [online] checks        │
- │   Keep cleaned files      │                                                            │▓ml                        │
- │   Developer junk older tha│     enter  save         esc  cancel                        │▓ames, protected           │
- │   Monthly reminder        │                                                            │▓                          │
+ │  SCAN & CLEANER                                                 │ │  THEME                                         │
+ │   Watch time              ┌─ CURRENCY ─────────────────────────────────────────────────┐█████████████████████████  │
+ │   Keep cleaned files      │                                                            │▓████████████████████████  │
+ │   Developer junk older tha│  A sign or a short name, such as € or CHF. An empty line   │▓                          │
+ │   Monthly reminder        │  follows your Windows region.                              │▓                          │
+ │                           │                                                            │▓ own                      │
+ │  WATCHER                  │   qkj y█                                                   │▓pt [online] checks        │
+ │   Watcher                 │                                                            │▓ml                        │
+ │   Icon next to the clock  │     enter  save         esc  cancel                        │▓ames, protected           │
+ │   Busy for                │                                                            │▓                          │
  │                           └────────────────────────────────────────────────────────────┘▓                          │
  │  ELECTRICITY               ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
  │   Price of one kWh                                     not set  │ │                                                │

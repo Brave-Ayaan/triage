@@ -7,6 +7,7 @@ use crate::core::delete::batch_time;
 use crate::core::energy;
 use crate::core::fmt::{count, size};
 use crate::core::ops;
+use crate::core::watch;
 use crate::tui::app::{App, SETTINGS, START_TABS};
 use crate::tui::keys::Action;
 use crate::tui::modal::{Confirm, Modal, Then, Typing, free_undo};
@@ -75,6 +76,7 @@ pub fn options() -> &'static [Opt] {
     const DASH: &str = "DASHBOARD";
     const START: &str = "WHEN TRIAGE OPENS";
     const FILES: &str = "SCAN & CLEANER";
+    const WATCH: &str = "WATCHER";
     const LIST: &[Opt] = &[
         Opt {
             group: LOOK,
@@ -203,6 +205,22 @@ pub fn options() -> &'static [Opt] {
             kind: Kind::Switch(|c| c.reminder.monthly),
         },
         Opt {
+            group: WATCH,
+            name: "Watcher",
+            key: ("watcher", "mode"),
+            help: "The only part of Triage that runs in the background, from sign-in on. Off removes it completely. W shows it",
+            kind: Kind::Choice(|c| watch::whole(c).words().into(), |a, d| next(&watch::Mode::NAMES, &a.cfg.watcher.mode, d)),
+        },
+        switch!(WATCH, "Icon next to the clock", watcher.tray, "Grey is calm, amber told you something, pink is serious"),
+        steps!(
+            WATCH,
+            "Busy for",
+            watcher.busy_minutes,
+            "minutes",
+            [2, 5, 10, 20, 30, 60],
+            "How long a program you are not using may keep the processor busy before the watcher tells you"
+        ),
+        Opt {
             group: "ELECTRICITY",
             name: "Price of one kWh",
             key: ("power", "price"),
@@ -240,10 +258,10 @@ pub fn options() -> &'static [Opt] {
             group: "YOUR DATA",
             name: "Remove everything",
             key: ("", ""),
-            help: "Deletes Triage's settings, history and undo area. Then you can delete the program",
+            help: "Turns the watcher off and deletes Triage's settings, history and undo area. Then you can delete the program",
             kind: Kind::Button(|a| {
                 let mut lines = vec![
-                    "This deletes settings, history, the changes log and the undo area, and the reminder task.".to_string(),
+                    "This deletes settings, history, the changes log and the undo area, the reminder task and the watcher.".to_string(),
                     "Changes that Triage made to Windows stay as they are, and can no longer be undone here.".into(),
                 ];
                 let files = |id: &u32| matches!(a.log.get(*id).map(|r| &r.kind), Some(changes::Kind::Files { .. }));
@@ -320,6 +338,9 @@ pub fn change(app: &mut App, d: i32) {
         Kind::Choice(_, step) => step(app, d),
         Kind::Button(_) => return,
     };
+    if o.key == ("watcher", "mode") {
+        return app.ask_watcher(v.as_str().and_then(watch::Mode::parse).unwrap_or(watch::Mode::Off));
+    }
     if o.key.0 == "reminder"
         && let Err(e) = ops::set_reminder(v == toml::Value::Boolean(true))
     {

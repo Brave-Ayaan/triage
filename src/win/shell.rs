@@ -93,6 +93,28 @@ pub fn restore_point(name: &str) -> Result<(), String> {
     Err("Windows did not create a restore point. System protection may be off.".into())
 }
 
+/// Makes a console window when Triage was opened without one: from Explorer, Windows leaves that to us.
+pub fn own_console() {
+    use windows::Win32::System::Console::*;
+    // SAFETY: plain calls. Only when there is no console, and no pipe or file in its place.
+    unsafe {
+        if GetConsoleCP() == 0 && GetStdHandle(STD_OUTPUT_HANDLE).map_or(true, |h| h.is_invalid()) {
+            let _ = AllocConsole();
+        }
+    }
+}
+
+/// Lets go of the console, when Windows made it for this process alone (before Windows 11 24H2).
+pub fn leave_console() {
+    use windows::Win32::System::Console::*;
+    // SAFETY: the buffer passes its own size. A terminal somebody works in has more than one process.
+    unsafe {
+        if GetConsoleProcessList(&mut [0; 4]) == 1 {
+            let _ = FreeConsole();
+        }
+    }
+}
+
 pub fn message_box(title: &str, text: &str) -> bool {
     let (t, m) = (wide(title), wide(text));
     // SAFETY: NUL-terminated strings.

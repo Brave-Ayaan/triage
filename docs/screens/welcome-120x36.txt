@@ -15,7 +15,7 @@
  │ performance 32%   e│  WHAT IT NEVER DOES                                                      │▓             2 min │
  │                    │   ✗  No registry cleaning, RAM boosters or other tricks                  │▓               5 s │
  │ ▅▅       ▃▃    ▆▆  │   ✗  Never weakens Windows security, never installs drivers              │▓           33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│   ✗  Sends nothing anywhere. Runs only while it is open                  │▓             1 min │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│   ✗  Sends nothing. Runs only while open, unless you add the watcher     │▓             1 min │
  │ 0  1  2  3  4  5  6│                                                                          │▓ange               │
  └────────────────────│  THE MAIN KEYS                                                           │▓ls                 │
  ┌─ APPS & PROCESSES ─│    s         scan this PC (reads only, changes nothing)                  │▓───────────────────┘

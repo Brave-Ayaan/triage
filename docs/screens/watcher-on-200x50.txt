@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ There is nothing to change for this one                                                                                                                                          2:14 PM
+  1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY   ▌9 SETTINGS    0 DISK
+
+ ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
+ │                                                                                                              │ │                                                                                   │
+ │   Screenshot mode                                                                                       ON   │ │  Watcher                                                                          │
+ │   Medi the robot medic                                                                                  ON   │ │  The only part of Triage that runs in the background, from sign-in on. Off        │
+ │   Medi's shell                                                                                        steel  │ │  removes it completely. W shows it                                                │
+ │                                                                                                              │ │                                                                                   │
+ │  MOTION & INPUT                                                                                              │ │  THEME                                                                            │
+ │   Smoothness                                                                           60 pictures a second  │ │  ████████████████████████████████████████████                                     │
+ │   Reduce motion                                                                                         OFF  │ │  ████████████████████████████████████████████                                     │
+ │   Splash screen                                                                                         OFF  │ │                                                                                   │
+ │   Mouse                                                                                                 ON   │ │  undo area  1.8 GB                                                                │
+ │                                                                                                              │ │  protected  0 of your own                                                         │
+ │  DASHBOARD                                                                                                   │ │  network    off, except [online] checks                                           │
+ │   Layout                                                                                            default  │ │  file       config.toml                                                           │
+ │   Reset layout                                                                                        enter  │ │  o  opens it: keys, games, protected                                              │
+ │   Time between readings                                           ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐                                                                   │
+ │   Processor cores                                                 │                                                            │▓                                                                  │
+ │   Shortcuts                                                       │  A small part of Triage then runs in the background, from  │▓                                                                  │
+ │   Top findings                                                    │  now on and after every sign-in.                           │▓                                                                  │
+ │   Activity                                                        │  It runs as you, without administrator rights, sends       │▓                                                                  │
+ │                                                                   │  nothing anywhere, and writes only to Triage's data        │▓                                                                  │
+ │  WHEN TRIAGE OPENS                                                │  folder.                                                   │▓                                                                  │
+ │   First tab                                                       │  Windows gets a task, a name for the notifications and an  │▓                                                                  │
+ │   Ask for administrator rights                                    │  entry for their buttons. "Off" removes all three.         │▓                                                                  │
+ │   Offer a check after                                             │  It tells you what it finds, and changes nothing.          │▓                                                                  │
+ │                                                                   │                                                            │▓                                                                  │
+ │  SCAN & CLEANER                                                   │     enter  turn it on         esc  cancel                  │▓                                                                  │
+ │   Watch time                                                      │                                                            │▓                                                                  │
+ │   Keep cleaned files                                              └────────────────────────────────────────────────────────────┘▓                                                                  │
+ │   Developer junk older than                                        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                  │
+ │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  WATCHER                                                                                                     │ │                                                                                   │
+ │▌  Watcher                                                                                           ‹ off ›  │ │                                                                                   │
+ │   Icon next to the clock                                                                                OFF  │ │                                                                                   │
+ │   Busy for                                                                                       10 minutes  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  ELECTRICITY                                                                                                 │ │                                                                                   │
+ │   Price of one kWh                                                                                    $0.31  │ │                                                                                   │
+ │   Currency                                                                                                $  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  YOUR DATA                                                                                                   │ │                                                                                   │
+ │   Save as healthy baseline                                                                            enter  │ │                                                                                   │
+ │   Free the undo area now                                                                              enter  │ │                                                                                   │
+ │   Remove everything                                                                                   enter  │ │                                                                                   │
+ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
+  enter  turn it on   esc  close                                                                                                                                                           triage 0.1.0

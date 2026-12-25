@@ -3,40 +3,40 @@
 
  ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
  │                                                                                                              │ │                                                                                   │
- │   Icons                                                                                                auto  │ │  Currency                                                                         │
- │   Clock                                                                                                  12  │ │  Auto follows your Windows region. Enter to type another sign                     │
- │   Temperatures                                                                                            c  │ │                                                                                   │
- │   Transparent background                                                                                OFF  │ │  THEME                                                                            │
- │   CRT mode                                                                                              OFF  │ │  ████████████████████████████████████████████                                     │
- │   Screenshot mode                                                                                       ON   │ │  ████████████████████████████████████████████                                     │
- │   Medi the robot medic                                                                                  ON   │ │                                                                                   │
- │   Medi's shell                                                                                        steel  │ │  undo area  1.8 GB                                                                │
- │                                                                                                              │ │  protected  0 of your own                                                         │
- │  MOTION & INPUT                                                                                              │ │  network    off, except [online] checks                                           │
- │   Smoothness                                                                           60 pictures a second  │ │  file       config.toml                                                           │
- │   Reduce motion                                                                                         OFF  │ │  o  opens it: keys, games, protected                                              │
- │   Splash screen                                                                                         OFF  │ │                                                                                   │
- │   Mouse                                                                                                 ON   │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │  DASHBOARD                                                        ┌─ CURRENCY ─────────────────────────────────────────────────┐                                                                   │
- │   Layout                                                          │                                                            │▓                                                                  │
- │   Reset layout                                                    │  A sign or a short name, such as € or CHF. An empty line   │▓                                                                  │
- │   Time between readings                                           │  follows your Windows region.                              │▓                                                                  │
- │   Processor cores                                                 │                                                            │▓                                                                  │
- │   Shortcuts                                                       │   qkj y█                                                   │▓                                                                  │
+ │   Screenshot mode                                                                                       ON   │ │  Currency                                                                         │
+ │   Medi the robot medic                                                                                  ON   │ │  Auto follows your Windows region. Enter to type another sign                     │
+ │   Medi's shell                                                                                        steel  │ │                                                                                   │
+ │                                                                                                              │ │  THEME                                                                            │
+ │  MOTION & INPUT                                                                                              │ │  ████████████████████████████████████████████                                     │
+ │   Smoothness                                                                           60 pictures a second  │ │  ████████████████████████████████████████████                                     │
+ │   Reduce motion                                                                                         OFF  │ │                                                                                   │
+ │   Splash screen                                                                                         OFF  │ │  undo area  1.8 GB                                                                │
+ │   Mouse                                                                                                 ON   │ │  protected  0 of your own                                                         │
+ │                                                                                                              │ │  network    off, except [online] checks                                           │
+ │  DASHBOARD                                                                                                   │ │  file       config.toml                                                           │
+ │   Layout                                                                                            default  │ │  o  opens it: keys, games, protected                                              │
+ │   Reset layout                                                                                        enter  │ │                                                                                   │
+ │   Time between readings                                                                             1000 ms  │ │                                                                                   │
+ │   Processor cores                                                                                       ON   │ │                                                                                   │
+ │   Shortcuts                                                       ┌─ CURRENCY ─────────────────────────────────────────────────┐                                                                   │
  │   Top findings                                                    │                                                            │▓                                                                  │
- │   Activity                                                        │     enter  save         esc  cancel                        │▓                                                                  │
+ │   Activity                                                        │  A sign or a short name, such as € or CHF. An empty line   │▓                                                                  │
+ │                                                                   │  follows your Windows region.                              │▓                                                                  │
+ │  WHEN TRIAGE OPENS                                                │                                                            │▓                                                                  │
+ │   First tab                                                       │   qkj y█                                                   │▓                                                                  │
+ │   Ask for administrator rights                                    │                                                            │▓                                                                  │
+ │   Offer a check after                                             │     enter  save         esc  cancel                        │▓                                                                  │
  │                                                                   │                                                            │▓                                                                  │
- │  WHEN TRIAGE OPENS                                                └────────────────────────────────────────────────────────────┘▓                                                                  │
- │   First tab                                                        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                  │
- │   Ask for administrator rights                                                                          ON   │ │                                                                                   │
- │   Offer a check after                                                                      7 days (0 never)  │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │  SCAN & CLEANER                                                                                              │ │                                                                                   │
- │   Watch time                                                                                     60 seconds  │ │                                                                                   │
+ │  SCAN & CLEANER                                                   └────────────────────────────────────────────────────────────┘▓                                                                  │
+ │   Watch time                                                       ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                  │
  │   Keep cleaned files                                                                                 7 days  │ │                                                                                   │
  │   Developer junk older than                                                                         30 days  │ │                                                                                   │
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  WATCHER                                                                                                     │ │                                                                                   │
+ │   Watcher                                                                                               off  │ │                                                                                   │
+ │   Icon next to the clock                                                                                OFF  │ │                                                                                   │
+ │   Busy for                                                                                       10 minutes  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
  │  ELECTRICITY                                                                                                 │ │                                                                                   │
  │   Price of one kWh                                                                                  not set  │ │                                                                                   │

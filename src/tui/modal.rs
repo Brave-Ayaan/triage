@@ -83,6 +83,8 @@ pub enum Then {
     Baseline,
     FreeUndo,
     RemoveAll,
+    /// Turns the watcher on or off.
+    Watcher(crate::core::watch::Mode),
 }
 
 pub enum What {
@@ -901,7 +903,7 @@ fn welcome(ui: &mut Ui, r: Rect) {
             &[
                 "No registry cleaning, RAM boosters or other tricks",
                 "Never weakens Windows security, never installs drivers",
-                "Sends nothing anywhere. Runs only while it is open",
+                "Sends nothing. Runs only while open, unless you add the watcher",
             ],
         ),
     ];

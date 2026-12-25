@@ -16,6 +16,17 @@ static CHECK: Simple = Simple::new(
 );
 inventory::submit!(CheckEntry(&CHECK));
 
+/// How bad it is that a drive is this full. A small share can still be plenty on a big drive, and a
+/// full data drive is only full, while a full Windows drive breaks things.
+pub fn level(v: &Volume) -> Option<Severity> {
+    match 1.0 - v.free as f32 / v.total.max(1) as f32 {
+        u if u > 0.95 && !v.system && v.free < 50 * GB => Some(Severity::Info),
+        u if u > 0.95 && v.system && v.free < 50 * GB => Some(Severity::Problem),
+        u if u > 0.85 && v.system && v.free < 150 * GB => Some(Severity::Warn),
+        _ => None,
+    }
+}
+
 fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
     let mut out = Vec::new();
     // Recovery partitions and the like are made to be full.
@@ -23,16 +34,9 @@ fn run(i: &Info, s: &Snapshot, _: &Config) -> Vec<Finding> {
         let used = 1.0 - v.free as f32 / v.total as f32;
         let title = format!("{}: has {} free", v.letter, size(v.free));
         let f = |sev| Finding::new(i, sev, title.clone()).ev("free", size(v.free)).ev("size", size(v.total));
-        // A small share can still be plenty on a big drive.
-        let sev = match used {
-            // A full data drive is only full. A full Windows drive breaks things.
-            u if u > 0.95 && !v.system && v.free < 50 * GB => Severity::Info,
-            u if u > 0.95 && v.system && v.free < 50 * GB => Severity::Problem,
-            u if u > 0.85 && v.system && v.free < 150 * GB => Severity::Warn,
-            _ => {
-                out.push(f(Severity::Fine));
-                continue;
-            }
+        let Some(sev) = level(v) else {
+            out.push(f(Severity::Fine));
+            continue;
         };
         let ssd = s.disks.iter().any(|d| Some(d.index) == v.disk && d.ssd == Some(true));
         let impact = match (v.system, ssd) {

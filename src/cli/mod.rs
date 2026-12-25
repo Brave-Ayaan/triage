@@ -1,6 +1,7 @@
 //! The plain command line. Same engine as the TUI, text or JSON output, meaningful exit codes.
 
 mod mark;
+mod watch;
 
 use crate::cleaner::{self, Category};
 use crate::core::baseline::{Baseline, Link, diff, grouped};
@@ -65,6 +66,11 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
   triage baseline diff [--json]         show what changed since then
   triage scene [NAME | off] [--yes]     switch settings together, put them back, or list the scenes
   triage layout [NAME]                  switch the panels of the Dashboard and X-RAY, or list the layouts
+  triage watch on [--fix] | off | status
+                                        the watcher: tells you when something slows this PC down. Off until
+                                        you turn it on; then the only part that runs in the background
+  triage watch try [--minutes 5]        run it in this terminal, without setting anything up
+  triage lag                            ask the watcher what happened in the last 30 seconds
   triage uninstall [--yes]              remove Triage's settings, data and undo area
   triage --version
 
@@ -142,7 +148,8 @@ pub fn run(args: &[String]) -> i32 {
         "investigate" => &["--seconds=", "--app=", "--deep", "--online", "--json", "--html=", "--md=", "--keep-names"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
-        "remind" | "layout" => &[],
+        "remind" | "layout" | "lag" => &[],
+        "watch" => &["--fix", "--minutes="],
         "--version" | "-V" | "version" => {
             out(&format!("triage {}", env!("CARGO_PKG_VERSION")));
             return OK;
@@ -161,12 +168,12 @@ pub fn run(args: &[String]) -> i32 {
         Ok(a) => a,
         Err(e) => return usage(&e),
     };
-    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what" | "scene" | "layout")
+    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what" | "scene" | "layout" | "watch")
         && let Some(x) = a.names.first()
     {
         return usage(&format!("{cmd} does not know what to do with {x}"));
     }
-    FINISH.store(matches!(cmd, "fix" | "undo" | "clean" | "scene" | "uninstall"), std::sync::atomic::Ordering::Relaxed);
+    FINISH.store(matches!(cmd, "fix" | "undo" | "clean" | "scene" | "uninstall" | "watch"), std::sync::atomic::Ordering::Relaxed);
     if cmd == "report" && a.value("--html").is_some() == a.value("--md").is_some() {
         return usage("report needs --html FILE or --md FILE");
     }
@@ -199,6 +206,8 @@ pub fn run(args: &[String]) -> i32 {
         "layout" => c.layout(&a),
         "bottleneck" => limits(seconds, a.has("--json")),
         "investigate" => investigation(seconds, &a),
+        "watch" => watch::watch(&c.paths, &c.cfg, &a),
+        "lag" => watch::lag(&c.paths),
         "uninstall" => c.uninstall(&a),
         _ => remind(),
     };
@@ -754,7 +763,7 @@ impl Cli {
     fn uninstall(&self, a: &Args) -> Exit {
         let mut log = self.log();
         let (files, bytes) = ops::waiting(&log).iter().fold((0, 0), |(n, b), w| (n + 1, b + w.2));
-        out("This deletes Triage's settings, history, reminder and undo area.");
+        out("This deletes Triage's settings, history, reminder and undo area, and turns the watcher off.");
         if files > 0 {
             out(&format!(
                 "{} ({}) can still be restored. Run triage undo first if you want them back.",

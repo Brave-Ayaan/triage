@@ -17,7 +17,7 @@
  │ ▅▅       ▃▃    ▆▆    │    page up/down      3D view: light the parts of another app         │▓n            33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    f, s, x           Changes list: undo fix, undo session, free…     │▓               1 min │
  │ 0  1  2  3  4  5  6  │    x                 Where did my space go? (on the Disk tab)        │▓change               │
- └──────────────────────│    r, x              Investigation: measure again, show on X-RAY     │▓nels                 │
+ └──────────────────────│    r, x, p           Investigation: measure again, show on X-RAY…    │▓nels                 │
  ┌─ APPS & PROCESSES ───│    shift+arrows      Arranging panels: change the size. Enter…       │▓─────────────────────┘
  │   APP                │    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓──────────── 2:09 PM ┐
  │                      │    tab               Battery and sleep: one day or seven             │▓ at 60 Hz of its…    │

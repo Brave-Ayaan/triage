@@ -17,7 +17,7 @@
  │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │    page up/down      3D view: light the parts of another app         │▓  │ │  s  Full scan                                    2 min │
  │                                                              │    f, s, x           Changes list: undo fix, undo session, free…     │▓  │ │  S  Quick scan                                     5 s │
  │ ▁▁▁▁▁                         ▃▃▃▃▃                          │    x                 Where did my space go? (on the Disk tab)        │▓  │ │  c  Quick clean                                33.6 GB │
- │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    r, x              Investigation: measure again, show on X-RAY     │▓  │ │  b  Benchmark                                    1 min │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    r, x, p           Investigation: measure again, show on X-RAY…    │▓  │ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    shift+arrows      Arranging panels: change the size. Enter…       │▓  │ │  u  Undo last change                                   │
  │ 0     1     2     3     4     5     6     7     8     9     1│    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓  │ │  e  Arrange panels                                     │
  └──────────────────────────────────────────────────────────────│    tab               Battery and sleep: one day or seven             │▓──┘ └────────────────────────────────────────────────────────┘
@@ -31,19 +31,19 @@
  │ ▸   Microsoft Defender                                       │    u                 Undo the last change                            │▓  │ │ Nothing yet                                            │
  │ ▸   Terminal                                                 │    U                 Changes and undo                                │▓  │ │                                                        │
  │ ▸   Desktop Window Manager                                   │    v                 What changed since the healthy baseline         │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    /                 Filter the list                                 │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    ?                 All keys                                        │▓  │ │                                                        │
- │ ▸   Music                                                    │    q                 Quit                                            │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │  DASHBOARD                                                           │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │    W                 The watcher: what it saw, and what it may do    │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │    /                 Filter the list                                 │▓  │ │                                                        │
+ │ ▸   Music                                                    │    ?                 All keys                                        │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    q                 Quit                                            │▓  │ │                                                        │
+ │                                                              │  DASHBOARD                                                           │▓  │ │                                                        │
  │                                                              │    k                 End the selected app (also on X-RAY)            │▓  │ │                                                        │
  │                                                              │    R                 Free memory: ask apps to close (also on X-RAY)  │▓  │ │                                                        │
- │                                                              │    i                 What is this, why does it run, how to stop it…  │▓  │ │                                                        │
- │                                                              │    <                 Sort by the column to the left                  │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    >                 Sort by the column to the right                 │▓  │
- │                                                              │  X-RAY                                                               │▓  │                                                ▀▀▀
- │                                                              │    p                 Stop the picture, or go on                      │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    g                 Show the other graphics chip                    │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    T                 Stress lab: load on purpose, checked            │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    i                 What is this, why does it run, how to stop it…  │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    <                 Sort by the column to the left                  │▓  │
+ │                                                              │    >                 Sort by the column to the right                 │▓  │                                                ▀▀▀
+ │                                                              │  X-RAY                                                               │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    p                 Stop the picture, or go on                      │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    g                 Show the other graphics chip                    │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀

@@ -151,8 +151,8 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 360h240v20h-240z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 380h240v20h-240z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M240 380h40v20h-40z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 380h60v20h-60z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M340 380h620v20h-620z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 380h90v20h-90z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M370 380h590v20h-590z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 380h240v20h-240z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 400h240v20h-240z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M240 400h40v20h-40z"/>
@@ -651,13 +651,14 @@
 <text x="10" y="395" fill="#3F3F46" textLength="230">└──────────────────────</text>
 <text x="240" y="395" fill="#DF8CA3" textLength="10">│</text>
 <text x="290" y="395" fill="#0E0E10" textLength="20" font-weight="bold">r,</text>
-<text x="320" y="395" fill="#0E0E10" textLength="10" font-weight="bold">x</text>
+<text x="320" y="395" fill="#0E0E10" textLength="20" font-weight="bold">x,</text>
+<text x="350" y="395" fill="#0E0E10" textLength="10" font-weight="bold">p</text>
 <text x="470" y="395" fill="#E5E7EB" textLength="140">Investigation:</text>
 <text x="620" y="395" fill="#E5E7EB" textLength="70">measure</text>
 <text x="700" y="395" fill="#E5E7EB" textLength="60">again,</text>
 <text x="770" y="395" fill="#E5E7EB" textLength="40">show</text>
 <text x="820" y="395" fill="#E5E7EB" textLength="20">on</text>
-<text x="850" y="395" fill="#E5E7EB" textLength="50">X-RAY</text>
+<text x="850" y="395" fill="#E5E7EB" textLength="60">X-RAY…</text>
 <text x="950" y="395" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="395" fill="#606167" textLength="40">nels</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>

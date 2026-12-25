@@ -78,3 +78,6 @@ and devices.
 
 Triage Mark (`K` on the Benchmark tab, or `triage mark`): a deep benchmark of processor, memory, drive and Direct3D 12
 graphics. Every test checks its own result, runs in another state of the PC are marked as not comparable, and nothing leaves the PC.
+
+The watcher (key `W`, or `triage watch on`): the only part that runs in the background, and off until you turn it on. It
+tells you when something slows the PC down, fixes four safe things by itself if you allow it, and `triage lag` explains the last 30 s.

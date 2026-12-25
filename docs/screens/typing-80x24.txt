@@ -1,16 +1,16 @@
   2 TO FIX  ▸
   1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST ▌9 SET  0 DISK
 ┌─ SETTINGS ────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────┐
-│  WHEN TRIAGE OPENS                             │ │                           │
-│   First tab                              dash  │ │  Currency                 │
-│   Ask for administrator rights            ON   │ │  Auto follows your        │
-│   Offer a check after        7 days (0 never)  │ │  Windows region. Enter    │
-│        ┌─ CURRENCY ─────────────────────────────────────────────────┐ign     │
-│  SCAN &│                                                            │▓       │
-│   Watch│  A sign or a short name, such as € or CHF. An empty line   │▓       │
-│   Keep │  follows your Windows region.                              │▓████   │
-│   Devel│                                                            │▓████   │
-│   Month│   qkj y█                                                   │▓       │
+│  SCAN & CLEANER                                │ │                           │
+│   Watch time                       60 seconds  │ │  Currency                 │
+│   Keep cleaned files                   7 days  │ │  Auto follows your        │
+│   Developer junk older than           30 days  │ │  Windows region. Enter    │
+│   Month┌─ CURRENCY ─────────────────────────────────────────────────┐ign     │
+│        │                                                            │▓       │
+│  WATCHE│  A sign or a short name, such as € or CHF. An empty line   │▓       │
+│   Watch│  follows your Windows region.                              │▓████   │
+│   Icon │                                                            │▓████   │
+│   Busy │   qkj y█                                                   │▓       │
 │        │                                                            │▓       │
 │  ELECTR│     enter  save         esc  cancel                        │▓ur…    │
 │   Price│                                                            │▓cept…  │

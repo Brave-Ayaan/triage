@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ There is nothing to change for this one
+  1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST ▌9 SET  0 DISK
+┌─ SETTINGS ────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────┐
+│   Offer a check after        7 days (0 never)  │ │                           │
+│                                                │ │  Watcher                  │
+│  SCAN &┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐Triage  │
+│   Watch│                                                            │▓       │
+│   Keep │  A small part of Triage then runs in the background, from  │▓       │
+│   Devel│  now on and after every sign-in.                           │▓moves  │
+│   Month│  It runs as you, without administrator rights, sends       │▓hows   │
+│        │  nothing anywhere, and writes only to Triage's data        │▓       │
+│  WATCHE│  folder.                                                   │▓       │
+│▌  Watch│  Windows gets a task, a name for the notifications and an  │▓       │
+│   Icon │  entry for their buttons. "Off" removes all three.         │▓████   │
+│   Busy │  It tells you what it finds, and changes nothing.          │▓████   │
+│        │                                                            │▓       │
+│  ELECTR│     enter  turn it on         esc  cancel                  │▓       │
+│   Price│                                                            │▓ur…    │
+│   Curre└────────────────────────────────────────────────────────────┘▓cept…  │
+│         ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓toml   │
+│  YOUR DATA                                     │ │  o  opens it: keys…       │
+│   Save as healthy baseline              enter  │ │                           │
+└────────────────────────────────────────────────┘ └───────────────────────────┘
+  enter  turn it on   esc  close

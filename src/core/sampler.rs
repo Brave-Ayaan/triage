@@ -180,7 +180,7 @@ pub struct Sampler {
 }
 
 /// `luid_0x00000000_0x0000D1F4_...` to the number of the graphics chip.
-fn parse_luid(s: &str) -> Option<u64> {
+pub fn parse_luid(s: &str) -> Option<u64> {
     let mut p = s.split('_').skip_while(|p| !p.eq_ignore_ascii_case("luid")).skip(1);
     let mut hex = || u64::from_str_radix(p.next()?.trim_start_matches("0x"), 16).ok();
     Some(hex()? << 32 | hex()?)
@@ -191,7 +191,7 @@ fn parse_pid(s: &str) -> Option<u32> {
 }
 
 /// `pid_1234_luid_0x00000000_0x0000D1F4_phys_0_eng_0_engtype_3D` to (pid, luid, engine, its kind).
-fn parse_engine(s: &str) -> Option<(u32, u64, &str, &str)> {
+pub fn parse_engine(s: &str) -> Option<(u32, u64, &str, &str)> {
     let (id, kind) = s.split_once("_engtype_")?;
     Some((parse_pid(id)?, parse_luid(id)?, &id[id.find("phys_")?..], kind))
 }

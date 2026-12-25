@@ -12,7 +12,7 @@
  │ Example Core 9 185X│  WHAT IT NEVER DOES                                                      │▓ ↓ 1.0  ↑ 0.1 MB/s │
  └────────────────────│   ✗  No registry cleaning, RAM boosters or other tricks                  │▓───────────────────┘
  ┌─ PROCESSOR CORES ──│   ✗  Never weakens Windows security, never installs drivers              │▓───────────────────┐
- │ performance 32%   e│   ✗  Sends nothing anywhere. Runs only while it is open                  │▓             2 min │
+ │ performance 32%   e│   ✗  Sends nothing. Runs only while open, unless you add the watcher     │▓             2 min │
  │                    │                                                                          │▓               5 s │
  │ ▅▅       ▃▃    ▆▆  │  THE MAIN KEYS                                                           │▓           33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│    s         scan this PC (reads only, changes nothing)                  │▓             1 min │

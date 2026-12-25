@@ -17,7 +17,7 @@
 │  M│    page up/down      3D view: light the parts of another app         │▓  │
 │  T│    f, s, x           Changes list: undo fix, undo session, free…     │▓  │
 │  D│    x                 Where did my space go? (on the Disk tab)        │▓  │
-│  W│    r, x              Investigation: measure again, show on X-RAY     │▓  │
+│  W│    r, x, p           Investigation: measure again, show on X-RAY…    │▓  │
 │  C│                                                              ↓ more  │▓  │
 │ en└──────────────────────────────────────────────────────────────────────┘▓  │
 └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘

@@ -173,6 +173,26 @@ fn clean_and_undo() {
     assert!(text(&h.run(&["undo", "--session"])).contains("nothing to undo"));
 }
 
+/// Nothing here turns the watcher on: tasks and links belong to the real PC, not to the test's folders.
+#[test]
+fn the_watcher_is_off_and_links_are_only_ids() {
+    let h = Home::new("watch");
+    let o = h.run(&["watch", "status"]);
+    assert!(code(&o) == 0 && text(&o).contains("Nothing of Triage runs in the background"), "{}", text(&o));
+    assert_eq!(code(&h.run(&["lag"])), 3);
+    assert_eq!(code(&h.run(&["watch", "run"])), 0, "it ends at once when it is off");
+    for bad in [&["watch", "nonsense"][..], &["watch", "status", "--fix"], &["watch", "try", "--minutes", "0"], &["watch", "link"]] {
+        assert_eq!(code(&h.run(bad)), 2, "{bad:?}");
+    }
+    for bad in ["triage:", "triage:00000000000000000000000000000000", "triage:../../calc.exe", "calc.exe"] {
+        assert_eq!(code(&h.run(&["watch", "link", bad])), 3, "{bad}");
+    }
+    assert_eq!(code(&h.run(&["watch", "link", "triage:0", "calc.exe"])), 2, "one link and nothing after it");
+    let exe = std::fs::read(env!("CARGO_BIN_EXE_triage")).unwrap();
+    let policy = b">detached</consoleAllocationPolicy>";
+    assert!(exe.windows(policy.len()).any(|w| w == policy), "without it a console window opens at every sign-in");
+}
+
 #[test]
 fn uninstall_needs_confirmation() {
     let h = Home::new("uninstall");

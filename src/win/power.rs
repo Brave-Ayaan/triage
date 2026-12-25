@@ -40,11 +40,22 @@ pub fn plan() -> Result<(String, String), String> {
         PowerGetActiveScheme(None, &mut p).ok().map_err(|e| e.message())?;
         let g = *p;
         LocalFree(Some(HLOCAL(p.cast())));
-        let mut buf = [0u16; 256];
-        let mut n = 512;
-        let _ = PowerReadFriendlyName(None, Some(&g), None, None, Some(buf.as_mut_ptr().cast()), &mut n);
-        Ok((guid_text(&g), super::unwide(&buf)))
+        Ok((guid_text(&g), scheme_name(&g)))
     }
+}
+
+fn scheme_name(g: &GUID) -> String {
+    let (mut buf, mut n) = ([0u16; 256], 512);
+    // SAFETY: the buffer has room for the `n` bytes it is said to have.
+    unsafe {
+        let _ = PowerReadFriendlyName(None, Some(g), None, None, Some(buf.as_mut_ptr().cast()), &mut n);
+    }
+    super::unwide(&buf)
+}
+
+/// The name of any power plan, or its GUID when it has none.
+pub fn plan_name(guid: &str) -> String {
+    parse_guid(guid).map(|g| scheme_name(&g)).filter(|n| !n.is_empty()).unwrap_or_else(|| guid.into())
 }
 
 pub fn set_plan(guid: &str) -> Result<(), String> {

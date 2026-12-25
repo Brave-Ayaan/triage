@@ -8,6 +8,8 @@ description = "An honest, offline PC doctor for Windows, in your terminal"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.101", features = [
+  "Data_Xml_Dom",
+  "UI_Notifications",
   "Wdk_Graphics_Direct3D",
   "Wdk_System_SystemInformation",
   "Win32_Devices_DeviceAndDriverInstallation",

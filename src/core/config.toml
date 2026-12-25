@@ -72,6 +72,17 @@
 [reminder]
 # monthly = false           # a Task Scheduler reminder once a month; nothing runs in between
 
+[watcher]
+# The only part of Triage that runs in the background. Turn it on in Settings or with "triage watch on", which also
+# make it start at sign-in. This line alone does not.
+# mode = "off"              # off, tell or fix (tell, and fix what a rule below allows)
+# tray = false              # an icon next to the clock
+# busy_minutes = 10         # how long a background program may keep the processor busy
+
+[watcher.rules]
+# Every rule is off, tell or fix. A rule without a line tells. Only refresh, mode, scene and game can fix by themselves:
+# refresh, mode, scene, game, exempt, throttle, heat, busy, leak, disk, startup, driver, drain, vram, pinned
+
 [keys]
 # Change a key by naming the action, for example:
 # scan = "s"

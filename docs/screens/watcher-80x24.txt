@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─┌─ THE WATCHER ───────────────── the only part that runs in the background ┐─┐
+│ │                                                                          │▓│
+│ │ ▌ Now                          Running, started 3 h ago                  │▓│
+│ │   It may                       Tell me and fix                         ▸ │▓│
+│ │                                                                          │▓│
+│ │  LATELY                                                                  │▓│
+└─│   5 min ago                    exporter keeps the processor busy       ▸ │▓┘
+ C│   2 h ago                      Display set back to 180 Hz · fixed by   ▸ │▓
+┌─│                                the watcher                               │▓┐
+│ │                                                                          │▓│
+│▶│  WHAT IT LOOKS FOR                                                       │▓│
+│ │   Refresh rate drops           tell me and fix: plugged in, and a      ▸ │▓│
+│ │                                screen runs below the rate you or your    │▓│
+│ │                                scene chose                               │▓│
+│ │   Power mode or plan changes   tell me: it is no longer what you, your ▸ │▓│
+│ │                                scene or Triage set last                  │▓│
+│ │                                                                          │▓│
+│ │     s  start again         p  pause 1 hour         esc  close            │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  esc  close   j/k  move
