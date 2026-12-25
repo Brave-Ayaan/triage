@@ -144,8 +144,12 @@ fn slower(t: &Timing, line: &str, period: f64) -> Option<(String, String, (Strin
     let old = line.get(t.at.0..t.at.0 + t.at.1)?;
     let digits = old.bytes().take_while(|b| b.is_ascii_digit() || matches!(b, b'.' | b'_')).count();
     let n: f64 = old[..digits].replace('_', "").parse().ok()?;
+    // 1 can be a second, a rate or a switch, and nothing here tells which.
+    if n == 1.0 {
+        return None;
+    }
     // For a rate a smaller number is slower.
-    let rate = (1.0 / n - period_of(t, period)).abs() < 1e-9 && (n - 1.0).abs() > 1e-9;
+    let rate = (1.0 / n - period_of(t, period)).abs() < 1e-9;
     let new = if rate { n / 5.0 } else { n * 5.0 };
     // A whole number stays one: many programs accept nothing else.
     let whole = !old[..digits].contains('.');

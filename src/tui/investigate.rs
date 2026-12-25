@@ -51,6 +51,7 @@ pub struct Probe {
     pub about: String,
     pub seconds: u32,
     pub deep: bool,
+    online: bool,
     /// 0 asks for an administrator, 1 watches, then one for each entry of `THINKING`.
     pub step: usize,
     pub seen: usize,
@@ -191,6 +192,7 @@ impl App {
         self.limits = None;
         let p = &mut self.probe;
         (p.open, p.about, p.seconds, p.deep, p.again) = (true, about, ask.seconds, ask.deep, again);
+        p.online = ask.online.is_some();
         (p.step, p.seen, p.keep, p.pulse) = (1 - ask.deep as usize, 0, false, None);
         self.go(DOCTOR);
         self.spawn(move |tx| {
@@ -433,13 +435,13 @@ pub fn ask(ui: &mut Ui, s: &Start, r: Rect) {
     }
     let mut text = vec![
         "It watches every program and service: processor, memory, drive, graphics, network and wakeups. Then it looks for the number, script line or function behind each rhythm, in the programs' own files.",
-        "It changes nothing. Nothing leaves this PC.",
+        if s.online { "It changes nothing." } else { "It changes nothing. Nothing leaves this PC." },
     ];
     if s.deep {
         text.push("The deep trace records Windows' own events for this time. The recording is deleted after it was read.");
     }
     if s.online {
-        text.push("[online] asks Microsoft's symbol server by file name and build number of Windows' and programs' modules. Never what is in a file.");
+        text.push("[online] asks Microsoft's symbol server by file name and build number of Microsoft's modules. Never what is in a file.");
     }
     if LENGTHS[s.length].0 == OPEN {
         text.push("Do what makes the PC slow, then press enter. It stops by itself after 10 minutes.");
@@ -498,7 +500,17 @@ fn running(ui: &mut Ui, r: Rect) {
     ui.text_in(x + 3, i.y, w.saturating_sub(3), &text, bold(t.bright));
     let part = ui.glide(app.part);
     ui.progress(x, i.y + 1, w, part, t.amber);
-    ui.text_in(x, i.y + 2, w, "It changes nothing, and nothing leaves this PC.", fg(t.soft));
+    ui.text_in(
+        x,
+        i.y + 2,
+        w,
+        if p.online {
+            "It changes nothing. Only names and build numbers of modules go to Microsoft."
+        } else {
+            "It changes nothing, and nothing leaves this PC."
+        },
+        fg(t.soft),
+    );
 
     let i = ui.panel(low, "STEPS", &if p.seen > 0 { count(p.seen as u64, "process") } else { String::new() });
     let watch = if p.deep {

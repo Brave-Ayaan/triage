@@ -776,7 +776,8 @@ fn investigation(seconds: usize, a: &Args) -> Exit {
         };
         let text = if a.has("--html") { export::html(&r, keep) } else { export::markdown(&r, keep) };
         std::fs::write(file, text).map_err(|e| format!("{file}: {e}"))?;
-        out(&format!("Saved as {file}. Nothing was sent anywhere."));
+        let sent = if a.has("--online") { "" } else { " Nothing was sent anywhere." };
+        out(&format!("Saved as {file}.{sent}"));
         return Ok(OK);
     }
     out(&r.summary);

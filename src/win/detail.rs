@@ -71,9 +71,19 @@ pub fn files(pid: u32, watch: Duration) -> Option<Vec<OpenFile>> {
         list.push(f);
     }
     let place = |h: &Moving| {
-        let mut at = 0i64;
-        // SAFETY: moving by zero changes nothing and only gives the place.
-        unsafe { SetFilePointerEx(h.0.0, 0, Some(&mut at), FILE_CURRENT) }.map_or(0, |_| at)
+        #[link(name = "ntdll", kind = "raw-dylib")]
+        unsafe extern "system" {
+            fn NtQueryInformationFile(h: HANDLE, status: *mut [usize; 2], out: *mut i64, size: u32, what: u32) -> i32;
+        }
+        const POSITION: u32 = 14;
+        if watch.is_zero() {
+            return 0;
+        }
+        // SetFilePointerEx would write the place back, and the program that owns the file shares it.
+        let (mut at, mut status) = (0i64, [0usize; 2]);
+        // SAFETY: a valid handle, and room for the status and for one 64-bit number. It only reads.
+        let r = unsafe { NtQueryInformationFile(h.0.0, &mut status, &mut at, 8, POSITION) };
+        if r == 0 { at } else { 0 }
     };
     let before: Vec<i64> = list.iter().map(|f| place(&f.0)).collect();
     std::thread::sleep(watch);

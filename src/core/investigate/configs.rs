@@ -171,7 +171,9 @@ fn number(s: &str) -> Option<(f64, usize)> {
     // "2x4", "10.0.0.1" and "3d" are names, not amounts.
     let next = s[n..].chars().next();
     let odd = next.is_some_and(|c| c.is_alphabetic()) && suffix(&s[n..]).is_none_or(|x| x.1 == 0);
-    (n > 0 && !odd && !matches!(next, Some(':' | '_' | '.'))).then_some((v, n))
+    // Nor is "2026-12-24".
+    let date = s[n..].starts_with(['-', '/']) && s[n + 1..].starts_with(|c: char| c.is_ascii_digit());
+    (n > 0 && !odd && !date && !matches!(next, Some(':' | '_' | '.'))).then_some((v, n))
 }
 
 /// The part of a line that is no comment. `block` carries an open comment to the next line.
@@ -385,6 +387,11 @@ mod tests {
         let mut v: Vec<_> = timings(text, kind).into_iter().map(|t| (closeness(&t, period, 0.0), t)).filter(|x| x.0 > 0.0).collect();
         v.sort_by(|a, b| b.0.total_cmp(&a.0));
         v.into_iter().map(|x| (x.1.line, x.1.key)).collect()
+    }
+
+    #[test]
+    fn a_date_is_no_time_between_beats() {
+        assert_eq!(best("last_updated: 2026-12-24\n", "yaml", 2.026), []);
     }
 
     #[test]
