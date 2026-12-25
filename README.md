@@ -46,7 +46,9 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
 - **X-RAY:** the PC as an x-ray of an open laptop. Every part shows what it does right now, dots on the traces follow the
   real data and watts, and a selected app lights the parts it uses. Needs a window of 110 × 32; smaller ones get a list
-- **Scenes (key `m`):** Game, Battery, Quiet or your own: settings that change together after a preview, and go back in one
+- **Monitor (key `m`):** the PC like a patient in a hospital, over the whole window: the processor's load as a pulse, the
+  graphics chip's as a breath, large numbers for memory, temperature, watts and fan, and an alarm when one passes its limit
+- **Scenes (key `M`):** Game, Battery, Quiet or your own: settings that change together after a preview, and go back in one
   step. For scripts: `triage scene game --yes` and `triage scene off`
 - **Explain my PC (key `L`):** a tour of the parts in plain words, with your own hardware and something to try at each stop
 - **Stress lab (key `T`):** load on purpose, with every result checked. Finds heat problems and unstable parts, and stops

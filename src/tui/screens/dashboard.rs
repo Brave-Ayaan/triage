@@ -13,6 +13,10 @@ use crate::tui::ui::{Hit, UP, Ui, bold, cut, fg, width, window};
 use ratatui::layout::Rect;
 use ratatui::style::Color;
 
+/// From here on processor, graphics, memory, drive and network count as busy. A busy GPU is normal in
+/// games, so it has the highest limit. The network has none.
+pub const HIGH: [f32; 5] = [80.0, 95.0, 80.0, 90.0, f32::MAX];
+
 pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     let show = &ui.app.cfg.dash;
     let height = match r.height {
@@ -130,8 +134,7 @@ fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
     let t = ui.t();
     let app = ui.app;
     let v = ui.glide(app.values[i]);
-    // A busy GPU is normal in games, so it has the highest limit. The network has none.
-    let high = v >= [80.0, 95.0, 80.0, 90.0, f32::MAX][i];
+    let high = v >= HIGH[i];
     let title = ["CPU", "GPU", "RAM", "DISK", "NET"][i];
     let (border, name) = if high { (t.amber, bold(t.amber)) } else { (t.border, bold(t.bright)) };
     let inner = ui.panel_in(r, title, "", border, name, t.panel);

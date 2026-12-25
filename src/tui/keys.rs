@@ -16,6 +16,7 @@ pub enum Action {
     Stress,
     Learn,
     Scenes,
+    Monitor,
     Undo,
     Changes,
     Baseline,
@@ -63,7 +64,8 @@ pub const KEYS: &[(Action, &str, &str, &str, &str)] = &[
     (Action::SortRight, "sort_right", ">", "Dashboard", "sort by the column to the right"),
     (Action::Stress, "stress", "T", "X-RAY", "stress lab: load on purpose, checked"),
     (Action::Learn, "learn", "L", "X-RAY", "explain my PC: a tour of its parts"),
-    (Action::Scenes, "scenes", "m", "Everywhere", "scenes: switch settings together"),
+    (Action::Scenes, "scenes", "M", "Everywhere", "scenes: switch settings together"),
+    (Action::Monitor, "monitor", "m", "Everywhere", "monitor: load, heat and power at a glance"),
     (Action::Activity, "activity", "w", "Everywhere", "what Triage is doing, opened or closed"),
     (Action::Bench, "bench", "b", "Everywhere", "run the benchmark"),
     (Action::Undo, "undo", "u", "Everywhere", "undo the last change"),
@@ -227,6 +229,21 @@ mod tests {
         let (k, bad) = with(&[("scan", "Ctrl+R"), ("bench", "F5"), ("undo", "+"), ("quit", "c"), ("clean", "q")]);
         assert_eq!(bad, Vec::<String>::new());
         assert_eq!([Action::Scan, Action::Bench, Action::Undo, Action::Quit].map(|a| k.label(a).to_string()), ["ctrl+r", "f5", "+", "c"]);
+    }
+
+    /// `m` was the key of the scenes before the monitor came.
+    #[test]
+    fn the_monitor_and_the_scenes_follow_the_user() {
+        let with = |l: &[(&str, &str)]| {
+            let (k, bad) = Keys::new(&l.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect());
+            ([Action::Monitor, Action::Scenes, Action::Scan].map(|a| k.label(a).to_string()).join(" "), bad.len())
+        };
+        assert_eq!(with(&[]), ("m M s".into(), 0));
+        assert_eq!(with(&[("scenes", "m"), ("monitor", "M")]), ("M m s".into(), 0));
+        assert_eq!(with(&[("scenes", "f7"), ("scan", "M")]), ("m f7 M".into(), 0));
+        // Each of these is reported and keeps its default.
+        assert_eq!(with(&[("scan", "M")]), ("m M s".into(), 1));
+        assert_eq!(with(&[("scenes", "m")]), ("m M s".into(), 1));
     }
 
     #[test]

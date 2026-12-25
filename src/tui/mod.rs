@@ -15,6 +15,7 @@ mod investigate;
 mod keys;
 mod lab;
 mod modal;
+mod monitor;
 mod page;
 mod pixel;
 mod scenes;
@@ -302,10 +303,14 @@ fn whole(ui: &mut Ui, area: Rect) {
     let app = ui.app;
     let wide = area.width >= 100 && area.height >= 30;
     let body = if wide { Rect::new(1, 3, area.width - 2, area.height - 4) } else { Rect::new(0, 2, area.width, area.height - 3) };
-    screens::draw(ui, body, wide);
+    if app.monitor.open {
+        monitor::draw(ui, Rect { height: area.height - 1, ..area });
+    } else {
+        screens::draw(ui, body, wide);
+    }
     // Nothing to wait for: the next key shows everything.
     let age = app.now.saturating_sub(app.tab_at);
-    if app.depth == Depth::True && !app.still() && app.tab_at > 0 && app.poke <= app.tab_at && age < fx::SWEEP {
+    if app.depth == Depth::True && !app.still() && !app.monitor.open && app.tab_at > 0 && app.poke <= app.tab_at && age < fx::SWEEP {
         fx::sweep(ui.buf, &app.theme, body, age, app.tab < app.tab_from);
         ui.animate();
     }
@@ -332,6 +337,9 @@ fn whole(ui: &mut Ui, area: Rect) {
         if app.modal.is_none() {
             ui.hits.clear();
         }
+    }
+    if app.monitor.open {
+        return footer(ui, area);
     }
     tabs(ui, area);
     // It would hide a question whose keys still work.

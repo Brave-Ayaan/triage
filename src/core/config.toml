@@ -54,7 +54,7 @@
 # price = 0.0               # what one kWh of electricity costs you, such as 0.31. 0 shows kWh instead
 # currency = "auto"         # auto (Windows region), or your own sign, such as "€"
 
-# Scenes: settings that change together (key m, or "triage scene NAME"). Edit these three, or add your own.
+# Scenes: settings that change together (key M, or "triage scene NAME"). Edit these three, or add your own.
 # refresh: "max" or a number of Hz. mode: efficiency, balanced or performance. boost and animations: true or false.
 # games_on_card: true runs the games listed above on the graphics card. Leave a line out to leave that setting alone.
 # [scenes.game]

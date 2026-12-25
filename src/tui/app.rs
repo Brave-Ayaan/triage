@@ -339,6 +339,7 @@ pub struct App {
     pub cursor: std::cell::Cell<super::ui::Cursor>,
     pub apps: Vec<AppRow>,
     pub xray: xray::State,
+    pub monitor: super::monitor::Monitor,
     pub procs: usize,
     /// The use of each logical processor.
     pub cores: Vec<Smooth>,
@@ -486,6 +487,7 @@ impl App {
             cursor: Default::default(),
             apps: vec![],
             xray: Default::default(),
+            monitor: Default::default(),
             procs: 0,
             cores: vec![],
             down_bps: 0.0,
@@ -1201,6 +1203,7 @@ impl App {
         // Triage reads nothing while another tab is open. Old readings would look like recent ones.
         if self.now.saturating_sub(self.live_at) > self.cfg.dash.refresh_ms as u64 * 2 + 2_000 {
             self.live.clear();
+            self.monitor.log.clear();
             self.past.clear();
             if self.xray.paused.is_none() {
                 self.xray.clear();
@@ -1215,6 +1218,7 @@ impl App {
         }
         self.live_at = self.now;
         self.live.push_back(s.sys.clone());
+        self.monitor.sample(&s, self.now);
         self.tour_sample(&s.sys);
         if self.live.len() > 240 {
             self.live.pop_front();
@@ -1518,8 +1522,8 @@ impl App {
             self.message = Message { text: new, at: self.now };
         }
         let xray = self.tab == XRAY && self.xray.paused.is_none();
-        self.detail.store(xray, Relaxed);
-        self.sampling.store((self.tab == DASH || xray) && self.splash.is_none(), Relaxed);
+        self.detail.store(xray || self.monitor.open, Relaxed);
+        self.sampling.store((self.tab == DASH || xray || self.monitor.open) && self.splash.is_none(), Relaxed);
     }
 
     /// When the message line next has something else to say by itself.
@@ -1542,6 +1546,7 @@ impl App {
             && self.job.is_none()
             && self.stress.is_none()
             && self.modal.is_none()
+            && !self.monitor.open
             && self.splash.is_none()
             && !self.typing_filter
             && !self.asking
@@ -1933,6 +1938,7 @@ impl App {
     }
 
     pub fn go(&mut self, tab: usize) {
+        self.monitor.open = false;
         if tab != self.tab {
             (self.tab_from, self.tab) = (self.tab, tab);
             self.tab_at = self.now;
@@ -2013,7 +2019,7 @@ impl App {
             self.set_sel(0);
             return;
         }
-        if self.tour_key(k.code) || self.probe_key(&k) {
+        if self.monitor_key(&k) || self.tour_key(k.code) || self.probe_key(&k) {
             return;
         }
         let action = self.keys.find(&k);
@@ -2389,6 +2395,7 @@ impl App {
             Action::Stress => self.open_lab(),
             Action::Learn => self.start_tour(),
             Action::Scenes => self.open_scenes(),
+            Action::Monitor => (self.monitor.open, self.hover) = (true, None),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true, lines: None }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),
@@ -2661,6 +2668,7 @@ impl App {
                 let d = if e.kind == MouseEventKind::ScrollDown { 3 } else { -3 };
                 match self.modal {
                     Some(_) => super::modal::scroll(self, d),
+                    None if self.monitor.open => {}
                     None => self.move_by(d),
                 }
             }

@@ -83,12 +83,22 @@ pub fn big_width(s: &str) -> u16 {
 
 /// Big digits, three cells high, sitting on the bottom of the third row.
 pub fn big(buf: &mut Buffer, x: u16, y: u16, s: &str, c: Color) {
-    for (i, ch) in s.chars().enumerate() {
-        for (row, bits) in glyph(ch).into_iter().enumerate() {
-            for col in 0..3u16 {
-                if bits >> (2 - col) & 1 == 1 {
-                    dot(buf, x + i as u16 * 4 + col, y * 2 + 1 + row as u16, c);
-                }
+    huge(buf, x, y * 2 + 1, s, 1, c);
+}
+
+/// Columns `huge` needs for a number of letters.
+pub fn huge_width(letters: u16, scale: u16) -> u16 {
+    let gap = (scale - 1).max(1);
+    letters * (3 * scale + gap) - gap
+}
+
+/// The same letters with dots of `scale` x `scale` pixels, 5 x `scale` pixels high from pixel row `py`.
+pub fn huge(buf: &mut Buffer, x: u16, py: u16, s: &str, scale: u16, c: Color) {
+    for (i, ch) in (0u16..).zip(s.chars()) {
+        let x = x + i * (huge_width(2, scale) - 3 * scale);
+        for (row, bits) in (0u16..).zip(glyph(ch)) {
+            for p in (0..3 * scale * scale).filter(|p| bits >> (2 - p % (3 * scale) / scale) & 1 == 1) {
+                dot(buf, x + p % (3 * scale), py + row * scale + p / (3 * scale), c);
             }
         }
     }

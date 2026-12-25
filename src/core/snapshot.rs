@@ -530,6 +530,9 @@ pub struct SysSample {
     pub timer: Option<(f32, f32)>,
 }
 
+/// The heat sensor of a PC that is very hot.
+pub const HOT_C: f32 = 90.0;
+
 /// What holds the processor back.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Hold {
@@ -552,7 +555,7 @@ impl SysSample {
         match self.zone {
             (true, _) => Some(Hold::Heat),
             (_, true) => Some(Hold::Power),
-            _ if self.temp_c.is_some_and(|t| t >= 90.0) => Some(Hold::Heat),
+            _ if self.temp_c.is_some_and(|t| t >= HOT_C) => Some(Hold::Heat),
             _ => Some(Hold::Power),
         }
     }

@@ -4,7 +4,7 @@ mod bench;
 mod board;
 mod bottleneck;
 mod cleaner;
-mod dashboard;
+pub mod dashboard;
 mod disk;
 mod doctor;
 mod findings;
@@ -85,6 +85,9 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             _ => {}
         }
         return v;
+    }
+    if a.monitor.open {
+        return vec![fixed("esc", "back", Some(Hit::Esc)), help, cap(a, Action::Quit, "quit")];
     }
     if a.tour.is_some() && a.tab == app::XRAY && !a.xray.zoom {
         return vec![fixed("left/right", "turn the page", None), fixed("esc", "end the tour", Some(Hit::Esc)), help];

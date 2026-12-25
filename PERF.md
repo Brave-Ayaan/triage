@@ -61,6 +61,19 @@ Debug build, measured while other builds ran. Nothing of this runs before `R` is
 | Making the list, in the background | 1.0 s. A program that does not answer about its open files is given up after 1 s |
 | One look at which apps still run, 4 times a second for 10 s, then once a second | 4 ms |
 
+## Monitor
+
+Processor time of `triage.exe` over 30 s in a hidden console window, measured while other builds ran.
+
+| What | Goal | Measured |
+|---|---|---|
+| CPU at 120 x 36 | as the Dashboard | 0.10-0.11% of all cores (Dashboard 0.13%, X-RAY 0.17% in the same way) |
+| CPU at 200 x 50 | under 1% | 0.06-0.11% of all cores |
+| CPU with *reduce motion*, one step a second | | 0.05% of all cores |
+
+The traces move 20 times a second, and once a second while the window is in the background. The monitor takes the same
+readings as X-RAY, so on an NVIDIA PC it loads the library of the card too.
+
 ## Drawing
 
 ratatui draws into a buffer and sends only the cells that changed. Time for one whole frame, without the terminal:

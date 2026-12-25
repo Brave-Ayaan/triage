@@ -779,7 +779,7 @@ fn scenes() {
     let t = TempDir::new();
     let mut a = app(&t);
     a.cfg.games.list = vec!["demo".into(), "other".into()];
-    press(&mut a, "m");
+    press(&mut a, "M");
     settle(&mut a);
     check("scenes", &a);
     let mut sys = MockSystem::default();
@@ -810,7 +810,7 @@ fn scenes() {
         new_text: "b".into(),
     };
     a.log.add(1, "Scene: game", k).unwrap();
-    press(&mut a, "m");
+    press(&mut a, "M");
     settle(&mut a);
     let s = text(&draw(&a, (120, 36)));
     assert!(s.contains("LEAVE SCENE") && s.contains("\"game\" is on"), "{s}");
@@ -1860,4 +1860,96 @@ fn free_memory() {
     assert!(view(&a).len() == 6 && a.ram.is_none(), "and so does the answer");
     press(&mut a, "\x1b");
     assert!(a.modal.is_none());
+}
+
+/// Readings one second apart, each the one the tests use with a change.
+fn watched(a: &mut App, change: impl Fn(u64, &mut SysSample)) {
+    a.live.clear();
+    a.monitor.log.clear();
+    for i in 0..30 {
+        a.now = START + i * 1000;
+        let mut sys = SysSample { limit_pct: 100.0, ..reading(i as i32, 22.4) };
+        change(i, &mut sys);
+        let board = Board { fan_rpm: Some(2400), ..board() };
+        a.sample(Sample { sys, procs: procs(), board: Some(board), ..Default::default() });
+    }
+    a.now += 10;
+    a.tick();
+}
+
+#[test]
+fn monitor() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "/m");
+    assert!(!a.monitor.open && a.filter == "m", "typing");
+    press(&mut a, "\x1b4m");
+    watched(&mut a, |i, s| s.gpu = [8.0, 30.0, 61.0][i as usize / 5 % 3]);
+    assert!(a.monitor.open && a.detail.load(Relaxed) && a.sampling.load(Relaxed));
+    check("monitor", &a);
+    let quiet = text(&draw(&a, (120, 36)));
+    assert!(quiet.contains("no alarms") && quiet.contains("rpm") && !quiet.contains("SETTINGS"));
+
+    // It moves by one pixel a step, and by a whole second with less motion.
+    let same = |a: &mut App, ms: u64| {
+        let old = draw(a, (120, 36));
+        a.now += ms;
+        draw(a, (120, 36)) == old
+    };
+    a.now = a.now / 1000 * 1000 + 10;
+    assert!(same(&mut a, 30) && !same(&mut a, 20));
+    a.cfg.look.reduce_motion = true;
+    a.now = a.now / 1000 * 1000 + 10;
+    assert!(same(&mut a, 980) && !same(&mut a, 20));
+    let mut b = Buffer::empty(Rect::new(0, 0, 120, 36));
+    assert_eq!(frame(&a, &mut b).1, Some(a.now / 1000 * 1000 + 1000));
+    a.cfg.look.reduce_motion = false;
+
+    // Keys and clicks for the screens behind it do nothing. Help works, esc goes back to where it was.
+    press(&mut a, "fsMc3\n ↓");
+    assert!(a.monitor.open && a.modal.is_none() && a.job.is_none() && a.tab == CLEAN);
+    press(&mut a, "?");
+    assert!(matches!(a.modal, Some(Modal::Help(_))));
+    press(&mut a, "\x1b");
+    assert!(a.monitor.open && a.modal.is_none());
+    press(&mut a, "\x1b");
+    a.tick();
+    assert!(!a.monitor.open && a.tab == CLEAN && !a.sampling.load(Relaxed));
+    press(&mut a, "mm");
+    assert!(!a.monitor.open);
+    press(&mut a, "M");
+    assert!(matches!(a.modal, Some(Modal::Scenes(_))));
+}
+
+#[test]
+fn monitor_alarm() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "m");
+    watched(&mut a, |i, s| {
+        s.cpu = 30.0 + i as f32 * 2.0;
+        s.gpu = 70.0;
+        s.temp_c = Some(70.0 + i as f32);
+    });
+    check("monitor-alarm", &a);
+    let ink = |a: &App| draw(a, (120, 36)).content.iter().filter(|c| c.bg == a.theme.pink || c.bg == a.theme.amber).count();
+    let lit = ink(&a);
+    a.now += 500;
+    assert!(lit > 10 && ink(&a) == 0, "blinks");
+    a.cfg.look.reduce_motion = true;
+    assert!(ink(&a) > 10, "stays lit");
+
+    // One place for two temperatures, but no alarm gets lost.
+    watched(&mut a, |_, s| (s.temp_c, s.gpu_temp) = (Some(92.0), Some(93.0)));
+    let both = text(&draw(&a, (80, 24)));
+    assert!(both.contains("! GPU TEMP HIGH · PC TEMP HIGH") && both.contains("GPU · PC 92°"), "{both}");
+
+    // A PC without sensors: no guesses.
+    watched(&mut a, |_, s| (s.temp_c, s.gpu_temp, s.gpu_power, s.cpu_w, s.nvidia, s.blind) = (None, None, None, None, None, true));
+    a.monitor.fan = None;
+    assert_eq!(text(&draw(&a, (120, 36))).matches("n/a").count(), 5);
+    for depth in [Depth::None, Depth::C16] {
+        a.depth = depth;
+        draw(&a, (80, 24));
+    }
 }
