@@ -39,7 +39,7 @@ pub enum Action {
 }
 
 /// (action, name in the settings file, default key, group, description)
-pub const KEYS: [(Action, &str, &str, &str, &str); 30] = [
+pub const KEYS: &[(Action, &str, &str, &str, &str)] = &[
     (Action::Scan, "scan", "s", "Doctor", "full scan"),
     (Action::QuickScan, "quick_scan", "S", "Doctor", "quick scan, without the 60-second watch"),
     (Action::Fix, "fix", "f", "Doctor", "fix the selected finding, or all safe ones"),
@@ -73,7 +73,7 @@ pub const KEYS: [(Action, &str, &str, &str, &str); 30] = [
 ];
 
 /// Keys that cannot be changed.
-pub const FIXED: [(&str, &str); 12] = [
+pub const FIXED: &[(&str, &str)] = &[
     ("1-9, 0", "switch tabs (0 is the Disk tab)"),
     ("arrows, h j k l", "move (on the Dashboard and X-RAY, k ends an app)"),
     ("page up/down", "move a page, or scroll a long text"),
