@@ -247,7 +247,7 @@ impl App {
             return self.say(format!("{} is part of a scan: press s", info.name));
         }
         let area = Area::ALL.iter().position(|a| *a == info.area).unwrap_or(0);
-        (self.area, self.probe.open, self.limits) = (Some(area), false, None);
+        (self.area, self.probe.open, self.nap.open, self.limits) = (Some(area), false, false, None);
         self.sel[DOCTOR] = area;
         self.finding = self.area_findings().iter().position(|f| f.check == id).unwrap_or(0);
     }

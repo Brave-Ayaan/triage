@@ -96,6 +96,8 @@ pub enum Msg {
     Bench(Part, f32),
     Limits(Box<Session>),
     Probing(crate::core::investigate::Step),
+    /// Battery and sleep, read in the background.
+    Slept(Box<crate::core::sleep::Sleep>),
     Stage(String, f32),
     Step(Progress),
     Done(Box<Finished>),
@@ -127,6 +129,7 @@ pub struct Finished {
     pub bench: Option<Bench>,
     pub limits: Option<Session>,
     pub probe: Option<crate::core::investigate::Report>,
+    pub sleep: Option<crate::core::sleep::Sleep>,
     pub scan: Option<Scan>,
     pub error: Option<String>,
 }
@@ -188,7 +191,7 @@ impl JobKind {
                 "Watches every program, then looks for the setting, script line or function behind what it does. It changes nothing."
             }
             JobKind::Admin => {
-                "Reads boot times and other logs that only administrators can see, and watches the system timer for 10 s. It changes nothing."
+                "Reads boot times, battery use, sleep and other logs that only administrators can see. It may watch the system timer for 10 s. It changes nothing."
             }
             JobKind::Online => "Asks a few DNS servers how fast they answer. Nothing about this PC is sent.",
             JobKind::Free => "Deletes cleaned files for good, so their space is free.",
@@ -403,6 +406,8 @@ pub struct App {
     pub limits: Option<Session>,
     /// The investigation, on the Doctor tab until esc closes it.
     pub probe: super::investigate::Probe,
+    /// Battery and sleep, on the Doctor tab until esc closes it.
+    pub nap: super::sleep::Nap,
     pub area: Option<usize>,
     pub finding: usize,
     pub flash: Option<(Vec<Area>, u64)>,
@@ -540,6 +545,7 @@ impl App {
             report_at: 0,
             limits: None,
             probe: Default::default(),
+            nap: Default::default(),
             area: None,
             finding: 0,
             flash: None,
@@ -740,7 +746,7 @@ impl App {
     pub fn start_scan(&mut self, quick: bool) {
         self.scan_in_background(quick);
         if self.scanning() {
-            (self.area, self.limits, self.probe.open) = (None, None, false);
+            (self.area, self.limits, self.probe.open, self.nap.open) = (None, None, false, false);
             self.go(DOCTOR);
         }
     }
@@ -883,16 +889,19 @@ impl App {
             return;
         }
         let Some(mut s) = self.scan.clone().filter(|_| elevate::active()) else { return self.ask_admin() };
-        let Some(ctl) = self.start(JobKind::Admin, "reading what only administrators can see (about 20 s)") else { return };
+        let Some(ctl) = self.start(JobKind::Admin, "reading what only administrators can see (about 30 s)") else { return };
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
             let mut end = Finished::default();
-            match elevate::run(&cfg, vec![elevate::Action::Read { timers: true }], ctl, &mut |_| ()) {
+            match elevate::run(&cfg, elevate::Action::reads(true, true), ctl, &mut |_| ()) {
                 Ok(r) => {
                     // The rest may be from last week, and all of it will count as read now.
                     s.refresh(&cfg);
                     if let Some(a) = r.readings {
                         a.merge(&mut s.snapshot);
+                    }
+                    if let Some(l) = r.sleep {
+                        s.snapshot.sleep.get_or_insert_with(crate::core::sleep::Sleep::read).unlock(l);
                     }
                     s.recheck(&cfg);
                     end.error = s.save(&paths).err();
@@ -1155,6 +1164,7 @@ impl App {
                 self.limits = Some(*s);
             }
             Msg::Probing(s) => self.probe_step(s),
+            Msg::Slept(s) => self.set_sleep(*s),
             Msg::Stage(s, f) => self.stage(s, f),
             Msg::Step(p) => self.step(p),
             Msg::Done(d) => self.done(*d),
@@ -1436,6 +1446,13 @@ impl App {
         if let Some(e) = d.error {
             return self.say(sentence(&e));
         }
+        if let Some(s) = d.sleep {
+            self.admin = elevate::active();
+            self.set_sleep(s);
+            // Only this part of the scan is new, so it does not count as read now.
+            self.scan = d.scan.or(self.scan.take());
+            return self.say("The energy log and the sleep study are read");
+        }
         if let Some(s) = d.scan {
             // Whatever is still being read is older than this.
             self.reading += 1;
@@ -1521,6 +1538,9 @@ impl App {
         // Also stops a measurement that began before this.
         self.forget_found();
         self.refresh();
+        if self.nap.data.is_some() {
+            self.read_sleep(true);
+        }
     }
 
     pub fn bench_message(&self, b: &Bench) -> String {
@@ -1697,14 +1717,14 @@ impl App {
 
     fn hover_tip(&self, h: Hit) -> Option<String> {
         match h {
-            Hit::Row(i) if self.modal.is_none() && !self.probe_shown() => self.row_tip(i),
+            Hit::Row(i) if self.modal.is_none() && !self.probe_shown() && !self.nap_shown() => self.row_tip(i),
             Hit::Do(a) => super::keys::KEYS.iter().find(|k| k.0 == a).map(|k| sentence(k.4)),
             _ => None,
         }
     }
 
     fn tip(&self) -> Option<String> {
-        if self.probe_shown() {
+        if self.probe_shown() || self.nap_shown() {
             return None;
         }
         self.row_tip(if self.tab == DOCTOR && self.area.is_some() { self.finding } else { self.sel[self.tab] })
@@ -1968,6 +1988,7 @@ impl App {
             XRAY => self.xray.order.len(),
             DASH => self.dash_rows().len(),
             DOCTOR if self.probe.open => self.probe.report.as_ref().map_or(0, |r| r.findings.len()),
+            DOCTOR if self.nap_shown() => self.nap.list().len(),
             DOCTOR if self.area.is_some() => self.area_findings().len(),
             DOCTOR if self.scan.is_some() => Area::ALL.len(),
             CLEAN => self.clean_rows().len(),
@@ -1987,7 +2008,7 @@ impl App {
 
     /// Looking at the findings of one area. The area stays chosen while other tabs are open.
     fn inside(&self) -> bool {
-        self.tab == DOCTOR && (self.area.is_some() || self.probe.open)
+        self.tab == DOCTOR && (self.area.is_some() || self.probe.open || self.nap.open)
     }
 
     pub fn go(&mut self, tab: usize) {
@@ -2082,7 +2103,7 @@ impl App {
         if self.edit.is_some() {
             return self.edit_key(&k);
         }
-        if self.tour_key(k.code) || self.probe_key(&k) {
+        if self.tour_key(k.code) || self.probe_key(&k) || self.nap_key(&k) {
             return;
         }
         let action = self.keys.find(&k);
@@ -2129,6 +2150,8 @@ impl App {
         let i = i.min(self.rows().saturating_sub(1));
         if self.probe_shown() {
             self.probe.sel = i
+        } else if self.nap_shown() {
+            self.nap.sel = i
         } else if self.tab == DOCTOR && self.area.is_some() {
             self.finding = i
         } else {
@@ -2147,6 +2170,7 @@ impl App {
         }
         let at = match self.tab {
             DOCTOR if self.probe.open => self.probe.sel,
+            DOCTOR if self.nap_shown() => self.nap.sel,
             DOCTOR if self.area.is_some() => self.finding,
             t => self.sel[t],
         };
@@ -2154,13 +2178,14 @@ impl App {
     }
 
     fn vertical(&mut self, d: i32) {
-        // The report card is a grid of four columns.
-        let grid = self.tab == DOCTOR && self.area.is_none();
-        let to = self.sel[DOCTOR] as i32 + d * 4;
-        if !grid {
+        // The report card is a grid of two rows, and the second is shorter.
+        let (at, top) = (self.sel[DOCTOR], super::screens::TOP);
+        if self.tab != DOCTOR || self.area.is_some() {
             self.move_by(d);
-        } else if (0..8).contains(&to) {
-            self.set_sel(to as usize);
+        } else if d > 0 && at < top {
+            self.set_sel(at + top);
+        } else if d < 0 && at >= top {
+            self.set_sel(at - top);
         }
     }
 
@@ -2189,7 +2214,7 @@ impl App {
                 self.xray.part = Some(list[to as usize]);
             }
             (DOCTOR, Some(a)) => {
-                self.area = Some((a as i32 + d).rem_euclid(8) as usize);
+                self.area = Some((a as i32 + d).rem_euclid(Area::ALL.len() as i32) as usize);
                 self.finding = 0;
                 self.tab_at = self.now;
             }
@@ -2306,7 +2331,7 @@ impl App {
 
     /// The bottleneck finder or the investigation covers the Doctor, so keys for the Doctor's lists do nothing.
     fn limits_shown(&self) -> bool {
-        self.tab == DOCTOR && (self.limits.is_some() || self.probe.open)
+        self.tab == DOCTOR && (self.limits.is_some() || self.probe.open || self.nap.open)
     }
 
     fn back(&mut self) {
@@ -2449,6 +2474,7 @@ impl App {
             Action::QuickScan => self.start_scan(true),
             Action::Bottleneck => self.start_bottleneck(),
             Action::Investigate => self.open_investigate(),
+            Action::Sleep => self.open_sleep(),
             Action::Fix if self.probe_shown() && !self.probing() => self.probe_fix(),
             Action::Fix | Action::OpenSource | Action::Filter if self.limits_shown() => {}
             Action::Fix => self.fix(),

@@ -808,7 +808,7 @@ fn findings() {
         let mut scan = Scan { quick: false, snapshot: s, findings: vec![] };
         scan.recheck(&a.cfg);
         a.scan = Some(scan);
-        for area in 0..8 {
+        for area in 0..Area::ALL.len() {
             (a.area, a.finding, a.details) = (Some(area), 0, true);
             for i in 0..a.area_findings().len() {
                 a.finding = i;
@@ -2418,4 +2418,61 @@ fn layouts_show_before_they_are_chosen() {
     a.now += 1000;
     press(&mut a, "↓↓\n");
     assert_eq!(a.cfg.dash.layout, "gamer");
+}
+
+#[test]
+fn battery_and_sleep() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.scan = None;
+    press(&mut a, "Z");
+    assert!(a.nap_shown() && a.nap.loading && text(&draw(&a, (80, 24))).contains("Reading what Windows"));
+    // Nothing was read yet, so no key may do anything.
+    press(&mut a, "fA\n");
+    assert!(a.modal.is_none() && a.job.is_none());
+    a.set_sleep(sample::troubled().sleep.unwrap());
+    settle(&mut a);
+    check("battery-sleep", &a);
+    a.update(Msg::Input(Event::Key(KeyEvent::from(KeyCode::Tab))));
+    settle(&mut a);
+    a.move_by(3);
+    check("battery-sleep-week", &a);
+    press(&mut a, "\n");
+    settle(&mut a);
+    let page = text(&draw(&a, (120, 36)));
+    assert!(page.contains("DEVICES THAT CAN WAKE THIS PC") && page.contains("Wake History Count - 1"), "{page}");
+    a.modal = None;
+    // Fixes are only offered, and only what woke the PC for nothing is ticked.
+    press(&mut a, "f");
+    let Some(Modal::Preview(p)) = &a.modal else { panic!() };
+    assert!(p.rows.iter().filter(|r| r.0).count() == 1 && a.job.is_none());
+    a.modal = None;
+    a.update(Msg::Input(Event::Key(KeyEvent::from(KeyCode::Esc))));
+    assert!(!a.nap_shown());
+    // A PC without a battery that never slept, and one where only the battery is known.
+    let taken = NOW;
+    for (i, s) in [
+        crate::core::sleep::Sleep {
+            battery: None,
+            levels: vec![],
+            capacity: vec![],
+            timers: None,
+            locked: None,
+            ..sample::troubled().sleep.unwrap()
+        },
+        crate::core::sleep::Sleep { taken, ..Default::default() },
+        crate::core::sleep::Sleep { taken, battery: Some(Default::default()), ..Default::default() },
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        a.nap = Default::default();
+        press(&mut a, "Z");
+        a.set_sleep(s);
+        settle(&mut a);
+        if i == 0 {
+            check("battery-sleep-desktop", &a);
+        }
+        SIZES.iter().for_each(|s| drop(draw(&a, *s)));
+    }
 }

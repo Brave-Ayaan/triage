@@ -70,6 +70,9 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Investigate (key `I`):** watches everything that runs for a few minutes and follows what wastes work to its cause: the
   line in a settings file, the line of a script, the function, the task. Change the number after a preview, measure again,
   undo it. A finding can beat on the X-RAY board at its real rate
+- **Battery and sleep (key `Z`):** the battery level of a day or a week, coloured by the apps that used it, every sleep
+  with what woke the PC, and an estimate of when the battery falls to 80%. What wakes it for nothing can be switched off,
+  with undo. Which apps used the battery, Windows only tells an administrator, so that is read when you press `A`
 - **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
 - **Where did my space go? (`x` on Disk):** which folders grew, shrank, are new or only moved since last week, and how much
   nobody can explain. A map of the changes, the free space over time, and the way to the Cleaner's rule or to Explorer
@@ -131,10 +134,11 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 | **GPU** | Graphics card per app · Background graphics use · Graphics driver age · Display driver crashes · Background game recording · Game Mode · GPU scheduling · Game overlays · PCI Express link · Display refresh rate · Stuck graphics clocks · Graphics throttling · Graphics memory |
 | **MEMORY** | Why RAM boosters don't help · Dual channel · Memory growth · Page file · Memory pressure · RAM speed · What uses memory |
 | **STORAGE** | Files that can go · Background disk use · Free space · Drive health · TRIM · Windows on a hard drive |
-| **THERMALS & POWER** | Display on battery · Battery wear · Charging · Dust detector · Sustained heat · Temperatures · PC maker's performance modes |
+| **THERMALS & POWER** | Display on battery · Charging · Dust detector · Sustained heat · Temperatures · PC maker's performance modes |
 | **STARTUP & BOOT** | Boot time · Fast Startup · Preinstalled apps · Startup programs · Unused apps |
 | **NETWORK** | Network adapter power saving · Background downloads · DNS speed · Connection delay · Link speed |
 | **WINDOWS SETTINGS** | Advertising ID · Animation effects · Background apps · Feedback requests · Inking and typing personalization · Websites see your languages · App launch tracking · Online speech recognition · Search indexing · Storage Sense · Suggestions and tips · Tailored experiences · Transparency effects |
+| **BATTERY & SLEEP** | What used the battery · Battery wear · Woken at night · Devices that wake the PC · Wake timers on battery |
 | **Cleaner** |  |
 | **WINDOWS** | Crash dumps · Delivery Optimization files · Error reports · System crash dumps · Temp files · Thumbnail and icon caches · Windows temp files · Old Windows Update files · Recycle Bin |
 | **APPS** | Chat app caches · Browser caches · Firefox cache · Spotify cache · Teams cache · Graphics shader caches · Steam shader cache |
@@ -158,6 +162,8 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). Speed and size are i
 - An investigation names a line of code only where debug information is on this PC, and without administrator rights it
   cannot prove which file a program read. It says *possible*, *likely* or *certain* for each cause.
 - Network use per app is an estimate, because Windows does not give the exact number to normal programs.
+- Windows notes the battery level only when something changes, such as the charger or sleep. Triage draws a line between two
+  notes, and a faint one where they are far apart. Energy by app is Windows' own estimate.
 - No Wi-Fi band or signal check: Windows counts reading them as using your location, and Triage never does that.
 - The power mode slider has no documented Windows function for programs; Triage uses the one Windows itself uses.
 

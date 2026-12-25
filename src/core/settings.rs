@@ -47,6 +47,14 @@ pub enum Setting {
         id: String,
         ac: bool,
     },
+    /// Whether timers may wake the PC on battery, in one power plan: 0 no, 1 yes, 2 only important ones.
+    WakeTimers {
+        plan: String,
+    },
+    /// Whether a device may wake the PC (1) or not (0), by the name Windows lists it under.
+    WakeDevice {
+        name: String,
+    },
     /// A program Windows may not slow down to save power: 1, or not set. Only administrators can
     /// see Windows' own list, so this reads what Triage itself changed.
     FullSpeed {
@@ -100,6 +108,8 @@ impl Setting {
                 | Setting::Dns { .. }
                 | Setting::Processor { .. }
                 | Setting::FullSpeed { .. }
+                | Setting::WakeTimers { .. }
+                | Setting::WakeDevice { .. }
         )
     }
 }
@@ -120,6 +130,8 @@ impl fmt::Display for Setting {
             Setting::Processor { id, ac, .. } => {
                 write!(f, "processor setting {id} {}", if *ac { "when plugged in" } else { "on battery" })
             }
+            Setting::WakeTimers { .. } => write!(f, "wake timers on battery"),
+            Setting::WakeDevice { name } => write!(f, "waking by {name}"),
             Setting::FullSpeed { exe } => write!(f, "power throttling of {exe}"),
             Setting::Animations => write!(f, "window animations"),
             Setting::Line { file, line } => write!(f, "line {line} of {file}"),
@@ -196,6 +208,8 @@ impl System for RealSystem {
             Setting::PowerMode => win::power::mode(true).map(Value::Text),
             Setting::ModeOn { ac } => win::power::mode(*ac).map(Value::Text),
             Setting::Processor { plan, id, ac } => win::power::processor(plan, id, *ac).map(Value::Dword),
+            Setting::WakeTimers { plan } => win::power::wake_timers(plan).map(Value::Dword),
+            Setting::WakeDevice { name } => win::sleep::may_wake(name).map(|b| Value::Dword(b as u32)),
             // Windows does not tell, so this is what Triage set last.
             Setting::FullSpeed { .. } => Ok(super::collect::last_set(s).unwrap_or(Value::Absent)),
             Setting::Animations => win::display::animations().map(|b| Value::Dword(b as u32)),
@@ -226,6 +240,8 @@ impl System for RealSystem {
             Setting::PowerMode => win::power::set_mode(true, v.text().ok_or_else(bad)?),
             Setting::ModeOn { ac } => win::power::set_mode(*ac, v.text().ok_or_else(bad)?),
             Setting::Processor { plan, id, ac } => win::power::set_processor(plan, id, *ac, v.num().ok_or_else(bad)?),
+            Setting::WakeTimers { plan } => win::power::set_wake_timers(plan, v.num().ok_or_else(bad)?),
+            Setting::WakeDevice { name } => win::sleep::set_wake(name, v.num().ok_or_else(bad)? != 0),
             Setting::FullSpeed { exe } => win::power::set_full_speed(exe, v.num() == Some(1)),
             Setting::Animations => win::display::set_animations(v.num().ok_or_else(bad)? != 0),
             Setting::Line { file, line } => edit::write(file.as_ref(), *line, v.text().ok_or_else(bad)?),

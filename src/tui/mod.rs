@@ -22,6 +22,7 @@ mod pixel;
 mod scenes;
 mod screen;
 mod screens;
+mod sleep;
 #[cfg(test)]
 mod snap;
 mod soft3d;

@@ -31,7 +31,7 @@
  │                                                              │                                                                      │▓TOP FINDINGS ─────────────────────────────────────── 2:09 PM ┐
  │▶▸   Browser                                                  │     enter  ADD         esc  cancel                                   │▓ Display runs at 60 Hz of its 165 Hz                         │
  │ ▸   Memory compression                                       │                                                                      │▓ RAM below its rated speed                                   │
- │ ▸   Code Editor                                              └──────────────────────────────────────────────────────────────────────┘▓ 59 checks look fine                                         │
+ │ ▸   Code Editor                                              └──────────────────────────────────────────────────────────────────────┘▓ 63 checks look fine                                         │
  │ ▸   Chat                                                      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                             │
  │ ▸   Microsoft Defender                                                             1     2.9% ▪·····   0.3G ▪·····  0%     3.2   │ │                                                               │
  │ ▸   Terminal                                                                       3     0.2% ······   0.3G ▪·····  0%     0.0   │ │ 3  open in Doctor                                             │

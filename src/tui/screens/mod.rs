@@ -16,6 +16,8 @@ mod startup;
 pub mod xray;
 pub mod xray3d;
 
+pub use doctor::TOP;
+
 use super::app::{self, App, JobKind};
 use super::keys::Action;
 use super::modal::Modal;
@@ -33,6 +35,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
             let app = ui.app;
             app.limits.iter().for_each(|s| bottleneck::draw(ui, r, s));
         }
+        app::DOCTOR if ui.app.nap.open => crate::tui::sleep::draw(ui, r, wide),
         app::DOCTOR if ui.app.area.is_some() && ui.app.scan.is_some() => findings::draw(ui, r, wide),
         app::DOCTOR => doctor::draw(ui, r, wide),
         app::CLEAN => cleaner::draw(ui, r, wide),
@@ -156,6 +159,14 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             }
             v
         }
+        app::DOCTOR if a.nap_shown() => vec![
+            cap(a, Action::Fix, "what may wake it"),
+            fixed("tab", if a.nap.week { "24 hours" } else { "7 days" }, None),
+            fixed("enter", "details", Some(Hit::Enter)),
+            fixed("esc", "back", Some(Hit::Esc)),
+            cap(a, Action::Admin, if a.nap.data.as_ref().is_some_and(|d| d.battery.is_none()) { "sleep study" } else { "by app" }),
+            help,
+        ],
         app::DOCTOR if running == Some(JobKind::Scan) => vec![
             fixed("esc", "cancel scan", Some(Hit::Esc)),
             fixed("space", "pause", Some(Hit::Space)),
@@ -182,6 +193,14 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
         }
         app::DOCTOR if a.area.is_some_and(|x| Area::ALL[x] == Area::Gpu) => vec![
             cap(a, Action::Bottleneck, "find bottleneck"),
+            cap(a, Action::Fix, "fix"),
+            fixed("esc", "back", Some(Hit::Esc)),
+            fixed("j/k", "move", None),
+            cap(a, Action::Details, "details"),
+            help,
+        ],
+        app::DOCTOR if a.area.is_some_and(|x| Area::ALL[x] == Area::Sleep) => vec![
+            cap(a, Action::Sleep, "timeline"),
             cap(a, Action::Fix, "fix"),
             fixed("esc", "back", Some(Hit::Esc)),
             fixed("j/k", "move", None),

@@ -20,30 +20,30 @@
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    r, x              Investigation: measure again, show on X-RAY     │▓  │ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    shift+arrows      Arranging panels: change the size. Enter…       │▓  │ │  u  Undo last change                                   │
  │ 0     1     2     3     4     5     6     7     8     9     1│    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓  │ │  e  Arrange panels                                     │
- └──────────────────────────────────────────────────────────────│    ctrl+c            Stop what is running and quit                   │▓──┘ └────────────────────────────────────────────────────────┘
- ┌─ APPS & PROCESSES ───────────────────────────────────────────│  EVERYWHERE                                                          │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
- │   APP                                                        │    M                 Scenes: switch settings together                │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
- │                                                              │    m                 Monitor: load, heat and power at a glance       │▓  │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                  │    w                 What Triage is doing, opened or closed          │▓  │ │ ✓ 59 checks look fine                                  │
- │ ▸   Memory compression                                       │    b                 Run the benchmark                               │▓  │ │ 3  open in Doctor                                      │
- │ ▸   Code Editor                                              │    u                 Undo the last change                            │▓  │ └────────────────────────────────────────────────────────┘
- │ ▸   Chat                                                     │    U                 Changes and undo                                │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │    v                 What changed since the healthy baseline         │▓  │ │ Nothing yet                                            │
- │ ▸   Terminal                                                 │    /                 Filter the list                                 │▓  │ │                                                        │
- │ ▸   Desktop Window Manager                                   │    ?                 All keys                                        │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    q                 Quit                                            │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │  DASHBOARD                                                           │▓  │ │                                                        │
- │ ▸   Music                                                    │    k                 End the selected app (also on X-RAY)            │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    R                 Free memory: ask apps to close (also on X-RAY)  │▓  │ │                                                        │
+ └──────────────────────────────────────────────────────────────│    tab               Battery and sleep: one day or seven             │▓──┘ └────────────────────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ───────────────────────────────────────────│    ctrl+c            Stop what is running and quit                   │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
+ │   APP                                                        │  EVERYWHERE                                                          │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
+ │                                                              │    M                 Scenes: switch settings together                │▓  │ │ ! RAM below its rated speed                            │
+ │▶▸   Browser                                                  │    m                 Monitor: load, heat and power at a glance       │▓  │ │ ✓ 63 checks look fine                                  │
+ │ ▸   Memory compression                                       │    w                 What Triage is doing, opened or closed          │▓  │ │ 3  open in Doctor                                      │
+ │ ▸   Code Editor                                              │    b                 Run the benchmark                               │▓  │ └────────────────────────────────────────────────────────┘
+ │ ▸   Chat                                                     │    u                 Undo the last change                            │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                       │    U                 Changes and undo                                │▓  │ │ Nothing yet                                            │
+ │ ▸   Terminal                                                 │    v                 What changed since the healthy baseline         │▓  │ │                                                        │
+ │ ▸   Desktop Window Manager                                   │    /                 Filter the list                                 │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │    ?                 All keys                                        │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │    q                 Quit                                            │▓  │ │                                                        │
+ │ ▸   Music                                                    │  DASHBOARD                                                           │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    k                 End the selected app (also on X-RAY)            │▓  │ │                                                        │
+ │                                                              │    R                 Free memory: ask apps to close (also on X-RAY)  │▓  │ │                                                        │
  │                                                              │    i                 What is this, why does it run, how to stop it…  │▓  │ │                                                        │
  │                                                              │    <                 Sort by the column to the left                  │▓  │ │                                                        │
- │                                                              │    >                 Sort by the column to the right                 │▓  │ │                                                        │
- │                                                              │  X-RAY                                                               │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    p                 Stop the picture, or go on                      │▓  │
- │                                                              │    g                 Show the other graphics chip                    │▓  │                                                ▀▀▀
- │                                                              │    T                 Stress lab: load on purpose, checked            │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    L                 Explain my PC: a tour of its parts              │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │  DOCTOR                                                              │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    >                 Sort by the column to the right                 │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │  X-RAY                                                               │▓  │
+ │                                                              │    p                 Stop the picture, or go on                      │▓  │                                                ▀▀▀
+ │                                                              │    g                 Show the other graphics chip                    │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    T                 Stress lab: load on purpose, checked            │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    L                 Explain my PC: a tour of its parts              │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀

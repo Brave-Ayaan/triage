@@ -27,6 +27,7 @@ pub mod sampler;
 pub mod scan;
 pub mod scene;
 pub mod settings;
+pub mod sleep;
 pub mod snapshot;
 pub mod space;
 pub mod stress;

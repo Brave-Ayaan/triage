@@ -342,6 +342,17 @@ fn picture(ui: &mut Ui, r: Rect, a: Area, s: &Scan) {
             let max = v.iter().copied().fold(0.0, f32::max);
             ui.text(r.x, r.y + 7, format!("average {:.0}% · highest {max:.0}%", w.avg(get)), fg(t.dim));
         }
+        Area::Sleep => {
+            let Some(d) = snap.sleep.as_ref().filter(|d| !d.levels.is_empty()) else {
+                return missing(ui, r, "BATTERY AND SLEEP", "No battery levels. Press Z to see when this PC slept and what woke it.");
+            };
+            let day = crate::core::sleep::DAY;
+            let at = |i: i64| d.taken - day + day * i / r.width.max(1) as i64;
+            let v: Vec<f32> = (1..=r.width as i64).map(|i| d.level(at(i)).map_or(0.0, |l| l.0)).collect();
+            ui.text_in(r.x, r.y, r.width, "BATTERY LEVEL, LAST 24 HOURS", bold(t.dim));
+            ui.graph(Rect { y: r.y + 1, height: 5, ..r }, &v, 0, &|_| t.soft);
+            missing(ui, Rect { y: r.y + 5, ..r }, "", "Press Z for the timeline: which apps used it, and what woke the PC.");
+        }
         Area::Windows => {
             let n = |f: fn(&Finding) -> bool| s.findings.iter().filter(|x| x.area == a && f(x)).count() as f64;
             let v = [

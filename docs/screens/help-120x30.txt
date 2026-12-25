@@ -20,10 +20,10 @@
  └──────────────────────│    r, x              Investigation: measure again, show on X-RAY     │▓nels                 │
  ┌─ APPS & PROCESSES ───│    shift+arrows      Arranging panels: change the size. Enter…       │▓─────────────────────┘
  │   APP                │    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓──────────── 2:09 PM ┐
- │                      │    ctrl+c            Stop what is running and quit                   │▓ at 60 Hz of its…    │
- │▶▸   Browser          │  EVERYWHERE                                                          │▓s rated speed        │
- │ ▸   Memory compressio│    M                 Scenes: switch settings together                │▓ok fine              │
- │ ▸   Code Editor      │    m                 Monitor: load, heat and power at a glance       │▓tor                  │
+ │                      │    tab               Battery and sleep: one day or seven             │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    ctrl+c            Stop what is running and quit                   │▓s rated speed        │
+ │ ▸   Memory compressio│  EVERYWHERE                                                          │▓ok fine              │
+ │ ▸   Code Editor      │    M                 Scenes: switch settings together                │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

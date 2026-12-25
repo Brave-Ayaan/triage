@@ -15,11 +15,12 @@ pub enum Area {
     Startup,
     Network,
     Windows,
+    Sleep,
 }
 
 impl Area {
-    pub const ALL: [Area; 8] =
-        [Area::Cpu, Area::Gpu, Area::Memory, Area::Storage, Area::Thermals, Area::Startup, Area::Network, Area::Windows];
+    pub const ALL: [Area; 9] =
+        [Area::Cpu, Area::Gpu, Area::Memory, Area::Storage, Area::Thermals, Area::Startup, Area::Network, Area::Windows, Area::Sleep];
 
     pub fn title(self) -> &'static str {
         match self {
@@ -31,6 +32,7 @@ impl Area {
             Area::Startup => "STARTUP & BOOT",
             Area::Network => "NETWORK",
             Area::Windows => "WINDOWS SETTINGS",
+            Area::Sleep => "BATTERY & SLEEP",
         }
     }
 }

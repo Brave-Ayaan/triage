@@ -2,7 +2,7 @@
 
 This file is generated from the code by `cargo test`. Set `TRIAGE_UPDATE=1` to write it again.
 
-**66 checks** in 8 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
+**70 checks** in 9 areas and **35 cleaner rules**. Reading never changes anything. Every fix shows its
 old and new value first, is written to the changes log, and can be undone with `u` or `triage undo`.
 
 ## Bottleneck finder
@@ -446,16 +446,6 @@ The refresh rate while running on battery.
 - **Fix and undo:** One click, optional: switches to the highest rate. Undo switches back.
 - **Source:** <https://support.microsoft.com/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a>
 
-### Battery wear
-
-`battery_wear`
-
-How much charge the battery still holds compared with when it was new.
-
-- **Why it matters:** A worn battery lasts less long, and some laptops may slow down when it cannot deliver enough power.
-- **Fix and undo:** Guided: a replacement battery, and a charge limit that slows the wear.
-- **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
-
 ### Charging
 
 `charge_rate`
@@ -741,6 +731,58 @@ See-through taskbar, menus and window edges.
 - **Why it matters:** The graphics chip has to blur what is behind them. You are most likely to notice it on weak built-in graphics or on battery.
 - **Fix and undo:** One click, optional. Undo puts the old value back.
 - **Source:** <https://support.microsoft.com/windows/make-windows-easier-to-see-c97c2b0d-cadb-93f0-5fd1-59ccfe19345d>
+
+## BATTERY & SLEEP
+
+### What used the battery
+
+`battery_apps`
+
+How much of a full battery each app used in the last 24 hours, from the energy log Windows keeps. Windows estimates these numbers.
+
+- **Why it matters:** One busy app can cost hours of battery life, even while you do not look at it.
+- **Fix and undo:** Guided: close the app, or keep it from running in the background.
+- **Source:** <https://devblogs.microsoft.com/sustainable-software/measuring-your-application-power-and-carbon-impact-part-1/>
+
+### Battery wear
+
+`battery_wear`
+
+How much charge the battery still holds compared with when it was new.
+
+- **Why it matters:** A worn battery lasts less long, and some laptops may slow down when it cannot deliver enough power.
+- **Fix and undo:** Guided: a replacement battery, and a charge limit that slows the wear.
+- **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
+
+### Woken at night
+
+`night_wakes`
+
+How often the PC woke up between 22:00 and 7:00 without a person, and what woke it, from Windows' event log. A device counts only when the PC went back to sleep within 10 minutes.
+
+- **Why it matters:** Every wake-up costs battery and can start the fans. In a bag the PC also gets warm.
+- **Fix and undo:** Guided: open the sleep timeline (Z), which names every wake-up and can switch off what causes it.
+- **Source:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
+
+### Devices that wake the PC
+
+`wake_devices`
+
+Which devices Windows allows to wake the PC, and how often each did in the last week with nobody there: the PC slept again within 10 minutes.
+
+- **Why it matters:** A network adapter or a mouse on a shaky table can wake the PC again and again, and every time costs battery.
+- **Fix and undo:** One click: a device that woke the PC for nothing at least 3 times in a week may no longer do that. The timeline (Z) offers the same for every device.
+- **Source:** <https://learn.microsoft.com/windows/win32/api/powrprof/nf-powrprof-devicepowersetdevicestate>
+
+### Wake timers on battery
+
+`wake_timers`
+
+Whether scheduled tasks may wake the PC while it runs on battery.
+
+- **Why it matters:** Updates and maintenance can wake a laptop at night or in a bag, and use its battery there.
+- **Fix and undo:** One click: timers no longer wake the PC on battery. Plugged in, nothing changes.
+- **Source:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/sleep-settings-automatically-wake-for-tasks>
 
 # Cleaner rules
 

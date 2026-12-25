@@ -13,6 +13,7 @@ pub enum Action {
     Bench,
     Bottleneck,
     Investigate,
+    Sleep,
     Stress,
     Learn,
     Scenes,
@@ -50,6 +51,7 @@ pub const KEYS: &[(Action, &str, &str, &str, &str)] = &[
     (Action::OpenSource, "open_source", "o", "Doctor", "open the link of a finding"),
     (Action::Bottleneck, "bottleneck", "B", "Doctor", "find what limits a game: card, processor, heat, power"),
     (Action::Investigate, "investigate", "I", "Doctor", "watch what runs, and find the line that wastes work"),
+    (Action::Sleep, "sleep", "Z", "Doctor", "battery and sleep: what used it, what woke the PC"),
     (Action::Details, "details", "d", "Doctor", "show or hide technical details"),
     (Action::Export, "export", "e", "Doctor", "export the report. On tabs 1 and 2: arrange the panels"),
     (Action::Clean, "clean", "c", "Cleaner", "quick clean, or clean what is ticked. Copies on tab 6"),
@@ -95,6 +97,7 @@ pub const FIXED: &[(&str, &str)] = &[
     ("r, x", "investigation: measure again, show on X-RAY"),
     ("shift+arrows", "arranging panels: change the size. Enter places"),
     ("a, x, s, l, r", "arranging panels: add, remove, save, layouts, reset"),
+    ("tab", "battery and sleep: one day or seven"),
     ("ctrl+c", "stop what is running and quit"),
 ];
 

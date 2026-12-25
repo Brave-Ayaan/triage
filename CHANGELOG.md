@@ -72,3 +72,6 @@ Monitor (key `m`): a full-screen live view like a hospital's patient monitor, wi
 
 Custom layouts (key `e` on the Dashboard and X-RAY, or `triage layout NAME`): move, resize, add and remove panels with the
 mouse or the keys. Default, Minimal and Gamer are included, and your own are readable files in the `layouts` folder.
+
+Battery and sleep (key `Z`): what used the battery, what woke the PC and how the battery ages, with switches for wake timers
+and devices.

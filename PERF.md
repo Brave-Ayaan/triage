@@ -88,6 +88,15 @@ Measured while other builds ran:
 
 Measure it again with `cargo test --release space_on_a_real_drive -- --ignored --nocapture`.
 
+## Battery and sleep
+
+Measured while other builds ran. The data of the screen is read when it opens, after a change to a setting, and once per scan. Nothing is read in between.
+
+| What | Measured |
+|---|---|
+| Reading a week of events, the last wake-up and all devices | 1-5 s in the background, about 1.4 s of it for the devices |
+| Energy log, battery report and sleep study, as administrator | n/a, not measured yet |
+
 ## Drawing
 
 ratatui draws into a buffer and sends only the cells that changed. Time for one whole frame, without the terminal:

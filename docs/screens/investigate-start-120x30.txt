@@ -1,7 +1,7 @@
   2 TO FIX  ▸ CPU: press enter to see what was checked                                            EXAMPLE-PC · 2:14 PM
   1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
- ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 61 checks ┐
+ ┌─ SCAN COMPLETE ──────────────────────────────────────────────────────────────────────── 2:09 PM · scan · 65 checks ┐
  │  ▄▄▄                                                                                                   ▀▀▀         │
  │  ▄▄█  things worth ┌─ INVESTIGATE ─────────────────────────────────────────── changes nothing ┐   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄   │
  │  █▄▄  0 problems · │                                                                          │▓  ██▄█▄█▄█▄████    │
@@ -11,20 +11,20 @@
  │  1 can be fixed wit│   [online]    [ ] names of Windows' functions, from Microsoft            │▓    ▀▀▀▀▀▀▀▀▀      │
  └────────────────────│                                                                          │▓───────────────────┘
                       │  It watches every program and service: processor, memory, drive,         │▓
- ┌─ CPU ──────────────│  graphics, network and wakeups. Then it looks for the number, script     │▓GE ────────────────┐
- │ FINE               │  line or function behind each rhythm, in the programs' own files.        │▓                   │
- │ No background CPU h│  It changes nothing. Nothing leaves this PC.                             │▓kground disk hogs. │
- │ Your PC spends less│                                                                          │▓ 287 GB free.      │
- ▶ 1% of its CPU on th│                                                                          │▓e NVMe 1TB: health │
- │ you didn't open. He│                                                                          │▓RIM is on…         │
- │ 0 to fix           │                                                                          │▓ cleanable         │
+ ┌─ CPU ──────────────│  graphics, network and wakeups. Then it looks for the number, script     │▓ THERMALS & POWER ─┐
+ │ FINE               │  line or function behind each rhythm, in the programs' own files.        │▓FINE               │
+ │ No background CPU  │  It changes nothing. Nothing leaves this PC.                             │▓Charging at 36 W.  │
+ │ hogs. Your PC      │                                                                          │▓No sustained heat. │
+ ▶ spends less than 1%│                                                                          │▓Temperatures are   │
+ │ of its CPU on…     │                                                                          │▓fine (highest 61…  │
+ │ 0 to fix           │                                                                          │▓0 to fix           │
  └────────────────────│                                                                          │▓───────────────────┘
- ┌─ THERMALS & POWER ─│                                                                          │▓WS SETTINGS ───────┐
+ ┌─ STARTUP & BOOT ───│                                                                          │▓RY & SLEEP ────────┐
  │ FINE               │     enter  START         esc  cancel      ←→  change                     │▓                   │
- │ Battery holds 93% o│                                                                          │▓ion effects: on.   │
- │ original charge. Ch└──────────────────────────────────────────────────────────────────────────┘▓ speech            │
- │ at 36 W. No sustaine▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ition: off. Search │
- │ heat. Temperatures are…   │ │ startup apps. No large…   │ │ total). DNS answers in…   │ │ indexes your own…        │
- │ 0 to fix                  │ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                   │
+ │ Boot takes 9.0 s. F│                                                                          │▓y holds 93% of its │
+ │ Startup: on. No kno└──────────────────────────────────────────────────────────────────────────┘▓al charge. Nothing │
+ │ preinstalled extras.▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓he PC last night.  │
+ │ startup apps. No large…   │ │ total). DNS answers in…   │ │ indexes your own folders… │ │ 3 devices may wake the…  │
+ │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                    │ │ 1 tip                    │
  └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
   enter  start   esc  close   j/k  move                                                                    triage 0.1.0
