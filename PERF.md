@@ -40,8 +40,17 @@ number here.
 | Memory while it runs and while the result is kept | about 32 MB |
 | Largest recording of the deep trace | 512 MB for Windows' own events and 128 MB for programs. The newest are kept, the files are deleted after reading |
 
-The deep trace needs an administrator. Its size limits are fixed in the code and tested with a small recording of
-Triage's own events. Its own load and its reading time on a whole PC have not been measured yet.
+The deep trace needs an administrator. One run of 60 seconds with 330 processes gave:
+
+| What | Measured |
+|---|---|
+| CPU of Triage while it watches, with the deep trace | 0.4% of all cores |
+| Processor time of the administrator's helper, recording and reading | 6 s |
+| Events read | 2.6 million, none lost |
+| Reading the recording | 7 s |
+| Working out the whole answer after the recording | 17 s |
+| Most memory | 364 MB for Triage and 159 MB for the helper, counting shared DLLs |
+| Time the recording still covered at the end | 37 of 60 s. A busy PC fills the file sooner, and the newest events are kept |
 
 ## Drawing
 
