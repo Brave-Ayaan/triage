@@ -227,7 +227,14 @@ impl Trail {
             Kind::Leak | Kind::Starts | Kind::Swarm => return false,
             _ => (p.hot.clone(), p.samples, "of its processor time is spent in"),
         };
-        let Some((at, share)) = self.busiest(&list, all) else { return false };
+        // Work can happen in there. Waiting and asking only pass through.
+        let work = !matches!(f.kind, Kind::Polling | Kind::Timer | Kind::Wakes | Kind::Rewrite);
+        let known: Vec<_> = list.iter().filter(|x| work || !x.0.passes_on()).cloned().collect();
+        if known.is_empty() && !list.is_empty() {
+            f.chain
+                .push("traced: only parts of Windows that every program uses were seen there, so the trace does not name the code".into());
+        }
+        let Some((at, share)) = self.busiest(&known, all) else { return false };
         f.chain.push(match f.kind {
             Kind::Polling => format!("traced: most of these requests come from {}", at.text()),
             Kind::Rewrite => format!("traced: most of these writes come from {}", at.text()),

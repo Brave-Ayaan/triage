@@ -28,6 +28,28 @@ pub struct Method {
     pub il: Option<u32>,
 }
 
+impl Spot {
+    /// Whether it lies in a file of Windows every program calls and waits in. It says nothing about the cause.
+    pub fn passes_on(&self) -> bool {
+        const FILES: [&str; 12] = [
+            "ntdll.dll",
+            "win32u.dll",
+            "kernel32.dll",
+            "kernelbase.dll",
+            "user32.dll",
+            "advapi32.dll",
+            "sechost.dll",
+            "ucrtbase.dll",
+            "msvcrt.dll",
+            "wow64.dll",
+            "wow64win.dll",
+            "wow64cpu.dll",
+        ];
+        let name = self.module.rsplit('\\').next().unwrap_or_default();
+        self.method.is_none() && FILES.iter().any(|f| f.eq_ignore_ascii_case(name))
+    }
+}
+
 /// How a process used a file or a key of the registry.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Use {
@@ -251,19 +273,24 @@ impl Names {
         !m.is_empty() && !m.starts_with(&self.windows) && !m.contains(r"\dotnet\shared\") && !m.contains(r"\windowsapps\microsoft.net")
     }
 
-    /// The place a list of callers stands for: the innermost one in the program's own code, or the
-    /// innermost of all. Every address but the first is where a call returns to.
+    /// The place a list of callers stands for: the innermost one in the program's own code, or in a part
+    /// of Windows with a job of its own, or the innermost of all. Every address but the first is where a
+    /// call returns to.
     fn caller(&self, pid: u32, stack: impl Iterator<Item = u64>, exact: bool) -> Option<Spot> {
-        let mut first = None;
+        let (mut first, mut part) = (None, None);
         for (i, at) in stack.enumerate() {
             let at = if i == 0 && exact { at } else { at.saturating_sub(1) };
             let Some(s) = self.spot(pid, at) else { continue };
             if self.own(&s.module) {
                 return Some(s);
             }
-            first.get_or_insert(s);
+            if !s.passes_on() {
+                part.get_or_insert(s);
+            } else {
+                first.get_or_insert(s);
+            }
         }
-        first
+        part.or(first)
     }
 }
 
@@ -676,6 +703,19 @@ pub mod tests {
             Ok(1000)
         };
         analyse(&play, vec![(r"\Device\HarddiskVolume3".into(), "C:".into())], Path::new(r"C:\Windows")).unwrap()
+    }
+
+    /// The innermost caller is where every program waits. The one behind it says more.
+    #[test]
+    fn waiting_inside_windows_is_not_the_place() {
+        let mut n = Names::new(vec![(r"\Device\HarddiskVolume3".into(), "C:".into())], Path::new(r"C:\Windows"));
+        let files = [(0x1000u64, "ntdll.dll"), (0x2000, "dwmcore.dll"), (0x3000, "KERNEL32.DLL")];
+        for (base, name) in files {
+            n.images.entry(1).or_default().push(Image { base, size: 0x1000, path: format!(r"C:\Windows\System32\{name}") });
+        }
+        let ends = |stack: &[u64]| n.caller(1, stack.iter().copied(), true).unwrap().module;
+        assert!(ends(&[0x1010, 0x2010, 0x3010]).ends_with("dwmcore.dll"));
+        assert!(ends(&[0x1010, 0x3010]).ends_with("ntdll.dll"));
     }
 
     #[test]

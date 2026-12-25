@@ -324,9 +324,21 @@ fn addresses(text: &str) -> String {
     out
 }
 
+/// A GUID that tells nothing about a PC. One of version 1 ends in the network address of the PC that
+/// made it, which is only harmless for Windows' own device classes.
+fn harmless_guid(t: &str) -> bool {
+    let p: Vec<&str> = t.split('-').collect();
+    p.len() == 5
+        && p.iter().zip([8, 4, 4, 4, 12]).all(|(p, n)| hex(p, n))
+        && (!p[2].starts_with('1') || p[4].eq_ignore_ascii_case("08002be10318"))
+}
+
 /// Replaces a token that is an address, with or without punctuation, or the addresses in it.
 fn mark(token: &str) -> String {
     let short = token.trim_matches(['.', '-']);
+    if harmless_guid(short) {
+        return token.into();
+    }
     for core in [short, short.trim_end_matches(':'), short.trim_matches(':')] {
         if let Some(m) = address(core) {
             return token.replacen(core, m, 1);
@@ -350,6 +362,15 @@ mod tests {
         let mut s = Scan { quick: false, snapshot: crate::core::sample::troubled(), findings: vec![] };
         s.recheck(&Config::default());
         s
+    }
+
+    #[test]
+    fn a_guid_is_no_address() {
+        for s in ["{ae0d3b00-82d7-4574-b8df-0a1b2c3d4e5f}", r"Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000"] {
+            assert_eq!(addresses(s), s);
+        }
+        let first = "{ae0d3b00-82d7-1574-b8df-0a1b2c3d4e5f}";
+        assert_eq!(addresses(first), "{ae0d3b00-82d7-1574-b8df-[MAC address]}", "it holds the address of the PC that made it");
     }
 
     #[test]

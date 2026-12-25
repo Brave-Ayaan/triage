@@ -381,6 +381,23 @@ fn polls(r: &Recording, t: &Traced, asked: bool) -> Vec<Found> {
         }
     }
     out.sort_by(|a, b| b.score.total_cmp(&a.score));
+    // A program with several processes often asks for the same thing in each of them.
+    let mut once: Vec<(Found, u64)> = Vec::new();
+    for f in out {
+        let same = |x: &Found| x.app == f.app && x.place.as_ref().map(|p| &p.label) == f.place.as_ref().map(|p| &p.label);
+        match once.iter_mut().find(|x| same(&x.0)) {
+            Some((x, more)) => (x.score, x.cost.disk, *more) = (x.score + f.score, x.cost.disk + f.cost.disk, *more + 1),
+            None => once.push((f, 0)),
+        }
+    }
+    let told = |(mut f, more): (Found, u64)| {
+        if more > 0 {
+            f.chain.push(format!("traced: {} of the same program asked for it too, less often", count(more, "other process")));
+        }
+        f
+    };
+    let mut out: Vec<Found> = once.into_iter().map(told).collect();
+    out.sort_by(|a, b| b.score.total_cmp(&a.score));
     out.truncate(if asked { 6 } else { 8 });
     out
 }
@@ -887,6 +904,17 @@ pub mod tests {
         assert_eq!(look(of(&big, 1, 256, 1 << 20), later), 0);
         assert_eq!(look(of(&small, 60, 60, 6000), later), 1);
         assert_eq!(look(of(&small, 60, 60, 6000), later - 7200), 0, "it changed after the recording began");
+    }
+
+    #[test]
+    fn processes_that_ask_for_the_same_key_are_one_finding() {
+        let key = |opens| Use { name: r"\REGISTRY\MACHINE\Same".into(), opens, ..Default::default() };
+        let process = |pid, opens| super::super::trace::Process { pid, keys: vec![key(opens)], ..Default::default() };
+        let r = recording(vec![item("Editor", 1), item("Editor", 2), item("Bar", 3)]);
+        let t = Traced { seconds: 60.0, list: vec![process(1, 50), process(2, 90), process(3, 70)], ..Default::default() };
+        let f: Vec<_> = find(&r, &Survey::default(), Some(&t), false).into_iter().filter(|f| f.kind == Kind::Polling).collect();
+        assert_eq!(f.iter().map(|f| (f.app.as_str(), f.pid)).collect::<Vec<_>>(), [("Editor", 2), ("Bar", 3)]);
+        assert!(f[0].title.contains("90 times") && f[0].chain.last().unwrap().contains("1 other process"), "{:?}", f[0]);
     }
 
     #[test]
