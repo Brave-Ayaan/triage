@@ -19,7 +19,7 @@
  │ ▁▁▁▁▁                         ▃▃▃▃▃                        │                                                                          │▓│ │  c  Quick clean                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████      │  CLEAN · APPS                                                            │▓│ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████│    - Browser caches                       300 files              2.1 GB  │▓│ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9    │    - Chat app caches                      300 files              900 MB  │▓│ │  e  Export report                                      │
+ │ 0     1     2     3     4     5     6     7     8     9    │    - Chat app caches                      300 files              900 MB  │▓│ │  e  Arrange panels                                     │
  └────────────────────────────────────────────────────────────│                                                                          │▓┘ └────────────────────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ─────────────────────────────────────────│  CLEAN · DEVELOPER                                                       │▓┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                      │    - node_modules                         933 files              6.2 GB  │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │

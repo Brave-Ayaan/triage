@@ -17,7 +17,7 @@
  │ ▅▅       ▃▃    ▆▆  │      ──────────────────────────────────────────────────────────────────  │▓           33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│      total                                                      33.6 GB  │▓             1 min │
  │ 0  1  2  3  4  5  6│                                                                          │▓ange               │
- └────────────────────│  UNDO                                                                    │▓t                  │
+ └────────────────────│  UNDO                                                                    │▓ls                 │
  ┌─ APPS & PROCESSES ─│  Files: kept in the undo area for 7 days, then removed. The space comes  │▓───────────────────┘
  │   APP              │  back then, or when you empty it.                                        │▓────────── 2:09 PM ┐
  │                    │  Delivery Optimization files: cannot be undone.                          │▓t 60 Hz of its…    │

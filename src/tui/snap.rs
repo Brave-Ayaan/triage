@@ -681,10 +681,14 @@ fn fix_preview() {
 
 #[test]
 fn windows() {
-    for (name, keys) in [("changes", "U"), ("help", "?"), ("export", "e"), ("quick-clean", "c")] {
+    for (name, keys) in [("changes", "U"), ("help", "?"), ("export", ""), ("quick-clean", "c")] {
         let t = TempDir::new();
         let mut a = app(&t);
         press(&mut a, keys);
+        // On this tab the key e arranges the panels.
+        if name == "export" {
+            a.open(Modal::Export { html: true, redact: true, lines: None });
+        }
         assert!(a.modal.is_some(), "{name}");
         settle(&mut a);
         check(name, &a);
@@ -1672,6 +1676,14 @@ fn frame_time() {
             (0..500).for_each(|_| drop(draw(&a, size)));
             println!("{size:?} tab {tab}: {:.0} us", start.elapsed().as_micros() as f64 / 500.0);
         }
+        a.go(DASH);
+        for name in ["gamer", "default"] {
+            a.use_layout(name);
+            settle(&mut a);
+            let start = std::time::Instant::now();
+            (0..500).for_each(|_| drop(draw(&a, size)));
+            println!("{size:?} layout {name}: {:.0} us", start.elapsed().as_micros() as f64 / 500.0);
+        }
     }
 }
 
@@ -1952,4 +1964,214 @@ fn monitor_alarm() {
         a.depth = depth;
         draw(&a, (80, 24));
     }
+}
+
+/// Draws the screen, so that the mouse knows what is where, and sends some keys or one mouse event.
+fn seen(a: &mut App, size: (u16, u16)) {
+    a.hits = frame(a, &mut Buffer::empty(Rect::new(0, 0, size.0, size.1))).0;
+}
+
+fn with(a: &mut App, code: KeyCode, modifiers: KeyModifiers) {
+    a.key(KeyEvent::new(code, modifiers));
+}
+
+fn mouse(a: &mut App, kind: MouseEventKind, (column, row): (u16, u16)) {
+    seen(a, (120, 36));
+    a.update(Msg::Input(Event::Mouse(MouseEvent { kind, column, row, modifiers: KeyModifiers::NONE })));
+}
+
+#[test]
+fn shipped_layouts() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    for name in ["minimal", "gamer"] {
+        for (tab, screen) in [(DASH, "dashboard"), (XRAY, "xray")] {
+            a.use_layout(name);
+            assert_eq!((a.cfg.dash.layout.as_str(), a.layout_problem.is_none()), (name, true));
+            a.event = None;
+            a.go(tab);
+            settle(&mut a);
+            a.now += 5_000;
+            settle(&mut a);
+            check(&format!("layout-{name}-{screen}"), &a);
+        }
+    }
+    // The heat map brings its legend, also when the layout has none.
+    press(&mut a, "h");
+    assert!(text(&draw(&a, (120, 36))).contains("n/a: no sensor"));
+    press(&mut a, "h");
+    // The readings of X-RAY are taken on the Dashboard only for a panel that shows them.
+    a.go(DASH);
+    a.tick();
+    assert!(a.detail.load(Relaxed));
+    a.reset_layout();
+    a.tick();
+    assert!(!a.detail.load(Relaxed) && a.cfg.dash.layout == "default");
+}
+
+#[test]
+fn arranging_starts_from_what_is_on_the_screen() {
+    use crate::core::layout::{Surface, Widget, all_fit, collision, from_screen, to_screen};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    for (w, h) in (100..=240).step_by(7).flat_map(|w| (30..=70).map(move |h| (w, h))) {
+        let area = Rect::new(1, 3, w - 2, h - 4);
+        for mascot in [true, false] {
+            a.cfg.look.mascot = mascot;
+            let shown = super::screens::dashboard::places(&a, area, true);
+            let v = from_screen(shown.clone(), Surface::Dash, area);
+            assert!((0..v.len()).all(|i| collision(&v, i).is_none()) && all_fit(&v, Surface::Dash, area), "{w} {h} {v:?}");
+            // Medi may be left out, everything else is there and within two steps of where it was.
+            for (show, r) in shown.iter().filter(|x| x.0 != Widget::Medi) {
+                let p = v.iter().find(|p| p.show == *show).unwrap_or_else(|| panic!("{w} {h} {show:?}"));
+                let now = to_screen(area, Surface::Dash, p.at);
+                assert!(now.x.abs_diff(r.x) <= 4 && now.y.abs_diff(r.y) <= 6, "{w} {h} {show:?} {r:?} {now:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn panels_are_arranged_with_keys() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let big = (120, 36);
+    seen(&mut a, (80, 24));
+    press(&mut a, "e");
+    assert!(a.edit.is_none() && a.event.as_ref().unwrap().0.contains("larger"), "stacked panels have no place to move to");
+    seen(&mut a, big);
+    press(&mut a, "e");
+    settle(&mut a);
+    check("arrange", &a);
+    // A panel on top of another one cannot stay there, and esc leaves everything as it was.
+    seen(&mut a, big);
+    press(&mut a, "→→\n");
+    assert!(a.event.as_ref().unwrap().0.contains("GPU is in the way"));
+    press(&mut a, "\x1b");
+    assert!(a.edit.is_none() && a.cfg.dash.layout == "default" && !a.paths.layouts().exists());
+    // Smaller with shift, but not smaller than it can be read.
+    seen(&mut a, big);
+    press(&mut a, "e");
+    (0..30).for_each(|_| with(&mut a, KeyCode::Left, KeyModifiers::SHIFT));
+    assert!(a.event.as_ref().unwrap().0.contains("at least"));
+    // Remove Medi's neighbour, add a panel there, and save under a name.
+    press(&mut a, "\n");
+    with(&mut a, KeyCode::BackTab, KeyModifiers::NONE);
+    press(&mut a, "xa");
+    assert!(matches!(a.modal, Some(Modal::Widgets(0))));
+    settle(&mut a);
+    check("arrange-add", &a);
+    seen(&mut a, big);
+    let at = a.addable().iter().position(|i| i.id == "power").unwrap();
+    a.modal = Some(Modal::Widgets(at));
+    press(&mut a, "\n");
+    assert!(a.modal.is_none(), "{:?}", a.event);
+    // Tabs and other keys do not lose the work by accident.
+    press(&mut a, "3q");
+    assert!(a.edit.is_some() && a.tab == DASH && !a.quit);
+    press(&mut a, "s");
+    a.now += 1000;
+    press(&mut a, "gamer\n");
+    assert!(a.modal.is_some(), "a shipped name is taken");
+    (0..5).for_each(|_| with(&mut a, KeyCode::Backspace, KeyModifiers::NONE));
+    press(&mut a, "work\n");
+    assert!(a.modal.is_none() && a.edit.is_none() && a.cfg.dash.layout == "work", "{:?}", a.event);
+    let text = std::fs::read_to_string(a.paths.layouts().join("work.toml")).unwrap();
+    assert!(text.contains("\"power\"") && !text.contains("\"medi\"") && !text.contains("xray = ["), "{text}");
+    let b = self::text(&draw(&a, big));
+    assert!(b.contains("─ POWER ─") && b.contains("the whole PC"), "{b}");
+    // It is there at the next start, and once it has a name, s asks nothing.
+    let mut n = App::new(a.paths.clone(), config::load(&a.paths).0, None);
+    assert_eq!((&n.layout, &n.layout_problem), (&a.layout, &None));
+    seen(&mut a, big);
+    press(&mut a, "exs");
+    assert!(a.edit.is_none() && a.layout != n.layout, "{:?} {:?}", a.event, a.edit.is_none());
+    // A file with a mistake stops nothing, and is not overwritten by what the user arranges next.
+    std::fs::write(a.paths.layouts().join("work.toml"), "dashboard = [").unwrap();
+    n.reload_config();
+    assert!(n.layout == Default::default() && n.layout_problem.is_some());
+    n.sample(Sample { cores: vec![1.0; 4], procs: procs(), board: Some(board()), ..Default::default() });
+    seen(&mut n, big);
+    press(&mut n, "es");
+    assert!(matches!(n.modal, Some(Modal::Type(_))));
+    // Resetting always works, also from here.
+    n.modal = None;
+    press(&mut n, "r");
+    assert!(n.edit.is_none() && n.cfg.dash.layout == "default" && n.layout_problem.is_none());
+}
+
+#[test]
+fn panels_are_arranged_with_the_mouse() {
+    let (down, drag, up) =
+        (MouseEventKind::Down(MouseButton::Left), MouseEventKind::Drag(MouseButton::Left), MouseEventKind::Up(MouseButton::Left));
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.use_layout("minimal");
+    let place = |a: &App, i| a.hits.iter().rev().find(|h| h.1 == Hit::Panel(i)).unwrap().0;
+    seen(&mut a, (120, 36));
+    let (cpu, apps) = (place(&a, 0), place(&a, 3));
+    // A click on a title does nothing, and a drag of a row is no drag of the panel.
+    mouse(&mut a, down, (apps.x + 5, apps.y));
+    mouse(&mut a, up, (apps.x + 5, apps.y));
+    mouse(&mut a, down, (apps.x + 5, apps.y + 4));
+    mouse(&mut a, drag, (apps.x + 9, apps.y + 9));
+    assert!(a.edit.is_none() && a.sel[DASH] > 0);
+    // The upper edge of the list down, its lower edge up: no, the title moves it, and here it cannot go.
+    mouse(&mut a, down, (cpu.x + 5, cpu.y));
+    mouse(&mut a, drag, (cpu.x + 5, cpu.y + 6));
+    assert!(a.edit.is_some());
+    seen(&mut a, (120, 36));
+    assert!(place(&a, 0).y > cpu.y);
+    mouse(&mut a, up, (cpu.x + 5, cpu.y + 6));
+    seen(&mut a, (120, 36));
+    assert!(place(&a, 0) == cpu && a.event.as_ref().unwrap().0.contains("went back"), "{:?}", a.event);
+    // The lower edge makes it smaller, and the room can be used by moving the tile.
+    mouse(&mut a, down, (apps.x + 5, apps.bottom() - 1));
+    mouse(&mut a, drag, (apps.x + 5, apps.bottom() - 9));
+    mouse(&mut a, up, (apps.x + 5, apps.bottom() - 9));
+    seen(&mut a, (120, 36));
+    let small = place(&a, 3);
+    assert!(small.height + 6 <= apps.height && (small.x, small.y, small.width) == (apps.x, apps.y, apps.width), "{small:?}");
+    // Tabs do not throw the work away.
+    mouse(&mut a, down, (24, 1));
+    assert!(a.tab == DASH && a.edit.is_some());
+    press(&mut a, "\x1b");
+    seen(&mut a, (120, 36));
+    assert_eq!(place(&a, 3), apps);
+    // The column of X-RAY, and what it looks like while it is arranged.
+    a.go(XRAY);
+    a.event = None;
+    settle(&mut a);
+    seen(&mut a, (120, 36));
+    press(&mut a, "e");
+    (0..12).for_each(|_| with(&mut a, KeyCode::Up, KeyModifiers::SHIFT));
+    press(&mut a, "\na");
+    let at = a.addable().iter().position(|i| i.id == "pulse").unwrap();
+    a.modal = Some(Modal::Widgets(at));
+    a.now += 1000;
+    seen(&mut a, (120, 36));
+    press(&mut a, "\n");
+    settle(&mut a);
+    check("arrange-xray", &a);
+}
+
+#[test]
+fn layouts_show_before_they_are_chosen() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(SETTINGS);
+    a.sel[SETTINGS] = super::screens::settings::options().iter().position(|o| o.key == ("dash", "layout")).unwrap();
+    press(&mut a, "\n");
+    assert!(matches!(a.modal, Some(Modal::Layouts(0))));
+    a.go(DASH);
+    press(&mut a, "↓");
+    assert!(a.layout.dash.is_some() && a.cfg.dash.layout == "default");
+    settle(&mut a);
+    check("layouts", &a);
+    press(&mut a, "\x1b");
+    assert!(a.layout.dash.is_none(), "esc keeps the old one");
+    a.pick_layout();
+    a.now += 1000;
+    press(&mut a, "↓↓\n");
+    assert_eq!(a.cfg.dash.layout, "gamer");
 }

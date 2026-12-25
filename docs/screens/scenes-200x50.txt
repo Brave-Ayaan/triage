@@ -19,7 +19,7 @@
  │ ▁▁▁▁▁                         ▃▃▃▃▃                                             ▁▁▁▁▁                         ▃▃▃▃▃                     │ │  c  Quick clean                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████     ┌─ SCENES ──────────────────────────────────── settings that change together ┐│ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ ████│                                                                            │▓ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9   │ ▌ 1 · battery          60 Hz · best efficiency                             │▓ │  e  Export report                                      │
+ │ 0     1     2     3     4     5     6     7     8     9   │ ▌ 1 · battery          60 Hz · best efficiency                             │▓ │  e  Arrange panels                                     │
  └───────────────────────────────────────────────────────────│   2 · game             highest refresh rate · best performance · listed…   │▓ └────────────────────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ────────────────────────────────────────│   3 · quiet            best efficiency · processor boost off               │▓ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                     │                                                                            │▓ │ ! Display runs at 60 Hz of its 165 Hz                  │

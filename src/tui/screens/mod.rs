@@ -1,7 +1,7 @@
 //! One file per tab. Each has a `draw` that only reads the app state.
 
 mod bench;
-mod board;
+pub mod board;
 mod bottleneck;
 mod cleaner;
 pub mod dashboard;
@@ -64,6 +64,8 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             Modal::Lab(_) => "start",
             Modal::Scenes(_) => "switch",
             Modal::Ram(_) => "close ticked",
+            Modal::Layouts(_) => "use it",
+            Modal::Widgets(_) => "add",
             _ => "close",
         };
         let mut v = vec![fixed("enter", ok, Some(Hit::Enter)), fixed("esc", "close", Some(Hit::Esc)), fixed("j/k", "move", None)];
@@ -88,6 +90,20 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
     }
     if a.monitor.open {
         return vec![fixed("esc", "back", Some(Hit::Esc)), help, cap(a, Action::Quit, "quit")];
+    }
+    if a.edit.is_some() {
+        use ratatui::crossterm::event::KeyCode::*;
+        return vec![
+            fixed("arrows", "move", None),
+            fixed("shift", "size", None),
+            fixed("enter", "place", Some(Hit::Edit(Enter))),
+            fixed("esc", "leave", Some(Hit::Edit(Esc))),
+            fixed("a", "add", Some(Hit::Edit(Char('a')))),
+            fixed("x", "remove", Some(Hit::Edit(Char('x')))),
+            fixed("s", "save", Some(Hit::Edit(Char('s')))),
+            fixed("l", "layouts", Some(Hit::Edit(Char('l')))),
+            fixed("r", "reset", Some(Hit::Edit(Char('r')))),
+        ];
     }
     if a.tour.is_some() && a.tab == app::XRAY && !a.xray.zoom {
         return vec![fixed("left/right", "turn the page", None), fixed("esc", "end the tour", Some(Hit::Esc)), help];

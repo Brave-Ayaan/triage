@@ -25,26 +25,26 @@
  │   Mouse                                                             │   rose-pine             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
  │                                                                     │   everforest            ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
  │  DASHBOARD                                                          │   kanagawa              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Time between readings                                             │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Processor cores                                                   │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Shortcuts                                                         │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Top findings                                                      │   sunset                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Activity                                                          │   sakura                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │                                                                     │   coffee                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │  WHEN TRIAGE OPENS                                                  │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   First tab                                                         │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Ask for administrator rights                                      │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Offer a check after                                               │   matrix                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │                                                                     │   amber                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │  SCAN & CLEANER                                                     │   contrast              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Layout                                                            │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Reset layout                                                      │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Time between readings                                             │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Processor cores                                                   │   sunset                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Shortcuts                                                         │   sakura                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Top findings                                                      │   coffee                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Activity                                                          │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │  WHEN TRIAGE OPENS                                                  │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   First tab                                                         │   matrix                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Ask for administrator rights                                      │   amber                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Offer a check after                                               │   contrast              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │                                                        │▓                                                                    │
+ │  SCAN & CLEANER                                                     │     enter  USE IT         esc  keep the old one        │▓                                                                    │
  │   Watch time                                                        │                                                        │▓                                                                    │
- │   Keep cleaned files                                                │     enter  USE IT         esc  keep the old one        │▓                                                                    │
- │   Developer junk older than                                         │                                                        │▓                                                                    │
- │   Monthly reminder                                                  └────────────────────────────────────────────────────────┘▓                                                                    │
- │                                                                      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                    │
+ │   Keep cleaned files                                                └────────────────────────────────────────────────────────┘▓                                                                    │
+ │   Developer junk older than                                          ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                    │
+ │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
  │  ELECTRICITY                                                                                                 │ │                                                                                   │
  │   Price of one kWh                                                                                    $0.31  │ │                                                                                   │
- │   Currency                                                                                                $  │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
   enter  use it   esc  close   j/k  move                                                                                                                                                   triage 0.1.0

@@ -132,11 +132,13 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 300h240v20h-240z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 320h240v20h-240z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M240 320h40v20h-40z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 320h80v20h-80z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M360 320h600v20h-600z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 320h140v20h-140z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M420 320h540v20h-540z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 320h240v20h-240z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 340h240v20h-240z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M240 340h720v20h-720z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 340h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 340h150v20h-150z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M430 340h530v20h-530z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 340h240v20h-240z"/>
 <path fill="#474D4F" shape-rendering="crispEdges" d="M30 340h20v20h-20z"/>
 <path fill="#474D50" shape-rendering="crispEdges" d="M120 340h20v20h-20z"/>
@@ -144,13 +146,11 @@
 <path fill="#464D52" shape-rendering="crispEdges" d="M210 340h20v20h-20z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 360h240v20h-240z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M240 360h40v20h-40z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 360h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M310 360h650v20h-650z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 360h80v20h-80z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M360 360h600v20h-600z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 360h240v20h-240z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 380h240v20h-240z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M240 380h40v20h-40z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 380h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M310 380h650v20h-650z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 380h720v20h-720z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 380h240v20h-240z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 400h240v20h-240z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M240 400h40v20h-40z"/>
@@ -193,7 +193,9 @@
 <path fill="#18181B" shape-rendering="crispEdges" d="M310 540h650v20h-650z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 540h240v20h-240z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 560h240v20h-240z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M240 560h720v20h-720z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 560h40v20h-40z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 560h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M310 560h650v20h-650z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 560h240v20h-240z"/>
 <path fill="#39373E" shape-rendering="crispEdges" d="M1080 560h10v10h-10z"/>
 <path fill="#5E4E58" shape-rendering="crispEdges" d="M1090 560h10v10h-10z"/>
@@ -217,9 +219,7 @@
 <path fill="#4D525C" shape-rendering="crispEdges" d="M1150 590h10v10h-10z"/>
 <path fill="#3B3D45" shape-rendering="crispEdges" d="M1160 590h10v10h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 600h240v20h-240z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M240 600h40v20h-40z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M280 600h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M310 600h650v20h-650z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M240 600h720v20h-720z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M960 600h240v20h-240z"/>
 <path fill="#39393F" shape-rendering="crispEdges" d="M1030 600h10v20h-10z"/>
 <path fill="#4F4F56" shape-rendering="crispEdges" d="M1040 600h10v20h-10z"/>
@@ -584,13 +584,13 @@
 <text x="120" y="335" fill="#4A5355" textLength="20">▃▃</text>
 <text x="180" y="335" fill="#4C5352" textLength="20">▆▆</text>
 <text x="240" y="335" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="335" fill="#0E0E10" textLength="60" font-weight="bold">ctrl+c</text>
-<text x="470" y="335" fill="#E5E7EB" textLength="40">Stop</text>
-<text x="520" y="335" fill="#E5E7EB" textLength="40">what</text>
-<text x="570" y="335" fill="#E5E7EB" textLength="20">is</text>
-<text x="600" y="335" fill="#E5E7EB" textLength="70">running</text>
-<text x="680" y="335" fill="#E5E7EB" textLength="30">and</text>
-<text x="720" y="335" fill="#E5E7EB" textLength="40">quit</text>
+<text x="290" y="335" fill="#0E0E10" textLength="120" font-weight="bold">shift+arrows</text>
+<text x="470" y="335" fill="#E5E7EB" textLength="90">Arranging</text>
+<text x="570" y="335" fill="#E5E7EB" textLength="70">panels:</text>
+<text x="650" y="335" fill="#E5E7EB" textLength="60">change</text>
+<text x="720" y="335" fill="#E5E7EB" textLength="30">the</text>
+<text x="760" y="335" fill="#E5E7EB" textLength="50">size.</text>
+<text x="820" y="335" fill="#E5E7EB" textLength="60">Enter…</text>
 <text x="950" y="335" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="335" fill="#606167" textLength="10">n</text>
 <text x="1100" y="335" fill="#4F5957" textLength="40">33.6</text>
@@ -601,7 +601,17 @@
 <text x="90" y="355" fill="#464C56" textLength="20">▂▂</text>
 <text x="150" y="355" fill="#464C54" textLength="20">▅▅</text>
 <text x="240" y="355" fill="#DF8CA3" textLength="10">│</text>
-<text x="270" y="355" fill="#71717A" textLength="100" font-weight="bold">EVERYWHERE</text>
+<text x="290" y="355" fill="#0E0E10" textLength="20" font-weight="bold">a,</text>
+<text x="320" y="355" fill="#0E0E10" textLength="20" font-weight="bold">x,</text>
+<text x="350" y="355" fill="#0E0E10" textLength="20" font-weight="bold">s,</text>
+<text x="380" y="355" fill="#0E0E10" textLength="20" font-weight="bold">l,</text>
+<text x="410" y="355" fill="#0E0E10" textLength="10" font-weight="bold">r</text>
+<text x="470" y="355" fill="#E5E7EB" textLength="90">Arranging</text>
+<text x="570" y="355" fill="#E5E7EB" textLength="70">panels:</text>
+<text x="650" y="355" fill="#E5E7EB" textLength="40">add,</text>
+<text x="700" y="355" fill="#E5E7EB" textLength="70">remove,</text>
+<text x="780" y="355" fill="#E5E7EB" textLength="50">save,</text>
+<text x="840" y="355" fill="#E5E7EB" textLength="80">layouts…</text>
 <text x="950" y="355" fill="#DF8CA3" textLength="10">│</text>
 <text x="1120" y="355" fill="#494950" textLength="10">1</text>
 <text x="1140" y="355" fill="#494950" textLength="30">min</text>
@@ -615,27 +625,21 @@
 <text x="180" y="375" fill="#43434A" textLength="10">5</text>
 <text x="210" y="375" fill="#43434A" textLength="10">6</text>
 <text x="240" y="375" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="375" fill="#0E0E10" textLength="10" font-weight="bold">M</text>
-<text x="470" y="375" fill="#E5E7EB" textLength="70">Scenes:</text>
-<text x="550" y="375" fill="#E5E7EB" textLength="60">switch</text>
-<text x="620" y="375" fill="#E5E7EB" textLength="80">settings</text>
-<text x="710" y="375" fill="#E5E7EB" textLength="80">together</text>
+<text x="290" y="375" fill="#0E0E10" textLength="60" font-weight="bold">ctrl+c</text>
+<text x="470" y="375" fill="#E5E7EB" textLength="40">Stop</text>
+<text x="520" y="375" fill="#E5E7EB" textLength="40">what</text>
+<text x="570" y="375" fill="#E5E7EB" textLength="20">is</text>
+<text x="600" y="375" fill="#E5E7EB" textLength="70">running</text>
+<text x="680" y="375" fill="#E5E7EB" textLength="30">and</text>
+<text x="720" y="375" fill="#E5E7EB" textLength="40">quit</text>
 <text x="950" y="375" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="375" fill="#606167" textLength="60">change</text>
 <text x="1180" y="375" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="395" fill="#3F3F46" textLength="230">└──────────────────────</text>
 <text x="240" y="395" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="395" fill="#0E0E10" textLength="10" font-weight="bold">m</text>
-<text x="470" y="395" fill="#E5E7EB" textLength="80">Monitor:</text>
-<text x="560" y="395" fill="#E5E7EB" textLength="50">load,</text>
-<text x="620" y="395" fill="#E5E7EB" textLength="40">heat</text>
-<text x="670" y="395" fill="#E5E7EB" textLength="30">and</text>
-<text x="710" y="395" fill="#E5E7EB" textLength="50">power</text>
-<text x="770" y="395" fill="#E5E7EB" textLength="20">at</text>
-<text x="800" y="395" fill="#E5E7EB" textLength="10">a</text>
-<text x="820" y="395" fill="#E5E7EB" textLength="60">glance</text>
+<text x="270" y="395" fill="#71717A" textLength="100" font-weight="bold">EVERYWHERE</text>
 <text x="950" y="395" fill="#DF8CA3" textLength="10">│</text>
-<text x="970" y="395" fill="#606167" textLength="30">ort</text>
+<text x="970" y="395" fill="#606167" textLength="40">nels</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="415" fill="#3F3F46" textLength="20">┌─</text>
 <text x="40" y="415" fill="#64646A" textLength="40">APPS</text>
@@ -643,23 +647,25 @@
 <text x="110" y="415" fill="#64646A" textLength="90">PROCESSES</text>
 <text x="210" y="415" fill="#3F3F46" textLength="30">───</text>
 <text x="240" y="415" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="415" fill="#0E0E10" textLength="10" font-weight="bold">w</text>
-<text x="470" y="415" fill="#E5E7EB" textLength="40">What</text>
-<text x="520" y="415" fill="#E5E7EB" textLength="60">Triage</text>
-<text x="590" y="415" fill="#E5E7EB" textLength="20">is</text>
-<text x="620" y="415" fill="#E5E7EB" textLength="60">doing,</text>
-<text x="690" y="415" fill="#E5E7EB" textLength="60">opened</text>
-<text x="760" y="415" fill="#E5E7EB" textLength="20">or</text>
-<text x="790" y="415" fill="#E5E7EB" textLength="60">closed</text>
+<text x="290" y="415" fill="#0E0E10" textLength="10" font-weight="bold">M</text>
+<text x="470" y="415" fill="#E5E7EB" textLength="70">Scenes:</text>
+<text x="550" y="415" fill="#E5E7EB" textLength="60">switch</text>
+<text x="620" y="415" fill="#E5E7EB" textLength="80">settings</text>
+<text x="710" y="415" fill="#E5E7EB" textLength="80">together</text>
 <text x="950" y="415" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="415" fill="#3F3F46" textLength="220">─────────────────────┘</text>
 <text x="10" y="435" fill="#3F3F46" textLength="10">│</text>
 <text x="50" y="435" fill="#494950" textLength="30">APP</text>
 <text x="240" y="435" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="435" fill="#0E0E10" textLength="10" font-weight="bold">b</text>
-<text x="470" y="435" fill="#E5E7EB" textLength="30">Run</text>
-<text x="510" y="435" fill="#E5E7EB" textLength="30">the</text>
-<text x="550" y="435" fill="#E5E7EB" textLength="90">benchmark</text>
+<text x="290" y="435" fill="#0E0E10" textLength="10" font-weight="bold">m</text>
+<text x="470" y="435" fill="#E5E7EB" textLength="80">Monitor:</text>
+<text x="560" y="435" fill="#E5E7EB" textLength="50">load,</text>
+<text x="620" y="435" fill="#E5E7EB" textLength="40">heat</text>
+<text x="670" y="435" fill="#E5E7EB" textLength="30">and</text>
+<text x="710" y="435" fill="#E5E7EB" textLength="50">power</text>
+<text x="770" y="435" fill="#E5E7EB" textLength="20">at</text>
+<text x="800" y="435" fill="#E5E7EB" textLength="10">a</text>
+<text x="820" y="435" fill="#E5E7EB" textLength="60">glance</text>
 <text x="950" y="435" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="435" fill="#3F3F46" textLength="120">────────────</text>
 <text x="1100" y="435" fill="#494950" textLength="40">2:09</text>
@@ -667,11 +673,14 @@
 <text x="1180" y="435" fill="#3F3F46" textLength="10">┐</text>
 <text x="10" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="240" y="455" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="455" fill="#0E0E10" textLength="10" font-weight="bold">u</text>
-<text x="470" y="455" fill="#E5E7EB" textLength="40">Undo</text>
-<text x="520" y="455" fill="#E5E7EB" textLength="30">the</text>
-<text x="560" y="455" fill="#E5E7EB" textLength="40">last</text>
-<text x="610" y="455" fill="#E5E7EB" textLength="60">change</text>
+<text x="290" y="455" fill="#0E0E10" textLength="10" font-weight="bold">w</text>
+<text x="470" y="455" fill="#E5E7EB" textLength="40">What</text>
+<text x="520" y="455" fill="#E5E7EB" textLength="60">Triage</text>
+<text x="590" y="455" fill="#E5E7EB" textLength="20">is</text>
+<text x="620" y="455" fill="#E5E7EB" textLength="60">doing,</text>
+<text x="690" y="455" fill="#E5E7EB" textLength="60">opened</text>
+<text x="760" y="455" fill="#E5E7EB" textLength="20">or</text>
+<text x="790" y="455" fill="#E5E7EB" textLength="60">closed</text>
 <text x="950" y="455" fill="#DF8CA3" textLength="10">│</text>
 <text x="980" y="455" fill="#606167" textLength="20">at</text>
 <text x="1010" y="455" fill="#606167" textLength="20">60</text>
@@ -684,10 +693,10 @@
 <text x="30" y="475" fill="#494950" textLength="10">▸</text>
 <text x="70" y="475" fill="#64646A" textLength="70">Browser</text>
 <text x="240" y="475" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="475" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
-<text x="470" y="475" fill="#E5E7EB" textLength="70">Changes</text>
-<text x="550" y="475" fill="#E5E7EB" textLength="30">and</text>
-<text x="590" y="475" fill="#E5E7EB" textLength="40">undo</text>
+<text x="290" y="475" fill="#0E0E10" textLength="10" font-weight="bold">b</text>
+<text x="470" y="475" fill="#E5E7EB" textLength="30">Run</text>
+<text x="510" y="475" fill="#E5E7EB" textLength="30">the</text>
+<text x="550" y="475" fill="#E5E7EB" textLength="90">benchmark</text>
 <text x="950" y="475" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="475" fill="#606167" textLength="10">s</text>
 <text x="990" y="475" fill="#606167" textLength="50">rated</text>
@@ -698,13 +707,11 @@
 <text x="70" y="495" fill="#606167" textLength="60">Memory</text>
 <text x="140" y="495" fill="#606167" textLength="100">compressio</text>
 <text x="240" y="495" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="495" fill="#0E0E10" textLength="10" font-weight="bold">v</text>
-<text x="470" y="495" fill="#E5E7EB" textLength="40">What</text>
-<text x="520" y="495" fill="#E5E7EB" textLength="70">changed</text>
-<text x="600" y="495" fill="#E5E7EB" textLength="50">since</text>
-<text x="660" y="495" fill="#E5E7EB" textLength="30">the</text>
-<text x="700" y="495" fill="#E5E7EB" textLength="70">healthy</text>
-<text x="780" y="495" fill="#E5E7EB" textLength="80">baseline</text>
+<text x="290" y="495" fill="#0E0E10" textLength="10" font-weight="bold">u</text>
+<text x="470" y="495" fill="#E5E7EB" textLength="40">Undo</text>
+<text x="520" y="495" fill="#E5E7EB" textLength="30">the</text>
+<text x="560" y="495" fill="#E5E7EB" textLength="40">last</text>
+<text x="610" y="495" fill="#E5E7EB" textLength="60">change</text>
 <text x="950" y="495" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="495" fill="#53535A" textLength="20">ok</text>
 <text x="1000" y="495" fill="#53535A" textLength="40">fine</text>
@@ -714,10 +721,10 @@
 <text x="70" y="515" fill="#606167" textLength="40">Code</text>
 <text x="120" y="515" fill="#606167" textLength="60">Editor</text>
 <text x="240" y="515" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="515" fill="#0E0E10" textLength="10" font-weight="bold">/</text>
-<text x="470" y="515" fill="#E5E7EB" textLength="60">Filter</text>
-<text x="540" y="515" fill="#E5E7EB" textLength="30">the</text>
-<text x="580" y="515" fill="#E5E7EB" textLength="40">list</text>
+<text x="290" y="515" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
+<text x="470" y="515" fill="#E5E7EB" textLength="70">Changes</text>
+<text x="550" y="515" fill="#E5E7EB" textLength="30">and</text>
+<text x="590" y="515" fill="#E5E7EB" textLength="40">undo</text>
 <text x="950" y="515" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="515" fill="#494950" textLength="30">tor</text>
 <text x="1180" y="515" fill="#3F3F46" textLength="10">│</text>
@@ -725,9 +732,13 @@
 <text x="30" y="535" fill="#494950" textLength="10">▸</text>
 <text x="70" y="535" fill="#606167" textLength="40">Chat</text>
 <text x="240" y="535" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="535" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
-<text x="470" y="535" fill="#E5E7EB" textLength="30">All</text>
-<text x="510" y="535" fill="#E5E7EB" textLength="40">keys</text>
+<text x="290" y="535" fill="#0E0E10" textLength="10" font-weight="bold">v</text>
+<text x="470" y="535" fill="#E5E7EB" textLength="40">What</text>
+<text x="520" y="535" fill="#E5E7EB" textLength="70">changed</text>
+<text x="600" y="535" fill="#E5E7EB" textLength="50">since</text>
+<text x="660" y="535" fill="#E5E7EB" textLength="30">the</text>
+<text x="700" y="535" fill="#E5E7EB" textLength="70">healthy</text>
+<text x="780" y="535" fill="#E5E7EB" textLength="80">baseline</text>
 <text x="950" y="535" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="535" fill="#3F3F46" textLength="220">─────────────────────┘</text>
 <text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
@@ -735,14 +746,18 @@
 <text x="70" y="555" fill="#606167" textLength="90">Microsoft</text>
 <text x="170" y="555" fill="#606167" textLength="70">Defende</text>
 <text x="240" y="555" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="555" fill="#0E0E10" textLength="10" font-weight="bold">q</text>
-<text x="470" y="555" fill="#E5E7EB" textLength="40">Quit</text>
+<text x="290" y="555" fill="#0E0E10" textLength="10" font-weight="bold">/</text>
+<text x="470" y="555" fill="#E5E7EB" textLength="60">Filter</text>
+<text x="540" y="555" fill="#E5E7EB" textLength="30">the</text>
+<text x="580" y="555" fill="#E5E7EB" textLength="40">list</text>
 <text x="950" y="555" fill="#DF8CA3" textLength="10">│</text>
 <text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="575" fill="#494950" textLength="10">▸</text>
 <text x="70" y="575" fill="#606167" textLength="80">Terminal</text>
 <text x="240" y="575" fill="#DF8CA3" textLength="10">│</text>
-<text x="270" y="575" fill="#71717A" textLength="90" font-weight="bold">DASHBOARD</text>
+<text x="290" y="575" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="470" y="575" fill="#E5E7EB" textLength="30">All</text>
+<text x="510" y="575" fill="#E5E7EB" textLength="40">keys</text>
 <text x="950" y="575" fill="#DF8CA3" textLength="10">│</text>
 <text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="595" fill="#494950" textLength="10">▸</text>
@@ -750,30 +765,15 @@
 <text x="150" y="595" fill="#606167" textLength="60">Window</text>
 <text x="220" y="595" fill="#606167" textLength="20">Ma</text>
 <text x="240" y="595" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="595" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
-<text x="470" y="595" fill="#E5E7EB" textLength="30">End</text>
-<text x="510" y="595" fill="#E5E7EB" textLength="30">the</text>
-<text x="550" y="595" fill="#E5E7EB" textLength="80">selected</text>
-<text x="640" y="595" fill="#E5E7EB" textLength="30">app</text>
-<text x="680" y="595" fill="#E5E7EB" textLength="50">(also</text>
-<text x="740" y="595" fill="#E5E7EB" textLength="20">on</text>
-<text x="770" y="595" fill="#E5E7EB" textLength="60">X-RAY)</text>
+<text x="290" y="595" fill="#0E0E10" textLength="10" font-weight="bold">q</text>
+<text x="470" y="595" fill="#E5E7EB" textLength="40">Quit</text>
 <text x="950" y="595" fill="#DF8CA3" textLength="10">│</text>
 <text x="10" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="615" fill="#494950" textLength="10">▸</text>
 <text x="70" y="615" fill="#606167" textLength="70">Windows</text>
 <text x="150" y="615" fill="#606167" textLength="80">Explorer</text>
 <text x="240" y="615" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="615" fill="#0E0E10" textLength="10" font-weight="bold">R</text>
-<text x="470" y="615" fill="#E5E7EB" textLength="40">Free</text>
-<text x="520" y="615" fill="#E5E7EB" textLength="70">memory:</text>
-<text x="600" y="615" fill="#E5E7EB" textLength="30">ask</text>
-<text x="640" y="615" fill="#E5E7EB" textLength="40">apps</text>
-<text x="690" y="615" fill="#E5E7EB" textLength="20">to</text>
-<text x="720" y="615" fill="#E5E7EB" textLength="50">close</text>
-<text x="780" y="615" fill="#E5E7EB" textLength="50">(also</text>
-<text x="840" y="615" fill="#E5E7EB" textLength="20">on</text>
-<text x="870" y="615" fill="#E5E7EB" textLength="60">X-RAY)</text>
+<text x="270" y="615" fill="#71717A" textLength="90" font-weight="bold">DASHBOARD</text>
 <text x="950" y="615" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="615" fill="#43434A" textLength="30">──╮</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
@@ -781,18 +781,14 @@
 <text x="70" y="635" fill="#606167" textLength="50">Cloud</text>
 <text x="130" y="635" fill="#606167" textLength="50">Drive</text>
 <text x="240" y="635" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="635" fill="#0E0E10" textLength="10" font-weight="bold">i</text>
-<text x="470" y="635" fill="#E5E7EB" textLength="40">What</text>
-<text x="520" y="635" fill="#E5E7EB" textLength="20">is</text>
-<text x="550" y="635" fill="#E5E7EB" textLength="50">this,</text>
-<text x="610" y="635" fill="#E5E7EB" textLength="30">why</text>
-<text x="650" y="635" fill="#E5E7EB" textLength="40">does</text>
-<text x="700" y="635" fill="#E5E7EB" textLength="20">it</text>
-<text x="730" y="635" fill="#E5E7EB" textLength="40">run,</text>
-<text x="780" y="635" fill="#E5E7EB" textLength="30">how</text>
-<text x="820" y="635" fill="#E5E7EB" textLength="20">to</text>
-<text x="850" y="635" fill="#E5E7EB" textLength="40">stop</text>
-<text x="900" y="635" fill="#E5E7EB" textLength="30">it…</text>
+<text x="290" y="635" fill="#0E0E10" textLength="10" font-weight="bold">k</text>
+<text x="470" y="635" fill="#E5E7EB" textLength="30">End</text>
+<text x="510" y="635" fill="#E5E7EB" textLength="30">the</text>
+<text x="550" y="635" fill="#E5E7EB" textLength="80">selected</text>
+<text x="640" y="635" fill="#E5E7EB" textLength="30">app</text>
+<text x="680" y="635" fill="#E5E7EB" textLength="50">(also</text>
+<text x="740" y="635" fill="#E5E7EB" textLength="20">on</text>
+<text x="770" y="635" fill="#E5E7EB" textLength="60">X-RAY)</text>
 <text x="950" y="635" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="635" fill="#53535A" textLength="10">x</text>
 <text x="990" y="635" fill="#43434A" textLength="10">│</text>

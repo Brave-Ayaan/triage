@@ -130,6 +130,24 @@ fn the_baseline_is_not_replaced_without_asking() {
 }
 
 #[test]
+fn a_layout_is_chosen_by_name() {
+    let h = Home::new("layout");
+    let o = h.run(&["layout"]);
+    assert!(code(&o) == 0 && text(&o).contains("* default") && text(&o).contains("gamer"), "{}", text(&o));
+    assert_eq!(code(&h.run(&["layout", "minimal"])), 0);
+    let config = h.0.join(r".config\triage\config.toml");
+    assert!(std::fs::read_to_string(&config).unwrap().contains("\nlayout = \"minimal\""));
+    write(&h.0.join(r".config\triage\layouts\mine.toml"), "dashboard = [{ show = \"apps\", x = 0, y = 0, w = 60, h = 24 }]");
+    write(&h.0.join(r".config\triage\layouts\bad.toml"), "dashboard = 1");
+    assert_eq!(code(&h.run(&["layout", "mine"])), 0);
+    assert_eq!(code(&h.run(&["layout", "bad"])), 3);
+    for name in [r"..\config", "nope", "nul"] {
+        assert_eq!(code(&h.run(&["layout", name])), 2, "{name}");
+    }
+    assert!(text(&h.run(&["layout"])).contains("* mine"), "a mistake changes nothing");
+}
+
+#[test]
 fn clean_and_undo() {
     let h = Home::new("clean");
     let junk = h.file(r"AppData\Local\npm-cache\_cacache\a");

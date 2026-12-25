@@ -589,7 +589,7 @@
 <text x="890" y="395" fill="#FAFAFA" textLength="30">2.6</text>
 <text x="930" y="395" fill="#FAFAFA" textLength="20">GB</text>
 <text x="970" y="395" fill="#DF8CA3" textLength="10">│</text>
-<text x="990" y="395" fill="#606167" textLength="10">t</text>
+<text x="990" y="395" fill="#606167" textLength="20">ls</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="415" fill="#3F3F46" textLength="20">┌─</text>
 <text x="40" y="415" fill="#64646A" textLength="40">APPS</text>

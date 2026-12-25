@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ TOP FINDINGS · 20 × 4 steps · tab goes to the next panel, r resets the layout                                                                                       EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ──────────────────┐       ·      ┌─ GPU ───────────────────────────────┐ ┌─ RAM ──────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ───────────────────────────────┐
+ │ ▄▄▄ ▄ ▄        4.8 GHz │              │ ▄▄▄                   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄                     22.6 GB │ │ ▄▄▄                       R 11 MB/s │ │ ▄▄      ▄▄                          │
+ │ ▄▄█ █▄█           61°C │       ·      │ █▄█                            47°C │ │  ▄▀  █                    of 32 GB │ │ ▄▄█                      W 3.8 MB/s │ │  █       █                          │
+ │ █▄▄   █ %   22 threads │              │ █▄█ %                     18% power │ │  █  ▄█▄ %                 1.2 comp │ │ ▄▄█ %                               │ │ ▄█▄  ▄  ▄█▄ MB/s                    │
+ │                        │       ·      │                                     │ │                                    │ │                                     │ │   █      █      █      █      █     │
+ │                        │              │                                     │ │                                    │ │                                     │ │  ▄█     ▄█     ▄█     ▄█     ▄█     │
+ │                        │       ·      │                                     │ │ ▃▂▂▃▃▃▃▃▃▃▂▂▃▃▃▃▃▃▃▂▂▃▃▃▃▃▃▃▂▂▃▃▃▃ │ │                                     │ │  ██     ██     ██     ██     ██     │
+ │                        │              │                                     │ │ ██████████████████████████████████ │ │                                     │ │ ███    ███    ███    ███    ███     │
+ │     ▅          ▅       │       ·      │                                     │ │ ██████████████████████████████████ │ │                                     │ │ ███   ▄███   ▄███   ▄███   ▄███   ▄ │
+ │    ██         ██       │              │                                     │ │ ██████████████████████████████████ │ │                                     │ │ ███   ████   ████   ████   ████   █ │
+ │    ██▁   ▆▁   ██▁   ▆▁ │       ·      │                                     │ │ ██████████████████████████████████ │ │        ▁▁               ▁▁          │ │ ███  █████  █████  █████  █████  ██ │
+ │ ▅▄▃███▁▂███▅▄▃███▁▂███ │              │                                     │ │ ██████████████████████████████████ │ │        ██               ██          │ │ ███ ▄█████ ▄█████ ▄█████ ▄█████ ▄██ │
+ │ ██████████████████████ │       ·      │ ▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆▆ │ │ ██████████████████████████████████ │ │ ▂▂▂▂▂▂▂██▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂██▂▂▂▂▂▂▂▂▂ │ │ ███▁██████▁██████▁██████▁██████▁███ │
+ │    Example Core 9 185X │       ·      │                     R┌─ ADD A PANEL ────────────────────────────────────────────────────────┐    287 GB free · 98% │ │                   ↓ 1.0  ↑ 0.1 MB/s │
+ └────────────────────────◢              └──────────────────────│ ▌ ACTIVITY           what Triage did lately                          │▓─────────────────────◢ └─────────────────────────────────────◢
+ ┌─ PROCESSOR CORES ────────────────────────────────────────────│   MEDI               the robot medic, if Settings shows it           │▓SHORTCUTS ───────────────────────────────────────────────────┐
+ │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │   POWER              the watts the PC draws                          │▓s  Full scan                                           2 min │
+ │                                                              │   ELECTRICITY COST   per hour, day and month                         │▓S  Quick scan                                            5 s │
+ │                                                              │   PULSE              the load as one line                            │▓c  Quick clean                                       33.6 GB │
+ │ ▁▁▁▁                     ▄▄▄▄                                │   X-RAY: CPU         the processor in one line                       │▓b  Benchmark                                           1 min │
+ │ ████           ▅▅▅▅      ████ ▁▁▁▁      ████           ▃▃▃▃  │   X-RAY: GPU         the graphics chip in one line                   │▓u  Undo last change                                          │
+ │ ████ ▆▆▆▆      ████ ▂▂▂▂ ████ ████      ████ ▄▄▄▄      ████  │   X-RAY: RAM         the memory in one line                          │▓e  Arrange panels                                            │
+ │ ████ ████ ▃▃▃▃ ████ ████ ████ ████ ▆▆▆▆ ████ ████ ▁▁▁▁ ████  │   X-RAY: DRIVE       the drive in one line                           │▓                                                             │
+ │ 0    1    2    3    4    5    6    7    8    9    10   11    │   X-RAY: NETWORK     speeds and connections                          │▓                                                             │
+ └──────────────────────────────────────────────────────────────│   X-RAY: BATTERY     charge and watts                                │▓                                                             │
+ ┌─ APPS & PROCESSES ───────────────────────────────────────────│   X-RAY: POWER       the watts the processor gets                    │▓                                                             │
+ │   APP                                                        │   X-RAY: FAN         fan speed and the hottest part                  │▓─────────────────────────────────────────────────────────────◢
+ │                                                              │                                                                      │▓TOP FINDINGS ─────────────────────────────────────── 2:09 PM ┐
+ │▶▸   Browser                                                  │     enter  ADD         esc  cancel                                   │▓ Display runs at 60 Hz of its 165 Hz                         │
+ │ ▸   Memory compression                                       │                                                                      │▓ RAM below its rated speed                                   │
+ │ ▸   Code Editor                                              └──────────────────────────────────────────────────────────────────────┘▓ 59 checks look fine                                         │
+ │ ▸   Chat                                                      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                             │
+ │ ▸   Microsoft Defender                                                             1     2.9% ▪·····   0.3G ▪·····  0%     3.2   │ │                                                               │
+ │ ▸   Terminal                                                                       3     0.2% ······   0.3G ▪·····  0%     0.0   │ │ 3  open in Doctor                                             │
+ │ ▸   Desktop Window Manager                                                         1     1.7% ▪·····   0.3G ▪·····  4%     0.0   │ └───────────────────────────────────────────────────────────────◢
+ │ ▸   Windows Explorer                                                               2     0.2% ······   0.1G ······  0%     0.0   │ ·               ·                ·               ·
+ │ ▸   Cloud Drive                                                                    1     0.0% ······   0.1G ······  0%     0.0   │ ·               ·                ·               ·
+ │ ▸   Music                                                                          5     0.1% ······   0.1G ······  0%     0.0   │
+ │ ▸   Search Indexer                                                                 2     0.1% ······   0.1G ······  0%     0.5   │ ·               ·                ·               ·
+ │                                                                                                                                  │
+ │                                                                                                                                  │ ·               ·                ·               ·
+ │                                                                                                                                  │
+ │                                                                                                                                  │ ·               ·                ·               ·
+ │                                                                                                                                  │
+ │ enter expand   k end app   i what is this?   < > sort   / filter                                                                 │ ·               ·                ·               ·
+ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────◢
+  enter  add   esc  close   j/k  move                                                                                                                                                      triage 0.1.0

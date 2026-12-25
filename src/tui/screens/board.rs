@@ -3,11 +3,11 @@
 use super::dashboard::{gb, speed};
 use super::facts;
 use super::xray::{
-    self, Cell, ENGINES, GLOW, Part, Trace, Use, busiest, cells, chosen, engines, heat, hottest, lights, net_name, parts, ram_map, recent,
-    use_color,
+    self, Cell, ENGINES, GLOW, Part, Trace, Use, cells, chosen, engines, heat, hottest, lights, net_name, parts, ram_map, recent, use_color,
 };
 use crate::checks::gpu::vram_pressure::spills;
 use crate::core::fmt::{dec, size};
+use crate::core::layout::{Surface, Widget};
 use crate::core::prelude::short_name;
 use crate::core::sampler::AppRow;
 use crate::core::snapshot::{GB, MB, SysSample};
@@ -736,9 +736,18 @@ pub fn side(ui: &mut Ui, r: Rect) {
     if ui.app.tour.is_some() {
         return crate::tui::tour::panel(ui, r);
     }
-    let t = ui.t();
+    crate::tui::layout::draw(ui, Surface::Side, r, true);
+}
+
+/// The column of the Default layout.
+pub fn side_places(r: Rect) -> Vec<(Widget, Rect)> {
     let (list, legend) = super::rows(r, r.height.saturating_sub(10), 0);
-    busiest(ui, list, 2);
+    vec![(Widget::Busiest, list), (Widget::Traces, legend)]
+}
+
+/// What the colours mean.
+pub fn legend(ui: &mut Ui, legend: Rect) {
+    let t = ui.t();
     if ui.app.xray.hot {
         let i = ui.panel(legend, "HEAT", "");
         let steps = [("cool", 20.0), ("mild", 40.0), ("warm", 60.0), ("hot", 75.0), ("near its limit", 90.0)];

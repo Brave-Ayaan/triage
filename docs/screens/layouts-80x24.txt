@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ CPU ──────────────────┐ ┌─ RAM ──────────────────┐ ┌─ DISK ─────────────────┐
+│                    24% │ │                    71% │ │                     3% │
+│                        │ │ ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁ │ │                        │
+│    ▃▄         ▃▄       │ │ ██████████████████████ │ │                        │
+│ ▄▄▄██▆▃▃▅▇▆▄▄▄██▆▃▃▅▇▆ │ │ ██████████████████████ │ │ ▁▁▁▁▁▁▁▁▁▁▁▆▆▁▁▁▁▁▁▁▁▁ │
+│ 4.8 GHz 61°C           │ │ 22.6 GB of 32 GB       │ │ 287 GB free · 98%      │
+└───┌─ LAYOUTS ─────────────────────────────── for the Dashboard and X-RAY ┐───┘
+┌─ A│   default            everything Triage shows at first                │▓M ┐
+│  A│ ▌ minimal            processor, memory, drive and apps               │▓  │
+│▶ B│   gamer              graphics card first, with heat and watts        │▓  │
+│  M│                                                                      │▓  │
+│  C│     enter  USE IT       4 panels on the Dashboard, 1 panel on X-RAY  │▓  │
+│  C│                                                                      │▓  │
+│  M└──────────────────────────────────────────────────────────────────────┘▓  │
+│  Te▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │
+│  Desktop Window Manager              1     1.7% ▪·····   0.3G ▪·····         │
+│  Windows Explorer                    2     0.2% ······   0.1G ······         │
+│  Cloud Drive                         1     0.0% ······   0.1G ······         │
+│  Music                               5     0.1% ······   0.1G ······         │
+│ enter expand · < > sort · ? lists all keys                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+  enter  use it   esc  close   j/k  move

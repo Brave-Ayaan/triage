@@ -25,12 +25,12 @@
  │   Mouse                     │   sunset                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
  │                             │   sakura                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
  │  DASHBOARD                  │   coffee                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Time between readings     │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Processor cores           │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Shortcuts                 │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Layout                    │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Reset layout              │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Time between readings     │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Processor cores           │                                                        │▓                            │
+ │   Shortcuts                 │     enter  USE IT         esc  keep the old one        │▓                            │
  │   Top findings              │                                                        │▓                            │
- │   Activity                  │     enter  USE IT         esc  keep the old one        │▓                            │
- │                             │                                                        │▓                            │
- │  WHEN TRIAGE OPENS          └────────────────────────────────────────────────────────┘▓                            │
+ │   Activity                  └────────────────────────────────────────────────────────┘▓                            │
  └──────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓────────────────────────────┘
   enter  use it   esc  close   j/k  move                                                                   triage 0.1.0

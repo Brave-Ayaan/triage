@@ -207,16 +207,12 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M690 540h500v20h-500z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 540h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 560h10v20h-10z"/>
-<path fill="#131316" shape-rendering="crispEdges" d="M10 560h600v20h-600z"/>
-<path fill="#8DBF9A" shape-rendering="crispEdges" d="M610 560h40v20h-40z"/>
-<path fill="#131316" shape-rendering="crispEdges" d="M650 560h30v20h-30z"/>
+<path fill="#131316" shape-rendering="crispEdges" d="M10 560h670v20h-670z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M680 560h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M690 560h500v20h-500z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 560h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 580h10v20h-10z"/>
-<path fill="#131316" shape-rendering="crispEdges" d="M10 580h600v20h-600z"/>
-<path fill="#8DBF9A" shape-rendering="crispEdges" d="M610 580h40v20h-40z"/>
-<path fill="#131316" shape-rendering="crispEdges" d="M650 580h30v20h-30z"/>
+<path fill="#131316" shape-rendering="crispEdges" d="M10 580h670v20h-670z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M680 580h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M690 580h500v20h-500z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 580h10v20h-10z"/>
@@ -235,12 +231,16 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M690 620h500v20h-500z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 620h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 640h10v20h-10z"/>
-<path fill="#131316" shape-rendering="crispEdges" d="M10 640h670v20h-670z"/>
+<path fill="#131316" shape-rendering="crispEdges" d="M10 640h600v20h-600z"/>
+<path fill="#8DBF9A" shape-rendering="crispEdges" d="M610 640h40v20h-40z"/>
+<path fill="#131316" shape-rendering="crispEdges" d="M650 640h30v20h-30z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M680 640h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M690 640h500v20h-500z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 640h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 660h10v20h-10z"/>
-<path fill="#131316" shape-rendering="crispEdges" d="M10 660h670v20h-670z"/>
+<path fill="#131316" shape-rendering="crispEdges" d="M10 660h600v20h-600z"/>
+<path fill="#8DBF9A" shape-rendering="crispEdges" d="M610 660h40v20h-40z"/>
+<path fill="#131316" shape-rendering="crispEdges" d="M650 660h30v20h-30z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M680 660h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M690 660h500v20h-500z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 660h10v20h-10z"/>
@@ -501,48 +501,50 @@
 <text x="690" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
-<text x="50" y="555" fill="#E5E7EB" textLength="40">Time</text>
-<text x="100" y="555" fill="#E5E7EB" textLength="70">between</text>
-<text x="180" y="555" fill="#E5E7EB" textLength="80">readings</text>
-<text x="580" y="555" fill="#A1A1AA" textLength="40">1000</text>
-<text x="630" y="555" fill="#A1A1AA" textLength="20">ms</text>
+<text x="50" y="555" fill="#E5E7EB" textLength="60">Layout</text>
+<text x="580" y="555" fill="#A1A1AA" textLength="70">default</text>
 <text x="670" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
-<text x="50" y="575" fill="#E5E7EB" textLength="90">Processor</text>
-<text x="150" y="575" fill="#E5E7EB" textLength="50">cores</text>
-<text x="620" y="575" fill="#0E0E10" textLength="20" font-weight="bold">ON</text>
+<text x="50" y="575" fill="#E5E7EB" textLength="50">Reset</text>
+<text x="110" y="575" fill="#E5E7EB" textLength="60">layout</text>
+<text x="600" y="575" fill="#52525B" textLength="50">enter</text>
 <text x="670" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="595" fill="#3F3F46" textLength="10">│</text>
-<text x="50" y="595" fill="#E5E7EB" textLength="90">Shortcuts</text>
-<text x="620" y="595" fill="#0E0E10" textLength="20" font-weight="bold">ON</text>
+<text x="50" y="595" fill="#E5E7EB" textLength="40">Time</text>
+<text x="100" y="595" fill="#E5E7EB" textLength="70">between</text>
+<text x="180" y="595" fill="#E5E7EB" textLength="80">readings</text>
+<text x="580" y="595" fill="#A1A1AA" textLength="40">1000</text>
+<text x="630" y="595" fill="#A1A1AA" textLength="20">ms</text>
 <text x="670" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="595" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="615" fill="#3F3F46" textLength="10">│</text>
-<text x="50" y="615" fill="#E5E7EB" textLength="30">Top</text>
-<text x="90" y="615" fill="#E5E7EB" textLength="80">findings</text>
+<text x="50" y="615" fill="#E5E7EB" textLength="90">Processor</text>
+<text x="150" y="615" fill="#E5E7EB" textLength="50">cores</text>
 <text x="620" y="615" fill="#0E0E10" textLength="20" font-weight="bold">ON</text>
 <text x="670" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
-<text x="50" y="635" fill="#E5E7EB" textLength="80">Activity</text>
+<text x="50" y="635" fill="#E5E7EB" textLength="90">Shortcuts</text>
 <text x="620" y="635" fill="#0E0E10" textLength="20" font-weight="bold">ON</text>
 <text x="670" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="635" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="655" fill="#3F3F46" textLength="10">│</text>
+<text x="50" y="655" fill="#E5E7EB" textLength="30">Top</text>
+<text x="90" y="655" fill="#E5E7EB" textLength="80">findings</text>
+<text x="620" y="655" fill="#0E0E10" textLength="20" font-weight="bold">ON</text>
 <text x="670" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="655" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="675" fill="#3F3F46" textLength="10">│</text>
-<text x="40" y="675" fill="#71717A" textLength="40" font-weight="bold">WHEN</text>
-<text x="90" y="675" fill="#71717A" textLength="60" font-weight="bold">TRIAGE</text>
-<text x="160" y="675" fill="#71717A" textLength="50" font-weight="bold">OPENS</text>
+<text x="50" y="675" fill="#E5E7EB" textLength="80">Activity</text>
+<text x="620" y="675" fill="#0E0E10" textLength="20" font-weight="bold">ON</text>
 <text x="670" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="675" fill="#3F3F46" textLength="10">│</text>

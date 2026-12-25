@@ -654,9 +654,7 @@
 <text x="880" y="535" fill="#BD93F9" textLength="10">│</text>
 <text x="1180" y="535" fill="#5A5B63" textLength="10">│</text>
 <text x="10" y="555" fill="#5A5B63" textLength="10">│</text>
-<text x="50" y="555" fill="#7A7A80" textLength="40">Time</text>
-<text x="100" y="555" fill="#7A7A80" textLength="70">between</text>
-<text x="180" y="555" fill="#7A7A80" textLength="80">readings</text>
+<text x="50" y="555" fill="#7A7A80" textLength="60">Layout</text>
 <text x="310" y="555" fill="#BD93F9" textLength="10">│</text>
 <text x="350" y="555" fill="#F8F8F2" textLength="30">ice</text>
 <text x="570" y="555" fill="#E3F2FD" textLength="10">■</text>
@@ -670,8 +668,8 @@
 <text x="880" y="555" fill="#BD93F9" textLength="10">│</text>
 <text x="1180" y="555" fill="#5A5B63" textLength="10">│</text>
 <text x="10" y="575" fill="#5A5B63" textLength="10">│</text>
-<text x="50" y="575" fill="#7A7A80" textLength="90">Processor</text>
-<text x="150" y="575" fill="#7A7A80" textLength="50">cores</text>
+<text x="50" y="575" fill="#7A7A80" textLength="50">Reset</text>
+<text x="110" y="575" fill="#7A7A80" textLength="60">layout</text>
 <text x="310" y="575" fill="#BD93F9" textLength="10">│</text>
 <text x="350" y="575" fill="#F8F8F2" textLength="90">cyberpunk</text>
 <text x="570" y="575" fill="#E6E6FA" textLength="10">■</text>
@@ -685,7 +683,9 @@
 <text x="880" y="575" fill="#BD93F9" textLength="10">│</text>
 <text x="1180" y="575" fill="#5A5B63" textLength="10">│</text>
 <text x="10" y="595" fill="#5A5B63" textLength="10">│</text>
-<text x="50" y="595" fill="#7A7A80" textLength="90">Shortcuts</text>
+<text x="50" y="595" fill="#7A7A80" textLength="40">Time</text>
+<text x="100" y="595" fill="#7A7A80" textLength="70">between</text>
+<text x="180" y="595" fill="#7A7A80" textLength="80">readings</text>
 <text x="310" y="595" fill="#BD93F9" textLength="10">│</text>
 <text x="350" y="595" fill="#F8F8F2" textLength="90">vaporwave</text>
 <text x="570" y="595" fill="#F0E4FF" textLength="10">■</text>
@@ -699,13 +699,13 @@
 <text x="880" y="595" fill="#BD93F9" textLength="10">│</text>
 <text x="1180" y="595" fill="#5A5B63" textLength="10">│</text>
 <text x="10" y="615" fill="#5A5B63" textLength="10">│</text>
-<text x="50" y="615" fill="#7A7A80" textLength="30">Top</text>
-<text x="90" y="615" fill="#7A7A80" textLength="80">findings</text>
+<text x="50" y="615" fill="#7A7A80" textLength="90">Processor</text>
+<text x="150" y="615" fill="#7A7A80" textLength="50">cores</text>
 <text x="310" y="615" fill="#BD93F9" textLength="10">│</text>
 <text x="880" y="615" fill="#BD93F9" textLength="10">│</text>
 <text x="1180" y="615" fill="#5A5B63" textLength="10">│</text>
 <text x="10" y="635" fill="#5A5B63" textLength="10">│</text>
-<text x="50" y="635" fill="#7A7A80" textLength="80">Activity</text>
+<text x="50" y="635" fill="#7A7A80" textLength="90">Shortcuts</text>
 <text x="310" y="635" fill="#BD93F9" textLength="10">│</text>
 <text x="370" y="635" fill="#2C2E3A" textLength="50" font-weight="bold">enter</text>
 <text x="440" y="635" fill="#2C2E3A" textLength="30" font-weight="bold">USE</text>
@@ -718,13 +718,13 @@
 <text x="880" y="635" fill="#BD93F9" textLength="10">│</text>
 <text x="1180" y="635" fill="#5A5B63" textLength="10">│</text>
 <text x="10" y="655" fill="#5A5B63" textLength="10">│</text>
+<text x="50" y="655" fill="#7A7A80" textLength="30">Top</text>
+<text x="90" y="655" fill="#7A7A80" textLength="80">findings</text>
 <text x="310" y="655" fill="#BD93F9" textLength="10">│</text>
 <text x="880" y="655" fill="#BD93F9" textLength="10">│</text>
 <text x="1180" y="655" fill="#5A5B63" textLength="10">│</text>
 <text x="10" y="675" fill="#5A5B63" textLength="10">│</text>
-<text x="40" y="675" fill="#696A71" textLength="40">WHEN</text>
-<text x="90" y="675" fill="#696A71" textLength="60">TRIAGE</text>
-<text x="160" y="675" fill="#696A71" textLength="50">OPENS</text>
+<text x="50" y="675" fill="#7A7A80" textLength="80">Activity</text>
 <text x="310" y="675" fill="#BD93F9" textLength="580">└────────────────────────────────────────────────────────┘</text>
 <text x="1180" y="675" fill="#5A5B63" textLength="10">│</text>
 <text x="10" y="695" fill="#5A5B63" textLength="310">└──────────────────────────────</text>

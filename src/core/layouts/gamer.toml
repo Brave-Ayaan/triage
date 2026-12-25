@@ -1,0 +1,20 @@
+# Graphics card first, with heat and watts next to it.
+
+dashboard = [
+  { show = "gpu",          x =  0, y =  0, w = 15, h =  8 },
+  { show = "cpu",          x = 15, y =  0, w = 15, h =  8 },
+  { show = "ram",          x = 30, y =  0, w = 15, h =  8 },
+  { show = "network",      x = 45, y =  0, w = 15, h =  8 },
+  { show = "apps",         x =  0, y = 15, w = 40, h =  9 },
+  { show = "cores",        x =  0, y =  8, w = 40, h =  7 },
+  { show = "xray-gpu",     x = 40, y =  8, w = 20, h =  4 },
+  { show = "xray-fan",     x = 40, y = 12, w = 20, h =  4 },
+  { show = "power",        x = 40, y = 16, w = 20, h =  4 },
+  { show = "pulse",        x = 40, y = 20, w = 20, h =  4 },
+]
+
+xray = [
+  { show = "busiest",      x =  0, y =  0, w = 12, h = 17 },
+  { show = "gpu",          x =  0, y = 17, w = 12, h =  7 },
+  { show = "power",        x =  0, y = 24, w = 12, h =  4 },
+]

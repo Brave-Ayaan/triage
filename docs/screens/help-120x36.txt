@@ -14,22 +14,22 @@
  ┌─ PROCESSOR CORES ────│    h                 Heat map (on X-RAY), history (on the…           │▓─────────────────────┐
  │ performance 32%   eff│    f, s, x           Changes list: undo fix, undo session, free…     │▓               2 min │
  │                      │    r, x              Investigation: measure again, show on X-RAY     │▓                 5 s │
- │ ▅▅       ▃▃    ▆▆    │    ctrl+c            Stop what is running and quit                   │▓n            33.6 GB │
- │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │  EVERYWHERE                                                          │▓               1 min │
- │ 0  1  2  3  4  5  6  │    M                 Scenes: switch settings together                │▓change               │
- └──────────────────────│    m                 Monitor: load, heat and power at a glance       │▓ort                  │
- ┌─ APPS & PROCESSES ───│    w                 What Triage is doing, opened or closed          │▓─────────────────────┘
- │   APP                │    b                 Run the benchmark                               │▓──────────── 2:09 PM ┐
- │                      │    u                 Undo the last change                            │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    U                 Changes and undo                                │▓s rated speed        │
- │ ▸   Memory compressio│    v                 What changed since the healthy baseline         │▓ok fine              │
- │ ▸   Code Editor      │    /                 Filter the list                                 │▓tor                  │
- │ ▸   Chat             │    ?                 All keys                                        │▓─────────────────────┘
- │ ▸   Microsoft Defende│    q                 Quit                                            │▓
- │ ▸   Terminal         │  DASHBOARD                                                           │▓           ▀▀▀
- │ ▸   Desktop Window Ma│    k                 End the selected app (also on X-RAY)            │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer │    R                 Free memory: ask apps to close (also on X-RAY)  │▓──╮   ██▄█▄█▄█▄████
- │ ▸   Cloud Drive      │    i                 What is this, why does it run, how to stop it…  │▓x │   █████▄▄▄▄███▄
+ │ ▅▅       ▃▃    ▆▆    │    shift+arrows      Arranging panels: change the size. Enter…       │▓n            33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓               1 min │
+ │ 0  1  2  3  4  5  6  │    ctrl+c            Stop what is running and quit                   │▓change               │
+ └──────────────────────│  EVERYWHERE                                                          │▓nels                 │
+ ┌─ APPS & PROCESSES ───│    M                 Scenes: switch settings together                │▓─────────────────────┘
+ │   APP                │    m                 Monitor: load, heat and power at a glance       │▓──────────── 2:09 PM ┐
+ │                      │    w                 What Triage is doing, opened or closed          │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    b                 Run the benchmark                               │▓s rated speed        │
+ │ ▸   Memory compressio│    u                 Undo the last change                            │▓ok fine              │
+ │ ▸   Code Editor      │    U                 Changes and undo                                │▓tor                  │
+ │ ▸   Chat             │    v                 What changed since the healthy baseline         │▓─────────────────────┘
+ │ ▸   Microsoft Defende│    /                 Filter the list                                 │▓
+ │ ▸   Terminal         │    ?                 All keys                                        │▓           ▀▀▀
+ │ ▸   Desktop Window Ma│    q                 Quit                                            │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer │  DASHBOARD                                                           │▓──╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive      │    k                 End the selected app (also on X-RAY)            │▓x │   █████▄▄▄▄███▄
  │                      │                                                              ↓ more  │▓┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓        ▀▀▀▀▀▀▀▀▀

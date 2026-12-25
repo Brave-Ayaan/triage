@@ -14,6 +14,7 @@ pub mod fmt;
 pub mod freeram;
 pub mod history;
 pub mod investigate;
+pub mod layout;
 pub mod model;
 pub mod online;
 pub mod ops;

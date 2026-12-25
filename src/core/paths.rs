@@ -23,6 +23,9 @@ impl Paths {
     pub fn themes(&self) -> PathBuf {
         self.config.join("themes")
     }
+    pub fn layouts(&self) -> PathBuf {
+        self.config.join("layouts")
+    }
     pub fn changes(&self) -> PathBuf {
         self.data.join("changes.jsonl")
     }

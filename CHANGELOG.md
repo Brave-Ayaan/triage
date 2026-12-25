@@ -65,3 +65,6 @@ everything was right. The stress lab now also keeps the PC awake and says when i
 Free memory (key `R`): asks the apps you tick to close, never forces them, and measures what that really freed.
 
 Monitor (key `m`): a full-screen live view like a hospital's patient monitor, with alarms. Scenes moved from `m` to `M`.
+
+Custom layouts (key `e` on the Dashboard and X-RAY, or `triage layout NAME`): move, resize, add and remove panels with the
+mouse or the keys. Default, Minimal and Gamer are included, and your own are readable files in the `layouts` folder.

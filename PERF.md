@@ -87,6 +87,19 @@ ratatui draws into a buffer and sends only the cells that changed. Time for one 
 At 60 pictures a second there are 16 ms for each, so drawing takes under 11% of it. Measure it again with
 `cargo test --release frame_time -- --ignored --nocapture`.
 
+## Layouts
+
+One frame of the Dashboard, measured while other builds ran. Compare the columns with each other, not with the table above.
+
+| Window | Default | Gamer |
+|---|---|---|
+| 80 x 24 | 0.11 ms | 0.13 ms |
+| 120 x 36 | 0.27 ms | 0.23 ms |
+| 200 x 50 | 0.49 ms | 0.45 ms |
+
+A layout with an X-RAY part, power or cost on the Dashboard also takes X-RAY's readings there, only while it is visible.
+On an NVIDIA PC that loads NVIDIA's library. The processor use of that was not measured by itself.
+
 ## Noise of the benchmark
 
 Five runs in a row with nothing changed. The benchmark calls a difference real only above the limit.
