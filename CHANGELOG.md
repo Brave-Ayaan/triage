@@ -75,3 +75,6 @@ mouse or the keys. Default, Minimal and Gamer are included, and your own are rea
 
 Battery and sleep (key `Z`): what used the battery, what woke the PC and how the battery ages, with switches for wake timers
 and devices.
+
+Triage Mark (`K` on the Benchmark tab, or `triage mark`): a deep benchmark of processor, memory, drive and Direct3D 12
+graphics. Every test checks its own result, runs in another state of the PC are marked as not comparable, and nothing leaves the PC.

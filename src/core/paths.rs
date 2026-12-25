@@ -35,6 +35,9 @@ impl Paths {
     pub fn benches(&self) -> PathBuf {
         self.data.join("benchmarks.jsonl")
     }
+    pub fn marks(&self) -> PathBuf {
+        self.data.join("marks.jsonl")
+    }
     pub fn last_scan(&self) -> PathBuf {
         self.data.join("last-scan.json")
     }

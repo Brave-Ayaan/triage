@@ -153,3 +153,18 @@ Five runs in a row with nothing changed. The benchmark calls a difference real o
 | Disk random read | 11.0% | 15% |
 | Disk random write | 3.1% | 15% |
 | GPU (light) | 0.8% | 2% |
+
+## Triage Mark
+
+Measured while eight other builds ran on the same PC, so this shows that it works and how long it takes, not how fast the PC is.
+It uses the whole PC on purpose, and nothing at all when it is not running.
+
+| What | Measured |
+|---|---|
+| Quick run, start to end | 36 s |
+| Full run, start to end | 153 s |
+| Written to the drive, at most | 1.25 GB quick, 5 GB full |
+| From a key press to the end of the program, in the middle of the drive tests | 0.7 s |
+| Most work the graphics card gets at once | about 15 ms |
+
+Its limits for noise follow those of the benchmark above. They were not measured for these tests on a quiet PC.

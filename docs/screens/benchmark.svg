@@ -292,11 +292,13 @@
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 700h30v20h-30z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M40 700h120v20h-120z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M160 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M190 700h100v20h-100z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M290 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M320 700h90v20h-90z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M410 700h30v20h-30z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M440 700h760v20h-760z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M190 700h140v20h-140z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M330 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M360 700h100v20h-100z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M460 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M490 700h90v20h-90z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M580 700h30v20h-30z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M610 700h590v20h-590z"/>
 <text x="20" y="15" fill="#0E0E10" textLength="10" font-weight="bold">2</text>
 <text x="40" y="15" fill="#0E0E10" textLength="20" font-weight="bold">TO</text>
 <text x="70" y="15" fill="#0E0E10" textLength="30" font-weight="bold">FIX</text>
@@ -577,12 +579,15 @@
 <text x="20" y="715" fill="#0E0E10" textLength="10" font-weight="bold">b</text>
 <text x="50" y="715" fill="#71717A" textLength="30">run</text>
 <text x="90" y="715" fill="#71717A" textLength="50">again</text>
-<text x="170" y="715" fill="#0E0E10" textLength="10" font-weight="bold">h</text>
-<text x="200" y="715" fill="#71717A" textLength="70">history</text>
-<text x="300" y="715" fill="#0E0E10" textLength="10" font-weight="bold">e</text>
-<text x="330" y="715" fill="#71717A" textLength="60">export</text>
-<text x="420" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
-<text x="450" y="715" fill="#71717A" textLength="40">help</text>
+<text x="170" y="715" fill="#0E0E10" textLength="10" font-weight="bold">K</text>
+<text x="200" y="715" fill="#71717A" textLength="60">Triage</text>
+<text x="270" y="715" fill="#71717A" textLength="40">Mark</text>
+<text x="340" y="715" fill="#0E0E10" textLength="10" font-weight="bold">h</text>
+<text x="370" y="715" fill="#71717A" textLength="70">history</text>
+<text x="470" y="715" fill="#0E0E10" textLength="10" font-weight="bold">e</text>
+<text x="500" y="715" fill="#71717A" textLength="60">export</text>
+<text x="590" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
+<text x="620" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
 <text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
 </svg>

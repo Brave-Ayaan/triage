@@ -27,23 +27,23 @@
  │▶▸   Browser                                                  │    m                 Monitor: load, heat and power at a glance       │▓  │ │ ✓ 63 checks look fine                                  │
  │ ▸   Memory compression                                       │    w                 What Triage is doing, opened or closed          │▓  │ │ 3  open in Doctor                                      │
  │ ▸   Code Editor                                              │    b                 Run the benchmark                               │▓  │ └────────────────────────────────────────────────────────┘
- │ ▸   Chat                                                     │    u                 Undo the last change                            │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │    U                 Changes and undo                                │▓  │ │ Nothing yet                                            │
- │ ▸   Terminal                                                 │    v                 What changed since the healthy baseline         │▓  │ │                                                        │
- │ ▸   Desktop Window Manager                                   │    /                 Filter the list                                 │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    ?                 All keys                                        │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    q                 Quit                                            │▓  │ │                                                        │
- │ ▸   Music                                                    │  DASHBOARD                                                           │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    k                 End the selected app (also on X-RAY)            │▓  │ │                                                        │
+ │ ▸   Chat                                                     │    K                 Deep benchmark (Benchmark tab)                  │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                       │    u                 Undo the last change                            │▓  │ │ Nothing yet                                            │
+ │ ▸   Terminal                                                 │    U                 Changes and undo                                │▓  │ │                                                        │
+ │ ▸   Desktop Window Manager                                   │    v                 What changed since the healthy baseline         │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │    /                 Filter the list                                 │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │    ?                 All keys                                        │▓  │ │                                                        │
+ │ ▸   Music                                                    │    q                 Quit                                            │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │  DASHBOARD                                                           │▓  │ │                                                        │
+ │                                                              │    k                 End the selected app (also on X-RAY)            │▓  │ │                                                        │
  │                                                              │    R                 Free memory: ask apps to close (also on X-RAY)  │▓  │ │                                                        │
  │                                                              │    i                 What is this, why does it run, how to stop it…  │▓  │ │                                                        │
- │                                                              │    <                 Sort by the column to the left                  │▓  │ │                                                        │
- │                                                              │    >                 Sort by the column to the right                 │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │  X-RAY                                                               │▓  │
- │                                                              │    p                 Stop the picture, or go on                      │▓  │                                                ▀▀▀
- │                                                              │    g                 Show the other graphics chip                    │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    T                 Stress lab: load on purpose, checked            │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    L                 Explain my PC: a tour of its parts              │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    <                 Sort by the column to the left                  │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    >                 Sort by the column to the right                 │▓  │
+ │                                                              │  X-RAY                                                               │▓  │                                                ▀▀▀
+ │                                                              │    p                 Stop the picture, or go on                      │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    g                 Show the other graphics chip                    │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    T                 Stress lab: load on purpose, checked            │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀

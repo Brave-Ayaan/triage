@@ -9,7 +9,7 @@ mod disk;
 mod doctor;
 mod findings;
 mod hardware;
-mod history;
+pub mod history;
 pub mod settings;
 mod space;
 mod startup;
@@ -43,6 +43,7 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         app::DISK => disk::draw(ui, r, wide),
         app::STARTUP => startup::draw(ui, r, wide),
         app::HARDWARE => hardware::draw(ui, r, wide),
+        app::BENCH if ui.app.mark.open => crate::tui::mark::draw(ui, r, wide),
         app::BENCH => bench::draw(ui, r, wide),
         app::HISTORY => history::draw(ui, r, wide),
         _ => settings::draw(ui, r, wide),
@@ -258,11 +259,13 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             help,
         ],
         app::HARDWARE => vec![cap(a, Action::Clean, "copy all"), cap(a, Action::Export, "export"), help],
+        app::BENCH if a.mark.open => crate::tui::mark::footer(a, wide),
         app::BENCH if running == Some(JobKind::Bench) => {
             vec![fixed("esc", "cancel", Some(Hit::Esc)), fixed("space", "pause", Some(Hit::Space)), help]
         }
         app::BENCH => vec![
             cap(a, Action::Bench, if a.history.benches.is_empty() { "run" } else { "run again" }),
+            cap(a, Action::Mark, "Triage Mark"),
             fixed("h", "history", Some(Hit::Tab(app::HISTORY))),
             cap(a, Action::Export, "export"),
             help,

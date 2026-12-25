@@ -796,21 +796,22 @@
 <text x="150" y="595" fill="#606167" textLength="60">Window</text>
 <text x="220" y="595" fill="#606167" textLength="20">Ma</text>
 <text x="240" y="595" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="595" fill="#0E0E10" textLength="10" font-weight="bold">u</text>
-<text x="470" y="595" fill="#E5E7EB" textLength="40">Undo</text>
-<text x="520" y="595" fill="#E5E7EB" textLength="30">the</text>
-<text x="560" y="595" fill="#E5E7EB" textLength="40">last</text>
-<text x="610" y="595" fill="#E5E7EB" textLength="60">change</text>
+<text x="290" y="595" fill="#0E0E10" textLength="10" font-weight="bold">K</text>
+<text x="470" y="595" fill="#E5E7EB" textLength="40">Deep</text>
+<text x="520" y="595" fill="#E5E7EB" textLength="90">benchmark</text>
+<text x="620" y="595" fill="#E5E7EB" textLength="100">(Benchmark</text>
+<text x="730" y="595" fill="#E5E7EB" textLength="40">tab)</text>
 <text x="950" y="595" fill="#DF8CA3" textLength="10">│</text>
 <text x="10" y="615" fill="#3F3F46" textLength="10">│</text>
 <text x="30" y="615" fill="#494950" textLength="10">▸</text>
 <text x="70" y="615" fill="#606167" textLength="70">Windows</text>
 <text x="150" y="615" fill="#606167" textLength="80">Explorer</text>
 <text x="240" y="615" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="615" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
-<text x="470" y="615" fill="#E5E7EB" textLength="70">Changes</text>
-<text x="550" y="615" fill="#E5E7EB" textLength="30">and</text>
-<text x="590" y="615" fill="#E5E7EB" textLength="40">undo</text>
+<text x="290" y="615" fill="#0E0E10" textLength="10" font-weight="bold">u</text>
+<text x="470" y="615" fill="#E5E7EB" textLength="40">Undo</text>
+<text x="520" y="615" fill="#E5E7EB" textLength="30">the</text>
+<text x="560" y="615" fill="#E5E7EB" textLength="40">last</text>
+<text x="610" y="615" fill="#E5E7EB" textLength="60">change</text>
 <text x="950" y="615" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="615" fill="#43434A" textLength="30">──╮</text>
 <text x="10" y="635" fill="#3F3F46" textLength="10">│</text>
@@ -818,13 +819,10 @@
 <text x="70" y="635" fill="#606167" textLength="50">Cloud</text>
 <text x="130" y="635" fill="#606167" textLength="50">Drive</text>
 <text x="240" y="635" fill="#DF8CA3" textLength="10">│</text>
-<text x="290" y="635" fill="#0E0E10" textLength="10" font-weight="bold">v</text>
-<text x="470" y="635" fill="#E5E7EB" textLength="40">What</text>
-<text x="520" y="635" fill="#E5E7EB" textLength="70">changed</text>
-<text x="600" y="635" fill="#E5E7EB" textLength="50">since</text>
-<text x="660" y="635" fill="#E5E7EB" textLength="30">the</text>
-<text x="700" y="635" fill="#E5E7EB" textLength="70">healthy</text>
-<text x="780" y="635" fill="#E5E7EB" textLength="80">baseline</text>
+<text x="290" y="635" fill="#0E0E10" textLength="10" font-weight="bold">U</text>
+<text x="470" y="635" fill="#E5E7EB" textLength="70">Changes</text>
+<text x="550" y="635" fill="#E5E7EB" textLength="30">and</text>
+<text x="590" y="635" fill="#E5E7EB" textLength="40">undo</text>
 <text x="950" y="635" fill="#DF8CA3" textLength="10">│</text>
 <text x="970" y="635" fill="#53535A" textLength="10">x</text>
 <text x="990" y="635" fill="#43434A" textLength="10">│</text>

@@ -27,9 +27,9 @@
  │ ▸   Chat             │    m                 Monitor: load, heat and power at a glance       │▓─────────────────────┘
  │ ▸   Microsoft Defende│    w                 What Triage is doing, opened or closed          │▓
  │ ▸   Terminal         │    b                 Run the benchmark                               │▓           ▀▀▀
- │ ▸   Desktop Window Ma│    u                 Undo the last change                            │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer │    U                 Changes and undo                                │▓──╮   ██▄█▄█▄█▄████
- │ ▸   Cloud Drive      │    v                 What changed since the healthy baseline         │▓x │   █████▄▄▄▄███▄
+ │ ▸   Desktop Window Ma│    K                 Deep benchmark (Benchmark tab)                  │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer │    u                 Undo the last change                            │▓──╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive      │    U                 Changes and undo                                │▓x │   █████▄▄▄▄███▄
  │                      │                                                              ↓ more  │▓┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓        ▀▀▀▀▀▀▀▀▀

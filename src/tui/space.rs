@@ -60,7 +60,7 @@ impl App {
 
     /// Reading a whole drive would disturb a measurement, and must not write after everything was removed.
     pub fn quiet_drive(&mut self, k: JobKind) {
-        if !matches!(k, JobKind::Scan | JobKind::Bench | JobKind::Bottleneck | JobKind::Investigate | JobKind::Remove) {
+        if !matches!(k, JobKind::Scan | JobKind::Bench | JobKind::Mark | JobKind::Bottleneck | JobKind::Investigate | JobKind::Remove) {
             return;
         }
         self.space.queue.clear();

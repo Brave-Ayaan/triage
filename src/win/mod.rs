@@ -2,9 +2,11 @@
 //! `core::delete` (file handles), and in a few calls in `core::collect`, `core::sampler` and
 //! `core::bench`. Each wrapper returns plain data and never keeps raw pointers.
 
+pub mod aio;
 pub mod audio;
 pub mod battery;
 pub mod close;
+pub mod cpusets;
 pub mod detail;
 pub mod dirs;
 pub mod disks;
@@ -14,6 +16,7 @@ pub mod etw;
 pub mod events;
 pub mod firmware;
 pub mod gpu;
+pub mod gpu12;
 pub mod gpubench;
 pub mod locale;
 pub mod net;

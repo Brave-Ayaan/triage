@@ -159,7 +159,7 @@ impl Bench {
     }
 }
 
-fn mean(v: impl Iterator<Item = f64>) -> f64 {
+pub(super) fn mean(v: impl Iterator<Item = f64>) -> f64 {
     let logs: Vec<f64> = v.filter(|x| *x > 0.0 && x.is_finite()).map(f64::ln).collect();
     if logs.is_empty() { 1.0 } else { (logs.iter().sum::<f64>() / logs.len() as f64).exp() }
 }
