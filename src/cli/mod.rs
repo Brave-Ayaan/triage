@@ -1,5 +1,7 @@
 //! The plain command line. Same engine as the TUI, text or JSON output, meaningful exit codes.
 
+mod mark;
+
 use crate::cleaner::{self, Category};
 use crate::core::baseline::{Baseline, Link, diff, grouped};
 use crate::core::bench::{self, Bench};
@@ -46,6 +48,9 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
                                         show what can go; only --yes moves it (with undo).
                                         Some rules make Windows ask for administrator approval
   triage bench [--json]                 run the benchmark (about a minute)
+  triage mark [--quick | --full] [--json]
+                                        Triage Mark: every part, 30 seconds or 3 minutes.
+                                        Any key stops it
   triage bottleneck [--seconds 60] [--json]
                                         what limits a game: play while it measures (30 to 120 s)
   triage investigate [--seconds 120] [--app NAME | PID] [--json | --html FILE | --md FILE]
@@ -127,6 +132,7 @@ pub fn run(args: &[String]) -> i32 {
         "undo" => &["--last", "--session"],
         "changes" | "what" => &["--json", "--keep-names"],
         "bench" => &["--json"],
+        "mark" => &["--quick", "--full", "--json"],
         "baseline" => &["--json", "--yes", "--keep-names"],
         "scene" => &["--yes"],
         "bottleneck" => &["--seconds=", "--json"],
@@ -183,6 +189,7 @@ pub fn run(args: &[String]) -> i32 {
         "changes" => c.changes(&a),
         "clean" => c.clean(&a),
         "bench" => c.bench(&a),
+        "mark" => mark::run(&c, &a),
         "what" => c.what(&a),
         "baseline" => c.baseline(&a),
         "scene" => c.scene(&a),

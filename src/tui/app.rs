@@ -119,6 +119,7 @@ pub struct Finished {
     pub bench: Option<Bench>,
     pub limits: Option<Session>,
     pub probe: Option<crate::core::investigate::Report>,
+    pub mark: Option<Result<crate::core::mark::Mark, String>>,
     pub scan: Option<Scan>,
     pub error: Option<String>,
 }
@@ -130,6 +131,7 @@ pub enum JobKind {
     Apply,
     Undo,
     Bench,
+    Mark,
     Bottleneck,
     Investigate,
     Admin,
@@ -148,6 +150,7 @@ impl JobKind {
             JobKind::Apply => "applying a change",
             JobKind::Undo => "undoing a change",
             JobKind::Bench => "benchmark",
+            JobKind::Mark => "Triage Mark",
             JobKind::Bottleneck => "bottleneck finder",
             JobKind::Investigate => "investigation",
             JobKind::Admin => "administrator checks",
@@ -162,7 +165,7 @@ impl JobKind {
         match self {
             JobKind::Scan | JobKind::Bottleneck | JobKind::Investigate => Some(DOCTOR),
             JobKind::Clean => Some(CLEAN),
-            JobKind::Bench => Some(BENCH),
+            JobKind::Bench | JobKind::Mark => Some(BENCH),
             _ => None,
         }
     }
@@ -175,6 +178,9 @@ impl JobKind {
             JobKind::Apply => "Writes the settings you approved. Each old value is saved first, so you can undo it.",
             JobKind::Undo => "Puts the old settings and files back.",
             JobKind::Bench => "Measures processor, memory, disk and graphics speed. It writes one test file and deletes it again.",
+            JobKind::Mark => {
+                "Measures the speed of every part with work whose result is known. It writes one temporary file and deletes it."
+            }
             JobKind::Bottleneck => "Measures graphics card and processor once a second while you play. It changes nothing.",
             JobKind::Investigate => {
                 "Watches every program, then looks for the setting, script line or function behind what it does. It changes nothing."
@@ -384,6 +390,8 @@ pub struct App {
     pub limits: Option<Session>,
     /// The investigation, on the Doctor tab until esc closes it.
     pub probe: super::investigate::Probe,
+    /// Triage Mark, on the Benchmark tab until esc closes it.
+    pub mark: super::mark::View,
     pub area: Option<usize>,
     pub finding: usize,
     pub flash: Option<(Vec<Area>, u64)>,
@@ -509,6 +517,7 @@ impl App {
             report_at: 0,
             limits: None,
             probe: Default::default(),
+            mark: Default::default(),
             area: None,
             finding: 0,
             flash: None,
@@ -724,6 +733,7 @@ impl App {
 
     pub fn start_bench(&mut self) {
         let Some(ctl) = self.start(JobKind::Bench, "starting") else { return };
+        self.mark.open = false;
         self.go(BENCH);
         let paths = self.paths.clone();
         self.spawn(move |tx| {
@@ -1371,6 +1381,9 @@ impl App {
         if let Some(e) = d.error {
             return self.say(sentence(&e));
         }
+        if let Some(r) = d.mark {
+            return self.mark_done(r);
+        }
         if let Some(s) = d.scan {
             // Whatever is still being read is older than this.
             self.reading += 1;
@@ -1704,6 +1717,7 @@ impl App {
                 })
             }
             HARDWARE => Some("This is a read-only spec sheet · press c to copy it as text for support requests".into()),
+            BENCH if self.mark.open => Some(self.mark_tip()),
             BENCH => match self.history.benches.last() {
                 Some(b) => Some(self.bench_message(b)),
                 None => Some("Press b to measure this PC. It takes about a minute".into()),
@@ -1963,7 +1977,7 @@ impl App {
         if k.modifiers == KeyModifiers::CONTROL && k.code == KeyCode::Char('c') {
             return self.stop_and_quit();
         }
-        if self.stop_stress() {
+        if self.stop_stress() || self.stop_mark() {
             return;
         }
         // Nothing can be seen, so nothing may happen.
@@ -1998,7 +2012,7 @@ impl App {
             self.set_sel(0);
             return;
         }
-        if self.tour_key(k.code) || self.probe_key(&k) {
+        if self.tour_key(k.code) || self.probe_key(&k) || self.mark_key(&k) {
             return;
         }
         let action = self.keys.find(&k);
@@ -2365,6 +2379,7 @@ impl App {
                 self.measure();
             }
             Action::Bench => self.start_bench(),
+            Action::Mark => self.open_mark(),
             Action::Undo => {
                 let ids = self.log.active().first().map(|id| self.log.same_job(*id)).unwrap_or_default();
                 self.ask_undo(ids);
@@ -2644,7 +2659,7 @@ impl App {
             }
             MouseEventKind::Down(MouseButton::Left) => {
                 self.poke = self.now;
-                if self.stop_stress() {
+                if self.stop_stress() || self.stop_mark() {
                     return;
                 }
                 if self.splash.take().is_some() {

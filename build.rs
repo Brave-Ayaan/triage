@@ -36,10 +36,81 @@ fn write(file: &Path, text: &str) {
     fs::write(file, text).unwrap();
 }
 
+/// Compiles the shaders of Triage Mark with the compiler that is part of Windows, so the exe carries
+/// finished ones and needs no compiler on the PC it runs on. Called by hand: a build script would
+/// need its own copy of the whole `windows` crate for this one function.
+fn shaders(out: &Path) {
+    use std::ffi::{CStr, c_char, c_void};
+    use std::ptr::{null, null_mut};
+    type Compile = unsafe extern "system" fn(
+        *const u8,
+        usize,
+        *const c_char,
+        *const c_void,
+        *const c_void,
+        *const c_char,
+        *const c_char,
+        u32,
+        u32,
+        *mut *mut Blob,
+        *mut *mut Blob,
+    ) -> i32;
+    /// ID3DBlob, a COM object: the three functions of IUnknown, then its own two.
+    #[repr(C)]
+    struct Blob(*const Table);
+    #[repr(C)]
+    struct Table {
+        unknown: [*const c_void; 3],
+        data: unsafe extern "system" fn(*mut Blob) -> *const u8,
+        size: unsafe extern "system" fn(*mut Blob) -> usize,
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn LoadLibraryExA(name: *const c_char, file: *mut c_void, flags: u32) -> *mut c_void;
+        fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *const c_void;
+    }
+    const SYSTEM32_ONLY: u32 = 0x800;
+    /// IEEE strictness, warnings are errors, highest optimization.
+    const FLAGS: u32 = 1 << 13 | 1 << 18 | 1 << 15;
+    const FILE: &str = "src/win/mark.hlsl";
+    println!("cargo:rerun-if-changed={FILE}");
+    let text = fs::read(Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join(FILE)).unwrap();
+    // SAFETY: the name and the signature are those of D3DCompile, every string ends with a zero, and
+    // a blob is only read after it was checked.
+    unsafe {
+        let module = LoadLibraryExA(c"d3dcompiler_47.dll".as_ptr(), null_mut(), SYSTEM32_ONLY);
+        assert!(!module.is_null(), "d3dcompiler_47.dll is missing. It is part of Windows 8.1 and newer");
+        let address = GetProcAddress(module, c"D3DCompile".as_ptr());
+        assert!(!address.is_null(), "d3dcompiler_47.dll has no D3DCompile");
+        let compile: Compile = std::mem::transmute(address);
+        let bytes = |b: *mut Blob| if b.is_null() { &[][..] } else { std::slice::from_raw_parts(((*(*b).0).data)(b), ((*(*b).0).size)(b)) };
+        for name in [c"compute", c"fill", c"read"] {
+            let (mut code, mut errors) = (null_mut(), null_mut());
+            let target: &CStr = c"cs_5_0";
+            let r = compile(
+                text.as_ptr(),
+                text.len(),
+                null(),
+                null(),
+                null(),
+                name.as_ptr(),
+                target.as_ptr(),
+                FLAGS,
+                0,
+                &mut code,
+                &mut errors,
+            );
+            assert!(r >= 0 && !code.is_null(), "{FILE}: {}", String::from_utf8_lossy(bytes(errors)));
+            fs::write(out.join(format!("mark-{}.cso", name.to_str().unwrap())), bytes(code)).unwrap();
+        }
+    }
+}
+
 fn main() {
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
     write(&out.join("checks.rs"), &modules("src/checks"));
     write(&out.join("rules.rs"), &modules("src/cleaner"));
+    shaders(&out);
 
     println!("cargo:rustc-check-cfg=cfg(personal)");
     println!("cargo:rerun-if-changed=personal");

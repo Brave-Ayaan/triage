@@ -19,11 +19,11 @@
  │ 0  1  2  3  4  5  6  │    m                 Scenes: switch settings together                │▓change               │
  └──────────────────────│    w                 What Triage is doing, opened or closed          │▓ort                  │
  ┌─ APPS & PROCESSES ───│    b                 Run the benchmark                               │▓─────────────────────┘
- │   APP                │    u                 Undo the last change                            │▓──────────── 2:09 PM ┐
- │                      │    U                 Changes and undo                                │▓ at 60 Hz of its…    │
- │▶▸   Browser          │    v                 What changed since the healthy baseline         │▓s rated speed        │
- │ ▸   Memory compressio│    /                 Filter the list                                 │▓ok fine              │
- │ ▸   Code Editor      │    ?                 All keys                                        │▓tor                  │
+ │   APP                │    K                 Deep benchmark (Benchmark tab)                  │▓──────────── 2:09 PM ┐
+ │                      │    u                 Undo the last change                            │▓ at 60 Hz of its…    │
+ │▶▸   Browser          │    U                 Changes and undo                                │▓s rated speed        │
+ │ ▸   Memory compressio│    v                 What changed since the healthy baseline         │▓ok fine              │
+ │ ▸   Code Editor      │    /                 Filter the list                                 │▓tor                  │
  │                      │                                                              ↓ more  │▓─────────────────────┘
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓

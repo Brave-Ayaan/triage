@@ -3,6 +3,7 @@
 use super::bench::{Bench, Comparison, compare};
 use super::changes::{Kind, Log, Record, State};
 use super::fmt::{dec, size};
+use super::mark::Mark;
 use super::paths::{Paths, read_lines};
 use super::scan::ScanLine;
 use super::settings::Setting;
@@ -10,11 +11,12 @@ use super::settings::Setting;
 pub struct History {
     pub scans: Vec<ScanLine>,
     pub benches: Vec<Bench>,
+    pub marks: Vec<Mark>,
 }
 
 impl History {
     pub fn load(paths: &Paths) -> Self {
-        History { scans: read_lines(&paths.scans()), benches: read_lines(&paths.benches()) }
+        History { scans: read_lines(&paths.scans()), benches: read_lines(&paths.benches()), marks: read_lines(&paths.marks()) }
     }
 }
 

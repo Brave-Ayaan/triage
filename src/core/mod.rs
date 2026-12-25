@@ -13,6 +13,7 @@ pub mod fix;
 pub mod fmt;
 pub mod history;
 pub mod investigate;
+pub mod mark;
 pub mod model;
 pub mod online;
 pub mod ops;

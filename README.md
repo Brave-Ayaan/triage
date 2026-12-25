@@ -61,6 +61,9 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Investigate (key `I`):** watches everything that runs for a few minutes and follows what wastes work to its cause: the
   line in a settings file, the line of a script, the function, the task. Change the number after a preview, measure again,
   undo it. A finding can beat on the X-RAY board at its real rate
+- **Triage Mark (key `K` on the Benchmark tab, or `triage mark`):** the deep benchmark, about 30 seconds or 3 minutes. Path
+  tracer, compression, memory with a map of the caches, drive, and Direct3D 12 graphics. Every result is checked, not only
+  timed. The score and its formula are in [docs/MARK.md](docs/MARK.md)
 - **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
 - **Top line:** click it or press `w` to see what Triage is doing and what it did
 - **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
@@ -75,6 +78,7 @@ triage clean developer --older-than 90d      only shows what can go; --yes moves
 triage undo --last
 triage bottleneck --seconds 60               play while it measures
 triage investigate --app myapp               what it does all the time, down to the file and line
+triage mark --quick --json                   the deep benchmark, for scripts
 triage what chrome                           why a program runs, what it does, how to stop it
 triage baseline save                         remember how the PC is set up while it is fast
 triage baseline diff                         everything that changed since, most likely causes first

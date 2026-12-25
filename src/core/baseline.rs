@@ -31,6 +31,7 @@ pub struct Baseline {
     pub free: u64,
     pub boot: Option<f32>,
     pub bench: Option<Bench>,
+    pub mark: Option<super::mark::Mark>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -139,6 +140,7 @@ impl Baseline {
             free: s.system_volume().map_or(0, |v| v.free),
             boot: s.boot.ok().map(|b| b.total()).or(h.scans.iter().rev().find_map(|x| x.boot_s)),
             bench: h.benches.last().cloned(),
+            mark: h.marks.last().cloned(),
         }
     }
 
@@ -348,7 +350,7 @@ mod tests {
     fn base() -> (Baseline, Snapshot) {
         let s = sample::healthy();
         let line = ScanLine { time: 1, quick: false, health: 90, problems: 0, to_fix: 0, boot_s: Some(9.0), free: 1, tax: Some(2.0) };
-        let h = History { scans: vec![line], benches: vec![] };
+        let h = History { scans: vec![line], benches: vec![], marks: vec![] };
         let b = Baseline::of(&s, &h, vec![("Helper".into(), true)], vec![(r"\Sync".into(), true)], vec![("Card".into(), "1.0".into())]);
         (b, s)
     }

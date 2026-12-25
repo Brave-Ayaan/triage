@@ -13,6 +13,7 @@ mod fx;
 mod investigate;
 mod keys;
 mod lab;
+mod mark;
 mod modal;
 mod page;
 mod pixel;
@@ -354,7 +355,7 @@ fn pill(app: &App) -> (String, Color) {
             JobKind::Clean => (format!("CLEANING {pct}"), t.pink),
             JobKind::Apply => (format!("APPLYING {step}"), t.pink),
             JobKind::Undo => (format!("UNDOING {step}"), t.pink),
-            JobKind::Bench | JobKind::Bottleneck | JobKind::Investigate => (format!("MEASURING {pct}"), t.amber),
+            JobKind::Bench | JobKind::Mark | JobKind::Bottleneck | JobKind::Investigate => (format!("MEASURING {pct}"), t.amber),
             JobKind::Admin | JobKind::Online => ("CHECKING".into(), t.amber),
             JobKind::Free | JobKind::Remove => (format!("DELETING {step}"), t.pink),
         };

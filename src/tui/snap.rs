@@ -1791,3 +1791,78 @@ fn investigate() {
     press(&mut a, "Il");
     assert!(a.probe_shown());
 }
+
+/// A made-up run of Triage Mark, `k` times the reference PC.
+fn mark(days: i64, k: f64) -> crate::core::mark::Mark {
+    use crate::core::mark::{Mark, Temps, Test, VERSION};
+    let v = [
+        36.4, 427.0, 287.0, 755.0, 260.0, 178.0, 61.0, 34.0, 24.0, 97.0, 3400.0, 6700.0, 2900.0, 5100.0, 71.0, 1240.0, 230.0, 980.0,
+        14_800.0, 262.0,
+    ];
+    let parts = Test::ALL.into_iter().zip(v).map(|(t, v)| (t, if t == Test::MemLatency { v / k } else { v * k })).collect();
+    let steps = |kb: u32| match kb {
+        0..=48 => 1.1,
+        49..=2048 => 3.4 + kb as f32 / 2000.0,
+        2049..=24_576 => 14.0 + kb as f32 / 2400.0,
+        _ => 97.0,
+    };
+    let map = (2..18).flat_map(|p| [1u32 << p, 3 << (p - 1)]).take_while(|kb| *kb <= 128 << 10).map(|kb| (kb, steps(kb))).collect();
+    let warm = |cpu, gpu| Temps { cpu: Some(cpu), gpu: Some(gpu), drive: Some(44.0) };
+    Mark {
+        time: NOW - days * DAY,
+        version: VERSION,
+        parts,
+        map,
+        on_ac: true,
+        plan: "x".into(),
+        mode: "Balanced".into(),
+        start: warm(46.0, 41.0),
+        hottest: warm(83.0, 67.0),
+        card: "RTX 4060".into(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn triage_mark() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "K");
+    assert!(!a.mark.open, "only on the Benchmark tab");
+    press(&mut a, "7K");
+    settle(&mut a);
+    assert!(a.mark_shown());
+    check("mark-start", &a);
+    let battery = crate::core::mark::Mark { on_ac: false, ..mark(9, 0.7) };
+    a.history.marks = vec![mark(40, 0.97), mark(21, 0.98), battery, mark(3, 0.96), mark(0, 1.0)];
+    a.mark.base = Some(mark(21, 0.98));
+    settle(&mut a);
+    check("mark", &a);
+    // A small window has three views.
+    let small = |a: &App| text(&draw(a, (80, 24)));
+    for word in ["Path tracer", "MEMORY LATENCY", "not comparable: one run was on battery", "Path tracer"] {
+        assert!(small(&a).contains(word), "{word}\n{}", small(&a));
+        press(&mut a, "⇥");
+    }
+    // Something went wrong: no number, and the reason.
+    let last = a.history.marks.last_mut().unwrap();
+    last.parts.retain(|p| p.0 != crate::core::mark::Test::Pack && p.0.group() != crate::core::mark::Group::Graphics);
+    last.wrong = vec![crate::core::mark::Test::Pack];
+    let s = text(&draw(&a, (120, 36)));
+    assert!(s.contains("wrong result") && s.contains("n/a") && s.contains("not comparable"), "{s}");
+    // Any key stops a run and does nothing else, and it is not paused.
+    start(&mut a, JobKind::Mark, 0.4, "measuring memory read");
+    settle(&mut a);
+    assert!(text(&draw(&a, (120, 36))).contains("Any key stops it") && small(&a).contains("Any key stops it"));
+    a.held = true;
+    press(&mut a, " ");
+    assert!(!a.job.as_ref().unwrap().ctl.cancelled(), "the key that started it is still down");
+    a.held = false;
+    press(&mut a, "1");
+    assert!(a.job.as_ref().unwrap().ctl.cancelled() && a.tab == BENCH);
+    a.update(Msg::Done(Box::new(Finished { mark: Some(Err(crate::core::mark::KEY.into())), ..Default::default() })));
+    settle(&mut a);
+    assert!(a.job.is_none() && text(&draw(&a, (120, 36))).contains("ended early"));
+    press(&mut a, "\x1b");
+    assert!(!a.mark_shown() && a.tab == BENCH);
+}

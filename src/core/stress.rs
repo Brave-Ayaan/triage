@@ -71,7 +71,7 @@ pub struct Reading {
 }
 
 impl Reading {
-    fn of(s: &SysSample, drive_c: Option<f32>) -> Self {
+    pub(super) fn of(s: &SysSample, drive_c: Option<f32>) -> Self {
         let n = s.nvidia.as_ref();
         Reading {
             cpu_mhz: s.mhz,
@@ -87,7 +87,7 @@ impl Reading {
     }
 
     /// Why the test must end now.
-    fn danger(&self) -> Option<String> {
+    pub(super) fn danger(&self) -> Option<String> {
         let hot = |what: &str, c: Option<f32>, most: f32| {
             c.filter(|c| *c >= most).map(|c| format!("The {what} reached {c:.0} °C, which is close to its limit"))
         };
@@ -104,7 +104,7 @@ fn low(plugged: bool, pct: u8) -> Option<String> {
     (!plugged && pct < BATTERY_PCT).then(|| format!("The battery is below {BATTERY_PCT}%. Plug the PC in first"))
 }
 
-fn battery() -> Option<String> {
+pub(super) fn battery() -> Option<String> {
     let s = power::status();
     low(s.ACLineStatus != 0, s.BatteryLifePercent)
 }
@@ -199,7 +199,7 @@ impl Drop for Stress {
 }
 
 /// How long the PC has worked since it started, without the time it slept.
-fn awake() -> Duration {
+pub(super) fn awake() -> Duration {
     let mut t = 0u64;
     // SAFETY: writes one number.
     unsafe {
@@ -209,7 +209,7 @@ fn awake() -> Duration {
 }
 
 /// While a test runs, the PC does not go to sleep by itself.
-fn no_sleep(on: bool) {
+pub(super) fn no_sleep(on: bool) {
     use windows::Win32::System::Power::{ES_CONTINUOUS, ES_SYSTEM_REQUIRED, SetThreadExecutionState};
     // SAFETY: only sets a flag of this thread, which Windows drops with it.
     unsafe {
@@ -219,7 +219,7 @@ fn no_sleep(on: bool) {
 
 /// Whether the PC or the window hangs. `late` is how much longer a short nap took than planned, and
 /// `slept` how much of that the PC was asleep.
-fn hangs(late: Duration, slept: Duration, since_beat: Duration) -> Option<&'static str> {
+pub(super) fn hangs(late: Duration, slept: Duration, since_beat: Duration) -> Option<&'static str> {
     if slept > Duration::from_secs(1) {
         Some("The PC went to sleep")
     } else if late > Duration::from_secs(2) {
@@ -325,14 +325,19 @@ fn compute(s: &Shared, l: Load) {
     }
 }
 
-/// Writes a pattern to a part of the memory that is free, and reads it back. Each round flips every bit.
-fn memory(s: &Shared, threads: usize) {
+/// Bytes of memory that nothing uses.
+pub(super) fn free_memory() -> u64 {
     let mut m = windows::Win32::System::SystemInformation::MEMORYSTATUSEX { dwLength: 64, ..Default::default() };
     // SAFETY: the length field is set as the call requires.
     unsafe {
         let _ = windows::Win32::System::SystemInformation::GlobalMemoryStatusEx(&mut m);
     }
-    let words = (m.ullAvailPhys / 4).min(4 * GB) as usize / 8 / threads;
+    m.ullAvailPhys
+}
+
+/// Writes a pattern to a part of the memory that is free, and reads it back. Each round flips every bit.
+fn memory(s: &Shared, threads: usize) {
+    let words = (free_memory() / 4).min(4 * GB) as usize / 8 / threads;
     std::thread::scope(|scope| {
         for t in 0..threads {
             scope.spawn(move || {

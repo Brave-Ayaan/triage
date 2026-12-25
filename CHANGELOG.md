@@ -61,3 +61,6 @@ ones that mattered most: reading an open file's position could move it in the pr
 offered as 5, a scene could stay on for good after a change by hand, and a stress test that checked nothing said that
 everything was right. The stress lab now also keeps the PC awake and says when it went to sleep, and the JSON of `what`,
 `changes` and `baseline diff` leaves out names unless `--keep-names` is given.
+
+Triage Mark (`K` on the Benchmark tab, or `triage mark`): a deep benchmark of processor, memory, drive and Direct3D 12
+graphics. Every test checks its own result, runs in another state of the PC are marked as not comparable, and nothing leaves the PC.
