@@ -13,6 +13,7 @@ mod fx;
 mod investigate;
 mod keys;
 mod lab;
+mod layout;
 mod modal;
 mod page;
 mod pixel;
@@ -169,7 +170,7 @@ fn open() -> io::Result<()> {
         app.open(Modal::Welcome);
     }
     // In a window, because the next message would replace a line within a moment.
-    let problems: Vec<String> = problem.into_iter().chain(app.key_problems.clone()).collect();
+    let problems: Vec<String> = problem.into_iter().chain(app.key_problems.clone()).chain(app.layout_problem.clone()).collect();
     if !problems.is_empty() {
         app.open(Modal::Info("YOUR SETTINGS FILE".into(), problems));
     }
@@ -301,6 +302,7 @@ fn whole(ui: &mut Ui, area: Rect) {
     let app = ui.app;
     let wide = area.width >= 100 && area.height >= 30;
     let body = if wide { Rect::new(1, 3, area.width - 2, area.height - 4) } else { Rect::new(0, 2, area.width, area.height - 3) };
+    app.canvas.set(None);
     screens::draw(ui, body, wide);
     // Nothing to wait for: the next key shows everything.
     let age = app.now.saturating_sub(app.tab_at);

@@ -33,6 +33,10 @@ pub enum Modal {
     Welcome,
     /// The selected theme, shown at once and saved with enter.
     Themes(usize),
+    /// The selected layout, shown at once and saved with enter.
+    Layouts(usize),
+    /// A panel to add while they are arranged.
+    Widgets(usize),
     Page(Box<super::page::Page>),
     Type(Typing),
     Lab(super::lab::Lab),
@@ -163,6 +167,8 @@ fn rows(app: &App) -> usize {
         Some(Modal::Changes(_)) => app.log.changes().len(),
         Some(Modal::Export { .. }) => 3,
         Some(Modal::Themes(_)) => app.themes.len(),
+        Some(Modal::Layouts(_)) => app.layouts.len(),
+        Some(Modal::Widgets(_)) => app.addable().len(),
         Some(Modal::Lab(_)) => 6,
         Some(Modal::Investigate(_)) => 4,
         Some(Modal::Scenes(_)) => crate::core::scene::all(&app.cfg).len(),
@@ -183,6 +189,8 @@ pub fn scroll(app: &mut App, d: i32) {
         Modal::Preview(Preview { sel, .. })
         | Modal::Changes(sel)
         | Modal::Themes(sel)
+        | Modal::Layouts(sel)
+        | Modal::Widgets(sel)
         | Modal::Scenes(sel)
         | Modal::Files(_, sel)
         | Modal::Investigate(super::investigate::Start { sel, .. })
@@ -209,6 +217,9 @@ fn show_theme(app: &mut App) {
     {
         app.try_theme(&name);
     }
+    if let Some(Modal::Layouts(i)) = app.modal {
+        app.try_layout(i);
+    }
 }
 
 pub fn click(app: &mut App, i: usize) {
@@ -220,13 +231,13 @@ pub fn click(app: &mut App, i: usize) {
                 p.sel = i;
             }
         }
-        Some(Modal::Changes(sel) | Modal::Scenes(sel)) => *sel = i,
+        Some(Modal::Changes(sel) | Modal::Scenes(sel) | Modal::Widgets(sel)) => *sel = i,
         Some(Modal::Page(p)) => p.sel = i,
         Some(Modal::Lab(l)) => {
             l.sel = i;
             super::lab::key(app, KeyCode::Char(' '));
         }
-        Some(Modal::Themes(sel)) => {
+        Some(Modal::Themes(sel) | Modal::Layouts(sel)) => {
             *sel = i;
             show_theme(app);
         }
@@ -271,7 +282,7 @@ pub fn key(app: &mut App, k: KeyEvent) {
     }
     match k.code {
         KeyCode::Esc | KeyCode::Char('q') => {
-            if matches!(app.modal, Some(Modal::Themes(_))) {
+            if matches!(app.modal, Some(Modal::Themes(_) | Modal::Layouts(_))) {
                 app.apply_look();
             }
             if let Some(Modal::Files(p, _)) = app.modal.take_if(|m| matches!(m, Modal::Files(..))) {
@@ -369,6 +380,20 @@ pub fn key(app: &mut App, k: KeyEvent) {
                 app.set_config("look", "theme", name);
             }
         }
+        Modal::Layouts(i) => {
+            if k.code == KeyCode::Enter
+                && let Some(name) = app.layouts.get(*i).cloned()
+            {
+                app.close();
+                app.use_layout(&name);
+            }
+        }
+        Modal::Widgets(i) => {
+            let i = *i;
+            if k.code == KeyCode::Enter {
+                app.add_widget(i);
+            }
+        }
         Modal::Help(_) if action == Some(Action::Help) => app.close(),
         Modal::Help(_) => {}
         Modal::Info(..) | Modal::Welcome => {
@@ -442,6 +467,8 @@ fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
         Modal::Investigate(_) => (76, 20),
         Modal::Welcome => (76, 23),
         Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
+        Modal::Layouts(_) => (72, app.layouts.len() as u16 + 5),
+        Modal::Widgets(_) => (72, app.addable().len() as u16 + 5),
         Modal::Page(p) => p.wanted(screen),
         Modal::Lab(_) => (72, 17),
         Modal::Scenes(_) => (78, rows(app) as u16 + 10),
@@ -493,6 +520,8 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Export { .. } => ("EXPORT THE REPORT", "saved on this PC only"),
         Modal::Welcome => ("WELCOME TO TRIAGE", "the honest pc doctor"),
         Modal::Themes(_) => ("THEMES", "shown as you move"),
+        Modal::Layouts(_) => ("LAYOUTS", "for the Dashboard and X-RAY"),
+        Modal::Widgets(_) => ("ADD A PANEL", ""),
         Modal::Page(p) => (p.title.as_str(), p.info),
         Modal::Type(t) => (t.title, ""),
         Modal::Investigate(_) => ("INVESTIGATE", "changes nothing"),
@@ -538,6 +567,8 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Export { html, redact, lines } => export_form(ui, *html, *redact, *lines, body),
         Modal::Welcome => welcome(ui, body),
         Modal::Themes(sel) => themes(ui, *sel, body),
+        Modal::Layouts(sel) => super::layout::layouts(ui, *sel, body),
+        Modal::Widgets(sel) => super::layout::widgets(ui, *sel, body),
         Modal::Page(p) => super::page::draw(ui, p, body),
         Modal::Lab(l) => super::lab::draw(ui, l, body),
         Modal::Investigate(s) => super::investigate::ask(ui, s, body),

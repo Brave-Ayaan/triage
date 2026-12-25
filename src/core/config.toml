@@ -21,6 +21,7 @@
 # mouse = true              # click, scroll and hover
 
 [dash]
+# layout = "default"        # default, minimal, gamer, or a file name from the layouts folder
 # cores = true              # use of every processor core
 # shortcuts = true
 # findings = true

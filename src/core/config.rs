@@ -81,6 +81,8 @@ impl Default for Look {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Dash {
+    /// The name of a layout, for the Dashboard and X-RAY's right column.
+    pub layout: String,
     pub cores: bool,
     pub shortcuts: bool,
     pub findings: bool,
@@ -89,7 +91,7 @@ pub struct Dash {
 }
 impl Default for Dash {
     fn default() -> Self {
-        Dash { cores: true, shortcuts: true, findings: true, activity: true, refresh_ms: 1000 }
+        Dash { layout: "default".into(), cores: true, shortcuts: true, findings: true, activity: true, refresh_ms: 1000 }
     }
 }
 

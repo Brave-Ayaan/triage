@@ -3,24 +3,24 @@
 
  ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
  │                                                                                                              │ │                                                                                   │
- │   Graphs                                                                                               bars  │ │  Currency                                                                         │
- │   Meters                                                                                              solid  │ │  Auto follows your Windows region. Enter to type another sign                     │
- │   Icons                                                                                                auto  │ │                                                                                   │
- │   Clock                                                                                                  12  │ │  THEME                                                                            │
- │   Temperatures                                                                                            c  │ │  ████████████████████████████████████████████                                     │
- │   Transparent background                                                                                OFF  │ │  ████████████████████████████████████████████                                     │
- │   CRT mode                                                                                              OFF  │ │                                                                                   │
- │   Screenshot mode                                                                                       ON   │ │  undo area  1.8 GB                                                                │
- │   Medi the robot medic                                                                                  ON   │ │  protected  0 of your own                                                         │
- │   Medi's shell                                                                                        steel  │ │  network    off, except [online] checks                                           │
- │                                                                                                              │ │  file       config.toml                                                           │
- │  MOTION & INPUT                                                                                              │ │  o  opens it: keys, games, protected                                              │
- │   Smoothness                                                                           60 pictures a second  │ │                                                                                   │
- │   Reduce motion                                                                                         OFF  │ │                                                                                   │
+ │   Icons                                                                                                auto  │ │  Currency                                                                         │
+ │   Clock                                                                                                  12  │ │  Auto follows your Windows region. Enter to type another sign                     │
+ │   Temperatures                                                                                            c  │ │                                                                                   │
+ │   Transparent background                                                                                OFF  │ │  THEME                                                                            │
+ │   CRT mode                                                                                              OFF  │ │  ████████████████████████████████████████████                                     │
+ │   Screenshot mode                                                                                       ON   │ │  ████████████████████████████████████████████                                     │
+ │   Medi the robot medic                                                                                  ON   │ │                                                                                   │
+ │   Medi's shell                                                                                        steel  │ │  undo area  1.8 GB                                                                │
+ │                                                                                                              │ │  protected  0 of your own                                                         │
+ │  MOTION & INPUT                                                                                              │ │  network    off, except [online] checks                                           │
+ │   Smoothness                                                                           60 pictures a second  │ │  file       config.toml                                                           │
+ │   Reduce motion                                                                                         OFF  │ │  o  opens it: keys, games, protected                                              │
  │   Splash screen                                                                                         OFF  │ │                                                                                   │
- │   Mouse                                                           ┌─ CURRENCY ─────────────────────────────────────────────────┐                                                                   │
- │                                                                   │                                                            │▓                                                                  │
- │  DASHBOARD                                                        │  A sign or a short name, such as € or CHF. An empty line   │▓                                                                  │
+ │   Mouse                                                                                                 ON   │ │                                                                                   │
+ │                                                                                                              │ │                                                                                   │
+ │  DASHBOARD                                                        ┌─ CURRENCY ─────────────────────────────────────────────────┐                                                                   │
+ │   Layout                                                          │                                                            │▓                                                                  │
+ │   Reset layout                                                    │  A sign or a short name, such as € or CHF. An empty line   │▓                                                                  │
  │   Time between readings                                           │  follows your Windows region.                              │▓                                                                  │
  │   Processor cores                                                 │                                                            │▓                                                                  │
  │   Shortcuts                                                       │   qkj y█                                                   │▓                                                                  │

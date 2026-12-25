@@ -2,63 +2,73 @@
 
 use super::{columns, facts, rows, split};
 use crate::core::fmt::{dec, size, span};
+use crate::core::layout::{Surface, Widget};
 use crate::core::model::Severity;
 use crate::core::prelude::short_name;
 use crate::core::snapshot::{GB, MB, SysSample};
 use crate::tui::app::{App, DOCTOR, DashRow, JobKind};
 use crate::tui::fx::{self, mix};
 use crate::tui::keys::Action;
+use crate::tui::layout;
 use crate::tui::pixel::{self, Mood};
 use crate::tui::ui::{Hit, UP, Ui, bold, cut, fg, width, window};
 use ratatui::layout::Rect;
 use ratatui::style::Color;
 
 pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
-    let show = &ui.app.cfg.dash;
+    layout::draw(ui, Surface::Dash, r, wide);
+}
+
+/// The Default layout: it follows the size of the window more closely than a grid could.
+pub fn places(app: &App, r: Rect, wide: bool) -> Vec<(Widget, Rect)> {
+    let show = &app.cfg.dash;
     let height = match r.height {
         _ if !wide => 7,
         ..36 => 10,
         _ => 12,
     };
-    let (top, mut rest) = rows(r, height, 0);
-    for (i, c) in columns(top, 5, wide as u16).into_iter().enumerate() {
-        tile(ui, i, c, wide);
-    }
+    let (top, rest) = rows(r, height, 0);
+    let tiles = [Widget::Cpu, Widget::Gpu, Widget::Ram, Widget::Disk, Widget::Network];
+    let mut out: Vec<(Widget, Rect)> = tiles.into_iter().zip(columns(top, 5, wide as u16)).collect();
     if !wide {
+        let (line, below) = rows(rest, show.cores as u16, 0);
         if show.cores {
-            let (line, below) = rows(rest, 1, 0);
-            core_line(ui, line);
-            rest = below;
+            out.push((Widget::Cores, line));
         }
-        return apps(ui, rest, false);
+        out.push((Widget::Apps, below));
+        return out;
     }
     let side = 39 + rest.width.saturating_sub(118).min(80) / 4;
     let any = show.shortcuts || show.findings || show.activity;
     let (left, mut right) = if any { split(rest, rest.width - side) } else { (rest, Rect::ZERO) };
     let (a, b) = rows(left, if show.cores { (rest.height / 4).clamp(7, 9) } else { 0 }, 0);
     if show.cores {
-        cores(ui, a);
+        out.push((Widget::Cores, a));
     }
-    apps(ui, b, true);
-    type Panel = fn(&mut Ui, Rect);
-    let list: [(bool, u16, Panel); 2] = [(show.shortcuts, 8, shortcuts), (show.findings, 6, findings)];
-    for (_, h, f) in list.into_iter().filter(|p| p.0) {
+    out.push((Widget::Apps, b));
+    let list = [(show.shortcuts, 8, Widget::Shortcuts), (show.findings, 6, Widget::Findings)];
+    for (_, h, w) in list.into_iter().filter(|p| p.0) {
         if right.height >= h {
             let (a, b) = rows(right, h, 0);
-            f(ui, a);
+            out.push((w, a));
             right = b;
         }
     }
-    let robot = if ui.app.cfg.look.mascot { 8 } else { 0 };
+    let robot = if app.cfg.look.mascot { 8 } else { 0 };
     if show.activity && right.height >= robot + 5 {
         let (a, b) = rows(right, right.height - robot, 0);
-        let inner = ui.panel(a, "ACTIVITY", &format!("{} shows more", ui.app.keys.label(Action::Activity)));
-        crate::tui::activity::log(ui, Rect { x: inner.x + 1, width: inner.width.saturating_sub(2), ..inner }, false);
+        out.push((Widget::Activity, a));
         right = b;
     }
-    if right.height >= 7 {
-        medi(ui, right);
+    if right.height >= 7 && app.cfg.look.mascot {
+        out.push((Widget::Medi, right));
     }
+    out
+}
+
+pub fn activity(ui: &mut Ui, r: Rect) {
+    let inner = ui.panel(r, "ACTIVITY", &format!("{} shows more", ui.app.keys.label(Action::Activity)));
+    crate::tui::activity::log(ui, Rect { x: inner.x + 1, width: inner.width.saturating_sub(2), ..inner }, false);
 }
 
 pub fn gb(b: u64) -> String {
@@ -117,7 +127,7 @@ fn facts_of(a: &App, i: usize, s: &SysSample) -> ([Fact; 3], String) {
 }
 
 /// From calm to busy.
-fn heat(ui: &Ui, v: f32) -> Color {
+pub fn heat(ui: &Ui, v: f32) -> Color {
     let t = ui.t();
     match v {
         ..55.0 => mix(t.blue, t.green, v / 55.0),
@@ -126,7 +136,7 @@ fn heat(ui: &Ui, v: f32) -> Color {
     }
 }
 
-fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
+pub fn tile(ui: &mut Ui, i: usize, r: Rect, wide: bool) {
     let t = ui.t();
     let app = ui.app;
     let v = ui.glide(app.values[i]);
@@ -218,7 +228,7 @@ fn order(app: &App) -> (Vec<usize>, usize) {
 }
 
 /// One column per logical processor.
-fn cores(ui: &mut Ui, r: Rect) {
+pub fn cores(ui: &mut Ui, r: Rect) {
     let (app, t) = (ui.app, ui.t());
     let up = if app.uptime_s > 0 { format!("PC on for {}", span(app.uptime_s)) } else { String::new() };
     let inner = ui.panel(r, "PROCESSOR CORES", &up);
@@ -265,7 +275,7 @@ fn cores(ui: &mut Ui, r: Rect) {
 }
 
 /// All cores in one row, for small windows.
-fn core_line(ui: &mut Ui, r: Rect) {
+pub fn core_line(ui: &mut Ui, r: Rect) {
     let (app, t) = (ui.app, ui.t());
     ui.fill(r, t.bg);
     let mut x = ui.text(r.x + 1, r.y, "CORES ", bold(t.dim));
@@ -303,7 +313,7 @@ pub fn icon(name: &str) -> &'static str {
     }
 }
 
-fn apps(ui: &mut Ui, r: Rect, wide: bool) {
+pub fn apps(ui: &mut Ui, r: Rect, wide: bool) {
     let t = ui.t();
     let app = ui.app;
     let list = app.dash_rows();
@@ -417,7 +427,7 @@ fn apps(ui: &mut Ui, r: Rect, wide: bool) {
     ui.text_in(inner.x + 1, hint, inner.width - 2, &s, fg(t.dim));
 }
 
-fn shortcuts(ui: &mut Ui, r: Rect) {
+pub fn shortcuts(ui: &mut Ui, r: Rect) {
     let t = ui.t();
     let app = ui.app;
     let inner = ui.panel(r, "SHORTCUTS", "");
@@ -432,9 +442,9 @@ fn shortcuts(ui: &mut Ui, r: Rect) {
         (Action::Clean, "Quick clean", safe.map_or(String::new(), size), t.green),
         (Action::Bench, "Benchmark", "1 min".into(), t.dim),
         (Action::Undo, "Undo last change", String::new(), t.dim),
-        (Action::Export, "Export report", String::new(), t.dim),
+        (Action::Export, "Arrange panels", String::new(), t.dim),
     ];
-    for (i, (a, name, info, c)) in list.into_iter().enumerate() {
+    for (i, (a, name, info, c)) in list.into_iter().enumerate().take(inner.height as usize) {
         let y = inner.y + i as u16;
         ui.hit(Rect { y, height: 1, ..inner }, Hit::Do(a));
         let x = ui.key(inner.x + 1, y, app.keys.label(a), if i == 0 { t.accent } else { t.soft });
@@ -443,7 +453,7 @@ fn shortcuts(ui: &mut Ui, r: Rect) {
     }
 }
 
-fn findings(ui: &mut Ui, r: Rect) {
+pub fn findings(ui: &mut Ui, r: Rect) {
     let t = ui.t();
     let app = ui.app;
     let when = app.scan.as_ref().map_or(String::new(), |s| app.when(s.snapshot.taken));
@@ -475,7 +485,7 @@ fn findings(ui: &mut Ui, r: Rect) {
     ui.text(inner.x + 1, inner.bottom() - 1, format!("{}  open in Doctor", crate::tui::app::tab_key(crate::tui::app::DOCTOR)), fg(t.dim));
 }
 
-fn medi(ui: &mut Ui, r: Rect) {
+pub fn medi(ui: &mut Ui, r: Rect) {
     let app = ui.app;
     let (bad, warn) = app.scan.as_ref().map_or((0, 0), |s| (s.count(Severity::Problem), s.count(Severity::Warn)));
     let busy = app.live.back().is_some_and(|s| s.cpu >= 85.0);
@@ -488,5 +498,6 @@ fn medi(ui: &mut Ui, r: Rect) {
         (_, _, 0, n) => (Mood::Worried, format!("{n} to fix")),
         _ => (Mood::Worried, "please have a look".into()),
     };
-    ui.medi(r.right() - 17, r.bottom() - 7, mood, &[&say]);
+    // The bubble stays off the panel to the left.
+    ui.medi(r.right() - 17, r.bottom() - 7, mood, &[&cut(&say, r.width.saturating_sub(23))]);
 }

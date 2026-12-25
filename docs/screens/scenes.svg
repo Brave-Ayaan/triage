@@ -683,6 +683,7 @@
 <text x="450" y="395" fill="#71717A" textLength="100">everything</text>
 <text x="560" y="395" fill="#71717A" textLength="50">back.</text>
 <text x="980" y="395" fill="#DF8CA3" textLength="10">│</text>
+<text x="1000" y="395" fill="#606167" textLength="10">s</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="415" fill="#3F3F46" textLength="20">┌─</text>
 <text x="40" y="415" fill="#64646A" textLength="40">APPS</text>

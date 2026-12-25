@@ -14,10 +14,10 @@
 │  M│    h                 Heat map (on X-RAY), history (on the…           │▓  │
 │  C│    f, s, x           Changes list: undo fix, undo session, free…     │▓  │
 │  C│    r, x              Investigation: measure again, show on X-RAY     │▓  │
-│  M│    ctrl+c            Stop what is running and quit                   │▓  │
-│  T│  EVERYWHERE                                                          │▓  │
-│  D│    m                 Scenes: switch settings together                │▓  │
-│  W│    w                 What Triage is doing, opened or closed          │▓  │
+│  M│    shift+arrows      Arranging panels: change the size. Enter…       │▓  │
+│  T│    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓  │
+│  D│    ctrl+c            Stop what is running and quit                   │▓  │
+│  W│  EVERYWHERE                                                          │▓  │
 │  C│                                                              ↓ more  │▓  │
 │ en└──────────────────────────────────────────────────────────────────────┘▓  │
 └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘

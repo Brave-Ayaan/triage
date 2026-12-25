@@ -25,12 +25,12 @@
  │   Mouse                                                    ON   │ │                                                │
  │                                                                 │ │                                                │
  │  DASHBOARD                                                      │ │                                                │
+ │   Layout                                               default  │ │                                                │
+ │   Reset layout                                           enter  │ │                                                │
  │   Time between readings                                1000 ms  │ │                                                │
  │   Processor cores                                          ON   │ │                                                │
  │   Shortcuts                                                ON   │ │                                                │
  │   Top findings                                             ON   │ │                                                │
  │   Activity                                                 ON   │ │                                                │
- │                                                                 │ │                                                │
- │  WHEN TRIAGE OPENS                                              │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                   triage 0.1.0

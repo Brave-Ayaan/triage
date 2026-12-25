@@ -17,7 +17,7 @@
  │ ▅▅       ▃▃    ▆▆       ▄▄│                                                            │▓ clean            33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ ▃▃ ██│  [■] Remove identifying info                               │▓mark                1 min │
  │ 0  1  2  3  4  5  6  7  8 │      Computer name, user name, serial numbers, IP and MAC  │▓last change               │
- └───────────────────────────│      addresses.                                            │▓t report                  │
+ └───────────────────────────│      addresses.                                            │▓ge panels                 │
  ┌─ APPS & PROCESSES ────────│                                                            │▓──────────────────────────┘
  │   APP                     │  The file goes to your Downloads folder.                   │▓INGS ──────────── 2:09 PM ┐
  │                           │     enter  SAVE         esc  cancel      ←→  space         │▓ runs at 60 Hz of its…    │

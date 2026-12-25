@@ -19,7 +19,7 @@
  │ ▁▁▁▁▁                         ▃▃▃▃▃                        │  WINDOWS SETTINGS                                                        │▓│ │  c  Quick clean                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████      │  ▶ ~ Power mode (plugged in)             Balanced → Best performance     │▓│ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████│    ~ Power mode (on battery)             Balanced → Best performance     │▓│ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9    │    ~ Graphics card for demo              Windows… → high performance     │▓│ │  e  Export report                                      │
+ │ 0     1     2     3     4     5     6     7     8     9    │    ~ Graphics card for demo              Windows… → high performance     │▓│ │  e  Arrange panels                                     │
  └────────────────────────────────────────────────────────────│    ~ Refresh rate of the built-in…       60 Hz → 165 Hz                  │▓┘ └────────────────────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ─────────────────────────────────────────│                                                                          │▓┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                      │  UNDO                                                                    │▓│ │ ! Display runs at 60 Hz of its 165 Hz                  │

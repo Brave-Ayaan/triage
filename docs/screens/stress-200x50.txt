@@ -19,7 +19,7 @@
  │ ▁▁▁▁▁                         ▃▃▃▃▃                          │                                                                      │▓  │ │  c  Quick clean                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │ ▌ [■] Processor, all cores  the most heat and power                  │▓  │ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│   [ ] Processor, one core   the highest clock speed                  │▓  │ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9     1│   [ ] Memory                fills up to 4 GB and reads it back       │▓  │ │  e  Export report                                      │
+ │ 0     1     2     3     4     5     6     7     8     9     1│   [ ] Memory                fills up to 4 GB and reads it back       │▓  │ │  e  Arrange panels                                     │
  └──────────────────────────────────────────────────────────────│   [ ] Drive                 a 512 MB file, deleted at the end        │▓──┘ └────────────────────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ───────────────────────────────────────────│   [■] Graphics card         a small calculation, again and again     │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                        │       Minutes               ‹1›  5   15                              │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │

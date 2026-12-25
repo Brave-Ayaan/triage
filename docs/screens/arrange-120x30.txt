@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ CPU · 12 × 8 steps · tab goes to the next panel, r resets the layout                EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ──────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ───────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄     22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄          │
+ │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █    of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █          │
+ │ █▄▄   █ %    22 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ % 1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s    │
+ │                     │ │                     │ │ ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁ │ │                     │ │ █     ▄█     ▄█     │
+ │ ▃▄         ▃▄       │ │                     │ │ ██████████████████ │ │                     │ │ █   ▄███   ▄███   ▄ │
+ │ ██▆▃▃▅▇▆▄▄▄██▆▃▃▅▇▆ │ │ ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂ │ │ ██████████████████ │ │ ▁▁▁▁▁▁▁▁▆▆▁▁▁▁▁▁▁▁▁ │ │ █▁▄█████▁▄█████▁▄██ │
+ │ Example Core 9 185X │ │     RTX 4060 Laptop │ │   DDR5 5600 · 2 ×… │ │   287 GB free · 98% │ │   ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────◢ └─────────────────────◢ └────────────────────◢ └─────────────────────◢ └─────────────────────◢
+ ┌─ PROCESSOR CORES ──────────────────────────────────────────────────────────┐ ┌─ SHORTCUTS ─────────────────────────┐
+ │                                                                            │ │  s  Full scan                 2 min │
+ │                                                                            │ │  S  Quick scan                  5 s │
+ │                                                                            │ │  c  Quick clean             33.6 GB │
+ └────────────────────────────────────────────────────────────────────────────◢ │  b  Benchmark                 1 min │
+ ┌─ APPS & PROCESSES ────────────────────────── 53 processes · grouped by app ┐ └─────────────────────────────────────◢
+ │   APP                        #      CPU          RAM ▼       GPU    DISK   │ ┌─ TOP FINDINGS ───────────── 2:09 PM ┐
+ │                                                                            │ │ ! Display runs at 60 Hz of its 165… │
+ │▶▸   Browser                 26    11.6% ▪▪▪▪··   5.3G ▪▪▪▪··  3%     1.0   │ │ ! RAM below its rated speed         │
+ │ ▸   Memory compression       1     0.0% ······   1.2G ▪·····  0%     0.0   │ │ 3  open in Doctor                   │
+ │ ▸   Code Editor              4     1.2% ▪·····   1.1G ▪·····  0%     0.2   │ └─────────────────────────────────────◢
+ │ ▸   Chat                     7     0.8% ▪·····   0.9G ▪·····  1%     0.0   │ ┌─ MEDI ──────────────────────────────┐
+ │ ▸   Microsoft Defender       1     2.9% ▪·····   0.3G ▪·····  0%     3.2   │ │                                     │
+ │ ▸   Terminal                 3     0.2% ······   0.3G ▪·····  0%     0.0   │ │                                     │
+ │                                                                            │ │                                     │
+ │ enter expand   k end app   i what is this?   < > sort   / filter           │ │                                     │
+ └────────────────────────────────────────────────────────────────────────────◢ └─────────────────────────────────────◢
+  arrows  move   shift  size   enter  place   esc  leave   a  add   x  remove   s  save   l  layouts       triage 0.1.0

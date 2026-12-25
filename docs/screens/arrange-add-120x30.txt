@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ TOP FINDINGS · 20 × 4 steps · tab goes to the next panel, r resets the layout       EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────┐     ·   ┌─ GPU ───────────────┐ ┌─ RAM ──────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ───────────────┐
+ │         24% │     ·   │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄     22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄          │
+ │             │     ·   │ █▄█            47°C │ │  ▄▀  █    of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █          │
+ │    ▃▄       │     ·  ┌─ ADD A PANEL ────────────────────────────────────────────────────────┐│ ▄█▄  ▄  ▄█▄ MB/s    │
+ │ ▄▄▄██▆▃▃▅▇▆ │     ·  │ ▌ ACTIVITY           what Triage did lately                          │▓ █     ▄█     ▄█     │
+ │             │     ·  │   MEDI               the robot medic, if Settings shows it           │▓ █   ▄███   ▄███   ▄ │
+ │             │        │   POWER              the watts the PC draws                          │▓ █▁▄█████▁▄█████▁▄██ │
+ │ 4.8 GHz…    │     ·  │   ELECTRICITY COST   per hour, day and month                         │▓   ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────◢     ·  │   PULSE              the load as one line                            │▓─────────────────────◢
+ ┌─ PROCESSOR CORES ────│   X-RAY: CPU         the processor in one line                       │▓─────────────────────┐
+ │                      │   X-RAY: GPU         the graphics chip in one line                   │▓               2 min │
+ │                      │   X-RAY: RAM         the memory in one line                          │▓                 5 s │
+ │                      │   X-RAY: DRIVE       the drive in one line                           │▓             33.6 GB │
+ └──────────────────────│   X-RAY: NETWORK     speeds and connections                          │▓               1 min │
+ ┌─ APPS & PROCESSES ───│   X-RAY: BATTERY     charge and watts                                │▓─────────────────────◢
+ │   APP                │   X-RAY: POWER       the watts the processor gets                    │▓──────────── 2:09 PM ┐
+ │                      │   X-RAY: FAN         fan speed and the hottest part                  │▓at 60 Hz of its 165… │
+ │▶▸   Browser          │                                                                      │▓ rated speed         │
+ │ ▸   Memory compressio│     enter  ADD         esc  cancel                                   │▓or                   │
+ │ ▸   Code Editor      │                                                                      │▓─────────────────────◢
+ │ ▸   Chat             └──────────────────────────────────────────────────────────────────────┘▓   ·         ·
+ │ ▸   Microsoft Defender▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓   ·         ·
+ │ ▸   Terminal                 3     0.2% ······   0.3G ▪·····  0%     0.0   │ ·         ·         ·         ·
+ │                                                                            │ ·         ·         ·         ·
+ │ enter expand   k end app   i what is this?   < > sort   / filter           │ ·         ·         ·         ·
+ └────────────────────────────────────────────────────────────────────────────◢ ·         ·         ·         ·
+  enter  add   esc  close   j/k  move                                                                      triage 0.1.0

@@ -61,3 +61,6 @@ ones that mattered most: reading an open file's position could move it in the pr
 offered as 5, a scene could stay on for good after a change by hand, and a stress test that checked nothing said that
 everything was right. The stress lab now also keeps the PC awake and says when it went to sleep, and the JSON of `what`,
 `changes` and `baseline diff` leaves out names unless `--keep-names` is given.
+
+Custom layouts (key `e` on the Dashboard and X-RAY, or `triage layout NAME`): move, resize, add and remove panels with the
+mouse or the keys. Default, Minimal and Gamer are included, and your own are readable files in the `layouts` folder.

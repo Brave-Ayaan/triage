@@ -9,6 +9,7 @@ use crate::core::config::{self, Config};
 use crate::core::detective::{self, Usage};
 use crate::core::fmt::{ago, count, size};
 use crate::core::investigate::{self, Ask, Step, export};
+use crate::core::layout;
 use crate::core::model::{Area, Fix, Severity, checks};
 use crate::core::ops::{self, Job, Progress};
 use crate::core::paths::{Paths, append_line};
@@ -57,6 +58,7 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
   triage baseline save [--yes]          remember how this PC is set up while it is fast
   triage baseline diff [--json]         show what changed since then
   triage scene [NAME | off] [--yes]     switch settings together, put them back, or list the scenes
+  triage layout [NAME]                  switch the panels of the Dashboard and X-RAY, or list the layouts
   triage uninstall [--yes]              remove Triage's settings, data and undo area
   triage --version
 
@@ -133,7 +135,7 @@ pub fn run(args: &[String]) -> i32 {
         "investigate" => &["--seconds=", "--app=", "--deep", "--online", "--json", "--html=", "--md=", "--keep-names"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
-        "remind" => &[],
+        "remind" | "layout" => &[],
         "--version" | "-V" | "version" => {
             out(&format!("triage {}", env!("CARGO_PKG_VERSION")));
             return OK;
@@ -152,7 +154,7 @@ pub fn run(args: &[String]) -> i32 {
         Ok(a) => a,
         Err(e) => return usage(&e),
     };
-    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what" | "scene")
+    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what" | "scene" | "layout")
         && let Some(x) = a.names.first()
     {
         return usage(&format!("{cmd} does not know what to do with {x}"));
@@ -186,6 +188,7 @@ pub fn run(args: &[String]) -> i32 {
         "what" => c.what(&a),
         "baseline" => c.baseline(&a),
         "scene" => c.scene(&a),
+        "layout" => c.layout(&a),
         "bottleneck" => limits(seconds, a.has("--json")),
         "investigate" => investigation(seconds, &a),
         "uninstall" => c.uninstall(&a),
@@ -485,6 +488,28 @@ impl Cli {
             self.print_bench(&self.run_bench()?);
         }
         Ok(code)
+    }
+
+    /// Changes only Triage's own settings file.
+    fn layout(&self, a: &Args) -> Exit {
+        let folder = self.paths.layouts();
+        let all = layout::names(&folder);
+        let name = match a.names.as_slice() {
+            [] => {
+                for n in &all {
+                    let mark = if *n == self.cfg.dash.layout { "*" } else { " " };
+                    out(&format!("{mark} {n:16} {}", layout::load(n, &folder).map_or_else(|e| e, |l| layout::words(&l))));
+                }
+                return Ok(OK);
+            }
+            [n] if all.contains(n) => n,
+            [n] => return Ok(usage(&format!("there is no layout called {n}. triage layout lists them"))),
+            _ => return Ok(usage("layout needs one name")),
+        };
+        layout::load(name, &folder)?;
+        config::save(&self.paths, "dash", "layout", name.as_str())?;
+        out(&format!("The layout is {name}. Triage shows it the next time it opens."));
+        Ok(OK)
     }
 
     fn scene(&self, a: &Args) -> Exit {

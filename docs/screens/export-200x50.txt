@@ -19,7 +19,7 @@
  │ ▁▁▁▁▁                         ▃▃▃▃▃                                             ▁▁▁▁▁                         ▃▃▃▃▃                     │ │  c  Quick clean                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████             ┌─ EXPORT THE REPORT ───────────────── saved on this PC only ┐█████   │ │  b  Benchmark                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁▁▁▁▁ │                                                            │▓████   │ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9     10    │  (■) HTML page, opens in any browser                       │▓1      │ │  e  Export report                                      │
+ │ 0     1     2     3     4     5     6     7     8     9     10    │  (■) HTML page, opens in any browser                       │▓1      │ │  e  Arrange panels                                     │
  └───────────────────────────────────────────────────────────────────│  ( ) Markdown text, for forums and issue pages             │▓───────┘ └────────────────────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ────────────────────────────────────────────────│                                                            │▓by app ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
  │   APP                                                             │  [■] Remove identifying info                               │▓DISK   │ │ ! Display runs at 60 Hz of its 165 Hz                  │

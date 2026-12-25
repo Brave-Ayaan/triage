@@ -17,7 +17,7 @@
  │ ▅▅       ▃▃    ▆▆  │                                                                          │▓           33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│  UNDO                                                                    │▓             1 min │
  │ 0  1  2  3  4  5  6│  One step: open the scenes (m) and leave it.                             │▓ange               │
- └────────────────────│  other: Triage does not know where it is. Start it once, then try again  │▓t                  │
+ └────────────────────│  other: Triage does not know where it is. Start it once, then try again  │▓ls                 │
  ┌─ APPS & PROCESSES ─│                                                                          │▓───────────────────┘
  │   APP              │                                                                          │▓────────── 2:09 PM ┐
  │                    │                                                                          │▓t 60 Hz of its…    │

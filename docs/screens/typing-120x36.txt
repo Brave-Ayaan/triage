@@ -3,10 +3,10 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   Splash screen                                            OFF  │ │  Currency                                      │
- │   Mouse                                                    ON   │ │  Auto follows your Windows region. Enter to    │
- │                                                                 │ │  type another sign                             │
- │  DASHBOARD                                                      │ │                                                │
+ │                                                                 │ │  Currency                                      │
+ │  DASHBOARD                                                      │ │  Auto follows your Windows region. Enter to    │
+ │   Layout                                               default  │ │  type another sign                             │
+ │   Reset layout                                           enter  │ │                                                │
  │   Time between readings                                1000 ms  │ │  THEME                                         │
  │   Processor cores                                          ON   │ │  ████████████████████████████████████████████  │
  │   Shortcuts                                                ON   │ │  ████████████████████████████████████████████  │

@@ -14,36 +14,36 @@
  │                 Example Core 9 185X │ │                     R│    h                 Heat map (on X-RAY), history (on the…           │▓    287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
  └─────────────────────────────────────┘ └──────────────────────│    f, s, x           Changes list: undo fix, undo session, free…     │▓──────────────────────┘ └────────────────────────────────────┘
  ┌─ PROCESSOR CORES ────────────────────────────────────────────│    r, x              Investigation: measure again, show on X-RAY     │▓h ┐ ┌─ SHORTCUTS ────────────────────────────────────────────┐
- │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │    ctrl+c            Stop what is running and quit                   │▓  │ │  s  Full scan                                    2 min │
- │                                                              │  EVERYWHERE                                                          │▓  │ │  S  Quick scan                                     5 s │
- │ ▁▁▁▁▁                         ▃▃▃▃▃                          │    m                 Scenes: switch settings together                │▓  │ │  c  Quick clean                                33.6 GB │
- │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │    w                 What Triage is doing, opened or closed          │▓  │ │  b  Benchmark                                    1 min │
- │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    b                 Run the benchmark                               │▓  │ │  u  Undo last change                                   │
- │ 0     1     2     3     4     5     6     7     8     9     1│    u                 Undo the last change                            │▓  │ │  e  Export report                                      │
- └──────────────────────────────────────────────────────────────│    U                 Changes and undo                                │▓──┘ └────────────────────────────────────────────────────────┘
- ┌─ APPS & PROCESSES ───────────────────────────────────────────│    v                 What changed since the healthy baseline         │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
- │   APP                                                        │    /                 Filter the list                                 │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
- │                                                              │    ?                 All keys                                        │▓  │ │ ! RAM below its rated speed                            │
- │▶▸   Browser                                                  │    q                 Quit                                            │▓  │ │ ✓ 59 checks look fine                                  │
- │ ▸   Memory compression                                       │  DASHBOARD                                                           │▓  │ │ 3  open in Doctor                                      │
- │ ▸   Code Editor                                              │    k                 End the selected app (also on X-RAY)            │▓  │ └────────────────────────────────────────────────────────┘
- │ ▸   Chat                                                     │    i                 What is this, why does it run, how to stop it…  │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │    <                 Sort by the column to the left                  │▓  │ │ Nothing yet                                            │
- │ ▸   Terminal                                                 │    >                 Sort by the column to the right                 │▓  │ │                                                        │
- │ ▸   Desktop Window Manager                                   │  X-RAY                                                               │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    p                 Stop the picture, or go on                      │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    g                 Show the other graphics chip                    │▓  │ │                                                        │
- │ ▸   Music                                                    │    T                 Stress lab: load on purpose, checked            │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    L                 Explain my PC: a tour of its parts              │▓  │ │                                                        │
+ │ performance 32%   efficiency 34%   busiest: core 18 at 59%   │    shift+arrows      Arranging panels: change the size. Enter…       │▓  │ │  s  Full scan                                    2 min │
+ │                                                              │    a, x, s, l, r     Arranging panels: add, remove, save, layouts…   │▓  │ │  S  Quick scan                                     5 s │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃                          │    ctrl+c            Stop what is running and quit                   │▓  │ │  c  Quick clean                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████        │  EVERYWHERE                                                          │▓  │ │  b  Benchmark                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █████ ▁│    m                 Scenes: switch settings together                │▓  │ │  u  Undo last change                                   │
+ │ 0     1     2     3     4     5     6     7     8     9     1│    w                 What Triage is doing, opened or closed          │▓  │ │  e  Arrange panels                                     │
+ └──────────────────────────────────────────────────────────────│    b                 Run the benchmark                               │▓──┘ └────────────────────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ───────────────────────────────────────────│    u                 Undo the last change                            │▓p ┐ ┌─ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
+ │   APP                                                        │    U                 Changes and undo                                │▓  │ │ ! Display runs at 60 Hz of its 165 Hz                  │
+ │                                                              │    v                 What changed since the healthy baseline         │▓  │ │ ! RAM below its rated speed                            │
+ │▶▸   Browser                                                  │    /                 Filter the list                                 │▓  │ │ ✓ 59 checks look fine                                  │
+ │ ▸   Memory compression                                       │    ?                 All keys                                        │▓  │ │ 3  open in Doctor                                      │
+ │ ▸   Code Editor                                              │    q                 Quit                                            │▓  │ └────────────────────────────────────────────────────────┘
+ │ ▸   Chat                                                     │  DASHBOARD                                                           │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                       │    k                 End the selected app (also on X-RAY)            │▓  │ │ Nothing yet                                            │
+ │ ▸   Terminal                                                 │    i                 What is this, why does it run, how to stop it…  │▓  │ │                                                        │
+ │ ▸   Desktop Window Manager                                   │    <                 Sort by the column to the left                  │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │    >                 Sort by the column to the right                 │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │  X-RAY                                                               │▓  │ │                                                        │
+ │ ▸   Music                                                    │    p                 Stop the picture, or go on                      │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    g                 Show the other graphics chip                    │▓  │ │                                                        │
+ │                                                              │    T                 Stress lab: load on purpose, checked            │▓  │ │                                                        │
+ │                                                              │    L                 Explain my PC: a tour of its parts              │▓  │ │                                                        │
  │                                                              │  DOCTOR                                                              │▓  │ │                                                        │
- │                                                              │    s                 Full scan                                       │▓  │ │                                                        │
- │                                                              │    S                 Quick scan, without the 60-second watch         │▓  │ │                                                        │
- │                                                              │    f                 Fix the selected finding, or all safe ones      │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    t                 Run the [online] network checks                 │▓  │
- │                                                              │    A                 Rerun checks that need administrator rights     │▓  │                                                ▀▀▀
- │                                                              │    o                 Open the link of a finding                      │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    B                 Find what limits a game: card, processor…       │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    I                 Watch what runs, and find the line that…        │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    s                 Full scan                                       │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    S                 Quick scan, without the 60-second watch         │▓  │
+ │                                                              │    f                 Fix the selected finding, or all safe ones      │▓  │                                                ▀▀▀
+ │                                                              │    t                 Run the [online] network checks                 │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    A                 Rerun checks that need administrator rights     │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    o                 Open the link of a finding                      │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀

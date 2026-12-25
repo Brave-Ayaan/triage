@@ -49,7 +49,7 @@ pub const KEYS: &[(Action, &str, &str, &str, &str)] = &[
     (Action::Bottleneck, "bottleneck", "B", "Doctor", "find what limits a game: card, processor, heat, power"),
     (Action::Investigate, "investigate", "I", "Doctor", "watch what runs, and find the line that wastes work"),
     (Action::Details, "details", "d", "Doctor", "show or hide technical details"),
-    (Action::Export, "export", "e", "Doctor", "export the report"),
+    (Action::Export, "export", "e", "Doctor", "export the report. On tabs 1 and 2: arrange the panels"),
     (Action::Clean, "clean", "c", "Cleaner", "quick clean, or clean what is ticked. Copies on tab 6"),
     (Action::AllSafe, "all_safe", "a", "Cleaner", "tick all safe items"),
     (Action::None, "none", "n", "Cleaner", "tick nothing"),
@@ -85,6 +85,8 @@ pub const FIXED: &[(&str, &str)] = &[
     ("h", "heat map (on X-RAY), history (on the Benchmark tab)"),
     ("f, s, x", "changes list: undo fix, undo session, free space"),
     ("r, x", "investigation: measure again, show on X-RAY"),
+    ("shift+arrows", "arranging panels: change the size. Enter places"),
+    ("a, x, s, l, r", "arranging panels: add, remove, save, layouts, reset"),
     ("ctrl+c", "stop what is running and quit"),
 ];
 

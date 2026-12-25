@@ -17,7 +17,7 @@
  │ ▅▅       ▃▃    ▆▆  │  other: Triage does not know where it is. Start it once, then try again  │▓           33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│                                                                          │▓             1 min │
  │ 0  1  2  3  4  5  6│                                                                          │▓ange               │
- └────────────────────│                                                                          │▓t                  │
+ └────────────────────│                                                                          │▓ls                 │
  ┌─ APPS & PROCESSES ─│                                                                          │▓───────────────────┘
  │   APP              │                                                                          │▓────────── 2:09 PM ┐
  │                    │     enter  APPLY         esc  cancel      space tick                     │▓t 60 Hz of its…    │

@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────────────────────┐ ┌─ RAM ──────────────────────────────┐ ┌─ DISK ──────────────────────────────┐
+ │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄ ▄▄                     22.6 GB │ │ ▄▄▄                       R 11 MB/s │
+ │ ▄▄█ █▄█                        61°C │ │  ▄▀  █                    of 32 GB │ │ ▄▄█                      W 3.8 MB/s │
+ │ █▄▄   █ %                22 threads │ │  █  ▄█▄ %                 1.2 comp │ │ ▄▄█ %                               │
+ │                                     │ │ ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁ │ │                                     │
+ │      ▃▄         ▃▄         ▃▄       │ │ ██████████████████████████████████ │ │                                     │
+ │ ▇▆▄▄▄██▆▃▃▅▇▆▄▄▄██▆▃▃▅▇▆▄▄▄██▆▃▃▅▇▆ │ │ ██████████████████████████████████ │ │ ▁▁▁▁▁▁▁▆▆▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▆▆▁▁▁▁▁▁▁▁▁ │
+ │                 Example Core 9 185X │ │              DDR5 5600 · 2 × 16 GB │ │                   287 GB free · 98% │
+ └──────────────────────┌─ LAYOUTS ─────────────────────────────── for the Dashboard and X-RAY ┐──────────────────────┘
+ ┌─ APPS & PROCESSES ───│   default            everything Triage shows at first                │▓ses · grouped by app ┐
+ │   APP                │ ▌ minimal            processor, memory, drive and apps               │▓       GPU    DISK   │
+ │                      │   gamer              graphics card first, with heat and watts        │▓                     │
+ │▶▸   Browser          │                                                                      │▓▪▪▪▪··  3%     1.0   │
+ │ ▸   Memory compressio│     enter  USE IT       4 panels on the Dashboard, 1 panel on X-RAY  │▓▪·····  0%     0.0   │
+ │ ▸   Code Editor      │                                                                      │▓▪·····  0%     0.2   │
+ │ ▸   Chat             └──────────────────────────────────────────────────────────────────────┘▓▪·····  1%     0.0   │
+ │ ▸   Microsoft Defender▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▪·····  0%     3.2   │
+ │ ▸   Terminal                                                         3     0.2% ······   0.3G ▪·····  0%     0.0   │
+ │ ▸   Desktop Window Manager                                           1     1.7% ▪·····   0.3G ▪·····  4%     0.0   │
+ │ ▸   Windows Explorer                                                 2     0.2% ······   0.1G ······  0%     0.0   │
+ │ ▸   Cloud Drive                                                      1     0.0% ······   0.1G ······  0%     0.0   │
+ │ ▸   Music                                                            5     0.1% ······   0.1G ······  0%     0.0   │
+ │ ▸   Search Indexer                                                   2     0.1% ······   0.1G ······  0%     0.5   │
+ │                                                                                                                    │
+ │ enter expand   k end app   i what is this?   < > sort   / filter                                                   │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  enter  use it   esc  close   j/k  move                                                                   triage 0.1.0

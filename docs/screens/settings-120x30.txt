@@ -25,6 +25,6 @@
  │   Mouse                                                    ON   │ │                                                │
  │                                                                 │ │                                                │
  │  DASHBOARD                                                      │ │                                                │
- │   Time between readings                                1000 ms  │ │                                                │
+ │   Layout                                               default  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                   triage 0.1.0

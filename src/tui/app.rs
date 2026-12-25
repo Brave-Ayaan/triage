@@ -17,6 +17,7 @@ use crate::core::diskmap::{self, Kind, Map, Sizes};
 use crate::core::fix::Outcome;
 use crate::core::fmt::{count, size};
 use crate::core::history::{History, percent};
+use crate::core::layout::{self, Layout};
 use crate::core::model::{Area, Change, Finding, Fix, Severity, checks};
 use crate::core::ops::{self, Progress};
 use crate::core::paths::{Paths, append_line};
@@ -283,6 +284,16 @@ pub enum Tick {
 pub struct App {
     pub paths: Paths,
     pub cfg: Config,
+    /// The panels of the Dashboard and X-RAY, the names of all layouts, and what is wrong with the chosen one.
+    pub layout: Layout,
+    pub layouts: Vec<String>,
+    pub layout_problem: Option<String>,
+    /// The user arranges the panels.
+    pub edit: Option<super::layout::Edit>,
+    /// Where panels can be arranged. Only drawing knows it.
+    pub canvas: std::cell::Cell<Option<(layout::Surface, Rect)>>,
+    /// The panel under a pressed mouse button, where that was, and where the panel is.
+    pub grab: Option<(usize, (u16, u16), Rect)>,
     pub theme: Theme,
     pub depth: Depth,
     pub nerd: bool,
@@ -441,6 +452,12 @@ impl App {
         let (keys, bad) = Keys::new(&cfg.keys);
         let scan = Scan::load(&paths);
         let mut a = App {
+            layout: Layout::default(),
+            layouts: layout::names(&paths.layouts()),
+            layout_problem: None,
+            edit: None,
+            canvas: Default::default(),
+            grab: None,
             theme: Theme::default(),
             depth: Depth::True,
             nerd: false,
@@ -555,6 +572,7 @@ impl App {
     /// Applies the look settings after they changed.
     pub fn apply_look(&mut self) {
         self.try_theme(&self.cfg.look.theme.clone());
+        self.load_layout();
         self.interval.store(self.cfg.dash.refresh_ms, Relaxed);
         self.nerd = match self.cfg.look.icons.as_str() {
             "nerd" => true,
@@ -1504,7 +1522,7 @@ impl App {
             self.message = Message { text: new, at: self.now };
         }
         let xray = self.tab == XRAY && self.xray.paused.is_none();
-        self.detail.store(xray, Relaxed);
+        self.detail.store(xray || self.dash_detail(), Relaxed);
         self.sampling.store((self.tab == DASH || xray) && self.splash.is_none(), Relaxed);
     }
 
@@ -1528,6 +1546,7 @@ impl App {
             && self.job.is_none()
             && self.stress.is_none()
             && self.modal.is_none()
+            && self.edit.is_none()
             && self.splash.is_none()
             && !self.typing_filter
             && !self.asking
@@ -1595,6 +1614,9 @@ impl App {
         }
         if let Some(t) = self.hover.filter(|_| self.now >= self.hover_at + REST_MS).and_then(|h| self.hover_tip(h)) {
             return t;
+        }
+        if let Some(m) = self.edit_message() {
+            return m;
         }
         if self.tab == XRAY {
             return xray::message(self);
@@ -1925,6 +1947,7 @@ impl App {
             self.touched = false;
             self.hover = None;
             self.tour = None;
+            (self.edit, self.grab) = (None, None);
             self.clean_after = false;
             self.filter.clear();
             self.typing_filter = false;
@@ -1997,6 +2020,9 @@ impl App {
             }
             self.set_sel(0);
             return;
+        }
+        if self.edit.is_some() {
+            return self.edit_key(&k);
         }
         if self.tour_key(k.code) || self.probe_key(&k) {
             return;
@@ -2374,6 +2400,7 @@ impl App {
             Action::Stress => self.open_lab(),
             Action::Learn => self.start_tour(),
             Action::Scenes => self.open_scenes(),
+            Action::Export if matches!(self.tab, DASH | XRAY) => _ = self.start_edit(),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true, lines: None }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
             Action::EndApp => self.end_app(),
@@ -2628,6 +2655,9 @@ impl App {
             return;
         }
         let at = |h: &[(Rect, Hit)]| h.iter().rev().find(|(r, _)| r.contains((e.column, e.row).into())).map(|h| h.1);
+        if self.modal.is_none() && self.edit_mouse(&e) {
+            return;
+        }
         match e.kind {
             MouseEventKind::Moved => {
                 let new = at(&self.hits);
@@ -2690,7 +2720,7 @@ impl App {
                         }
                     }
                     Some(Hit::Space) => self.key(key(KeyCode::Char(' '))),
-                    None => {}
+                    Some(Hit::Panel(_) | Hit::Edit(_)) | None => {}
                 }
             }
             _ => {}

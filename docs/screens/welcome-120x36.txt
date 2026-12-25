@@ -17,7 +17,7 @@
  │ ▅▅       ▃▃    ▆▆  │   ✗  Never weakens Windows security, never installs drivers              │▓           33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│   ✗  Sends nothing anywhere. Runs only while it is open                  │▓             1 min │
  │ 0  1  2  3  4  5  6│                                                                          │▓ange               │
- └────────────────────│  THE MAIN KEYS                                                           │▓t                  │
+ └────────────────────│  THE MAIN KEYS                                                           │▓ls                 │
  ┌─ APPS & PROCESSES ─│    s         scan this PC (reads only, changes nothing)                  │▓───────────────────┘
  │   APP              │    1-9       switch tabs                                                 │▓────────── 2:09 PM ┐
  │                    │    arrows    move, and enter to open                                     │▓t 60 Hz of its…    │

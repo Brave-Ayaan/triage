@@ -46,6 +46,9 @@ switch the question off in Settings. When the last check is a week old, it offer
 - **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
 - **X-RAY:** the PC as an x-ray of an open laptop. Every part shows what it does right now, dots on the traces follow the
   real data and watts, and a selected app lights the parts it uses. Needs a window of 110 × 32; smaller ones get a list
+- **Your own layout (key `e` on the Dashboard or X-RAY):** drag panels by their title, drag their other edges to resize
+  them, add or remove panels, and save it under a name. *Default*, *Minimal* and *Gamer* are included; Settings or
+  `triage layout gamer` switches. In a small window the panels stack in order
 - **Scenes (key `m`):** Game, Battery, Quiet or your own: settings that change together after a preview, and go back in one
   step. For scripts: `triage scene game --yes` and `triage scene off`
 - **Explain my PC (key `L`):** a tour of the parts in plain words, with your own hardware and something to try at each stop

@@ -37,6 +37,9 @@ pub enum Hit {
     Heat,
     /// Shows a finding of the investigation on X-RAY.
     Beat,
+    /// A panel that can be arranged, and a key while they are.
+    Panel(usize),
+    Edit(ratatui::crossterm::event::KeyCode),
 }
 
 pub struct Ui<'a> {

@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ TOP FINDINGS · 20 × 4 steps · tab goes to the next panel, r resets the layout       EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────┐     ·   ┌─ GPU ───────────────┐ ┌─ RAM ──────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ───────────────┐
+ │         24% │     ·   │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄     22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄          │
+ │             │         │ █▄█            47°C │ │  ▄▀  █    of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █          │
+ │    ▃▄       │     ·   │ █▄█ %     18% power │ │  █  ▄█▄ % 1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s    │
+ │ ▄▄▄██▆▃▃▅▇▆ │     ·   │                     │ │                    │ │                     │ │ █     ▁█     ▁█     │
+ │             │     ·   │                     │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ │                     │ │ █    ▃██    ▃██     │
+ │             │        ┌─ ADD A PANEL ────────────────────────────────────────────────────────┐│ █   ▄███   ▄███   ▄ │
+ │             │     ·  │ ▌ ACTIVITY           what Triage did lately                          │▓ █  ▅████  ▅████  ▅█ │
+ │             │     ·  │   MEDI               the robot medic, if Settings shows it           │▓ █▁▇█████▁▇█████▁▇██ │
+ │ 4.8 GHz…    │     ·  │   POWER              the watts the PC draws                          │▓   ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────◢        │   ELECTRICITY COST   per hour, day and month                         │▓─────────────────────◢
+ ┌─ PROCESSOR CORES ────│   PULSE              the load as one line                            │▓─────────────────────┐
+ │ performance 32%   eff│   X-RAY: CPU         the processor in one line                       │▓               2 min │
+ │                ▁▁    │   X-RAY: GPU         the graphics chip in one line                   │▓                 5 s │
+ │ ██ ▅▅ ▁▁ ▇▇ ▃▃ ██ ▆▆ │   X-RAY: RAM         the memory in one line                          │▓             33.6 GB │
+ │ 0  1  2  3  4  5  6  │   X-RAY: DRIVE       the drive in one line                           │▓               1 min │
+ └──────────────────────│   X-RAY: NETWORK     speeds and connections                          │▓hange                │
+ ┌─ APPS & PROCESSES ───│   X-RAY: BATTERY     charge and watts                                │▓els                  │
+ │   APP                │   X-RAY: POWER       the watts the processor gets                    │▓─────────────────────◢
+ │                      │   X-RAY: FAN         fan speed and the hottest part                  │▓──────────── 2:09 PM ┐
+ │▶▸   Browser          │                                                                      │▓at 60 Hz of its 165… │
+ │ ▸   Memory compressio│     enter  ADD         esc  cancel                                   │▓ rated speed         │
+ │ ▸   Code Editor      │                                                                      │▓or                   │
+ │ ▸   Chat             └──────────────────────────────────────────────────────────────────────┘▓─────────────────────◢
+ │ ▸   Microsoft Defender▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓   ·         ·
+ │ ▸   Terminal                 3     0.2% ······   0.3G ▪·····  0%     0.0   │ ·         ·         ·         ·
+ │ ▸   Desktop Window Manager   1     1.7% ▪·····   0.3G ▪·····  4%     0.0   │
+ │ ▸   Windows Explorer         2     0.2% ······   0.1G ······  0%     0.0   │ ·         ·         ·         ·
+ │ ▸   Cloud Drive              1     0.0% ······   0.1G ······  0%     0.0   │ ·         ·         ·         ·
+ │                                                                            │ ·         ·         ·         ·
+ │ enter expand   k end app   i what is this?   < > sort   / filter           │
+ └────────────────────────────────────────────────────────────────────────────◢ ·         ·         ·         ·
+  enter  add   esc  close   j/k  move                                                                      triage 0.1.0

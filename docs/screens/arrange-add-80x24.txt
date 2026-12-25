@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ TOP FINDINGS · 20 × 4 steps · tab goes to the next panel, r…
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+
+    ┌─ ADD A PANEL ────────────────────────────────────────────────────────┐
+    │ ▌ ACTIVITY           what Triage did lately                          │▓
+    │   MEDI               the robot medic, if Settings shows it           │▓
+    │   POWER              the watts the PC draws                          │▓
+    │   ELECTRICITY COST   per hour, day and month                         │▓
+    │   PULSE              the load as one line                            │▓
+    │   X-RAY: CPU         the processor in one line                       │▓
+    │   X-RAY: GPU         the graphics chip in one line                   │▓
+    │   X-RAY: RAM         the memory in one line                          │▓
+    │   X-RAY: DRIVE       the drive in one line                           │▓
+    │   X-RAY: NETWORK     speeds and connections                          │▓
+    │   X-RAY: BATTERY     charge and watts                                │▓
+    │   X-RAY: POWER       the watts the processor gets                    │▓
+    │   X-RAY: FAN         fan speed and the hottest part                  │▓
+    │                                                                      │▓
+    │     enter  ADD         esc  cancel                                   │▓
+    │                                                                      │▓
+    └──────────────────────────────────────────────────────────────────────┘▓
+     ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+
+  enter  add   esc  close   j/k  move

@@ -127,6 +127,23 @@ pub fn options() -> &'static [Opt] {
         switch!(MOTION, "Reduce motion", look.reduce_motion, "Every change is instant and nothing moves by itself"),
         switch!(MOTION, "Splash screen", look.splash, "Shows the start screen every time, not only the first"),
         switch!(MOTION, "Mouse", look.mouse, "Click, scroll and hover. Takes effect at the next start"),
+        Opt {
+            group: DASH,
+            name: "Layout",
+            key: ("dash", "layout"),
+            help: "Which panels the Dashboard and X-RAY show, and where. Enter lists them. Press e there to arrange your own",
+            kind: Kind::Choice(
+                |c| c.dash.layout.clone(),
+                |a, d| next(&a.layouts.iter().map(String::as_str).collect::<Vec<_>>(), &a.cfg.dash.layout, d),
+            ),
+        },
+        Opt {
+            group: DASH,
+            name: "Reset layout",
+            key: ("", ""),
+            help: "Goes back to the Default layout. Layouts you saved stay in the list",
+            kind: Kind::Button(|a| a.reset_layout()),
+        },
         steps!(
             DASH,
             "Time between readings",
@@ -135,7 +152,7 @@ pub fn options() -> &'static [Opt] {
             [500, 1000, 2000, 5000],
             "Shorter is livelier and uses a little more processor time"
         ),
-        switch!(DASH, "Processor cores", dash.cores, "One column for every core"),
+        switch!(DASH, "Processor cores", dash.cores, "One column for every core. This and the next three belong to the Default layout"),
         switch!(DASH, "Shortcuts", dash.shortcuts, "The panel with the main keys"),
         switch!(DASH, "Top findings", dash.findings, "What the last scan found"),
         switch!(DASH, "Activity", dash.activity, "What Triage did lately. Needs a tall window"),
@@ -257,6 +274,9 @@ pub fn press(app: &mut App) {
     if options().get(app.sel[SETTINGS]).is_some_and(|o| o.key == ("look", "theme")) {
         let at = app.themes.iter().position(|t| *t == app.cfg.look.theme).unwrap_or(0);
         return app.open(Modal::Themes(at));
+    }
+    if options().get(app.sel[SETTINGS]).is_some_and(|o| o.key == ("dash", "layout")) {
+        return app.pick_layout();
     }
     let typing = match options().get(app.sel[SETTINGS]).map(|o| o.key) {
         Some(("power", "price")) => Some(Typing {

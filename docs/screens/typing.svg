@@ -179,16 +179,12 @@
 <text x="690" y="95" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="95" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="115" fill="#3F3F46" textLength="10">│</text>
-<text x="50" y="115" fill="#606167" textLength="60">Splash</text>
-<text x="120" y="115" fill="#606167" textLength="60">screen</text>
-<text x="620" y="115" fill="#494950" textLength="30">OFF</text>
 <text x="670" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="720" y="115" fill="#64646A" textLength="80">Currency</text>
 <text x="1180" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="135" fill="#3F3F46" textLength="10">│</text>
-<text x="50" y="135" fill="#606167" textLength="50">Mouse</text>
-<text x="620" y="135" fill="#35353B" textLength="20">ON</text>
+<text x="40" y="135" fill="#494950" textLength="90">DASHBOARD</text>
 <text x="670" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="720" y="135" fill="#53535A" textLength="40">Auto</text>
@@ -200,6 +196,8 @@
 <text x="1120" y="135" fill="#53535A" textLength="20">to</text>
 <text x="1180" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="155" fill="#3F3F46" textLength="10">│</text>
+<text x="50" y="155" fill="#606167" textLength="60">Layout</text>
+<text x="580" y="155" fill="#53535A" textLength="70">default</text>
 <text x="670" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="720" y="155" fill="#53535A" textLength="40">type</text>
@@ -207,7 +205,9 @@
 <text x="850" y="155" fill="#53535A" textLength="40">sign</text>
 <text x="1180" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="175" fill="#3F3F46" textLength="10">│</text>
-<text x="40" y="175" fill="#494950" textLength="90">DASHBOARD</text>
+<text x="50" y="175" fill="#606167" textLength="50">Reset</text>
+<text x="110" y="175" fill="#606167" textLength="60">layout</text>
+<text x="600" y="175" fill="#43434A" textLength="50">enter</text>
 <text x="670" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="175" fill="#3F3F46" textLength="10">│</text>

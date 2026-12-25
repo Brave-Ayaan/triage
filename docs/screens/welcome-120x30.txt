@@ -17,7 +17,7 @@
  │ ▅▅       ▃▃    ▆▆  │  THE MAIN KEYS                                                           │▓           33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ █│    s         scan this PC (reads only, changes nothing)                  │▓             1 min │
  │ 0  1  2  3  4  5  6│    1-9       switch tabs                                                 │▓ange               │
- └────────────────────│    arrows    move, and enter to open                                     │▓t                  │
+ └────────────────────│    arrows    move, and enter to open                                     │▓ls                 │
  ┌─ APPS & PROCESSES ─│    ?         every key                                                   │▓───────────────────┘
  │   APP              │                                                                          │▓────────── 2:09 PM ┐
  │                    │                                                                          │▓t 60 Hz of its…    │

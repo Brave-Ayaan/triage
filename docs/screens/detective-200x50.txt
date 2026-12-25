@@ -19,7 +19,7 @@
  │ ▁▁▁▁▁                         ▃▃▃▃▃       │   File            C:\Apps\Chat\Chat.exe                                                                    │▓an                                33.6 GB │
  │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃ │   Command line    "C:\Apps\Chat\Chat.exe" --start-minimized                                                │▓                                    1 min │
  │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ │                                                                                                            │▓ change                                   │
- │ 0     1     2     3     4     5     6     │  WHAT IT USED IN THE LAST 60 SECONDS                                                                       │▓port                                      │
+ │ 0     1     2     3     4     5     6     │  WHAT IT USED IN THE LAST 60 SECONDS                                                                       │▓anels                                     │
  └───────────────────────────────────────────│   Processor       1.4%                                                                                     │▓──────────────────────────────────────────┘
  ┌─ APPS & PROCESSES ────────────────────────│   Memory          420 MB                                                                                   │▓ ──────────────────────────────── 2:09 PM ┐
  │   APP                                     │   Disk            293 KB/s                                                                                 │▓s at 60 Hz of its 165 Hz                  │

@@ -584,7 +584,7 @@
 <text x="290" y="395" fill="#71717A" textLength="40" font-weight="bold">MAIN</text>
 <text x="340" y="395" fill="#71717A" textLength="40" font-weight="bold">KEYS</text>
 <text x="970" y="395" fill="#DF8CA3" textLength="10">│</text>
-<text x="990" y="395" fill="#606167" textLength="10">t</text>
+<text x="990" y="395" fill="#606167" textLength="20">ls</text>
 <text x="1180" y="395" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="415" fill="#3F3F46" textLength="20">┌─</text>
 <text x="40" y="415" fill="#64646A" textLength="40">APPS</text>
