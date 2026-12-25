@@ -37,6 +37,9 @@ pub enum Hit {
     Heat,
     /// Shows a finding of the investigation on X-RAY.
     Beat,
+    /// The key cap of the 3D view, and the model in it.
+    Solid,
+    Model,
 }
 
 pub struct Ui<'a> {

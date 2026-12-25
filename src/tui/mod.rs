@@ -21,6 +21,7 @@ mod screen;
 mod screens;
 #[cfg(test)]
 mod snap;
+mod soft3d;
 mod splash;
 mod theme;
 mod tour;

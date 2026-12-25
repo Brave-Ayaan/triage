@@ -65,6 +65,21 @@ ratatui draws into a buffer and sends only the cells that changed. Time for one 
 At 60 pictures a second there are 16 ms for each, so drawing takes under 11% of it. Measure it again with
 `cargo test --release frame_time -- --ignored --nocapture`.
 
+## 3D view of X-RAY
+
+One new picture while the model turns, with finding what changed and writing it for the terminal. Measured while other builds
+ran, with the same command as above. The view draws at most 12 pictures a second, and none when neither the camera nor
+the data changed.
+
+| Window | One picture | At 12 a second | Output for each picture |
+|---|---|---|---|
+| 80 x 24 | 0.40 ms | 0.5% of one core | 5 KB |
+| 120 x 36 | 0.63 ms | 0.8% of one core | 13 KB |
+| 200 x 50 | 1.02 ms | 1.2% of one core, 0.05% of all 24 | 32 KB |
+
+These are calculated from the time of a picture. The sampler and the terminal itself come on top. Without a change of the
+camera or the data (paused, or with reduced motion between two readings) no picture is drawn.
+
 ## Noise of the benchmark
 
 Five runs in a row with nothing changed. The benchmark calls a difference real only above the limit.

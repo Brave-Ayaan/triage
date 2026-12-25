@@ -438,6 +438,7 @@ fn press(a: &mut App, keys: &str) {
             '↓' => KeyCode::Down,
             '↑' => KeyCode::Up,
             '→' => KeyCode::Right,
+            '←' => KeyCode::Left,
             '⇥' => KeyCode::Tab,
             c => KeyCode::Char(c),
         };
@@ -480,6 +481,160 @@ fn xray() {
     press(&mut a, "k");
     assert!(matches!(&a.modal, Some(Modal::Confirm(c)) if matches!(c.then, Then::EndApp(..))), "{}", a.message.text);
     press(&mut a, "\x1b");
+}
+
+/// The laptop as a model, from two sides, and what its keys and the mouse do.
+#[test]
+fn xray_3d() {
+    use super::screens::xray::Part::{Cpu, Fan};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let size = (120, 36);
+    press(&mut a, "2");
+    settle(&mut a);
+    let flat = draw(&a, size);
+    assert!(text(&flat).contains("3  3D"), "the footer names the key");
+    press(&mut a, "3");
+    settle(&mut a);
+    assert_eq!(a.tab, XRAY);
+    check("xray-3d", &a);
+    let home = draw(&a, size);
+    press(&mut a, "→→→→↑");
+    a.now += 1000;
+    check("xray-3d-side", &a);
+    // As far as the keys go, everything still draws, also from behind and from close up.
+    for keys in ["↓↓↓↓↓↓↓↓↓↓", "↑↑↑↑↑↑↑↑↑↑↑↑", "→→→→→→→", "++++++++++", "----------------"]
+    {
+        press(&mut a, keys);
+        a.now += 1000;
+        SIZES.iter().for_each(|s| drop(draw(&a, *s)));
+    }
+    press(&mut a, "r");
+    a.now += 1000;
+    let picture = |b: &Buffer| (4..30).flat_map(|y| (2..80).map(move |x| (x, y))).map(|p| (b[p].fg, b[p].bg)).collect::<Vec<_>>();
+    assert_eq!(a.sel[XRAY], 0, "the arrows leave the list alone");
+    // The dots moved on in between, so only most of it is the same.
+    let same = picture(&home).iter().zip(picture(&draw(&a, size))).filter(|(x, y)| *x == y).count();
+    assert!(same > 26 * 78 * 9 / 10, "r goes back: {same}");
+    // Another app lights its parts.
+    a.key(KeyEvent::from(KeyCode::PageDown));
+    assert!(a.sel[XRAY] == 1 && a.touched);
+    a.now += 1000;
+    let accent = a.theme.accent;
+    assert!(picture(&draw(&a, size)).iter().filter(|c| c.0 == accent || c.1 == accent).count() > 20);
+    a.touched = false;
+    // A drag turns the model, a click chooses the part under it, a second one opens it.
+    let mouse = |a: &mut App, kind, column, row| {
+        a.hits = frame(a, &mut Buffer::empty(Rect::new(0, 0, 120, 36))).0;
+        a.update(Msg::Input(Event::Mouse(MouseEvent { kind, column, row, modifiers: KeyModifiers::NONE })));
+    };
+    let left = MouseButton::Left;
+    let shown = draw(&a, size);
+    let row = (4..36).find(|y| (0..80).map(|x| shown[(x, *y)].symbol()).collect::<String>().contains(" CPU ")).unwrap();
+    let col = (0..80).find(|x| (0..5).map(|k| shown[(x + k, row)].symbol()).collect::<String>() == " CPU ").unwrap() + 2;
+    mouse(&mut a, MouseEventKind::Down(left), col, row);
+    mouse(&mut a, MouseEventKind::Drag(left), col + 9, row);
+    mouse(&mut a, MouseEventKind::Up(left), col + 9, row);
+    assert_eq!(a.xray.part, None);
+    a.now += 1000;
+    assert_ne!(picture(&shown), picture(&draw(&a, size)));
+    press(&mut a, "r");
+    a.now += 1000;
+    for open in [false, true] {
+        mouse(&mut a, MouseEventKind::Down(left), col, row);
+        mouse(&mut a, MouseEventKind::Up(left), col, row);
+        assert_eq!((a.xray.part, a.xray.zoom), (Some(Cpu), open));
+    }
+    press(&mut a, "\x1b");
+    assert!(!a.xray.zoom && text(&draw(&a, size)).contains("X-RAY · 3D"));
+    (0..7).for_each(|_| press(&mut a, "⇥"));
+    assert_eq!(a.xray.part, Some(Fan));
+    // The tour explains the flat board; its own keys work there. Esc leaves the model.
+    press(&mut a, "L→");
+    assert!(text(&draw(&a, size)).contains("FINS") && a.tour.is_some());
+    press(&mut a, "\x1b\x1b");
+    assert!(!a.xray.solid.on && a.tab == XRAY);
+    press(&mut a, "313");
+    assert_eq!(a.tab, DOCTOR);
+    // Without colour there is nothing to see in it.
+    a.depth = Depth::None;
+    press(&mut a, "2");
+    a.xray.solid.on = false;
+    press(&mut a, "3");
+    assert!(!a.xray.solid.on);
+}
+
+/// One picture for one look: only a new camera or new data draws the model again.
+#[test]
+fn xray_3d_draws_only_what_changed() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "23");
+    settle(&mut a);
+    let step = |a: &App| {
+        let before = a.xray.solid.drawn.get();
+        let wake = frame(a, &mut Buffer::empty(Rect::new(0, 0, 120, 36))).1;
+        (a.xray.solid.drawn.get() - before, wake)
+    };
+    assert_eq!(step(&a).0, 1);
+    let (n, wake) = step(&a);
+    assert!(n == 0 && wake.is_some_and(|w| w > a.now && w <= a.now + 83), "12 pictures a second: {wake:?}");
+    a.now = wake.unwrap();
+    assert_eq!(step(&a).0, 1, "the fan turned");
+    // Paused it rests, but the camera still moves, and rests again.
+    press(&mut a, "p");
+    a.now += 1000;
+    step(&a);
+    a.now += 1000;
+    assert_eq!(step(&a), (0, None));
+    press(&mut a, "→");
+    a.now += 100;
+    assert!(matches!(step(&a), (1, Some(_))));
+    a.now += 1000;
+    assert_eq!((step(&a), step(&a)), ((1, None), (0, None)));
+    // The turntable goes on until the next "a".
+    press(&mut a, "a");
+    for _ in 0..3 {
+        a.now += 100;
+        assert!(matches!(step(&a), (1, Some(_))));
+    }
+    press(&mut a, "a");
+    step(&a);
+    a.now += 1000;
+    assert_eq!(step(&a), (0, None));
+    // In a window behind others nothing moves.
+    press(&mut a, "pa");
+    a.away = Some(a.now);
+    step(&a);
+    a.now += 1000;
+    assert_eq!(step(&a), (0, None));
+    // Reduced motion: no turntable, and the camera is there at once.
+    a.away = None;
+    press(&mut a, "a");
+    a.cfg.look.reduce_motion = true;
+    step(&a);
+    press(&mut a, "a");
+    assert!(!a.xray.solid.turning() && a.activity.back().unwrap().1.contains("Reduce motion"));
+    press(&mut a, "←");
+    assert_eq!((step(&a), step(&a)), ((1, None), (0, None)));
+}
+
+/// Far below the 83 ms between two pictures. The fastest of many, so a busy PC does not matter.
+#[test]
+fn xray_3d_is_fast() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "23");
+    settle(&mut a);
+    let once = |a: &mut App| {
+        press(a, "→");
+        a.now += 1000;
+        let start = std::time::Instant::now();
+        draw(a, (200, 50));
+        start.elapsed()
+    };
+    let best = (0..20).map(|_| once(&mut a)).min().unwrap();
+    assert!(best.as_millis() < 80, "{best:?}");
 }
 
 #[test]
@@ -1672,6 +1827,20 @@ fn frame_time() {
             (0..500).for_each(|_| drop(draw(&a, size)));
             println!("{size:?} tab {tab}: {:.0} us", start.elapsed().as_micros() as f64 / 500.0);
         }
+        // The 3D view while it turns: a new picture each time, and what of it goes to the terminal.
+        a.go(XRAY);
+        press(&mut a, "3a");
+        let (mut time, mut out, mut old) = (std::time::Duration::ZERO, Vec::new(), draw(&a, size));
+        for _ in 0..500 {
+            a.now += 83;
+            let start = std::time::Instant::now();
+            let new = draw(&a, size);
+            ratatui::backend::Backend::draw(&mut ratatui::backend::CrosstermBackend::new(&mut out), old.diff(&new).into_iter()).unwrap();
+            time += start.elapsed();
+            old = new;
+        }
+        println!("{size:?} 3D: {:.0} us, {} KB", time.as_micros() as f64 / 500.0, out.len() / 500_000);
+        press(&mut a, "a3");
     }
 }
 

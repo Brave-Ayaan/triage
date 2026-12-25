@@ -1,11 +1,11 @@
 //! The X-RAY board: an open laptop seen from below, with the live numbers inside each part.
 
 use super::dashboard::{gb, speed};
-use super::facts;
 use super::xray::{
     self, Cell, ENGINES, GLOW, Part, Trace, Use, busiest, cells, chosen, engines, heat, hottest, lights, net_name, parts, ram_map, recent,
     use_color,
 };
+use super::{facts, xray3d};
 use crate::checks::gpu::vram_pressure::spills;
 use crate::core::fmt::{dec, size};
 use crate::core::prelude::short_name;
@@ -64,7 +64,7 @@ fn places(r: Rect) -> Places {
     Places { battery, vrm, cpu, gpu, vram, fan, fins, dc, drive, ram, net }
 }
 
-fn copper(t: &Theme) -> Color {
+pub fn copper(t: &Theme) -> Color {
     mix(t.amber, t.pink, 0.35)
 }
 
@@ -739,7 +739,7 @@ pub fn side(ui: &mut Ui, r: Rect) {
     let t = ui.t();
     let (list, legend) = super::rows(r, r.height.saturating_sub(10), 0);
     busiest(ui, list, 2);
-    if ui.app.xray.hot {
+    if ui.app.xray.hot && !xray3d::shown(ui.app) {
         let i = ui.panel(legend, "HEAT", "");
         let steps = [("cool", 20.0), ("mild", 40.0), ("warm", 60.0), ("hot", 75.0), ("near its limit", 90.0)];
         for (k, (text, v)) in steps.into_iter().enumerate() {
@@ -753,6 +753,9 @@ pub fn side(ui: &mut Ui, r: Rect) {
     }
     if crate::tui::investigate::legend(ui, legend) {
         return;
+    }
+    if xray3d::shown(ui.app) {
+        return xray3d::legend(ui, legend);
     }
     let i = ui.panel(legend, "TRACES", "");
     let rows = [
