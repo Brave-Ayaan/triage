@@ -1,28 +1,17 @@
 <div align="center">
 
-<img src="docs/screens/splash.svg" alt="Triage" width="720">
+<img src="docs/boot.svg" alt="TRIAGE, the honest PC doctor. An old monitor starts up: reading hardware, ok. Telemetry, not installed. Snake oil, not found." width="100%">
 
-# Triage
+**Your PC is slow. Triage finds out why, tells you in plain words,<br>fixes what's safe, and proves whether it helped.**
 
-### The honest PC doctor for your terminal
-
-**Finds what really slows Windows down, explains it in plain words, fixes what's safe with undo,<br>and measures before and after so you can see what helped.**
-
-[![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-27272A?style=for-the-badge&logo=windows&logoColor=E5E7EB)](#-install)
-[![Rust 1.89+](https://img.shields.io/badge/Rust-1.89%2B-27272A?style=for-the-badge&logo=rust&logoColor=DF8CA3)](https://rustup.rs)
-[![MIT](https://img.shields.io/badge/license-MIT-27272A?style=for-the-badge&labelColor=18181B)](LICENSE)
+![Windows: 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-DF8CA3?style=flat-square&labelColor=18181B)
+![one exe: 7 MB](https://img.shields.io/badge/one%20exe-7%20MB-DF8CA3?style=flat-square&labelColor=18181B)
+![telemetry: none](https://img.shields.io/badge/telemetry-none-8DBF9A?style=flat-square&labelColor=18181B)
+![fixes: with undo](https://img.shields.io/badge/fixes-with%20undo-8DBF9A?style=flat-square&labelColor=18181B)
+[![License: MIT](https://img.shields.io/badge/license-MIT-71717A?style=flat-square&labelColor=18181B)](LICENSE)
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
-![one exe](https://img.shields.io/badge/one%20exe-7%20MB-3F3F46?style=flat-square)
-![memory](https://img.shields.io/badge/memory-~10%20MB-3F3F46?style=flat-square)
-![start](https://img.shields.io/badge/opens%20in-~110%20ms-3F3F46?style=flat-square)
-![telemetry](https://img.shields.io/badge/telemetry-none-8DBF9A?style=flat-square)
-![offline](https://img.shields.io/badge/works-offline-8DBF9A?style=flat-square)
-![undo](https://img.shields.io/badge/fixes-with%20undo-DF8CA3?style=flat-square)
-
-[**Install**](#-install) · [Download](../../releases/latest) · [Features](#-features) · [How it works](#-how-it-works) · [Keys](#%EF%B8%8F-keys) · [Watcher](#-the-watcher) · [Checks](#-everything-it-checks) · [Privacy](#-privacy)
-
-<img src="docs/screens/dashboard.svg" alt="The Dashboard" width="100%">
+[**INSTALL**](#-install) · [**DOWNLOAD**](../../releases/latest) · [FEATURES](#-features) · [KEYS](#-keys) · [WATCHER](#-the-watcher) · [THEMES](#-pick-your-phosphor) · [CHECKS](#-everything-it-checks) · [PRIVACY](#-privacy)
 
 </div>
 
@@ -31,120 +20,128 @@ scoop install https://github.com/Brave-Ayaan/triage/releases/latest/download/tri
 triage
 ```
 
-Press `s` to scan. It changes nothing. No [Scoop](https://scoop.sh)? [Download the exe](#-install) instead.
+Press `s` to scan. It changes nothing. No [Scoop](https://scoop.sh)? [Get the exe](#-install) instead.
 
----
+<img src="docs/screens/dashboard.svg" alt="The Dashboard" width="100%">
 
-## 🩺 Why Triage?
+## ░▒▓ WHY
 
-Most "PC optimizers" sell you a scary number and a big green button. Triage does the opposite: it shows its evidence, says how sure it is, and proves whether a fix helped.
+Remember when a program was one file, opened at once, and did what it said? Triage is one of those.
 
-| | Typical cleaner | **Triage** |
+Most "PC optimizers" sell you a scary number and a big green button. Triage shows its evidence, says how sure it is, and measures again after the fix.
+
+| | Typical cleaner | **TRIAGE** |
 |---|:---:|:---:|
-| Explains *why* something is slow, with sources | ❌ | ✅ |
-| Shows exactly what will change before changing it | ⚠️ | ✅ |
-| Undo for settings and cleaned files ([exceptions](#%EF%B8%8F-undo)) | ❌ | ✅ |
-| Measures before **and** after | ❌ | ✅ |
-| "RAM boosters" and registry cleaning | ✅ 😬 | ❌ never |
+| Explains *why* something is slow, with sources | no | **YES** |
+| Shows exactly what will change before it does | sometimes | **YES** |
+| Undo for settings and cleaned files ([exceptions](#-undo)) | no | **YES** |
+| Measures before **and** after | no | **YES** |
+| "RAM boosters" and registry cleaning | yes | **NEVER** |
 | Runs in the background | always | only if you turn the watcher on |
-| Telemetry, account, upsells | often | none |
+| Telemetry, account, upsells | often | **NONE** |
 | Size | hundreds of MB | **one 7 MB exe** |
 
----
-
-## ✨ Features
+## ░▒▓ FEATURES
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🔬 X-RAY
-The PC drawn as an x-ray of an open laptop. Every core, the GPU's engines, VRAM, heat pipes, the fan, RAM, SSD and Wi-Fi show what they're doing **right now**. Dots on the traces move at the real data rate and watts, and a selected app lights up the parts it uses. Press `h` for a heat map, or `x` for **3D**.
+### X-RAY
+
+Your PC as an x-ray of an open laptop. Every core, the graphics engines, heat pipes, fan, RAM, SSD and Wi-Fi show what they do **right now**. Dots run along the traces at the real data rate. Press `h` for a heat map, `x` for **3D**.
 
 </td>
 <td width="50%"><img src="docs/screens/xray.svg" alt="X-RAY"></td>
 </tr>
 <tr>
-<td><img src="docs/screens/report-card.svg" alt="Report card"></td>
-<td valign="top">
+<td width="50%"><img src="docs/screens/report-card.svg" alt="Report card"></td>
+<td width="50%" valign="top">
 
-### 📋 Doctor
-A full scan reads settings and hardware, then watches the PC for 60 seconds. It **changes nothing**. You get a report card with a health score, one tile per area, and findings in plain words, each with evidence, a source and how much it matters.
+### DOCTOR
 
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🧭 Investigate
-Watches everything that runs and follows wasted work to its **exact cause**: the line in a settings file, the line of a script, the function, the scheduled task. Change the value after a preview, measure again, or undo.
-
-</td>
-<td><img src="docs/screens/investigate-result.svg" alt="Investigate"></td>
-</tr>
-<tr>
-<td><img src="docs/screens/bottleneck.svg" alt="Bottleneck finder"></td>
-<td valign="top">
-
-### 🎮 Bottleneck finder
-Start it, switch to your game and play for a minute. It tells you, second by second, whether the **GPU, CPU, heat, power, video memory or a frame limit** is setting the pace.
+Reads settings and hardware, watches the PC for 60 seconds and **changes nothing**. Then it hands you a report card: one grade per area, and findings in plain words with evidence and a source.
 
 </td>
 </tr>
 <tr>
-<td valign="top">
+<td width="50%" valign="top">
 
-### 🧹 Cleaner
-Temp files, caches, developer junk (`target\`, `node_modules`, package caches), old installers and duplicates. Every item says what it is and what happens if it goes. Everything moves to an **undo area for 7 days**.
+### INVESTIGATE
 
-</td>
-<td><img src="docs/screens/cleaner.svg" alt="Cleaner"></td>
-</tr>
-<tr>
-<td><img src="docs/screens/monitor.svg" alt="Monitor mode"></td>
-<td valign="top">
-
-### 💓 Monitor mode
-Press `m` for the whole PC as a hospital patient monitor: the CPU as a pulse, the GPU as a breath, big readouts for memory, temperature, watts and fan, and alarms when something crosses its limit.
+Follows wasted work to its **exact cause**: the line in a settings file, the line of a script, the function, the scheduled task. Change the value after a preview, measure again, or undo.
 
 </td>
+<td width="50%"><img src="docs/screens/investigate-result.svg" alt="Investigate"></td>
 </tr>
 <tr>
-<td valign="top">
+<td width="50%"><img src="docs/screens/bottleneck.svg" alt="Bottleneck finder"></td>
+<td width="50%" valign="top">
 
-### 🏁 Triage Mark
-A deep benchmark: CPU path tracer, compression, memory with a map of the caches, the drive, and **Direct3D 12** compute. Every result is checked, not just timed, and your scores are kept over time.
+### BOTTLENECK
+
+Start it, switch to your game, play for a minute. It tells you second by second whether the **GPU, CPU, heat, power, video memory or a frame limit** sets the pace.
 
 </td>
-<td><img src="docs/screens/mark.svg" alt="Triage Mark"></td>
 </tr>
 <tr>
-<td><img src="docs/screens/battery-sleep.svg" alt="Battery and sleep"></td>
-<td valign="top">
+<td width="50%" valign="top">
 
-### 🔋 Battery & sleep
-A day or a week of battery, coloured by the apps that used it, every sleep with what woke the PC, and an estimate of when the battery wears to 80%.
+### CLEANER
+
+Temp files, caches, developer junk, old installers, duplicates. Every item says what it is and what happens if it goes. It all moves to an **undo area for 7 days**.
+
+</td>
+<td width="50%"><img src="docs/screens/cleaner.svg" alt="Cleaner"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screens/monitor.svg" alt="Monitor mode"></td>
+<td width="50%" valign="top">
+
+### MONITOR
+
+Press `m` and your PC is a patient on a hospital monitor. The CPU is the pulse, the GPU the breath, and alarms go off when something crosses its limit.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### TRIAGE MARK
+
+A benchmark for every part: path tracer, compression, a map of the caches, the drive, **Direct3D 12**. Every result is checked, not just timed, and your high scores are kept.
+
+</td>
+<td width="50%"><img src="docs/screens/mark.svg" alt="Triage Mark"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screens/battery-sleep.svg" alt="Battery and sleep"></td>
+<td width="50%" valign="top">
+
+### BATTERY & SLEEP
+
+A day or a week of battery, coloured by the apps that used it. Every sleep with what woke the PC, and when the battery will be worn to 80%.
 
 </td>
 </tr>
 </table>
 
 <details>
-<summary><b>…and more</b> (click to expand)</summary>
+<summary><b>[+] MORE</b></summary>
 
 | | |
 |---|---|
-| 🕵️ **Process detective** (`i`) | who started a program and why it runs, its signature, files, connections, and how to stop it for good |
-| 🧠 **Honest "free up RAM"** (`R`) | asks apps to close the way their X button does, so they can ask to save, then shows what was really freed |
-| 🎬 **Scenes** (`M`) | Game, Battery, Quiet or your own: settings that change together after a preview, and go back in one step |
-| 🧪 **Stress lab** (`T`) | load on purpose, with every result checked; stops itself near a temperature limit |
-| 💡 **Explain my PC** (`L`) | a tour of your own hardware in plain words |
-| 💸 **Electricity cost** | what the PC and each app cost per hour, day and month |
-| 💾 **Where did my space go?** | which folders grew since last week, as a map of the changes |
-| 📏 **Healthy baseline** | `triage baseline save` now, `triage baseline diff` when it feels slow |
-| 🌡️ **Dust detector** | notices when the PC runs hotter than it used to at the same load |
-| 🧩 **Custom layouts** (`e`) | drag and resize panels, add widgets, save layouts |
-| 🎨 **Themes** | zinc, light, your terminal's colours, or your own |
+| **Process detective** (`i`) | who started a program and why it runs, its signature, files, connections, and how to stop it for good |
+| **Honest "free up RAM"** (`R`) | asks apps to close the way their X button does, so they can ask to save, then shows what was really freed |
+| **Scenes** (`M`) | Game, Battery, Quiet or your own: settings that change together after a preview, and go back in one step |
+| **Stress lab** (`T`) | load on purpose, with every result checked; stops itself near a temperature limit |
+| **Explain my PC** (`L`) | a tour of your own hardware in plain words |
+| **Electricity cost** | what the PC and each app cost per hour, day and month |
+| **Where did my space go?** | which folders grew since last week, as a map of the changes |
+| **Healthy baseline** | `triage baseline save` now, `triage baseline diff` when it feels slow |
+| **Dust detector** | notices when the PC runs hotter than it used to at the same load |
+| **Custom layouts** (`e`) | drag and resize panels, add widgets, save layouts |
+| **Themes** | 30 of them, or [write your own](#-pick-your-phosphor) |
 
 <p align="center">
 <img src="docs/screens/xray-3d.svg" width="49%" alt="3D X-RAY">
@@ -159,73 +156,55 @@ A day or a week of battery, coloured by the apps that used it, every sleep with 
 
 <sub>All screenshots are drawn by the test suite from made-up data.</sub>
 
----
+## ░▒▓ HOW IT WORKS
 
-## 🔁 How it works
-
-```mermaid
-flowchart LR
-    A([🔍 Scan<br/>read + watch 60 s]) --> B[📋 Report card<br/>health score]
-    B --> C[🩺 Findings<br/>evidence + source]
-    C --> D{Fix?}
-    D -->|one-click| E[👀 Preview<br/>every change]
-    D -->|guided| G[📝 Steps you do]
-    D -->|info| H[💬 Just explained]
-    E --> F[✅ Apply]
-    F --> I[📈 Measure again]
-    F -.->|any time| J[↩️ Undo]
+```text
+ ┌────────┐    ┌─────────────┐    ┌──────────┐    ┌─────────┐    ┌───────┐    ┌───────────────┐
+ │  SCAN  │ ─► │ REPORT CARD │ ─► │ FINDINGS │ ─► │ PREVIEW │ ─► │ APPLY │ ─► │ MEASURE AGAIN │
+ └────────┘    └─────────────┘    └──────────┘    └─────────┘    └───┬───┘    └───────────────┘
+  read, then    a health score     evidence        every change      │
+  watch 60 s                       and a source    before it is      └─► UNDO, any time
+                                                   made
 ```
 
-Every fix goes through the **same** preview → apply → undo engine. Cleaned files go to an undo area first, and every setting change records the old value. `U` lists everything Triage has ever changed.
+Some findings Triage can fix for you, some come with steps you do yourself, and some it only explains. Every fix goes through this same path. Cleaned files go to an undo area first, every setting change records the old value, and `U` lists everything Triage has ever changed.
 
----
+## ░▒▓ TINY AND FAST
 
-## ⚡ Tiny and fast
-
-```mermaid
-xychart-beta
-    title "Measured vs. goal (lower is better)"
-    x-axis ["Exe size (MB)", "Memory on Dashboard (MB)", "Watcher memory (MB)"]
-    y-axis "MB" 0 --> 22
-    bar [10, 20, 6]
-    bar [7.0, 9.8, 4.5]
+```text
+EXE SIZE                ██████████████░░░░░░  7.0 MB    limit 10 MB
+START TO FIRST FRAME    ███████████████░░░░░  ~110 ms   limit 150 ms
+MEMORY, DASHBOARD       ██████████░░░░░░░░░░  9.8 MB    limit 20 MB
+CPU, X-RAY ANIMATING    ████░░░░░░░░░░░░░░░░  0.18 %    limit 1 %
+WATCHER CPU, 10 MIN     █░░░░░░░░░░░░░░░░░░░  0.006 %   limit 0.1 %
+WATCHER MEMORY          ███████████████░░░░░  4.5 MB    limit 6 MB
 ```
 
-| | Goal | Measured |
-|---|---|---|
-| 📦 Size of the exe | under 10 MB | **7.0 MB** |
-| 🚀 Start to first frame | under 150 ms | **~110 ms** |
-| 🧠 Memory on the Dashboard | under 20 MB | **9.8 MB** |
-| 🔬 CPU on X-RAY, animating | under 1% | **0.18%** |
-| 👁️ Watcher, over 10 minutes | under 0.1% CPU · 6 MB | **0.006% · 4.5 MB** |
+<sub>Shorter is better. Measured on a 24-core laptop with Windows 11. Details and method in <a href="PERF.md">PERF.md</a>.</sub>
 
-<sub>Measured on a 24-core laptop with Windows 11. Details and method in <a href="PERF.md">PERF.md</a>.</sub>
+## ░▒▓ INSTALL
 
----
-
-## 📥 Install
-
-With [Scoop](https://scoop.sh):
+**With [Scoop](https://scoop.sh)**
 
 ```powershell
 scoop install https://github.com/Brave-Ayaan/triage/releases/latest/download/triage.json
 ```
 
-Then run `triage`, best in Windows Terminal.
-
-To update, close Triage and run:
+Then run `triage`, best in Windows Terminal. To update, close Triage and run:
 
 ```powershell
 triage update
 ```
 
-It runs `scoop update triage` in a new window, which checks the checksum. If the watcher is on, it stops for the update and
-starts again with the same rules. From version 0.1.2 or older, run `triage watch off`, `scoop update triage` and `triage watch on` once instead (with `--fix` if you had that).
+It runs `scoop update triage` in a new window, which checks the checksum. If the watcher is on, it stops for the update and starts again with the same rules.
 
-**Or by hand:**
+> [!NOTE]
+> Version 0.1.2 and older don't know that command yet. Once, run `triage watch off`, `scoop update triage` and `triage watch on` instead (with `--fix` if you had that).
+
+**By hand**
 
 1. Download `triage-x86_64.exe` (or `triage-aarch64.exe` for ARM) from [**Releases**](../../releases/latest).
-2. Run it in a terminal (Windows Terminal is best). It's one file with no installer.
+2. Run it in a terminal, best in Windows Terminal. It's one file with no installer.
 
 > [!NOTE]
 > The exe is **not signed**, so SmartScreen may warn about it. Compare its checksum with `SHA256SUMS.txt` first:
@@ -233,7 +212,7 @@ starts again with the same rules. From version 0.1.2 or older, run `triage watch
 > Get-FileHash .\triage-x86_64.exe -Algorithm SHA256
 > ```
 
-**Build from source** with [Rust](https://rustup.rs) (MSVC toolchain, the Windows default):
+**From source**, with [Rust](https://rustup.rs) 1.89 or newer (MSVC toolchain, the Windows default)
 
 ```powershell
 cargo build --release
@@ -241,26 +220,24 @@ cargo build --release
 ```
 
 > [!TIP]
-> An empty file named `portable` next to the exe keeps settings and data in that folder.
+> An empty file named `portable` next to the exe keeps settings and data in that folder. Yes, it fits on a USB stick.
 
----
-
-## ⌨️ Keys
+## ░▒▓ KEYS
 
 | Key | Does | Key | Does |
 |:---:|---|:---:|---|
-| `1`–`9`, `0` | switch screens | `s` | scan |
-| `?` | every key | `I` | investigate |
-| `B` | bottleneck finder | `m` | monitor mode |
-| `M` | scenes | `R` | free up memory |
-| `T` | stress lab | `L` | explain my PC |
-| `W` | watcher | `e` | edit layout |
-| `h` / `x` | heat map / 2D or 3D (on X-RAY) | `u` / `U` | undo last / all changes |
+| <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> | switch screens | <kbd>s</kbd> | scan |
+| <kbd>?</kbd> | every key | <kbd>I</kbd> | investigate |
+| <kbd>B</kbd> | bottleneck finder | <kbd>m</kbd> | monitor mode |
+| <kbd>M</kbd> | scenes | <kbd>R</kbd> | free up memory |
+| <kbd>T</kbd> | stress lab | <kbd>L</kbd> | explain my PC |
+| <kbd>W</kbd> | watcher | <kbd>e</kbd> | edit layout |
+| <kbd>h</kbd> / <kbd>x</kbd> | heat map / 2D or 3D (on X-RAY) | <kbd>u</kbd> / <kbd>U</kbd> | undo last / all changes |
 
 The mouse works too.
 
 <details>
-<summary><b>Command line</b></summary>
+<summary><b>[+] COMMAND LINE</b></summary>
 
 ```text
 triage scan --quick --json
@@ -282,35 +259,23 @@ Exit codes: `0` fine · `1` something worth fixing · `2` wrong command · `3` f
 
 </details>
 
----
+## ░▒▓ PICK YOUR PHOSPHOR
 
-## 👁️ The watcher
+30 themes. `amber` and `matrix` are the two monitors you remember. `cyberpunk` and `vaporwave` are the ones you wanted. Turn on **CRT mode** for scanlines. It is all in Settings (`9`), and a small file makes a theme of your own.
+
+<img src="docs/screens/themes.svg" alt="The list of themes" width="100%">
+
+## ░▒▓ THE WATCHER
 
 The **only** part of Triage that runs in the background, and it's **off until you turn it on**.
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Off
-    Off --> TellMe: triage watch on
-    TellMe --> Fix: you allow it per rule
-    Fix --> TellMe
-    TellMe --> Off: triage watch off
-    note right of Fix
-        only safe, reversible fixes:
-        refresh rate · power mode ·
-        your scene · a game's GPU
-    end note
-```
-
 - **Every rule** is *off*, *tell me* or *fix*. All of them only tell until you say otherwise.
+- **It only fixes** what is safe and goes back: refresh rate, power mode, your scene, a game's graphics card.
 - **It never** closes programs, deletes or edits files, or does anything that needs administrator rights, whatever the settings say.
 - **During games** it stays quiet: at most 3 notifications in 10 minutes, and none while something is fullscreen.
 - **Light:** 4.5 MB and 0.006% CPU. `triage watch off` removes it completely.
 
----
-
-## 🛡️ What it never does
+## ░▒▓ WHAT IT NEVER DOES
 
 > [!IMPORTANT]
 > - No registry "cleaning", no RAM boosters, no "optimising" without a documented effect
@@ -318,28 +283,26 @@ stateDiagram-v2
 > - No service, no telemetry, no account
 > - Never changes anything before showing you exactly what, and asking (except watcher rules *you* set to *fix*)
 
-## 🔒 Privacy
+## ░▒▓ PRIVACY
 
 Everything stays on your PC. Triage uses the network only for the two checks marked **[online]**, when you start them (DNS speed and connection delay), and an investigation can ask Microsoft's symbol server for function names, only when you tick that. Reports leave out the computer name, user name, serial numbers and addresses unless you ask for them.
 
-## ↩️ Undo
+## ░▒▓ UNDO
 
 - **Settings:** the old value is saved before every change. `u` undoes the last fix, `U` lists every change ever made.
 - **Files:** cleaned files move to an undo area on the same drive for 7 days.
 - **Can't be undone:** emptying the Recycle Bin, and Windows' own cleanup of old updates and Delivery Optimization files. The preview says so.
 
-## 🗑️ Remove it
+## ░▒▓ REMOVE IT
 
 `triage uninstall`, or Settings → *Remove everything*. It deletes the settings, the data, the undo areas, the reminder task and the watcher. Then run `scoop uninstall triage`, or delete the exe.
 
----
-
-## 📚 Everything it checks
+## ░▒▓ EVERYTHING IT CHECKS
 
 Details, reasons and sources are in [CHECKS.md](CHECKS.md). What Triage Mark measures is in [docs/MARK.md](docs/MARK.md).
 
 <details>
-<summary><b>Full list of checks and cleaner rules</b></summary>
+<summary><b>[+] ALL CHECKS AND CLEANER RULES</b></summary>
 
 <!-- list -->
 | Checks | |
@@ -364,14 +327,12 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). What Triage Mark mea
 
 </details>
 
-### Left out on purpose
+**Left out on purpose**
 
 - **Diagnostic data and activity history** have no documented switch for one user, only company policies. Those make
   Settings say that an organisation manages your PC. You find both in Settings, Privacy & security.
 
----
-
-## ⚠️ Honest limits
+## ░▒▓ HONEST LIMITS
 
 - Temperatures come from what Windows offers without a driver. Many PCs offer little.
 - Windows shows boot times only to administrators.
@@ -385,16 +346,12 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md). What Triage Mark mea
 - No Wi-Fi band or signal check: Windows counts reading them as using your location, and Triage never does that.
 - The power mode slider has no documented Windows function for programs; Triage uses the one Windows itself uses.
 
----
+## ░▒▓ CONTRIBUTING
 
-## 🤝 Contributing
-
-New checks are welcome. Each needs a primary source and tests; see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## 📄 License
-
-[MIT](LICENSE)
+New checks are welcome. Each needs a primary source and tests; see [CONTRIBUTING.md](CONTRIBUTING.md). The license is [MIT](LICENSE).
 
 <div align="center">
-<sub>Built with Rust and <a href="https://ratatui.rs">ratatui</a>. Made with care, not with telemetry.</sub>
+
+`C:\> made with Rust and ratatui. it is now safe to turn off your optimizer.`
+
 </div>
