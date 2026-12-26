@@ -5,28 +5,31 @@ release build (`lto`, one codegen unit, `opt-level = 3`, `panic = "abort"`, stri
 
 | What | Goal | Measured |
 |---|---|---|
-| Size of the exe | under 10 MB | 5.8 MB |
-| Start to the first frame, including the terminal | under 150 ms | 53-56 ms (up to 1 s the first time) |
-| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 8.3 MB |
-| CPU on X-RAY, dots and fan moving | under 1% | 0.16% of all cores, 0.19% during the tour, 0.13% as a heat map; paused 0% |
-| CPU on the Dashboard, one reading a second | under 1% | 0.14% of all cores |
-| CPU on a still screen (Startup, History) | 0% | not measurable in 10 s |
-| CPU on the Clean screen | | 1-2.5% of all cores while it adds up sizes, 0% after that |
-| Output to the terminal on X-RAY | | about 140 KB a second (190 KB during the tour), at 30 pictures a second |
-| Output to the terminal on the Dashboard | | about 62 KB a second |
+| Size of the exe | under 10 MB | 7.0 MB |
+| Start to the first frame, including the terminal | under 150 ms | 108-113 ms with a game running (1.1 s the first time), 53-56 ms on a quiet PC with an earlier build |
+| Memory on the Dashboard (private working set, as in Task Manager) | under 20 MB | 9.8 MB |
+| CPU on X-RAY, dots and fan moving | under 1% | 0.18% of all cores, 0.12% as a heat map, 0.08-0.09% in 3D; paused 0% |
+| CPU on the Dashboard, one reading a second | under 1% | 0.15% of all cores |
+| CPU on a still screen (Startup, History, Battery and sleep) | 0% | not measurable in 15 s |
+| CPU of the watcher, over 10 minutes | under 0.1% | 0.006% of all cores |
+| Memory of the watcher (working set) | under 6 MB | 4.5 MB |
+| CPU on the Clean screen | | 1-4% of all cores while it adds up sizes, 0% after that |
+| Output to the terminal on X-RAY | | about 70 KB a second, 92 KB while the 3D model turns |
+| Output to the terminal on the Dashboard | | 8-40 KB a second, depending on how much changes |
 | CPU of the bottleneck finder | under 1% | 0.12% of all cores, on the command line and with its screen |
-| Quick scan | | 0.6-0.7 s (up to a few seconds the first time) |
-| Full scan | about 2 min | 67 s, 60 of them watching. 0.34% of all cores |
+| Quick scan | | 0.5-0.7 s (up to a few seconds the first time) |
+| Full scan | about 2 min | 71 s, 60 of them watching. 0.6% of all cores |
 | Benchmark | 1-2 min | 40 s |
 
 The first start after a download can take up to a second, while Defender looks at the new file.
 
-Counting DLLs shared with other programs, the working set is about 25 MB. A full scan and the bottleneck finder also load NVIDIA's own library
+Counting DLLs shared with other programs, the working set is about 42 MB. A full scan and the bottleneck finder also load NVIDIA's own library
 for its throttle reasons. The library does not give its 20 MB back, so after a scan on an NVIDIA PC Triage uses about
-30-34 MB until it is closed. X-RAY loads it too. The Dashboard uses Windows' own sensors to avoid that.
+33-35 MB until it is closed. X-RAY loads it too. The Dashboard uses Windows' own sensors to avoid that.
 
-A game and other programs ran during these measurements. The time of the benchmark and its noise
-below are from an earlier build, because they need a quiet PC. The stress lab uses the whole PC on purpose, so it has no
+A game and other programs ran during these measurements, made with the build that has all sections up to the watcher. The
+time and CPU of the benchmark and of the bottleneck finder, and the noise below, are from an earlier build, because they
+need a quiet PC. The stress lab uses the whole PC on purpose, so it has no
 number here.
 
 ## Investigation
@@ -94,8 +97,20 @@ Measured while other builds ran. The data of the screen is read when it opens, a
 
 | What | Measured |
 |---|---|
-| Reading a week of events, the last wake-up and all devices | 1-5 s in the background, about 1.4 s of it for the devices |
+| Reading a week of events, the last wake-up and all devices | 0.5 s in the background: 0.34 s for 789 battery levels and 127 sleeps, 0.14 s for the devices |
 | Energy log, battery report and sleep study, as administrator | n/a, not measured yet |
+
+## Watcher
+
+`triage watch try --minutes 10` with folders of its own, measured from outside, plugged in, while a game and builds ran:
+
+| What | Goal | Measured |
+|---|---|---|
+| CPU over 10 minutes, 62 looks | under 0.1% | 0.006% of all cores (0.7 s of processor time) |
+| Working set | under 6 MB | 4.5-4.7 MB after the start, 20.5 MB at most while it starts |
+| Private memory | | 6 MB |
+
+It looks every 10 s, and every 30 s on battery. The task, the tray icon and real notifications were not part of this run.
 
 ## Drawing
 
@@ -103,11 +118,11 @@ ratatui draws into a buffer and sends only the cells that changed. Time for one 
 
 | Window | Dashboard | Doctor | Cleaner |
 |---|---|---|---|
-| 80 x 24 | 0.08 ms | 0.11 ms | 1.04 ms |
-| 120 x 36 | 0.29 ms | 0.19 ms | 1.54 ms |
-| 200 x 50 | 0.43 ms | 0.29 ms | 1.69 ms |
+| 80 x 24 | 0.11 ms | 0.12 ms | 1.20 ms |
+| 120 x 36 | 0.28 ms | 0.19 ms | 1.81 ms |
+| 200 x 50 | 0.44 ms | 0.33 ms | 1.89 ms |
 
-At 60 pictures a second there are 16 ms for each, so drawing takes under 11% of it. Measure it again with
+At 60 pictures a second there are 16 ms for each, so drawing takes under 12% of it. Measure it again with
 `cargo test --release frame_time -- --ignored --nocapture`.
 
 ## Layouts
@@ -116,9 +131,9 @@ One frame of the Dashboard, measured while other builds ran. Compare the columns
 
 | Window | Default | Gamer |
 |---|---|---|
-| 80 x 24 | 0.11 ms | 0.13 ms |
-| 120 x 36 | 0.27 ms | 0.23 ms |
-| 200 x 50 | 0.49 ms | 0.45 ms |
+| 80 x 24 | 0.10 ms | 0.11 ms |
+| 120 x 36 | 0.27 ms | 0.21 ms |
+| 200 x 50 | 0.44 ms | 0.42 ms |
 
 A layout with an X-RAY part, power or cost on the Dashboard also takes X-RAY's readings there, only while it is visible.
 On an NVIDIA PC that loads NVIDIA's library. The processor use of that was not measured by itself.
@@ -131,9 +146,9 @@ the data changed.
 
 | Window | One picture | At 12 a second | Output for each picture |
 |---|---|---|---|
-| 80 x 24 | 0.40 ms | 0.5% of one core | 5 KB |
-| 120 x 36 | 0.63 ms | 0.8% of one core | 13 KB |
-| 200 x 50 | 1.02 ms | 1.2% of one core, 0.05% of all 24 | 32 KB |
+| 80 x 24 | 0.30 ms | 0.4% of one core | 5 KB |
+| 120 x 36 | 0.57 ms | 0.7% of one core | 13 KB |
+| 200 x 50 | 1.17 ms | 1.4% of one core, 0.06% of all 24 | 32 KB |
 
 These are calculated from the time of a picture. The sampler and the terminal itself come on top. Without a change of the
 camera or the data (paused, or with reduced motion between two readings) no picture is drawn.
