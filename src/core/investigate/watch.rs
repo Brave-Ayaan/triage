@@ -739,13 +739,14 @@ mod tests {
     }
 
     /// The real thing, for a moment, with a program that wakes at a known rhythm: this test itself is
-    /// left out of the list, so a shell does it.
+    /// left out of the list, so ping does it, once a second and to this PC only. A shell is no good
+    /// clock: on a slow PC it wakes many times for one round of its loop.
     #[test]
     fn sees_a_real_timer() {
         use std::os::windows::process::CommandExt;
-        let code = "while ($true) { $x = 1..2000 | Measure-Object; Start-Sleep -Milliseconds 700 }";
-        let mut c = std::process::Command::new(crate::win::shell::system_exe(r"WindowsPowerShell\v1.0\powershell.exe"))
-            .args(["-NoProfile", "-NonInteractive", "-Command", code])
+        let mut c = std::process::Command::new(crate::win::shell::system_exe("ping.exe"))
+            .args(["-t", "127.0.0.1"])
+            .stdout(std::process::Stdio::null())
             .creation_flags(0x0800_0000)
             .spawn()
             .unwrap();
@@ -753,8 +754,8 @@ mod tests {
         let r = run(14, Control::new(), &mut |_, _| ());
         let _ = c.kill();
         let _ = c.wait();
-        let i = r.items.iter().find(|i| i.pid == c.id()).expect("the shell is in the list");
-        let b = i.beats.iter().find(|b| (0.69..0.80).contains(&b.cadence.period));
+        let i = r.items.iter().find(|i| i.pid == c.id()).expect("ping is in the list");
+        let b = i.beats.iter().find(|b| (0.97..1.10).contains(&b.cadence.period));
         // A busy test machine may blur it, but the numbers around it must be right.
         assert!(b.is_some() || r.looks < 110, "{:?}, {} looks", i.beats, r.looks);
         assert!(r.own_cpu <= 100.0 && r.total.wakes > 10.0 && i.wakes > 20.0, "{} {}", r.own_cpu, i.wakes);
