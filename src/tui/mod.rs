@@ -196,7 +196,19 @@ fn open(alert: Option<&str>) -> io::Result<()> {
         app.ask_admin();
     }
     let input = tx;
-    std::thread::spawn(move || while event::read().is_ok_and(|e| input.send(Msg::Input(e)).is_ok()) {});
+    std::thread::spawn(move || {
+        loop {
+            match event::read() {
+                Ok(e) => {
+                    if input.send(Msg::Input(e)).is_err() {
+                        return;
+                    }
+                }
+                // Without this thread no key would work any more.
+                Err(_) => std::thread::sleep(PAUSE),
+            }
+        }
+    });
     let (paths, cfg) = (app.paths.clone(), app.cfg.clone());
     std::thread::spawn(move || {
         ops::tidy(&paths, &cfg);
@@ -207,6 +219,7 @@ fn open(alert: Option<&str>) -> io::Result<()> {
     let mut clock = Clock::default();
     // A second full picture shortly after a resize: some terminals move text around on their own.
     let mut again = None;
+    let mut lost = 0;
     while !app.quit {
         app.now = ms();
         app.clock = win::now();
@@ -217,7 +230,10 @@ fn open(alert: Option<&str>) -> io::Result<()> {
         if app.sampling.load(Relaxed) {
             sampler.unpark();
         }
-        let (w, h) = terminal::size()?;
+        let Some((w, h)) = patient(&mut lost, terminal::size())? else {
+            std::thread::sleep(PAUSE);
+            continue;
+        };
         if screen.fit(w, h) {
             again = Some(app.now + 150);
         } else if again.is_some_and(|at| app.now >= at) {
@@ -227,8 +243,13 @@ fn open(alert: Option<&str>) -> io::Result<()> {
         app.page = h.saturating_sub(12).max(4) as usize;
         app.small = too_small(w, h);
         let (hits, wake) = frame(&app, &mut screen.next);
-        app.hits = hits;
-        screen.show()?;
+        app.set_hits(hits);
+        if patient(&mut lost, screen.show())?.is_none() {
+            screen.repaint();
+            std::thread::sleep(PAUSE);
+            continue;
+        }
+        lost = 0;
         app.dirty = false;
 
         let minute = app.now + (60 - win::now().rem_euclid(60) as u64) * 1000;
@@ -263,6 +284,22 @@ fn open(alert: Option<&str>) -> io::Result<()> {
     }
     app.save_meter(true);
     Ok(())
+}
+
+/// How long to wait before asking a terminal again that did not answer.
+const PAUSE: Duration = Duration::from_millis(100);
+
+/// The terminal can fail for a moment, for example while a test uses the whole PC. Only a terminal that
+/// stays away ends Triage.
+fn patient<T>(lost: &mut u32, r: io::Result<T>) -> io::Result<Option<T>> {
+    match r {
+        Ok(v) => Ok(Some(v)),
+        Err(e) if *lost >= 100 => Err(e),
+        Err(_) => {
+            *lost += 1;
+            Ok(None)
+        }
+    }
 }
 
 /// Regular readings while the Dashboard or X-RAY is visible; asleep otherwise.

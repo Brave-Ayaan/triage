@@ -64,6 +64,7 @@ impl App {
 
     /// Everything has stopped: shows the result.
     pub fn stressed(&mut self) {
+        self.over();
         let Some(s) = self.stress.take() else { return };
         let page = report(&s.shared, &s.loads, s.start.elapsed().min(s.time), &|v| self.degrees(v));
         self.note("The stress test ended");

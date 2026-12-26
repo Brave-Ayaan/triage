@@ -2659,3 +2659,113 @@ fn triage_mark() {
     press(&mut a, "\x1b");
     assert!(!a.mark_shown() && a.tab == BENCH);
 }
+
+fn click(a: &mut App, column: u16, row: u16) {
+    let e = MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column, row, modifiers: KeyModifiers::NONE };
+    a.update(Msg::Input(Event::Mouse(e)));
+}
+
+fn picture(a: &mut App) {
+    let mut b = Buffer::empty(Rect::new(0, 0, 80, 24));
+    let hits = frame(a, &mut b).0;
+    a.set_hits(hits);
+}
+
+/// The place where "esc" was may belong to "run again", or to the switch of a startup program.
+#[test]
+fn a_second_click_on_esc_starts_and_switches_nothing() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let stop = Err("You stopped it".to_string());
+    for (tab, kind) in [(BENCH, Some(JobKind::Bench)), (BENCH, Some(JobKind::Mark)), (STARTUP, None), (CLEAN, None), (BENCH, None)] {
+        (a.job, a.modal, a.mark.open, a.tab) = (None, None, false, tab);
+        a.now += 5000;
+        match kind {
+            Some(JobKind::Mark) => a.open_mark(),
+            Some(_) => {}
+            None => a.act(Action::Help),
+        }
+        if let Some(k) = kind {
+            start(&mut a, k, 0.3, "x");
+        }
+        picture(&mut a);
+        a.now += 1000;
+        let r = a.hits.iter().rev().find(|h| h.1 == Hit::Esc).expect("a button that goes back").0;
+        click(&mut a, r.x + 1, r.y);
+        if let Some(j) = &a.job {
+            assert!(j.ctl.cancelled(), "{kind:?}");
+            // It takes a while to stop.
+            a.now += 3000;
+            let mark = (kind == Some(JobKind::Mark)).then(|| stop.clone());
+            a.update(Msg::Done(Box::new(Finished { mark, ..Default::default() })));
+        }
+        picture(&mut a);
+        a.now += 300;
+        click(&mut a, r.x + 1, r.y);
+        assert!(
+            a.job.is_none() && a.modal.is_none() && !a.quit,
+            "{tab} {kind:?} job {:?} modal {} {:?}",
+            a.job.as_ref().map(|j| j.kind),
+            a.modal.is_some(),
+            a.message.text
+        );
+    }
+    // After a moment the new button works.
+    a.now += 1000;
+    let r = a.hits.iter().find(|h| h.1 == Hit::Do(Action::Bench)).unwrap().0;
+    click(&mut a, r.x + 1, r.y);
+    assert_eq!(a.job.as_ref().map(|j| j.kind), Some(JobKind::Bench));
+}
+
+/// A key that stops a test and stays down, or is pressed once more, neither quits nor hides the result.
+#[test]
+fn stopping_a_test_does_not_leave_triage() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    let send = |a: &mut App, c, kind| a.update(Msg::Input(Event::Key(KeyEvent::new_with_kind(c, KeyModifiers::NONE, kind))));
+    for c in [KeyCode::Char('q'), KeyCode::Esc, KeyCode::Char(' ')] {
+        a.open_mark();
+        start(&mut a, JobKind::Mark, 0.3, "x");
+        a.now += 5000;
+        send(&mut a, c, KeyEventKind::Press);
+        assert!(a.job.as_ref().unwrap().ctl.cancelled());
+        let end = Finished { mark: Some(Err("You stopped it".into())), ..Default::default() };
+        a.update(Msg::Done(Box::new(end)));
+        // Still down.
+        for _ in 0..40 {
+            a.now += 33;
+            send(&mut a, c, KeyEventKind::Press);
+        }
+        assert!(!a.quit && a.job.is_none() && a.mark_shown(), "{c:?} held");
+        send(&mut a, c, KeyEventKind::Release);
+        // Pressed again and again until it stopped.
+        start(&mut a, JobKind::Mark, 0.3, "x");
+        a.now += 5000;
+        send(&mut a, c, KeyEventKind::Press);
+        send(&mut a, c, KeyEventKind::Release);
+        a.update(Msg::Done(Box::new(Finished { mark: Some(Err("You stopped it".into())), ..Default::default() })));
+        a.now += 200;
+        send(&mut a, c, KeyEventKind::Press);
+        send(&mut a, c, KeyEventKind::Release);
+        assert!(!a.quit && a.job.is_none() && a.mark_shown(), "{c:?} twice");
+        for _ in 0..if c == KeyCode::Char(' ') { 0 } else { 20 } {
+            a.now += 150;
+            send(&mut a, c, KeyEventKind::Press);
+            send(&mut a, c, KeyEventKind::Release);
+        }
+        assert!(!a.quit && a.mark_shown(), "{c:?} tapped for three seconds");
+        a.now += 5000;
+    }
+    // Later it means what it says.
+    send(&mut a, KeyCode::Char('q'), KeyEventKind::Press);
+    assert!(a.quit);
+}
+
+#[test]
+fn a_terminal_that_fails_for_a_moment_does_not_end_triage() {
+    let bad = || Err::<(), _>(std::io::Error::other("busy"));
+    let mut lost = 0;
+    assert!((0..100).all(|_| matches!(super::patient(&mut lost, bad()), Ok(None))));
+    assert!(super::patient(&mut lost, bad()).is_err(), "it stays away");
+    assert!(matches!(super::patient(&mut lost, Ok(1)), Ok(Some(1))));
+}

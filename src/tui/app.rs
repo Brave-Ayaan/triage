@@ -381,6 +381,11 @@ pub struct App {
     down: Option<(KeyCode, u64)>,
     /// The key press being handled is only a repeat of a held key.
     pub held: bool,
+    /// Where the last click was, and when the button there turned into another one.
+    clicked: Option<(u16, u16)>,
+    swapped: Option<u64>,
+    /// When a test ended that the user was stopping.
+    ended: Option<u64>,
     /// The PC is being read again after a change, so lists may still show the old state.
     stale: bool,
     /// The number of the newest reading that was asked for. Older ones come too late.
@@ -535,6 +540,9 @@ impl App {
             poke: 0,
             down: None,
             held: false,
+            clicked: None,
+            swapped: None,
+            ended: None,
             stale: false,
             reading: 0,
             current: None,
@@ -1381,6 +1389,7 @@ impl App {
     }
 
     fn scan_done(&mut self, s: Option<Scan>) {
+        self.over();
         self.job = None;
         self.quit |= self.quitting;
         let Some(s) = s else { return self.say("Scan cancelled. Nothing was changed") };
@@ -1418,6 +1427,23 @@ impl App {
         }
     }
 
+    /// A test ends. Someone who was stopping it may press once more, and that key is not for what shows next.
+    pub fn over(&mut self) {
+        if self.stress.is_some() || self.job.as_ref().is_some_and(|j| j.kind == JobKind::Mark || j.ctl.cancelled()) {
+            self.ended = Some(self.now);
+        }
+    }
+
+    /// The areas of the newest picture.
+    pub fn set_hits(&mut self, new: Vec<(Rect, Hit)>) {
+        if let Some(p) = self.clicked
+            && hit(&self.hits, p) != hit(&new, p)
+        {
+            self.swapped = Some(self.now);
+        }
+        self.hits = new;
+    }
+
     fn step(&mut self, p: Progress) {
         let Some(j) = &mut self.job else { return };
         let line = match &p {
@@ -1442,6 +1468,7 @@ impl App {
     }
 
     fn done(&mut self, d: Finished) {
+        self.over();
         let Some(j) = self.job.take() else { return };
         self.admin |= elevate::active() && self.tx.is_some();
         let before = self.log.records.iter().map(|r| r.id).max().unwrap_or(0);
@@ -2099,9 +2126,20 @@ impl App {
         if self.stop_stress() || self.stop_mark() {
             return;
         }
+        if self.ended.is_some_and(|at| self.now < at + LATE) {
+            // Whoever still taps a key that leaves has not seen yet that the test is over.
+            if k.code == KeyCode::Esc || self.keys.find(&k) == Some(Action::Quit) {
+                self.ended = Some(self.now);
+            }
+            return;
+        }
+        // One press of esc goes back one step, however long the key is down.
+        if self.held && k.code == KeyCode::Esc {
+            return;
+        }
         // Nothing can be seen, so nothing may happen.
         if self.small {
-            if self.keys.find(&k) == Some(Action::Quit) {
+            if self.keys.find(&k) == Some(Action::Quit) && !self.held {
                 self.stop_and_quit();
             }
             return;
@@ -2574,6 +2612,8 @@ impl App {
             Action::Online => self.start_online(),
             Action::Admin => self.start_admin(),
             Action::Help => self.open(Modal::Help(0)),
+            // The key may still be down from stopping a test or closing a window.
+            Action::Quit if self.held => {}
             Action::Quit if self.job.is_some() => self.open(Modal::Confirm(Confirm {
                 title: "STILL WORKING".into(),
                 lines: vec!["Quitting stops what is running. What is already done stays done and can be undone.".into()],
@@ -2803,7 +2843,7 @@ impl App {
         if self.small {
             return;
         }
-        let at = |h: &[(Rect, Hit)]| h.iter().rev().find(|(r, _)| r.contains((e.column, e.row).into())).map(|h| h.1);
+        let at = |h: &[(Rect, Hit)]| hit(h, (e.column, e.row));
         if self.modal.is_none() && self.edit_mouse(&e) {
             return;
         }
@@ -2824,7 +2864,13 @@ impl App {
             }
             MouseEventKind::Down(MouseButton::Left) => {
                 self.poke = self.now;
+                let again = self.clicked == Some((e.column, e.row));
+                self.clicked = Some((e.column, e.row));
                 if self.stop_stress() || self.stop_mark() {
+                    return;
+                }
+                // A second click was meant for the button that was here a moment ago.
+                if again && self.swapped.is_some_and(|t| self.now < t + LATE) {
                     return;
                 }
                 if self.splash.take().is_some() {
@@ -2880,6 +2926,14 @@ impl App {
             _ => {}
         }
     }
+}
+
+/// After the screen changed by itself, keys and clicks meant for the old one still arrive for this long.
+const LATE: u64 = 700;
+
+/// What is at this place, the topmost first.
+fn hit(h: &[(Rect, Hit)], at: (u16, u16)) -> Option<Hit> {
+    h.iter().rev().find(|(r, _)| r.contains(at.into())).map(|h| h.1)
 }
 
 pub const START_TABS: [&str; 7] = ["dash", "xray", "doctor", "clean", "disk", "startup", "hardware"];
