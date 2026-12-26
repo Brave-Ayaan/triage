@@ -18,13 +18,20 @@
 ![start](https://img.shields.io/badge/opens%20in-~110%20ms-3F3F46?style=flat-square)
 ![telemetry](https://img.shields.io/badge/telemetry-none-8DBF9A?style=flat-square)
 ![offline](https://img.shields.io/badge/works-offline-8DBF9A?style=flat-square)
-![undo](https://img.shields.io/badge/every%20fix-undoable-DF8CA3?style=flat-square)
+![undo](https://img.shields.io/badge/fixes-with%20undo-DF8CA3?style=flat-square)
 
-[**Download**](../../releases/latest) · [Features](#-features) · [How it works](#-how-it-works) · [Keys](#%EF%B8%8F-keys) · [Watcher](#-the-watcher) · [Checks](#-everything-it-checks) · [Privacy](#-privacy)
+[**Install**](#-install) · [Download](../../releases/latest) · [Features](#-features) · [How it works](#-how-it-works) · [Keys](#%EF%B8%8F-keys) · [Watcher](#-the-watcher) · [Checks](#-everything-it-checks) · [Privacy](#-privacy)
 
 <img src="docs/screens/dashboard.svg" alt="The Dashboard" width="100%">
 
 </div>
+
+```powershell
+scoop install https://github.com/Brave-Ayaan/triage/releases/latest/download/triage.json
+triage
+```
+
+Press `s` to scan. It changes nothing. No [Scoop](https://scoop.sh)? [Download the exe](#-install) instead.
 
 ---
 
@@ -36,7 +43,7 @@ Most "PC optimizers" sell you a scary number and a big green button. Triage does
 |---|:---:|:---:|
 | Explains *why* something is slow, with sources | ❌ | ✅ |
 | Shows exactly what will change before changing it | ⚠️ | ✅ |
-| Undo for every setting and every cleaned file | ❌ | ✅ |
+| Undo for settings and cleaned files ([exceptions](#%EF%B8%8F-undo)) | ❌ | ✅ |
 | Measures before **and** after | ❌ | ✅ |
 | "RAM boosters" and registry cleaning | ✅ 😬 | ❌ never |
 | Runs in the background | always | only if you turn the watcher on |
@@ -204,7 +211,7 @@ With [Scoop](https://scoop.sh):
 scoop install https://github.com/Brave-Ayaan/triage/releases/latest/download/triage.json
 ```
 
-Then run `triage`. `scoop update triage` gets a new version. Before `scoop uninstall triage`, run `triage uninstall`, so nothing stays behind.
+Then run `triage`, best in Windows Terminal. `scoop update triage` gets a new version. Scoop checks the checksum for you.
 
 **Or by hand:**
 
@@ -239,7 +246,7 @@ cargo build --release
 | `M` | scenes | `R` | free up memory |
 | `T` | stress lab | `L` | explain my PC |
 | `W` | watcher | `e` | edit layout |
-| `h` / `x` | heat map / 3D (on X-RAY) | `u` / `U` | undo last / all changes |
+| `h` / `x` | heat map / 2D or 3D (on X-RAY) | `u` / `U` | undo last / all changes |
 
 The mouse works too.
 
@@ -314,7 +321,7 @@ Everything stays on your PC. Triage uses the network only for the two checks mar
 
 ## 🗑️ Remove it
 
-`triage uninstall`, or Settings → *Remove everything*. It deletes the settings, the data, the undo areas, the reminder task and the watcher. Then delete the exe.
+`triage uninstall`, or Settings → *Remove everything*. It deletes the settings, the data, the undo areas, the reminder task and the watcher. Then run `scoop uninstall triage`, or delete the exe.
 
 ---
 
