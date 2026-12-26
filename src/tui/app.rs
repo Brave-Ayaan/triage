@@ -21,6 +21,7 @@ use crate::core::layout::{self, Layout};
 use crate::core::model::{Area, Change, Finding, Fix, Severity, checks};
 use crate::core::ops::{self, Progress};
 use crate::core::paths::{Paths, append_line};
+use crate::core::prepare::{self, Tell};
 use crate::core::sampler::{AppRow, Sample, group};
 use crate::core::scan::{self, Control, Scan};
 use crate::core::scene;
@@ -90,6 +91,9 @@ pub enum Msg {
     /// Hardware and settings, read once at the start and after changes.
     Facts(Box<Snapshot>),
     Scan(scan::Event),
+    /// What Triage prepares in the background, and how that ended.
+    Prep(Tell),
+    Prepared(Result<(), String>),
     ScanDone(Option<Box<Scan>>),
     /// The PC read again, with the number of the request.
     Refreshed(u32, Box<Scan>),
@@ -252,6 +256,53 @@ pub struct ScanView {
     pub spike: Option<(usize, String, i64)>,
     pub running: Option<&'static str>,
     pub quick: bool,
+    /// What happened so far, oldest first.
+    pub steps: Vec<StepLine>,
+    /// The program that uses the processor most right now, and how much, in percent.
+    pub busiest: Option<(String, f32)>,
+}
+
+/// One line of what a scan does.
+pub struct StepLine {
+    pub name: String,
+    pub at: u64,
+    pub took: Option<u64>,
+    pub note: String,
+}
+
+impl ScanView {
+    pub fn tell(&mut self, t: Tell, now: u64) {
+        // What runs is over with its result, or when the next step begins.
+        let last = self.steps.last_mut().filter(|s| s.took.is_none());
+        if let Some(l) = last {
+            l.took = Some(now.saturating_sub(l.at));
+            if let Tell::Note(n) = &t {
+                l.note = n.clone();
+            }
+        }
+        if let Tell::Step(name) = t {
+            self.steps.push(StepLine { name, at: now, took: None, note: String::new() });
+        }
+    }
+}
+
+/// What Triage reads in the background so that a scan need not wait for it.
+#[derive(Default)]
+pub struct Prep {
+    /// The step that runs, and since when.
+    pub now: Option<(String, u64)>,
+    ctl: Option<&'static Control>,
+    /// When to try next, and how often it was tried.
+    next: u64,
+    tries: u8,
+    pub ready: bool,
+}
+
+#[cfg(test)]
+impl Prep {
+    pub fn pretend(&mut self) -> &'static Control {
+        self.ctl.insert(Control::new())
+    }
 }
 
 #[derive(Default)]
@@ -350,6 +401,7 @@ pub struct App {
     quitting: bool,
     /// Administrator steps need no further prompt.
     pub admin: bool,
+    pub prep: Prep,
     /// The Windows prompt is open.
     pub asking: bool,
     /// When Triage last offered a check.
@@ -520,6 +572,7 @@ impl App {
             quit: false,
             quitting: false,
             admin: false,
+            prep: Prep::default(),
             asking: false,
             offered: std::fs::read_to_string(paths.offered()).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(0),
             splash: None,
@@ -698,6 +751,12 @@ impl App {
             return None;
         }
         self.quiet_drive(kind);
+        // It would slow down what is measured. A scan waits for it instead.
+        if !matches!(kind, JobKind::Scan | JobKind::Admin)
+            && let Some(c) = self.prep.ctl
+        {
+            c.cancel.store(true, Relaxed);
+        }
         let ctl = Control::new();
         self.note(format!("Started: {}", kind.name()));
         self.part = Smooth::default();
@@ -733,6 +792,40 @@ impl App {
         self.spawn(|tx| {
             let _ = tx.send(Msg::Admin(elevate::connect()));
         });
+    }
+
+    /// Reads what takes Windows long, once, while nothing else runs.
+    fn prepare(&mut self) {
+        let p = &mut self.prep;
+        let idle = self.job.is_none() && self.stress.is_none() && !self.measuring && self.splash.is_none();
+        if self.tx.is_none() || !self.admin || p.ready || p.ctl.is_some() || p.tries >= 5 || self.now < p.next || !idle {
+            return;
+        }
+        if prepare::ready() {
+            p.ready = true;
+            return;
+        }
+        let ctl = Control::new();
+        (p.ctl, p.tries) = (Some(ctl), p.tries + 1);
+        self.say("Preparing and gathering data in the background, so that scans start faster");
+        let cfg = self.cfg.clone();
+        self.spawn(move |tx| {
+            let r = prepare::reports(&cfg, true, &|| ctl.cancelled(), &mut |t| drop(tx.send(Msg::Prep(t))));
+            let _ = tx.send(Msg::Prepared(r.map(drop)));
+        });
+    }
+
+    fn prepared(&mut self, r: Result<(), String>) {
+        (self.prep.now, self.prep.ctl, self.prep.next) = (None, None, self.now + 5_000);
+        if r.is_ok() {
+            self.prep.ready = true;
+            self.note("Ready: the battery and sleep reports are read");
+        }
+    }
+
+    /// Whether the running scan still gathers what its checks need.
+    pub fn preparing(&self) -> bool {
+        self.scanning() && self.view.states.is_empty() && self.view.samples.is_empty() && self.found_new.is_empty()
     }
 
     fn admin_answer(&mut self, r: Result<(), String>) {
@@ -929,7 +1022,14 @@ impl App {
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
             let mut end = Finished::default();
-            match elevate::run(&cfg, elevate::Action::reads(true, true), ctl, &mut |_| ()) {
+            // The reports first, because Triage may be reading them already.
+            let sleep = prepare::reports(&cfg, false, &|| ctl.cancelled(), &mut |t| {
+                if let Tell::Step(s) = t {
+                    let _ = tx.send(Msg::Stage(format!("gathering data · {s}"), 0.2));
+                }
+            });
+            let _ = tx.send(Msg::Stage("reading what only administrators can see (about 10 s)".into(), 0.6));
+            match elevate::run(&cfg, vec![elevate::Action::Read { timers: true }], ctl, &mut |_| ()) {
                 _ if ctl.cancelled() => end.error = Some("Stopped. Nothing was read".into()),
                 Ok(r) => {
                     // The rest may be from last week, and all of it will count as read now.
@@ -937,7 +1037,7 @@ impl App {
                     if let Some(a) = r.readings {
                         a.merge(&mut s.snapshot);
                     }
-                    if let Some(l) = r.sleep {
+                    if let Ok(l) = sleep {
                         s.snapshot.sleep.get_or_insert_with(crate::core::sleep::Sleep::read).unlock(l);
                     }
                     s.recheck(&cfg);
@@ -1187,6 +1287,13 @@ impl App {
             Msg::Facts(f) if self.stale || !self.fresh => self.set_facts(*f),
             Msg::Facts(_) => {}
             Msg::Scan(e) => self.scan_event(e),
+            Msg::Prep(t) => {
+                if let Tell::Step(s) = t {
+                    self.note(format!("Preparing: {s}"));
+                    self.prep.now = Some((s, self.now));
+                }
+            }
+            Msg::Prepared(r) => self.prepared(r),
             Msg::ScanDone(s) => self.scan_done(s.map(|s| *s)),
             Msg::Refreshed(n, _) if n != self.reading => {}
             Msg::Refreshed(_, s) => {
@@ -1386,14 +1493,16 @@ impl App {
                     self.note(format!("Found: {}", f.title));
                 }
             }
+            scan::Event::Say(t) => self.view.tell(t, self.now),
             scan::Event::Found(f) => self.found_new.push(f),
             scan::Event::Sample(s) => {
                 let v = &mut self.view;
                 v.running = None;
+                let top = group(&s.procs).into_iter().max_by(|a, b| a.cpu.total_cmp(&b.cpu));
+                v.busiest = top.map(|a| (a.name, a.cpu));
                 let peak = v.samples.iter().map(|x| x.cpu).fold(0.0, f32::max);
                 if s.sys.cpu > 60.0 && s.sys.cpu > peak {
-                    let top = group(&s.procs).into_iter().max_by(|a, b| a.cpu.total_cmp(&b.cpu));
-                    v.spike = top.map(|a| (v.samples.len(), a.name, win::now()));
+                    v.spike = v.busiest.as_ref().map(|a| (v.samples.len(), a.0.clone(), win::now()));
                 }
                 v.samples.push(s.sys);
             }
@@ -1647,6 +1756,7 @@ impl App {
             }
             self.start_undo(ids);
         }
+        self.prepare();
         if self.offer_due() {
             self.offer();
         }
@@ -1746,6 +1856,9 @@ impl App {
             return e.clone();
         }
         if let Some(j) = &self.job {
+            if self.preparing() {
+                return sentence(&j.stage);
+            }
             // While cleaning, the stage is the name of a rule.
             let moves = |r: &&dyn cleaner::CleanRule| r.info().name == j.stage && r.info().method == Method::Move;
             if j.kind == JobKind::Clean && cleaner::rules().iter().any(moves) {

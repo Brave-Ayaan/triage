@@ -810,5 +810,5 @@
 <text x="150" y="715" fill="#0E0E10" textLength="30" font-weight="bold">j/k</text>
 <text x="200" y="715" fill="#71717A" textLength="40">move</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
-<text x="1140" y="715" fill="#52525B" textLength="50">0.1.1</text>
+<text x="1140" y="715" fill="#52525B" textLength="50">0.1.2</text>
 </svg>

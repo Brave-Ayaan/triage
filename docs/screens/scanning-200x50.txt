@@ -38,7 +38,7 @@
  │    · Memory pressure                                                                                │ ┌─ PROGRESS ─────────────────────────────────────────────────────────────────────────────────┐
  │    · RAM speed                                                                                      │ │                                                                                            │
  │    · What uses memory                                                                               │ │                                                                                            │
- │                                                                                                     │ │ 42% · ~1 min left · read-only, changes nothing                                             │
+ │                                                                                                     │ │ 42% · ~25 s left · read-only, changes nothing                                              │
  │  STORAGE                                                                                       0/6  │ │                                                                                 ▀▀         │
  │    · Files that can go                                                                              │ │                                                 ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
  │    · Background disk use                                                                            │ │                                                 │ hmm… let me look at │    ███▄▄██▄▄███    │
@@ -47,4 +47,4 @@
  │    · TRIM                                                                                           │ │                                                                     ╰─     ▄ ██▄██▄██ ▀    │
  │                                                                                                     │ │                                                                            ▀ ▀▀▀▀▀▀▀▀      │
  └─────────────────────────────────────────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────────────────────────────────────────────────┘
-  esc  cancel scan   space  pause   d  details   ?  help                                                                                                                                   triage 0.1.1
+  esc  cancel scan   space  pause   d  details   ?  help                                                                                                                                   triage 0.1.2

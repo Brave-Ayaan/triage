@@ -33,4 +33,4 @@
  │ held back by      heat 14%, power 14% of the time                │ │                                               │
  │ frame times       not measured, they need administrator rights   │ │                                               │
  └──────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────┘
-  esc  back   B  measure again   ?  help                                                                   triage 0.1.1
+  esc  back   B  measure again   ?  help                                                                   triage 0.1.2

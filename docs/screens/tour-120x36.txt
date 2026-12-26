@@ -33,4 +33,4 @@
  │ └───────────────────┘    22.6 used · 9.4 available                └────────────┘ │ │                ▀ ▀▀▀▀▀▀▀▀ ▀   │
  │◯                                                                   ·             │ │  ←→  next   esc  end          │
  └────────────────────────────────────────────────────────────────── X-RAY · live ──┘ └───────────────────────────────┘
-  left/right  turn the page   esc  end the tour   ?  help                                                  triage 0.1.1
+  left/right  turn the page   esc  end the tour   ?  help                                                  triage 0.1.2

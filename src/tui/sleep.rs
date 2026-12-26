@@ -11,9 +11,9 @@ use super::screens::{rows, split};
 use super::ui::{Hit, Ui, bold, fg, width, window, wrap};
 use crate::checks::sleep::{wake_devices, wake_timers};
 use crate::core::config::Config;
-use crate::core::elevate;
 use crate::core::fmt::{count, dec, span};
 use crate::core::model::{Area, Change, Finding, Severity};
+use crate::core::prepare::{self, Tell};
 use crate::core::scan::enabled;
 use crate::core::sleep::{DAY, Forecast, HOUR, MANY, Session, Sleep, Who};
 use crate::core::snapshot::Snapshot;
@@ -136,20 +136,22 @@ impl App {
         let (cfg, paths, mut scan) = (self.cfg.clone(), self.paths.clone(), self.scan.clone());
         self.spawn(move |tx| {
             let mut end = Finished::default();
-            match elevate::run(&cfg, vec![elevate::Action::Sleep], ctl, &mut |_| ()) {
+            let r = prepare::reports(&cfg, false, &|| ctl.cancelled(), &mut |t| {
+                if let Tell::Step(s) = t {
+                    let _ = tx.send(Msg::Stage(format!("gathering data · {s}"), 0.5));
+                }
+            });
+            match r {
                 _ if ctl.cancelled() => end.error = Some("Stopped. Nothing was read".into()),
-                Ok(r) => match r.sleep {
-                    Some(l) => {
-                        d.unlock(l);
-                        if let Some(s) = &mut scan {
-                            s.snapshot.sleep = Some(d.clone());
-                            s.recheck(&cfg);
-                            let _ = s.save(&paths);
-                        }
-                        (end.sleep, end.scan) = (Some(d), scan);
+                Ok(l) => {
+                    d.unlock(l);
+                    if let Some(s) = &mut scan {
+                        s.snapshot.sleep = Some(d.clone());
+                        s.recheck(&cfg);
+                        let _ = s.save(&paths);
                     }
-                    None => end.error = Some(r.lost.unwrap_or("Windows did not give the reports".into())),
-                },
+                    (end.sleep, end.scan) = (Some(d), scan);
+                }
                 Err(e) => end.error = Some(e),
             }
             let _ = tx.send(Msg::Done(Box::new(end)));

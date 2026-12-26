@@ -1,0 +1,30 @@
+  PREPARING       ▸ Preparing and gathering data · What kept the PC busy in its sleep             EXAMPLE-PC · 2:14 PM
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CHECKS ─────────────────────────────────────────── 0 / 68 ┐ ┌─ WHAT TRIAGE IS DOING ───────────────────── 4 steps ┐
+ │                                                            │ │                                                     │
+ │  CPU                                                 0/10  │ │    ✓ Hardware and Windows settings                  │
+ │    · Background CPU hogs                                   │ │      Core Ultra 9 185H · RTX 4060 Laptop · 32 GB    │
+ │    · Background CPU tax                                    │ │      RAM                                            │
+ │    · Fast and slow cores                                   │ │    ✓ Programs                                       │
+ │    · Efficiency mode                                       │ │      120 installed · 31 may start with Windows      │
+ │    · Driver interrupts                                     │ │    ✓ Battery use by app             14 apps · 21 s  │
+ │    · Pending restart                                       │ │    ! Battery history                           2 s  │
+ │    · Power plan and mode                                   │ │      skipped: Windows needed more than 30 seconds   │
+ │    · Hidden processor settings                             │ │   ▄▄ What kept the PC busy in its sleep        3 s  │
+ │    · Throttle detective                                    │ │                                                     │
+ │    · Timer hogs                                            │ │                                                     │
+ │                                                            │ └─────────────────────────────────────────────────────┘
+ │  GPU                                                 0/13  │ ┌─ PROGRESS ──────────────────────────────────────────┐
+ │    · Graphics card per app                                 │ │                                                     │
+ │    · Background graphics use                               │ │ █▌                                                  │
+ │    · Graphics driver age                                   │ │ Prepping and gathering data · 28 s so far           │
+ │    · Display driver crashes                                │ │                                          ▄▄         │
+ │    · Background game recording                             │ │          ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
+ │    · Game Mode                                             │ │          │ hmm… let me look at │    █▄▄▄▄▄▄▄▄▄▄█    │
+ │    · GPU scheduling                                        │ │          │ your PC             │    █▀▀▀▀▀▀▀▀▀▀█▄▄▄ │
+ │    · Game overlays                                         │ │          ╰───────────────────┬─╯    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ │
+ │    · PCI Express link                                      │ │                              ╰─     █ ██▄██▄██ ▀    │
+ │                                                            │ │                                     ▀ ▀▀▀▀▀▀▀▀      │
+ └────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────┘
+  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.2

@@ -27,4 +27,4 @@
  │                                                   │ │▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄███▐│
  │  enter shows the folders behind a kind            │ │ ■ Other apps  ■ Documents  ■ Downloads  ■ Productivity       │
  └───────────────────────────────────────────────────┘ └──────────────────────────────────────────────────────────────┘
-  enter  open   esc  back   tab  folders   x  what grew   a  read again   o  show in Explorer   ?  help    triage 0.1.1
+  enter  open   esc  back   tab  folders   x  what grew   a  read again   o  show in Explorer   ?  help    triage 0.1.2

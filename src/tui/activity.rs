@@ -45,6 +45,11 @@ fn beside(ui: &Ui) -> Vec<(&'static str, String, Color)> {
         (_, true) => ("admin", "Windows is asking you now".into(), t.amber),
         _ => ("admin", format!("off · {} asks Windows", app.keys.label(super::keys::Action::Admin)), t.dim),
     });
+    if let Some((s, at)) = &app.prep.now {
+        v.push(("prepare", format!("{s} · {} s (reads only)", app.now.saturating_sub(*at) / 1000), t.amber));
+    } else if app.prep.ready {
+        v.push(("prepare", "battery and sleep reports are ready".into(), t.green));
+    }
     if app.measuring {
         v.push(("cleaner", "measuring what can go (reads only)".into(), t.amber));
     }
@@ -61,6 +66,10 @@ fn beside(ui: &Ui) -> Vec<(&'static str, String, Color)> {
 
 fn now(ui: &mut Ui, r: Rect) {
     let (app, t) = (ui.app, ui.t());
+    if app.prep.now.is_some() {
+        // The seconds count on.
+        ui.wake(app.now + 1000);
+    }
     let mut y = r.y;
     let line = |ui: &mut Ui, y: u16, s: &str, c: Color| {
         if y < r.bottom() {

@@ -2902,3 +2902,64 @@ fn any_order_of_keys_and_clicks_is_fine() {
         );
     }
 }
+
+/// Before the first check, the screen says what is gathered instead of a percentage that stands still.
+#[test]
+fn preparing_shows_every_step() {
+    use crate::core::prepare::Tell;
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(DOCTOR);
+    start(&mut a, JobKind::Scan, 0.0, "starting");
+    let say = |a: &mut App, wait: u64, t: Tell| {
+        a.now += wait;
+        a.update(Msg::Scan(crate::core::scan::Event::Say(t)));
+    };
+    for (name, wait, note) in [
+        ("Hardware and Windows settings", 400, "Core Ultra 9 185H · RTX 4060 Laptop · 32 GB RAM"),
+        ("Programs", 0, "120 installed · 31 may start with Windows"),
+        ("Battery use by app", 21_000, "14 apps"),
+        ("Battery history", 2_000, "skipped: Windows needed more than 30 seconds"),
+    ] {
+        say(&mut a, 0, Tell::Step(name.into()));
+        say(&mut a, wait, Tell::Note(note.into()));
+    }
+    let stage = "preparing and gathering data · What kept the PC busy in its sleep";
+    a.update(Msg::Scan(crate::core::scan::Event::Stage(stage.into(), 0.03)));
+    say(&mut a, 0, Tell::Step("What kept the PC busy in its sleep".into()));
+    a.job.as_mut().unwrap().started = a.now + 4_000 - 28_000;
+    a.now += 4_000 - a.now % 800;
+    a.tab_at = 0;
+    a.tick();
+    let s = text(&draw(&a, (120, 36)));
+    assert!(s.contains("PREPARING") && s.contains("Prepping and gathering data") && s.contains("14 apps · 21 s"), "{s}");
+    assert!(!s.contains("3%") && !s.contains("LIVE WATCH"), "{s}");
+    check("preparing", &a);
+    // The first result ends it.
+    a.view.states.insert("power_mode", CheckState::Running);
+    let s = text(&draw(&a, (120, 36)));
+    assert!(s.contains("SCANNING 3%") && !s.contains("Prepping"), "{s}");
+}
+
+/// What is measured must not be slowed down by it, and a scan uses it.
+#[test]
+fn preparing_makes_room_for_a_benchmark() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.update(Msg::Prep(crate::core::prepare::Tell::Step("Battery history".into())));
+    a.now += 3_000;
+    assert!(text(&draw(&a, (120, 36))).contains("PREPARING"));
+    press(&mut a, "w");
+    settle(&mut a);
+    assert!(text(&draw(&a, (120, 36))).contains("Battery history · "));
+    a.update(Msg::Prepared(Err("stopped".into())));
+    assert!(a.prep.now.is_none() && !a.prep.ready);
+    a.update(Msg::Prepared(Ok(())));
+    assert!(text(&draw(&a, (120, 36))).contains("battery and sleep reports are ready"));
+    for (kind, stops) in [(JobKind::Scan, false), (JobKind::Bench, true)] {
+        let ctl = a.prep.pretend();
+        a.job = None;
+        a.start(kind, "x");
+        assert_eq!(ctl.cancelled(), stops);
+    }
+}

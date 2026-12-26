@@ -33,4 +33,4 @@
  │                                                 │ │                                                                │
  │                                                 │ │    f  preview the fix       r  measure again   x  on the board │
  └─────────────────────────────────────────────────┘ └────────────────────────────────────────────────────────────────┘
-  f  fix   r  measure again   x  on the board   e  export   esc  back   ?  help   I  new                   triage 0.1.1
+  f  fix   r  measure again   x  on the board   e  export   esc  back   ?  help   I  new                   triage 0.1.2

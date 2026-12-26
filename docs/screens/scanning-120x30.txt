@@ -18,7 +18,7 @@
  │    · Game overlays                                         │ ┌─ PROGRESS ──────────────────────────────────────────┐
  │    · PCI Express link                                      │ │                                                     │
  │    · Display refresh rate                                  │ │                                                     │
- │    · Stuck graphics clocks                                 │ │ 42% · ~1 min left · read-only, changes nothing      │
+ │    · Stuck graphics clocks                                 │ │ 42% · ~25 s left · read-only, changes nothing       │
  │    · Graphics throttling                                   │ │                                          ▀▀         │
  │    · Graphics memory                                       │ │          ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
  │                                                            │ │          │ hmm… let me look at │    ███▄▄██▄▄███    │
@@ -27,4 +27,4 @@
  │    · Dual channel                                          │ │                              ╰─     ▄ ██▄██▄██ ▀    │
  │                                                            │ │                                     ▀ ▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────┘
-  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.1
+  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.2

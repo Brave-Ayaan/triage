@@ -21,6 +21,7 @@ pub mod online;
 pub mod ops;
 pub mod paths;
 pub mod prelude;
+pub mod prepare;
 pub mod report;
 #[cfg(test)]
 pub mod sample;

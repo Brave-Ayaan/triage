@@ -1,8 +1,11 @@
 //! The scan: read facts, measure the cleaner, watch for a minute, run every check.
 
 use super::config::Config;
+use super::fmt::{count, size};
 use super::model::{Check, Finding, Severity, checks, health};
 use super::paths::{Paths, append_line};
+use super::prelude::short_name;
+use super::prepare::{self, Tell};
 use super::sampler::{Sample, Sampler, Watcher};
 use super::sleep::Sleep;
 use super::snapshot::{PciLink, Snapshot, SysSample};
@@ -47,6 +50,8 @@ pub enum Event {
     Running(&'static str),
     Checked(&'static str, Vec<Finding>),
     Sample(Box<Sample>),
+    /// One line of what happens, for the user to follow.
+    Say(Tell),
     /// What one cleaner rule found.
     Found(cleaner::Found),
 }
@@ -150,31 +155,60 @@ pub fn enabled(cfg: &Config) -> Vec<&'static dyn Check> {
     checks().into_iter().filter(|c| !cfg.checks.off.iter().any(|x| x == c.info().id)).collect()
 }
 
+/// A step before the first check, for the list of steps and the message line.
+fn prepare(emit: &mut dyn FnMut(Event), part: f32, t: Tell) {
+    if let Tell::Step(s) = &t {
+        emit(Event::Stage(format!("preparing and gathering data · {}", s), part));
+    }
+    emit(Event::Say(t));
+}
+
+/// What the first reading found, so the user sees what the checks work with.
+fn seen(s: &Snapshot, sleep: &Sleep) -> Vec<Tell> {
+    let gpus = s.gpus.iter().map(|g| short_name(&g.name));
+    let ram = (s.ram.total > 0).then(|| format!("{} RAM", size(s.ram.total)));
+    let pc: Vec<String> = std::iter::once(short_name(&s.cpu.name)).chain(gpus).chain(ram).filter(|x| !x.is_empty()).collect();
+    let mut v = vec![Tell::Note(pc.join(" · "))];
+    let mut add = |name: &str, note: String| v.extend([Tell::Step(name.into()), Tell::Note(note)]);
+    let free = s.system_volume().map_or(String::new(), |v| format!(" · {} free on Windows' drive", size(v.free)));
+    add("Drives", format!("{}{free}", count(s.disks.len() as u64, "drive")));
+    add("Programs", format!("{} installed · {} may start with Windows", s.apps.len() + s.store.len(), s.startup.len()));
+    add("Network", count(s.adapters.len() as u64, "adapter"));
+    add("Sleep in the last week", format!("{} ended", count(sleep.sessions.len() as u64, "sleep")));
+    v
+}
+
 /// Runs a scan. `None` when it was cancelled. Changes nothing on the PC.
 pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit: &mut dyn FnMut(Event)) -> Option<Scan> {
-    emit(Event::Stage("reading hardware and settings".into(), 0.0));
+    prepare(emit, 0.0, Tell::Step("Hardware and Windows settings".into()));
     // Both wait for Windows most of the time.
     let (mut snap, mut sleep) = std::thread::scope(|s| {
         let sleep = s.spawn(Sleep::read);
         (collect::snapshot(), sleep.join().unwrap_or_default())
     });
+    for t in seen(&snap, &sleep) {
+        prepare(emit, 0.01, t);
+    }
     // Only when the user already allowed it. A scan never shows the Windows prompt.
-    if super::elevate::active()
-        && let Ok(r) = {
-            emit(Event::Stage("reading what only administrators can see".into(), 0.01));
-            super::elevate::run(cfg, super::elevate::Action::reads(false, !quick), ctl, &mut |r| {
-                if matches!(r, super::elevate::Reply::Now(1)) {
-                    emit(Event::Stage("reading battery and sleep reports, which can take a minute".into(), 0.03));
-                }
-            })
+    if super::elevate::active() {
+        // First, because Triage may be reading them already.
+        if !quick {
+            match prepare::reports(cfg, false, &|| ctl.cancelled(), &mut |t| prepare(emit, 0.03, t)) {
+                Ok(l) => sleep.unlock(l),
+                Err(e) => prepare(emit, 0.03, Tell::Note(format!("skipped: {e}"))),
+            }
         }
-    {
-        if let Some(a) = r.readings {
-            a.merge(&mut snap);
-        }
-        if let Some(l) = r.sleep {
-            sleep.unlock(l);
-        }
+        prepare(emit, 0.04, Tell::Step("What only administrators can see".into()));
+        let read = [super::elevate::Action::Read { timers: false }];
+        let note = match super::elevate::run(cfg, read.into(), ctl, &mut |_| ()) {
+            Ok(super::elevate::Results { readings: Some(a), .. }) => {
+                a.merge(&mut snap);
+                snap.boot.ok().map_or("read".into(), |b| format!("last start took {:.0} s", b.total()))
+            }
+            Ok(r) => format!("skipped: {}", r.lost.unwrap_or("Windows gave no answer".into())),
+            Err(e) => format!("skipped: {e}"),
+        };
+        prepare(emit, 0.04, Tell::Note(note));
     }
     snap.sleep = Some(sleep);
     ctl.go().then_some(())?;
@@ -187,6 +221,12 @@ pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit
             n += 1.0;
             let what = format!("measuring what can be cleaned · {}", f.info().name.to_lowercase());
             emit(Event::Stage(what, 0.05 + (cleaned - 0.05) * n / total));
+            emit(Event::Say(Tell::Step(f.info().name.into())));
+            emit(Event::Say(Tell::Note(match f.bytes() {
+                0 if f.locked => "needs an administrator".into(),
+                0 => "nothing to clean".into(),
+                n => size(n),
+            })));
             emit(Event::Found(f.clone()));
             ctl.go();
         });
@@ -353,6 +393,13 @@ mod tests {
         let mut cfg = Config::default();
         cfg.checks.off = vec!["rated_speed".into()];
         assert_eq!(enabled(&cfg).len(), checks().len() - 1);
+    }
+
+    #[test]
+    fn says_what_it_saw() {
+        let v = seen(&sample::typical(), &Sleep::default());
+        assert!(matches!(&v[0], Tell::Note(n) if n.contains("RAM")), "{v:?}");
+        assert!(v[1..].chunks(2).all(|c| matches!(c, [Tell::Step(_), Tell::Note(n)] if !n.is_empty())), "{v:?}");
     }
 
     /// Read-only, on the real PC.

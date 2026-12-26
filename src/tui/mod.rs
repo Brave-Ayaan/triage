@@ -182,6 +182,9 @@ fn open(alert: Option<&str>) -> io::Result<()> {
     if !problems.is_empty() {
         app.open(Modal::Info("YOUR SETTINGS FILE".into(), problems));
     }
+    if let Some(l) = app.scan.as_ref().and_then(|s| s.snapshot.sleep.as_ref()?.locked.clone()) {
+        crate::core::prepare::keep(l);
+    }
     // The last scan already knows this PC. What changed since is read when a screen needs it.
     if app.facts.is_none() {
         app.load_facts();
@@ -408,6 +411,7 @@ fn pill(app: &App) -> (String, Color) {
         let step = format!("{}/{}", (j.done.len() + 1).min(j.steps.max(1)), j.steps.max(1));
         return match j.kind {
             _ if j.ctl.pause.load(Relaxed) => ("PAUSED".into(), t.soft),
+            JobKind::Scan if app.preparing() => ("PREPARING".into(), t.amber),
             JobKind::Scan => (format!("SCANNING {pct}"), t.amber),
             JobKind::Clean => (format!("CLEANING {pct}"), t.pink),
             JobKind::Apply => (format!("APPLYING {step}"), t.pink),
@@ -416,6 +420,9 @@ fn pill(app: &App) -> (String, Color) {
             JobKind::Admin | JobKind::Online => ("CHECKING".into(), t.amber),
             JobKind::Free | JobKind::Remove => (format!("DELETING {step}"), t.pink),
         };
+    }
+    if app.prep.now.is_some() {
+        return ("PREPARING".into(), t.soft);
     }
     let Some(s) = &app.scan else { return ("IDLE".into(), t.soft) };
     let (bad, warn) = (s.count(Severity::Problem), s.count(Severity::Warn));

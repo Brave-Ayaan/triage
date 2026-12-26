@@ -1,6 +1,8 @@
 //! Battery and sleep: levels, what used them, sleep and wake-ups, and how the battery ages. All of it
 //! is what Windows wrote down by itself. Nothing here measures anything.
 
+use super::fmt::count;
+use super::prepare::Tell;
 use super::snapshot::Battery;
 use crate::win::events::{self, field, number, parse_iso};
 use crate::win::{self, locale};
@@ -476,47 +478,86 @@ fn battery_report(dir: &Path, go: &mut dyn FnMut() -> bool) -> Result<String, St
 }
 
 /// The gaps that mean nobody knows whether a timer waits.
-const STOPPED: &str = "Everything after this: stopped before the end";
+pub(super) const STOPPED: &str = "Everything after this: stopped before the end";
 const TIMERS: &str = "Wake timers";
 
 impl Locked {
+    /// Whether nobody stopped the reading.
+    pub fn whole(&self) -> bool {
+        !self.gaps.iter().any(|g| g == STOPPED)
+    }
+
     /// Whether the list of wake timers was read. An empty one then means that there are none.
     pub fn timers_read(&self) -> bool {
         !self.gaps.iter().any(|g| g == STOPPED || g.starts_with(TIMERS))
     }
 }
 
-/// Everything only administrators can read. `go` is asked all the time whether to go on.
-pub fn locked(dir: &Path, go: &mut dyn FnMut() -> bool) -> Locked {
+/// Everything only administrators can read. `go` hears what happens, and is asked all the time whether to go on.
+pub fn locked(dir: &Path, go: &mut dyn FnMut(Option<Tell>) -> bool) -> Locked {
+    let step = |s: &str| Some(Tell::Step(s.into()));
+    let bad = |e: &str| Some(Tell::Note(format!("skipped: {e}")));
     let mut l = Locked { at: win::now(), ..Default::default() };
     let since = l.at - WEEK;
     let mut gap = |what: &str, e: String| l.gaps.push(format!("{what}: {e}"));
     if win::battery::read().is_some() {
-        match win::sleep::report(dir, "srum.csv", &["/srumutil", "/csv"], go).and_then(|t| energy_log(&t, since)) {
-            Ok(v) => l.uses = v,
-            Err(e) => gap("Energy by app", e),
+        go(step("Battery use by app"));
+        match win::sleep::report(dir, "srum.csv", &["/srumutil", "/csv"], &mut || go(None)).and_then(|t| energy_log(&t, since)) {
+            Ok(v) => {
+                let apps: std::collections::HashSet<&str> = v.iter().map(|u| u.app.as_str()).collect();
+                go(Some(Tell::Note(count(apps.len() as u64, "app"))));
+                l.uses = v;
+            }
+            Err(e) => {
+                go(bad(&e));
+                gap("Energy by app", e)
+            }
         }
-        if !go() {
+        if !go(None) {
             l.gaps.push(STOPPED.into());
             return l;
         }
-        match battery_report(dir, go) {
-            Ok(x) => (l.levels, l.capacity) = (report_levels(&x), report_capacity(&x)),
-            Err(e) => gap("Battery report", e),
+        go(step("Battery history"));
+        match battery_report(dir, &mut || go(None)) {
+            Ok(x) => {
+                (l.levels, l.capacity) = (report_levels(&x), report_capacity(&x));
+                go(Some(Tell::Note(count(l.levels.len() as u64, "reading"))));
+            }
+            Err(e) => {
+                go(bad(&e));
+                gap("Battery report", e)
+            }
         }
     }
-    if !go() {
+    if !go(None) {
         l.gaps.push(STOPPED.into());
         return l;
     }
-    match win::sleep::report(dir, "sleep.xml", &["/sleepstudy", "/duration", "7", "/xml"], go) {
-        Ok(x) => l.busy = sleep_study(&x),
-        Err(e) => gap("Sleep study", e),
+    go(step("What kept the PC busy in its sleep"));
+    match win::sleep::report(dir, "sleep.xml", &["/sleepstudy", "/duration", "7", "/xml"], &mut || go(None)) {
+        Ok(x) => {
+            l.busy = sleep_study(&x);
+            go(Some(Tell::Note(count(l.busy.len() as u64, "reason"))));
+        }
+        Err(e) => {
+            go(bad(&e));
+            gap("Sleep study", e)
+        }
+    }
+    if !go(step("Timers that wake the PC")) {
+        l.gaps.push(STOPPED.into());
+        return l;
     }
     // Every timer names who set it in brackets: "[PROCESS] ...". Without one there is no such line.
     match win::sleep::ask("/waketimers") {
-        Some(v) => l.timers = v.into_iter().filter(|t| t.contains('[')).collect(),
-        None => l.gaps.push(format!("{TIMERS}: Windows gave no answer")),
+        Some(v) => {
+            l.timers = v.into_iter().filter(|t| t.contains('[')).collect();
+            go(Some(Tell::Note(count(l.timers.len() as u64, "timer"))));
+        }
+        None => {
+            go(bad("Windows gave no answer"));
+            l.gaps.push(format!("{TIMERS}: Windows gave no answer"))
+        }
     }
     l
 }

@@ -5,7 +5,7 @@ use crate::core::fmt::{count, size};
 use crate::core::model::{Area, Finding, Fix, PROBLEM_WEIGHT, Severity, WARN_WEIGHT};
 use crate::core::scan::{Scan, enabled};
 use crate::core::snapshot::{Hold, SysSample};
-use crate::tui::app::{CheckState, JobKind};
+use crate::tui::app::{CheckState, JobKind, StepLine};
 use crate::tui::fx::{self, Smooth};
 use crate::tui::keys::Action;
 use crate::tui::pixel::{self, Mood};
@@ -55,12 +55,13 @@ fn scanning(ui: &mut Ui, r: Rect, wide: bool) {
     }
     let (left, right) = split(r, r.width * 52 / 100 + 1);
     checks(ui, left);
-    // A quick scan does not watch.
-    if ui.app.view.quick {
-        return progress(ui, right, true);
-    }
+    // The graphs have nothing to show before the watch, and a quick scan does not watch.
     let (top, bottom) = rows(right, right.height - 12, 0);
-    watch(ui, top);
+    if ui.app.view.samples.is_empty() {
+        doing(ui, top);
+    } else {
+        watch(ui, top);
+    }
     progress(ui, bottom, true);
 }
 
@@ -128,6 +129,46 @@ fn checks(ui: &mut Ui, r: Rect) {
         if app.details {
             ui.right(inner.right() - 2 - if note.0.is_empty() { 0 } else { width(note.0) + 1 }, y, id, fg(t.dim));
         }
+    }
+}
+
+/// Every step so far with what came out of it, the latest at the bottom.
+fn doing(ui: &mut Ui, r: Rect) {
+    let t = ui.t();
+    let app = ui.app;
+    let steps = &app.view.steps;
+    let inner = ui.panel(r, "WHAT TRIAGE IS DOING", &count(steps.iter().filter(|s| s.took.is_some()).count() as u64, "step"));
+    let (x, w) = (inner.x + 6, inner.width.saturating_sub(8));
+    // A step, and its result below it when both do not fit in one line.
+    let mut lines: Vec<(Option<&StepLine>, String)> = vec![];
+    for s in steps {
+        let time = s.took.unwrap_or(app.now.saturating_sub(s.at)) / 1000;
+        let time = if time > 0 { format!("{time} s") } else { String::new() };
+        if width(&s.name) + width(&s.note) + width(&time) + 5 <= w {
+            let both = if s.note.is_empty() || time.is_empty() { "" } else { " · " };
+            lines.push((Some(s), format!("{}{both}{time}", s.note)));
+        } else {
+            lines.push((Some(s), time));
+            lines.extend(wrap(&s.note, w).into_iter().map(|l| (None, l)));
+        }
+    }
+    let body = Rect { y: inner.y + 1, height: inner.height.saturating_sub(2), ..inner };
+    let skip = lines.len().saturating_sub(body.height as usize);
+    for (y, (step, note)) in (body.y..).zip(lines.iter().skip(skip)) {
+        let Some(s) = step else {
+            ui.text_in(x, y, w, note, fg(t.dim));
+            continue;
+        };
+        let on = s.took.is_none();
+        if on {
+            ui.tint(Rect { y, height: 1, ..inner }, t.surface);
+            ui.spinner(inner.x + 3, y);
+        } else {
+            let bad = s.note.starts_with("skipped");
+            ui.text(inner.x + 4, y, if bad { "!" } else { "✓" }, bold(if bad { t.amber } else { t.green }));
+        }
+        ui.text_in(x, y, w, &s.name, if on { bold(t.bright) } else { fg(t.soft) });
+        ui.right(inner.right() - 2, y, note, fg(if on { t.amber } else { t.dim }));
     }
 }
 
@@ -217,13 +258,13 @@ fn progress(ui: &mut Ui, r: Rect, wide: bool) {
     let part = ui.glide(app.part);
     ui.progress(x, y, w, part, t.amber);
     let spent = j.spent(app.now) as f32 / 1000.0;
-    let left = if j.part > 0.08 {
-        spent / j.part - spent
-    } else if app.view.quick {
-        5.0
-    } else {
-        app.cfg.scan.watch_seconds as f32 + 15.0
-    };
+    let left = match app.view.samples.len() as f32 {
+        _ if app.view.quick => 5.0,
+        // The watch is nearly all of a scan, and its length is known.
+        0.0 => app.cfg.scan.watch_seconds as f32 + 10.0,
+        n => app.cfg.scan.watch_seconds as f32 - n,
+    }
+    .max(1.0);
     let left = if left > 90.0 {
         format!("about {:.0} min left", (left / 60.0).ceil())
     } else if left > 45.0 {
@@ -231,9 +272,20 @@ fn progress(ui: &mut Ui, r: Rect, wide: bool) {
     } else {
         format!("about {:.0} s left", (left / 5.0).ceil() * 5.0)
     };
-    ui.text_in(x, y + 1, w, &format!("{:.0}% · {} · read-only, changes nothing", j.part * 100.0, left.replace("about ", "~")), fg(t.soft));
+    let line = if app.preparing() {
+        let text = format!("Prepping and gathering data · {spent:.0} s so far");
+        if w > 70 { text + " · changes nothing" } else { text }
+    } else {
+        format!("{:.0}% · {} · read-only, changes nothing", j.part * 100.0, left.replace("about ", "~"))
+    };
+    ui.text_in(x, y + 1, w, &line, fg(t.soft));
     if wide && inner.height >= 10 {
         let area = app.view.running.and_then(|id| enabled(&app.cfg).into_iter().find(|c| c.info().id == id));
+        let busy = app.view.busiest.as_ref().filter(|_| app.view.running.is_none() && !app.view.samples.is_empty());
+        if let Some((name, cpu)) = busy {
+            let name = crate::tui::ui::cut(name, 20);
+            return ui.medi(inner.right() - 18, inner.bottom() - 7, Mood::Scan, &["busiest right now:", &name, &format!("{cpu:.0}% CPU")]);
+        }
         let what = match area.map(|c| c.info().area) {
             _ if !app.view.samples.is_empty() && app.view.running.is_none() => "how busy your PC is",
             Some(Area::Cpu) => "your processor",

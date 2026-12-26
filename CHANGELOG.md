@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- With administrator rights, Triage reads Windows' battery and sleep reports in the background as soon as it opens. A
+  scan uses them, also those of the last hour from before Triage was closed. A fix or a benchmark never waits for them.
+- A scan says "Prepping and gathering data" instead of standing still at 3%, and lists every step as it happens: what it
+  read, what came out of it, how long it took, and what was skipped and why.
+- The time left counts the seconds of the watch. It could say 10 seconds when a minute was left.
+- During the watch, the robot names the program that uses the processor most.
+
 ## 0.1.1
 
 - A full scan with administrator rights could stay at 0% while Windows wrote its battery and sleep reports. It now says

@@ -24,7 +24,7 @@
  │    · Stuck graphics clocks                                 │ ┌─ PROGRESS ──────────────────────────────────────────┐
  │    · Graphics throttling                                   │ │                                                     │
  │    · Graphics memory                                       │ │                                                     │
- │                                                            │ │ 42% · ~1 min left · read-only, changes nothing      │
+ │                                                            │ │ 42% · ~25 s left · read-only, changes nothing       │
  │  MEMORY                                               0/7  │ │                                          ▀▀         │
  │    · Why RAM boosters don't help                           │ │          ╭─────────────────────╮    ▄▄▄▄▄▄▄▄▄▄▄▄    │
  │    · Dual channel                                          │ │          │ hmm… let me look at │    ███▄▄██▄▄███    │
@@ -33,4 +33,4 @@
  │    · Memory pressure                                       │ │                              ╰─     ▄ ██▄██▄██ ▀    │
  │                                                            │ │                                     ▀ ▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────┘
-  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.1
+  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.2

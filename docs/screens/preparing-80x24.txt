@@ -1,0 +1,24 @@
+  PREPARING       ▸ Preparing and gathering data · What kept the PC busy in…
+  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─ CHECKS ───────────────────────────────────────────────────────────── 0 / 68 ┐
+│                                                                              │
+│  CPU                                                                   0/10  │
+│    · Background CPU hogs                                                     │
+│    · Background CPU tax                                                      │
+│    · Fast and slow cores                                                     │
+│    · Efficiency mode                                                         │
+│    · Driver interrupts                                                       │
+│    · Pending restart                                                         │
+│    · Power plan and mode                                                     │
+│    · Hidden processor settings                                               │
+│    · Throttle detective                                                      │
+│    · Timer hogs                                                              │
+│                                                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+┌─ PROGRESS ───────────────────────────────────────────────────────────────────┐
+│ ██▎                                                                          │
+│ Prepping and gathering data · 28 s so far · changes nothing                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+  esc  cancel scan   space  pause   d  details   ?  help

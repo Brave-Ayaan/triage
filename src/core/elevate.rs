@@ -18,6 +18,7 @@ use super::diskmap::{self, Sizes, Start};
 use super::fix;
 use super::investigate::trace::{self, Traced};
 use super::paths::{admin_root, env_dir};
+use super::prepare::Tell;
 use super::scan::Control;
 use super::settings::{Hive, RealSystem, Setting, System, Value};
 use super::sleep;
@@ -27,7 +28,7 @@ use crate::win::{self, Owned, security};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::{Duration, Instant};
 
@@ -71,11 +72,6 @@ pub enum Action {
 }
 
 impl Action {
-    /// What the checks need an administrator for. `timers` and `sleep` take several seconds each.
-    pub fn reads(timers: bool, sleep: bool) -> Vec<Action> {
-        std::iter::once(Action::Read { timers }).chain(sleep.then_some(Action::Sleep)).collect()
-    }
-
     fn changes(&self) -> bool {
         !matches!(self, Action::Read { .. } | Action::Measure { .. } | Action::Sizes(_) | Action::Trace { .. } | Action::Sleep)
     }
@@ -116,6 +112,7 @@ pub enum Reply {
     Found(HashMap<String, Vec<Item>>),
     Sizes(Vec<Sizes>),
     Traced(Box<Traced>),
+    Tell(Tell),
     Sleep(Box<sleep::Locked>),
     /// An expired undo batch was emptied.
     Purged(String),
@@ -145,7 +142,7 @@ impl Results {
             Reply::Traced(t) => self.traced = Some(*t),
             Reply::Sleep(s) => self.sleep = Some(*s),
             Reply::Purged(b) => self.purged.push(b),
-            Reply::Now(_) | Reply::Bytes(_) | Reply::End => {}
+            Reply::Now(_) | Reply::Bytes(_) | Reply::Tell(_) | Reply::End => {}
         }
     }
 }
@@ -311,7 +308,7 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
             }))
         }
         Action::Sleep => {
-            let r = fix::private_temp().map(|dir| sleep::locked(&dir, &mut || go(None)));
+            let r = fix::private_temp().map(|dir| sleep::locked(&dir, &mut |t| go(t.map(Reply::Tell))));
             done(r.map(|s| {
                 go(Some(Reply::Sleep(Box::new(s))));
             }))
@@ -494,10 +491,31 @@ fn talk(wire: &mut Wire, q: Request, stop: &dyn Fn() -> bool, each: &mut dyn FnM
 /// Runs steps as administrator and waits for them. Called off the UI thread. An error means that
 /// nothing was started. Steps without a result in `done` may or may not have happened.
 pub fn run(cfg: &Config, actions: Vec<Action>, ctl: &Control, each: &mut dyn FnMut(&Reply)) -> Result<Results, String> {
-    run_until(cfg, actions, &|| ctl.cancelled(), each)
+    run_until(cfg, actions, false, &|| ctl.cancelled(), each)
 }
 
-fn run_until(cfg: &Config, actions: Vec<Action>, stop: &dyn Fn() -> bool, each: &mut dyn FnMut(&Reply)) -> Result<Results, String> {
+/// The battery and sleep reports. In the background it stops as soon as something else needs the helper.
+pub fn reports(cfg: &Config, background: bool, stop: &dyn Fn() -> bool, tell: &mut dyn FnMut(Tell)) -> Result<sleep::Locked, String> {
+    let r = run_until(cfg, vec![Action::Sleep], background, stop, &mut |r| {
+        if let Reply::Tell(t) = r {
+            tell(t.clone());
+        }
+    })?;
+    let why = r.lost.or(r.done.into_iter().find(|d| !d.ok).map(|d| d.message));
+    r.sleep.ok_or(why.unwrap_or("Windows did not give the reports".into()))
+}
+
+/// How many wait for the helper, apart from work in the background.
+static WAITING: AtomicU32 = AtomicU32::new(0);
+
+fn run_until(
+    cfg: &Config,
+    actions: Vec<Action>,
+    background: bool,
+    stop: &dyn Fn() -> bool,
+    each: &mut dyn FnMut(&Reply),
+) -> Result<Results, String> {
+    let stop = &|| stop() || background && WAITING.load(Relaxed) > 0;
     if cfg.broken && actions.iter().any(Action::changes) {
         return Err("config.toml has a mistake, so your protected folders are unknown. Repair it first".into());
     }
@@ -516,10 +534,17 @@ fn run_until(cfg: &Config, actions: Vec<Action>, stop: &dyn Fn() -> bool, each: 
         });
         return Ok(r);
     }
-    let mut link = hold(stop).ok_or("stopped before it began")?;
+    WAITING.fetch_add(!background as u32, Relaxed);
+    let link = hold(stop);
+    WAITING.fetch_sub(!background as u32, Relaxed);
+    let mut link = link.ok_or("stopped before it began")?;
+    if background && link.is_none() {
+        // Only what the user does may show the Windows prompt.
+        return Err("there is no helper".into());
+    }
     open(&mut link)?;
     let l = link.as_mut().ok_or("the helper is not there")?;
-    BUSY.store(true, Relaxed);
+    BUSY.store(!background, Relaxed);
     let r = talk(&mut l.wire, q, stop, each);
     BUSY.store(false, Relaxed);
     // The helper checked its folder when it started. Without the folder a new one has to begin.
@@ -536,7 +561,7 @@ pub fn measure(cfg: &Config, rules: &[&str], cancel: Option<&AtomicBool>) -> Has
         return HashMap::new();
     }
     let a = Action::Measure { rules: rules.iter().map(|r| r.to_string()).collect() };
-    run_until(cfg, vec![a], &|| cancel.is_some_and(|c| c.load(Relaxed)), &mut |_| ()).map(|r| r.found).unwrap_or_default()
+    run_until(cfg, vec![a], false, &|| cancel.is_some_and(|c| c.load(Relaxed)), &mut |_| ()).map(|r| r.found).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -731,6 +756,16 @@ mod tests {
     fn waiting_for_the_helper_can_be_stopped() {
         let _busy = LINK.lock().unwrap_or_else(PoisonError::into_inner);
         std::thread::spawn(|| assert!(hold(&|| true).is_none())).join().unwrap();
+    }
+
+    /// What prepares a scan must never make a fix wait.
+    #[test]
+    fn work_in_the_background_gives_way() {
+        WAITING.fetch_add(1, Relaxed);
+        let r = run_until(&Config::default(), vec![Action::Sleep], true, &|| false, &mut |_| ());
+        WAITING.fetch_sub(1, Relaxed);
+        // On a PC that runs the tests as administrator there is no helper to wait for.
+        assert!(r.is_err() || security::elevated());
     }
 
     #[test]
