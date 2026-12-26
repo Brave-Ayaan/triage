@@ -2491,6 +2491,10 @@ fn panels_are_arranged_with_the_mouse() {
     settle(&mut a);
     seen(&mut a, (120, 36));
     press(&mut a, "e");
+    // Without room for the column it says so, instead of a list that ignores the keys.
+    let small = self::text(&draw(&a, (100, 30)));
+    assert!(small.contains("larger to go on arranging"), "{small}");
+    seen(&mut a, (120, 36));
     (0..12).for_each(|_| with(&mut a, KeyCode::Up, KeyModifiers::SHIFT));
     press(&mut a, "\na");
     let at = a.addable().iter().position(|i| i.id == "pulse").unwrap();

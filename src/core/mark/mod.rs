@@ -412,6 +412,8 @@ fn packing(back: bool, s: &Size, ctl: &Control) -> Outcome {
 
 /// Watches heat, battery and sleep while the tests run, and stops them.
 struct Guard {
+    /// The drive the test file is on.
+    drive: Option<String>,
     hottest: Mutex<Temps>,
     why: Mutex<Option<String>>,
     end: AtomicBool,
@@ -431,7 +433,7 @@ impl Guard {
             }
             if why.is_none() && looked.elapsed() >= Duration::from_secs(1) {
                 looked = Instant::now();
-                let r = Reading::of(&sampler.sample(false).sys, disks::system_temp());
+                let r = Reading::of(&sampler.sample(false).sys, self.drive.as_deref().and_then(disks::temp));
                 let mut h = self.hottest.lock().unwrap_or_else(|e| e.into_inner());
                 *h = h.most(Temps::of(&r));
                 why = r.danger();
@@ -452,7 +454,8 @@ pub fn run(folder: &Path, size: &Size, ctl: &Control, each: &mut dyn FnMut(&str,
         return Err(why);
     }
     let mut sampler = super::sampler::Sampler::new(true);
-    let first = Reading::of(&sampler.sample(false).sys, disks::system_temp());
+    let drive = disks::drive_of(folder);
+    let first = Reading::of(&sampler.sample(false).sys, drive.as_deref().and_then(disks::temp));
     if let Some(why) = first.danger() {
         return Err(why);
     }
@@ -468,7 +471,7 @@ pub fn run(folder: &Path, size: &Size, ctl: &Control, each: &mut dyn FnMut(&str,
         start: Temps::of(&first),
         ..Default::default()
     };
-    let g = Guard { hottest: Mutex::new(m.start), why: Mutex::default(), end: AtomicBool::new(false) };
+    let g = Guard { drive, hottest: Mutex::new(m.start), why: Mutex::default(), end: AtomicBool::new(false) };
     std::thread::scope(|s| {
         s.spawn(|| g.watch(sampler, power.on_ac, ctl));
         tests(&mut m, folder, size, ctl, each);

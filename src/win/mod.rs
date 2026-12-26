@@ -76,6 +76,19 @@ pub fn uptime() -> u64 {
     unsafe { windows::Win32::System::SystemInformation::GetTickCount64() / 1000 }
 }
 
+/// When the user signed in to this session, in seconds since 1970.
+pub fn signed_in() -> Option<i64> {
+    use windows::Win32::System::RemoteDesktop::*;
+    let (mut p, mut n) = (windows::core::PWSTR::null(), 0);
+    // SAFETY: Windows gives a buffer of `n` bytes with this struct in it, and it is freed once.
+    unsafe {
+        WTSQuerySessionInformationW(None, WTS_CURRENT_SESSION, WTSSessionInfo, &mut p, &mut n).ok()?;
+        let t = if n as usize >= size_of::<WTSINFOW>() { p.0.cast::<WTSINFOW>().read_unaligned().LogonTime } else { 0 };
+        WTSFreeMemory(p.0.cast());
+        (t > 0).then(|| filetime_to_unix(t as u64))
+    }
+}
+
 /// A buffer aligned for any Windows struct.
 pub fn aligned(bytes: usize) -> Vec<u64> {
     vec![0; bytes.div_ceil(8)]

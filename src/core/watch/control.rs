@@ -200,22 +200,23 @@ pub enum Life {
 /// More than twice the time between two signs of life.
 const SILENT: i64 = 300;
 
-fn judge(mode: Mode, running: bool, beat: Option<&Beat>, now: i64, boot: i64) -> Life {
+fn judge(mode: Mode, running: bool, beat: Option<&Beat>, now: i64, session: i64) -> Life {
     match (mode, running, beat) {
         (_, true, Some(b)) if (0..SILENT).contains(&(now - b.time)) => Life::Running,
         // Just started, and the first sign is still to come.
         (_, true, None) => Life::Running,
         (_, true, _) => Life::Stuck,
         (Mode::Off, ..) => Life::Off,
-        // A PC that lost its power took the watcher with it.
-        (_, _, Some(b)) if !b.stopped && b.time > boot => Life::Crashed,
+        // A sign-out, or a PC that lost its power, took the watcher with it.
+        (_, _, Some(b)) if !b.stopped && b.time > session => Life::Crashed,
         _ => Life::Waiting,
     }
 }
 
 pub fn life(paths: &Paths, cfg: &Config) -> Life {
     let running = listen::exists(&names(paths).lock);
-    judge(whole(cfg), running, store::beat(paths).as_ref(), win::now(), win::now() - win::uptime() as i64)
+    let session = win::signed_in().unwrap_or(0).max(win::now() - win::uptime() as i64);
+    judge(whole(cfg), running, store::beat(paths).as_ref(), win::now(), session)
 }
 
 #[cfg(test)]
@@ -320,7 +321,8 @@ mod tests {
         assert_eq!(j(Mode::Tell, true, Some(b(100, false))), Life::Stuck);
         assert_eq!(j(Mode::Tell, false, Some(b(990, false))), Life::Crashed);
         assert_eq!(j(Mode::Tell, false, Some(b(990, true))), Life::Waiting);
-        assert_eq!(j(Mode::Tell, false, Some(b(400, false))), Life::Waiting, "the power went");
+        assert_eq!(j(Mode::Tell, false, Some(b(400, false))), Life::Waiting, "the power went, or the user signed out");
+        assert!(win::signed_in().is_none_or(|t| t > 1_500_000_000 && t <= win::now()));
         assert_eq!(j(Mode::Tell, false, None), Life::Waiting);
         // Nothing runs for this folder, so there is nothing to stop.
         let (_t, p) = home();

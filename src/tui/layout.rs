@@ -406,13 +406,18 @@ pub fn draw(ui: &mut Ui, s: Surface, r: Rect, grid: bool) {
     }
 }
 
+/// Instead of the panels while they are arranged and the window has no room for them.
+pub fn too_small(ui: &mut Ui, r: Rect) {
+    ui.empty(r, &[], &["Make the window larger to go on arranging", "esc leaves without saving"]);
+}
+
 /// The panels on their grid, the selected one on top.
 fn edit(ui: &mut Ui, e: &Edit, r: Rect, grid: bool) {
     let t = ui.t();
-    e.area.set(r);
     if !grid {
-        return ui.empty(r, &[], &["Make the window larger to go on arranging", "esc leaves without saving"]);
+        return too_small(ui, r);
     }
+    e.area.set(r);
     let (cols, rows) = e.surface.grid();
     for (x, y) in (0..cols).step_by(cols as usize / 12).flat_map(|x| (0..rows).map(move |y| (x, y))) {
         let at = layout::to_screen(r, e.surface, Rect::new(x, y, 1, 1));

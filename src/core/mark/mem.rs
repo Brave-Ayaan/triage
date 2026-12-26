@@ -32,7 +32,11 @@ impl Blocks {
         let one = |_| -> Result<_, Fault> {
             let mut a: Vec<u64> = room(bytes / 8 / threads)?;
             a.iter_mut().enumerate().for_each(|(i, x)| *x = (i as u64).wrapping_mul(STEP));
-            Ok((a, room(bytes / 8 / threads)?))
+            // Windows hands out a page at its first write, and that must not count as a slow one. Zeros
+            // may come without any write.
+            let mut b: Vec<u64> = room(bytes / 8 / threads)?;
+            b.fill(STEP);
+            Ok((a, b))
         };
         Ok(Blocks((0..threads).map(one).collect::<Result<_, _>>()?))
     }

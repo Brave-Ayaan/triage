@@ -418,6 +418,9 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         board::draw(ui, left);
         return board::side(ui, right);
     }
+    if a.edit.is_some() {
+        return crate::tui::layout::too_small(ui, r);
+    }
     list(ui, r, wide);
 }
 

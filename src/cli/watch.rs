@@ -12,7 +12,11 @@ use crate::core::settings::RealSystem;
 use crate::core::watch::control::{self, Life, RealDesk};
 use crate::core::watch::store::{self, Act, Alert};
 use crate::core::watch::{Mode, Rule, engine, live, mode, since, whole};
-use crate::win::{self, shell, toast};
+use crate::win::{self, listen, shell, toast};
+use std::sync::OnceLock;
+use std::time::Duration;
+use windows::Win32::System::Console::{CTRL_BREAK_EVENT, SetConsoleCtrlHandler};
+use windows::core::BOOL;
 
 pub fn watch(paths: &Paths, cfg: &Config, a: &Args) -> Exit {
     let names: Vec<&str> = a.names.iter().map(String::as_str).collect();
@@ -56,6 +60,19 @@ pub fn watch(paths: &Paths, cfg: &Config, a: &Args) -> Exit {
     }
 }
 
+/// The event that ends `watch try`.
+static STOP: OnceLock<String> = OnceLock::new();
+
+/// Ctrl+C or a closed window: `watch try` ends the usual way, and its folder goes with it.
+unsafe extern "system" fn ended(why: u32) -> BOOL {
+    let asked = STOP.get().is_some_and(|n| listen::ring(n));
+    // Windows ends the program as soon as this returns, except after Ctrl+C and Ctrl+Break.
+    if asked && why > CTRL_BREAK_EVENT {
+        std::thread::sleep(Duration::from_secs(4));
+    }
+    asked.into()
+}
+
 /// Runs it in this terminal for a while, with a folder of its own.
 fn attempt(paths: &Paths, minutes: Option<&str>) -> Exit {
     let Some(minutes) = minutes.map_or(Ok(5), str::parse::<u64>).ok().filter(|m| (1..=120).contains(m)) else {
@@ -64,7 +81,10 @@ fn attempt(paths: &Paths, minutes: Option<&str>) -> Exit {
     let data = std::env::temp_dir().join(format!("triage-try-{}", std::process::id()));
     out(&format!("Watching for {}. It registers nothing, changes nothing and shows its alerts here.", count(minutes, "minute")));
     let p = Paths { config: paths.config.clone(), data: data.clone() };
-    let r = live::run(p, Some(std::time::Duration::from_secs(minutes * 60)));
+    let _ = STOP.set(control::names(&p).stop);
+    // SAFETY: the handler is a plain function that lives as long as the program.
+    let _ = unsafe { SetConsoleCtrlHandler(Some(ended), true) };
+    let r = live::run(p, Some(Duration::from_secs(minutes * 60)));
     crate::core::delete::remove_own(std::slice::from_ref(&data), &data)?;
     r.map(|_| OK)
 }

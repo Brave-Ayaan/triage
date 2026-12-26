@@ -1,8 +1,9 @@
 //! A temporary file with many reads or writes under way at once, through a completion port.
 
 use super::{Owned, wide};
+use std::mem::ManuallyDrop;
 use std::path::Path;
-use windows::Win32::Foundation::{ERROR_IO_PENDING, GENERIC_READ, GENERIC_WRITE};
+use windows::Win32::Foundation::{E_FAIL, E_OUTOFMEMORY, ERROR_IO_PENDING, GENERIC_READ, GENERIC_WRITE};
 use windows::Win32::Storage::FileSystem::*;
 use windows::Win32::System::IO::*;
 use windows::core::{Error, PCWSTR};
@@ -45,11 +46,16 @@ impl TempFile {
         done: &mut dyn FnMut(u64, &[u8]),
     ) -> windows::core::Result<()> {
         assert!(size.is_multiple_of(SECTOR) && size > 0 && depth > 0);
-        let mut memory = vec![0u8; depth * size + SECTOR];
+        // Not zeros, so that every page is there before the clock runs.
+        let (n, mut memory) = (depth * size + SECTOR, Vec::new());
+        memory.try_reserve_exact(n).map_err(|_| Error::from(E_OUTOFMEMORY))?;
+        memory.resize(n, 1u8);
+        // Freed at the end, and never when this is left while Windows may still write there.
+        let mut whole = ManuallyDrop::new((memory, vec![OVERLAPPED::default(); depth]));
+        let (memory, asks) = &mut *whole;
         let skip = memory.as_ptr().align_offset(SECTOR);
         // Raw pointers from here on: Rust must not assume that nobody else writes there.
         let memory = memory[skip..].as_mut_ptr();
-        let mut asks = vec![OVERLAPPED::default(); depth];
         let asks = asks.as_mut_ptr();
         let (mut under_way, mut failed) = (0usize, None);
         // SAFETY: slot `i` has its own part of `memory` and its own OVERLAPPED, and both live until the
@@ -88,9 +94,8 @@ impl TempFile {
                 let (mut bytes, mut key, mut ask) = (0, 0, std::ptr::null_mut());
                 let r = GetQueuedCompletionStatus(self.port.0, &mut bytes, &mut key, &mut ask, u32::MAX);
                 if ask.is_null() {
-                    // The port itself broke, which cannot happen while it is open. The requests may
-                    // still run, so their memory has to stay.
-                    std::process::abort();
+                    // The port itself broke. The requests may still run, so their memory stays.
+                    return Err(r.err().unwrap_or(E_FAIL.into()));
                 }
                 under_way -= 1;
                 let i = ask.offset_from(asks) as usize;
@@ -98,7 +103,7 @@ impl TempFile {
                 match r {
                     Ok(()) if bytes as usize == size => done(at, std::slice::from_raw_parts(memory.add(i * size), size)),
                     // A short block would count as a very fast one.
-                    Ok(()) => failed = failed.or(Some(Error::new(windows::Win32::Foundation::E_FAIL, "a block came back short"))),
+                    Ok(()) => failed = failed.or(Some(Error::new(E_FAIL, "a block came back short"))),
                     Err(e) => failed = failed.or(Some(e)),
                 }
                 if failed.is_none() {
@@ -109,6 +114,7 @@ impl TempFile {
                 }
             }
         }
+        drop(ManuallyDrop::into_inner(whole));
         failed.map_or(Ok(()), Err)
     }
 }

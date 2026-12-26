@@ -147,8 +147,24 @@ fn file_info(path: &std::path::Path) -> Option<BY_HANDLE_FILE_INFORMATION> {
 
 /// Degrees Celsius of the drive Windows is on.
 pub fn system_temp() -> Option<f32> {
-    let system = std::env::var("SystemDrive").unwrap_or("C:".into());
-    let number = ioctl(&open(&format!(r"\\.\{system}"))?, IOCTL_STORAGE_GET_DEVICE_NUMBER, &[], 12)?;
+    temp(&std::env::var("SystemDrive").unwrap_or("C:".into()))
+}
+
+/// "D:" for a folder on that drive, also when a link leads there.
+pub fn drive_of(folder: &std::path::Path) -> Option<String> {
+    use std::path::{Component, Prefix};
+    match folder.canonicalize().ok()?.components().next()? {
+        Component::Prefix(p) => match p.kind() {
+            Prefix::VerbatimDisk(c) | Prefix::Disk(c) => Some(format!("{}:", c as char)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// Degrees Celsius of the drive with this letter, such as "C:".
+pub fn temp(drive: &str) -> Option<f32> {
+    let number = ioctl(&open(&format!(r"\\.\{drive}"))?, IOCTL_STORAGE_GET_DEVICE_NUMBER, &[], 12)?;
     let h = open(&format!(r"\\.\PhysicalDrive{}", u32_at(&number, 4)?))?;
     // STORAGE_TEMPERATURE_DATA_DESCRIPTOR: the first sensor's value is at 26.
     let other = || {

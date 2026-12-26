@@ -19,8 +19,11 @@ impl Home {
         p
     }
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_triage"))
-            .args(args)
+        self.command(args).output().unwrap()
+    }
+    fn command(&self, args: &[&str]) -> Command {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_triage"));
+        c.args(args)
             .env("USERPROFILE", &self.0)
             .env("LOCALAPPDATA", self.0.join(r"AppData\Local"))
             .env("APPDATA", self.0.join(r"AppData\Roaming"))
@@ -32,9 +35,8 @@ impl Home {
             .env_remove("GOPATH")
             .env_remove("npm_config_cache")
             .env_remove("PIP_CACHE_DIR")
-            .stdin(std::process::Stdio::null())
-            .output()
-            .unwrap()
+            .stdin(std::process::Stdio::null());
+        c
     }
     fn data(&self) -> PathBuf {
         self.0.join(r"AppData\Local\Triage")
@@ -191,6 +193,29 @@ fn the_watcher_is_off_and_links_are_only_ids() {
     let exe = std::fs::read(env!("CARGO_BIN_EXE_triage")).unwrap();
     let policy = b">detached</consoleAllocationPolicy>";
     assert!(exe.windows(policy.len()).any(|w| w == policy), "without it a console window opens at every sign-in");
+}
+
+/// Ctrl+C cannot be sent to one program alone, but Ctrl+Break can, and both are handled the same way.
+#[test]
+fn stopping_watch_try_leaves_no_folder() {
+    use std::os::windows::process::CommandExt;
+    use windows::Win32::System::{Console::*, Threading::CREATE_NEW_PROCESS_GROUP};
+    let h = Home::new("try");
+    let left = || std::fs::read_dir(h.0.join("Temp")).unwrap().count();
+    let mut c = h.command(&["watch", "try", "--minutes", "2"]).creation_flags(CREATE_NEW_PROCESS_GROUP.0).spawn().unwrap();
+    let start = std::time::Instant::now();
+    while left() == 0 {
+        assert!(start.elapsed().as_secs() < 60);
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    // SAFETY: the group is the one program that was started here.
+    if unsafe { GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, c.id()) }.is_err() {
+        c.kill().unwrap();
+        c.wait().unwrap();
+        return eprintln!("skipped: the tests run without a terminal");
+    }
+    assert_eq!(c.wait().unwrap().code(), Some(0));
+    assert!(left() == 0 && start.elapsed().as_secs() < 100);
 }
 
 #[test]

@@ -3,6 +3,10 @@
 use super::procs::open;
 use super::{Owned, unwide};
 use std::collections::BTreeMap;
+use std::os::windows::io::AsRawHandle;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::*;
 use windows::Win32::Storage::FileSystem::*;
@@ -50,13 +54,19 @@ struct Look {
 fn look(pid: u32, which: Option<Vec<usize>>, places: bool, end: Instant) -> Option<Vec<Look>> {
     let (tx, rx) = std::sync::mpsc::channel();
     let (allowed, may) = std::sync::mpsc::channel();
-    // Some pipes block whoever asks about them for good. Then only this thread waits.
-    std::thread::spawn(move || {
+    // While a program waits for changes in a folder, whoever asks about the folder waits too, and Windows
+    // cannot cancel that. So only this thread waits, until it is ended.
+    let asking = Arc::new(AtomicUsize::new(0));
+    let state = asking.clone();
+    let thread = std::thread::spawn(move || {
         let p = open(pid, PROCESS_DUP_HANDLE | PROCESS_QUERY_INFORMATION | PROCESS_VM_READ);
         let list = p.as_ref().and_then(|p| which.or_else(|| Some(handles(p)?.into_iter().map(|h| h.0 as usize).collect())));
-        let _ = allowed.send(list.is_some());
+        let _ = allowed.send(p.as_ref().filter(|_| list.is_some()).map(|p| p.0.0 as usize));
         for h in list.into_iter().flatten() {
-            if let Some(l) = p.as_ref().and_then(|p| named(p, h, places))
+            if state.load(SeqCst) == GIVEN_UP {
+                return;
+            }
+            if let Some(l) = p.as_ref().and_then(|p| named(p, h, places, &state))
                 && tx.send(l).is_err()
             {
                 return;
@@ -64,8 +74,43 @@ fn look(pid: u32, which: Option<Vec<usize>>, places: bool, end: Instant) -> Opti
         }
     });
     let left = || end.saturating_duration_since(Instant::now());
-    may.recv_timeout(left()).unwrap_or(false).then_some(())?;
-    Some(std::iter::from_fn(|| rx.recv_timeout(left()).ok()).collect())
+    let process = may.recv_timeout(left()).ok().flatten();
+    let seen = process.map(|_| std::iter::from_fn(|| rx.recv_timeout(left()).ok()).collect());
+    give_up(&asking, &thread, process);
+    seen
+}
+
+/// Instead of the handle a thread asks about: nobody waits for the answer any more.
+const GIVEN_UP: usize = usize::MAX;
+
+/// Ends a thread that hangs in `info`, and closes its two handles. Any other one ends by itself.
+fn give_up(asking: &AtomicUsize, thread: &JoinHandle<()>, process: Option<usize>) {
+    let copy = asking.swap(GIVEN_UP, SeqCst);
+    if copy == 0 || copy == GIVEN_UP {
+        return;
+    }
+    // SAFETY: the thread is inside `info`, and never leaves it now that it was given up. It holds no
+    // lock there, and nobody else closes its handles.
+    unsafe {
+        let _ = TerminateThread(HANDLE(thread.as_raw_handle()), 0);
+        for h in [Some(copy), process].into_iter().flatten() {
+            let _ = CloseHandle(HANDLE(h as *mut _));
+        }
+    }
+}
+
+/// Facts about a file or folder on a drive. This is the question that can stay without an answer.
+fn info(h: &Owned, asking: &AtomicUsize) -> Option<BY_HANDLE_FILE_INFORMATION> {
+    let me = h.0.0 as usize;
+    asking.compare_exchange(0, me, SeqCst, SeqCst).ok()?;
+    let mut i = BY_HANDLE_FILE_INFORMATION::default();
+    // SAFETY: a valid handle and out pointer.
+    let ok = unsafe { GetFileType(h.0) == FILE_TYPE_DISK && GetFileInformationByHandle(h.0, &mut i).is_ok() };
+    while asking.compare_exchange(me, 0, SeqCst, SeqCst).is_err() {
+        // Given up a moment before the answer. The handles are closed already, and the end is near.
+        std::thread::sleep(Duration::from_secs(1));
+    }
+    ok.then_some(i)
 }
 
 /// Files a process has open, those it reads or writes right now first. Some programs read in a way
@@ -118,8 +163,8 @@ fn handles(p: &Owned) -> Option<Vec<HANDLE>> {
                     String::from_utf16_lossy(std::slice::from_raw_parts(e.TypeName.0, e.TypeNameLength as usize / 2))
                 };
                 if kind.trim_end_matches('\0') == "File" {
-                    // The pipes that block have these rights, so they come last.
-                    out.push((e.GrantedAccess == 0x0012_019F, e.Handle));
+                    // Pipes and folders that a program waits for have these rights, so they come last.
+                    out.push((matches!(e.GrantedAccess, 0x0012_019F | 0x0010_0081), e.Handle));
                 }
             }
             PssWalkMarkerFree(mark);
@@ -131,7 +176,7 @@ fn handles(p: &Owned) -> Option<Vec<HANDLE>> {
 }
 
 /// The path, the last write and the place in it, for files on a drive. Folders are left out.
-fn named(p: &Owned, theirs: usize, places: bool) -> Option<Look> {
+fn named(p: &Owned, theirs: usize, places: bool, asking: &AtomicUsize) -> Option<Look> {
     #[link(name = "ntdll", kind = "raw-dylib")]
     unsafe extern "system" {
         fn NtQueryInformationFile(h: HANDLE, status: *mut [usize; 2], out: *mut i64, size: u32, what: u32) -> i32;
@@ -142,9 +187,7 @@ fn named(p: &Owned, theirs: usize, places: bool) -> Option<Look> {
     unsafe {
         DuplicateHandle(p.0, HANDLE(theirs as *mut _), GetCurrentProcess(), &mut mine, 0, false, DUPLICATE_SAME_ACCESS).ok()?;
         let mine = Owned(mine);
-        (GetFileType(mine.0) == FILE_TYPE_DISK).then_some(())?;
-        let mut i = BY_HANDLE_FILE_INFORMATION::default();
-        GetFileInformationByHandle(mine.0, &mut i).ok()?;
+        let i = info(&mine, asking)?;
         (i.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY.0 == 0).then_some(())?;
         let mut b = vec![0u16; 1024];
         let n = GetFinalPathNameByHandleW(mine.0, &mut b, FILE_NAME_NORMALIZED);
@@ -164,6 +207,40 @@ fn named(p: &Owned, theirs: usize, places: bool) -> Option<Look> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use windows::core::PCWSTR;
+
+    /// A program waits for changes in a folder, and nobody else can ask about the folder until one comes.
+    #[test]
+    fn a_folder_that_does_not_answer_keeps_no_thread() {
+        let t = crate::testutil::TempDir::new();
+        let path = crate::win::wide(t.path());
+        let (share, flags) = (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_FLAG_BACKUP_SEMANTICS);
+        // SAFETY: the path ends with a zero, and the handle is closed by `Owned`.
+        let folder = unsafe { CreateFileW(PCWSTR(path.as_ptr()), FILE_LIST_DIRECTORY.0, share, None, OPEN_EXISTING, flags, None) };
+        let folder = folder.unwrap().0 as usize;
+        let waits = std::thread::spawn(move || {
+            let (h, mut b, mut n) = (Owned(HANDLE(folder as *mut _)), [0u64; 64], 0);
+            // SAFETY: the buffer is passed with its size and lives until the call returns.
+            unsafe { ReadDirectoryChangesW(h.0, b.as_mut_ptr().cast(), 512, false, FILE_NOTIFY_CHANGE_FILE_NAME, Some(&mut n), None, None) }
+                .is_ok()
+        });
+        std::thread::sleep(Duration::from_millis(300));
+        let asking = Arc::new(AtomicUsize::new(0));
+        let (state, me) = (asking.clone(), std::process::id());
+        let asker = std::thread::spawn(move || {
+            let p = open(me, PROCESS_DUP_HANDLE).unwrap();
+            named(&p, folder, false, &state);
+        });
+        // SAFETY: the handle lives as long as `asker`.
+        let ended = |ms| unsafe { WaitForSingleObject(HANDLE(asker.as_raw_handle()), ms) } == WAIT_OBJECT_0;
+        let hung = !ended(500) && asking.load(SeqCst) != 0;
+        give_up(&asking, &asker, None);
+        let gone = ended(5000);
+        t.file("new", 1);
+        assert!(waits.join().unwrap() && hung && gone, "hung {hung}, gone {gone}");
+        // Nobody asks any more after that.
+        assert!(info(&Owned(HANDLE::default()), &asking).is_none());
+    }
 
     #[test]
     fn sees_an_open_file_that_is_being_read() {

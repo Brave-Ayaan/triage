@@ -77,8 +77,10 @@ impl Drive {
         // Each depth has its own places, so no cache of the drive knows them from the test before.
         let mut r = Rng(5 + way.depth as u64);
         let (mut asked, mut bytes, mut good) = (0u64, 0u64, true);
-        let start = Instant::now();
+        // Getting the memory ready is not the drive's time.
+        let mut start = None;
         let mut next = |b: &mut [u8]| {
+            let start = start.get_or_insert_with(Instant::now);
             if ctl.cancelled() || (asked > 0 && start.elapsed() >= time) || (way.write && asked >= places) {
                 return None;
             }
@@ -94,7 +96,7 @@ impl Drive {
             good &= way.write || numbers_right(b, at);
         };
         let r = self.file.run(way.write, way.depth, block, &mut next, &mut done);
-        let seconds = start.elapsed().as_secs_f64();
+        let seconds = start.map_or(0.0, |s| s.elapsed().as_secs_f64());
         if ctl.cancelled() {
             return Err(Fault::Stopped);
         }
