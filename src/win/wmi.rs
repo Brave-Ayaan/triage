@@ -69,8 +69,9 @@ pub fn command_lines() -> std::collections::HashMap<u32, String> {
 /// (address, name) of what Windows' own DNS cache knows right now. Nothing is looked up.
 pub fn dns_cache() -> Vec<(String, String)> {
     let rows = query(r"ROOT\StandardCimv2", "SELECT Entry, Data, Type FROM MSFT_DNSClientCache", &["Data", "Entry", "Type"]);
-    // 1 is an IPv4 address and 28 an IPv6 one. Other records name no address.
-    rows.into_iter().filter(|r| matches!(r[2].as_str(), "1" | "28")).map(|mut r| (r.remove(0), r.remove(0))).collect()
+    // 1 is an IPv4 address and 28 an IPv6 one. Other records name no address, and neither do failed lookups.
+    let named = |r: &Vec<String>| matches!(r[2].as_str(), "1" | "28") && r[0].parse::<std::net::IpAddr>().is_ok();
+    rows.into_iter().filter(named).map(|mut r| (r.remove(0), r.remove(0))).collect()
 }
 
 #[cfg(test)]

@@ -79,4 +79,5 @@ stops when it still finds the name of your home folder in the result.
    workflow stops while one of them is left.
 2. Set the version in `Cargo.toml`, run `cargo build` so `Cargo.lock` follows, and date the entry in `CHANGELOG.md`.
 3. Run `cargo test` with and without `TRIAGE_PUBLIC=1`, and `sh release.sh`.
-4. Push the tag `v<version>`. The workflow checks that it matches, builds both exe files and publishes them.
+4. Push the tag `v<version>`. The workflow checks that it matches, builds both exe files and publishes them with
+   `triage.json`, the manifest Scoop installs from.

@@ -198,6 +198,16 @@ xychart-beta
 
 ## 📥 Install
 
+With [Scoop](https://scoop.sh):
+
+```powershell
+scoop install https://github.com/Brave-Ayaan/triage/releases/latest/download/triage.json
+```
+
+Then run `triage`. `scoop update triage` gets a new version. Before `scoop uninstall triage`, run `triage uninstall`, so nothing stays behind.
+
+**Or by hand:**
+
 1. Download `triage-x86_64.exe` (or `triage-aarch64.exe` for ARM) from [**Releases**](../../releases/latest).
 2. Run it in a terminal (Windows Terminal is best). It's one file with no installer.
 

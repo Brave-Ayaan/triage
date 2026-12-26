@@ -394,6 +394,10 @@ fn main() {
     fn a_rust_program_leads_to_file_and_line() {
         let t = TempDir::new();
         let Some(exe) = build_rust(&t) else { return };
+        // Microsoft's toolchain keeps the names in a PDB, which has its own test.
+        if exe.with_extension("pdb").exists() {
+            return;
+        }
         // The addresses move with every start, so the program says where its own functions are.
         let data = std::fs::read(&exe).unwrap();
         let f = object::File::parse(&*data).unwrap();

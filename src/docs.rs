@@ -182,7 +182,8 @@ fn nothing_private_is_published() {
     assert!(list.split('\0').count() > 100);
     for f in list.split('\0').filter(|f| !f.is_empty()) {
         let Ok(bytes) = std::fs::read(root().join(f)) else { continue };
-        let text = plain(&format!("{f}\n{}", String::from_utf8_lossy(&bytes)));
+        // The address of the repository is public, whatever name is in it.
+        let text = plain(&format!("{f}\n{}", String::from_utf8_lossy(&bytes))).replace(&plain(env!("CARGO_PKG_REPOSITORY")), "");
         for w in &words {
             assert!(!has_word(&text, w), "{f} contains {w:?}");
         }
