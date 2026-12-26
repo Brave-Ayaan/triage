@@ -30,8 +30,8 @@
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M840 100h10v20h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M860 110h20v10h-20z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M880 100h10v20h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M900 110h20v10h-20z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M920 100h10v20h-10z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M900 100h10v20h-10z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M910 110h20v10h-20z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 120h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 120h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 120h70v20h-70z"/>
@@ -48,10 +48,10 @@
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M800 130h10v10h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M820 120h10v20h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M830 130h20v10h-20z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M860 120h10v20h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M870 130h20v10h-20z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M900 120h10v20h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M910 130h20v10h-20z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M860 130h20v10h-20z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M880 120h10v20h-10z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M900 130h20v10h-20z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M920 120h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 140h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 140h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 140h70v20h-70z"/>
@@ -421,7 +421,7 @@
 <text x="1180" y="95" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="115" fill="#A1A1AA" textLength="90" font-weight="bold">PROCESSOR</text>
-<text x="280" y="115" fill="#FAFAFA" textLength="40" font-weight="bold">1257</text>
+<text x="280" y="115" fill="#FAFAFA" textLength="40" font-weight="bold">1310</text>
 <text x="330" y="115" fill="#FAFAFA" textLength="60" font-weight="bold">points</text>
 <text x="740" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="760" y="115" fill="#3F3F46" textLength="10">│</text>
@@ -772,7 +772,7 @@
 <text x="760" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="780" y="675" fill="#D6B26E" textLength="30">Dec</text>
 <text x="820" y="675" fill="#D6B26E" textLength="20">14</text>
-<text x="850" y="675" fill="#D6B26E" textLength="30">855</text>
+<text x="850" y="675" fill="#D6B26E" textLength="30">864</text>
 <text x="890" y="675" fill="#D6B26E" textLength="10">·</text>
 <text x="910" y="675" fill="#D6B26E" textLength="30">not</text>
 <text x="950" y="675" fill="#D6B26E" textLength="110">comparable:</text>

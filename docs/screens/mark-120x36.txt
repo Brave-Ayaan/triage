@@ -3,8 +3,8 @@
 
  ┌─ TESTS ──────────────────────────────────────────── quick run, 2:14 PM ┐ ┌─ TRIAGE MARK ──────────────────── quick ┐
  │                                           result  last run   baseline  │ │ ▄▄  ▄▄▄ ▄▄▄ ▄▄▄                         │
- │  PROCESSOR               1257 points                                   │ │  █  ▄▄█ ▄▄█ ▄▄█                         │
- │  Path tracer, 1 thread   ████▎      36.4 Mrays/s     +4.2%      +2.0%  │ │ ▄█▄ █▄▄ █▄▄ █▄▄ points                  │
+ │  PROCESSOR               1310 points                                   │ │  █  ▄▄█ ▄▄█ █▄▄                         │
+ │  Path tracer, 1 thread   ████▎      36.4 Mrays/s     +4.2%      +2.0%  │ │ ▄█▄ █▄▄ ▄▄█ ▄▄█ points                  │
  │  Path tracer, all cores  █████       427 Mrays/s     +4.2%      +2.0%  │ │                                         │
  │  Compress                ████           287 MB/s     +4.2%      +2.0%  │ │ last run  +2.1%                         │
  │  Decompress              ████▍          755 MB/s     +4.2%      +2.0%  │ │ baseline  no change beyond noise        │
@@ -31,6 +31,6 @@
  │                                                                        │ │ ██ ██ ██ ██                             │
  │                                                                        │ │ ██ ██ ██ ██                             │
  │                                                                        │ │ Nov 13                                  │
- │  Full bar: twice a mid-range PC of 2024. 1, 32: requests at once.      │ │ Dec 14 855 · not comparable: one run…   │
+ │  Full bar: twice a mid-range PC of 2024. 1, 32: requests at once.      │ │ Dec 14 864 · not comparable: one run…   │
  └────────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────┘
   enter  quick run   space  full run   esc  back   ?  help                                                 triage 0.1.2

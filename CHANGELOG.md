@@ -7,6 +7,11 @@
 - A scan says "Prepping and gathering data" instead of standing still at 3%, and lists every step as it happens: what it
   read, what came out of it, how long it took, and what was skipped and why.
 - The time left counts the seconds of the watch. It could say 10 seconds when a minute was left.
+- Triage Mark was too low for many PCs, and older runs are not compared with new ones:
+  - the drive test counted the moments in which a drive empties its cache; now it keeps its best round, as the others do;
+  - the time Triage needs to make and check a block no longer counts as the drive's;
+  - all cores together count as much as the three tests on one thread;
+  - "Only the slow cores" ran on 4 of them, because Windows let the others sleep. Every thread now has its own core.
 - During the watch, the robot names the program that uses the processor most.
 
 ## 0.1.1

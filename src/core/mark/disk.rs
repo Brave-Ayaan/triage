@@ -62,41 +62,62 @@ impl Drive {
         let mut r = Rng(99);
         let pattern = (0..BLOCK / 8).flat_map(|_| r.next().to_le_bytes()).collect();
         let d = Drive { file: TempFile::create(&path).map_err(|e| err(&e.message()))?, size, pattern };
-        d.pass(Way { random: false, write: true, depth: 4 }, Duration::MAX, ctl)?;
+        d.pass(Way { random: false, write: true, depth: 4 }, (0, 1), Duration::MAX, ctl)?;
         Ok(d)
     }
 
-    /// MB a second. Writes end after the size of the file, because every write wears a drive a little.
-    pub fn run(&self, way: Way, time: Duration, ctl: &Control) -> Outcome {
-        self.pass(way, time, ctl)
+    /// MB a second in the best of some rounds, which share the time. All writes together end after the
+    /// size of the file, because every write wears a drive a little.
+    pub fn run(&self, way: Way, rounds: u32, time: Duration, ctl: &Control) -> Outcome {
+        let (mut round, time) = (0, time / rounds);
+        super::best(rounds, || {
+            round += 1;
+            // A drive that just took a lot empties its fast cache first, and hardly writes meanwhile.
+            let start = Instant::now();
+            while way.write && start.elapsed() < time * 2 && !ctl.cancelled() {
+                std::thread::sleep(Duration::from_millis(20).min(time));
+            }
+            self.pass(way, (round - 1, rounds), time, ctl)
+        })
     }
 
-    fn pass(&self, way: Way, time: Duration, ctl: &Control) -> Outcome {
+    /// One round of several: its number and how many there are.
+    fn pass(&self, way: Way, (round, rounds): (u32, u32), time: Duration, ctl: &Control) -> Outcome {
         let block = if way.random { SECTOR } else { BLOCK };
         let places = self.size / block as u64;
+        let share = places / rounds as u64;
+        let first = share * round as u64;
         // Each depth has its own places, so no cache of the drive knows them from the test before.
-        let mut r = Rng(5 + way.depth as u64);
+        let mut r = Rng(5 + way.depth as u64 + 100 * round as u64);
         let (mut asked, mut bytes, mut good) = (0u64, 0u64, true);
         // Getting the memory ready is not the drive's time.
         let mut start = None;
+        // With one request at a time the drive waits while the next block is made and the last one is
+        // checked.
+        let own = std::cell::Cell::new(Duration::ZERO);
+        let ours = |from: Instant| own.set(own.get() + if way.depth == 1 { from.elapsed() } else { Duration::ZERO });
         let mut next = |b: &mut [u8]| {
             let start = start.get_or_insert_with(Instant::now);
-            if ctl.cancelled() || (asked > 0 && start.elapsed() >= time) || (way.write && asked >= places) {
+            if ctl.cancelled() || (asked > 0 && start.elapsed() >= time) || (way.write && asked >= share) {
                 return None;
             }
-            let at = if way.random { r.next() % places } else { asked % places } * block as u64;
+            let at = if way.random { r.next() % places } else { (first + asked) % places } * block as u64;
             asked += 1;
             if way.write {
+                let from = Instant::now();
                 fill(b, at, &self.pattern);
+                ours(from);
             }
             Some(at)
         };
         let mut done = |at: u64, b: &[u8]| {
+            let from = Instant::now();
             bytes += b.len() as u64;
             good &= way.write || numbers_right(b, at);
+            ours(from);
         };
         let r = self.file.run(way.write, way.depth, block, &mut next, &mut done);
-        let seconds = start.map_or(0.0, |s| s.elapsed().as_secs_f64());
+        let seconds = start.map_or(0.0, |s| s.elapsed().saturating_sub(own.get()).as_secs_f64());
         if ctl.cancelled() {
             return Err(Fault::Stopped);
         }
@@ -140,7 +161,7 @@ mod tests {
         let d = Drive::new(t.path(), 8 << 20, ctl).unwrap();
         for i in 0..8 {
             let way = Way { random: i & 1 == 1, write: i & 2 == 2, depth: if i & 4 == 4 { 32 } else { 1 } };
-            assert!(d.run(way, Duration::from_millis(20), ctl).unwrap() > 0.0, "{way:?}");
+            assert!(d.run(way, 2, Duration::from_millis(20), ctl).unwrap() > 0.0, "{way:?}");
         }
         assert_eq!((d.check(ctl), files()), (Ok(()), 1));
         assert!(matches!(Drive::new(t.path(), 8 << 20, ctl), Err(Fault::No(_))), "a second one keeps off");
@@ -152,9 +173,9 @@ mod tests {
         };
         d.file.run(true, 1, SECTOR, &mut { wrong }, &mut |_, _| ()).unwrap();
         assert_eq!(d.check(ctl), Err(Fault::Wrong));
-        assert_eq!(d.run(Way { random: false, write: false, depth: 1 }, Duration::from_millis(50), ctl), Err(Fault::Wrong));
+        assert_eq!(d.run(Way { random: false, write: false, depth: 1 }, 1, Duration::from_millis(50), ctl), Err(Fault::Wrong));
         ctl.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
-        assert_eq!(d.run(Way { random: true, write: false, depth: 32 }, Duration::MAX, ctl), Err(Fault::Stopped));
+        assert_eq!(d.run(Way { random: true, write: false, depth: 32 }, 1, Duration::MAX, ctl), Err(Fault::Stopped));
         drop(d);
         assert_eq!(files(), 0);
     }

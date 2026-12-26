@@ -1,7 +1,7 @@
   2 TO FIX  ▸ Every test calculates something with a known result, and checks…
   1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW ▌7 BNCH  8 HIST  9 SET  0 DISK
 ┌─ TRIAGE MARK ──────────────────────────────────────────── quick run, 2:14 PM ┐
-│ 1222 points  1000 is a mid-range PC of 2024. All four groups count the same  │
+│ 1235 points  1000 is a mid-range PC of 2024. All four groups count the same  │
 │ last run +2.1%                        baseline no change beyond noise        │
 │ plugged in · Balanced · PC 46°C → 83°C · card 41°C → 67°C                    │
 └──────────────────────────────────────────────────────────────────────────────┘

@@ -7,7 +7,8 @@ to compare with.
 
 1. Each test gives **points = 1000 × result ÷ reference**. For latency, where less is better, it is
    1000 × reference ÷ result.
-2. Each of the four groups (processor, memory, drive, graphics) gets the **geometric mean** of its tests.
+2. Each of the four groups (processor, memory, drive, graphics) gets the **geometric mean** of its tests. For the processor, the
+   tests on one thread count half together, and all cores the other half.
 3. **Triage Mark is the geometric mean of the four groups.** Each group counts the same, however many tests it has.
 
 So 1000 is a mid-range PC of 2024, and 2000 is a PC that is twice as fast in everything. The references are round numbers
@@ -46,7 +47,7 @@ no number and says so.
 
 - **Path tracer:** draws one small fixed picture again and again. It uses only arithmetic that every processor rounds the same
   way, so each picture must have the same checksum. "All cores" lets every thread draw its own pictures. On processors with two
-  kinds of cores it also runs on each kind alone.
+  kinds of cores it also runs on each kind alone, with one thread kept on each core.
 - **Compress, decompress:** a small built-in LZ77 algorithm on 1 MB of made-up text and tables, on one thread. The packed and
   the unpacked bytes must have their fixed checksums. MB count the unpacked size.
 - **Memory:** up to 16 threads go through two blocks of 512 MB in total each. The sum of what was read, and the content after
@@ -60,7 +61,9 @@ no number and says so.
 - **Graphics:** Direct3D 12 compute shaders on the fastest graphics card, called directly. One multiplies and adds FP32 numbers,
   the other reads 256 MB of graphics memory. The numbers are chosen so that every card must give exactly the same result.
 
-Every test repeats and keeps its best round, except the drive tests, which run once.
+Every test repeats and keeps its best round. The drive's rounds share the 1 GB, and before each round of writing it rests
+for a moment: many drives take a few GB quickly and then nearly stop until their fast cache is empty. So the score says how fast a
+drive can be, as other benchmarks do, and not how fast it stays when you copy a hundred GB.
 
 ## When two runs can be compared
 

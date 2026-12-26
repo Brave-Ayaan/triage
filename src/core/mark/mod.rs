@@ -186,7 +186,7 @@ impl Test {
 }
 
 /// Goes up when a test measures something else than before, so old and new runs are not compared.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 /// Degrees Celsius. What the PC does not show stays empty.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -237,8 +237,13 @@ fn weigh(v: &[(Test, f64)]) -> f64 {
 }
 
 fn group_mean(v: &[(Test, f64)], g: Group) -> Option<f64> {
-    let own = || v.iter().filter(|x| x.0.counts() && x.0.group() == g);
-    own().next().map(|_| mean(own().map(|x| x.1)))
+    // One thread and all cores count half each, however many tests there are for one thread.
+    let half = |all: bool| {
+        let own = || v.iter().filter(|x| x.0.counts() && x.0.group() == g && (x.0 == TraceAll) == all);
+        own().next().map(|_| mean(own().map(|x| x.1)))
+    };
+    let halves = [half(false), half(true)];
+    halves.iter().any(Option::is_some).then(|| mean(halves.into_iter().flatten()))
 }
 
 impl Mark {
@@ -357,10 +362,11 @@ impl Size {
 pub const KEY: &str = "You stopped it";
 
 /// Runs one job on `threads` threads until the time is over, and returns how many rounds a second
-/// all of them did. `ids` keeps the threads on some processors.
+/// all of them did. `ids` gives each thread a processor of its own.
 fn crew(threads: usize, ids: &[u32], time: Duration, ctl: &Control, job: &(dyn Fn() -> Box<dyn FnMut() -> bool> + Sync)) -> Outcome {
-    let one = || {
-        if !ids.is_empty() && !cpusets::stay_on(ids) {
+    // With a choice between all of them, Windows keeps 16 threads on 4 slow cores and lets the others sleep.
+    let one = |k: usize| {
+        if !ids.is_empty() && !cpusets::stay_on(&ids[k % ids.len()..][..1]) {
             return Err(Fault::No("Windows did not let it choose the cores".into()));
         }
         let mut job = job();
@@ -377,7 +383,7 @@ fn crew(threads: usize, ids: &[u32], time: Duration, ctl: &Control, job: &(dyn F
         Ok(n as f64 / start.elapsed().as_secs_f64())
     };
     std::thread::scope(|s| {
-        let jobs: Vec<_> = (0..threads).map(|_| s.spawn(one)).collect();
+        let jobs: Vec<_> = (0..threads).map(|k| s.spawn(move || one(k))).collect();
         jobs.into_iter().map(|j| j.join().unwrap_or(Err(Fault::Stopped))).sum()
     })
 }
@@ -518,7 +524,7 @@ fn tests(m: &mut Mark, folder: &Path, size: &Size, ctl: &Control, each: &mut dyn
             Err(e) => Err(e.clone()),
         };
         let file = |random, write, depth| match &drive {
-            Ok(Some(d)) => d.run(disk::Way { random, write, depth }, size.round * 2, ctl),
+            Ok(Some(d)) => d.run(disk::Way { random, write, depth }, size.rounds, size.round * 2, ctl),
             Ok(None) => Err(Fault::Stopped),
             Err(e) => Err(e.clone()),
         };
@@ -623,6 +629,10 @@ mod tests {
             assert!((m.score().unwrap() - 1189.207).abs() < 0.01, "{g:?}");
             assert!((m.group(g).unwrap() - 2000.0).abs() < 1e-6);
         }
+        // All cores together count as much as the three tests for one thread.
+        let mut m = mark(1.0);
+        m.parts.iter_mut().filter(|p| p.0 == TraceAll).for_each(|p| p.1 *= 4.0);
+        assert!((m.group(Group::Processor).unwrap() - 2000.0).abs() < 1e-6);
         // The two tests of one kind of core change nothing.
         let mut m = mark(1.0);
         m.parts.iter_mut().filter(|p| !p.0.counts()).for_each(|p| p.1 = 1.0);
@@ -698,6 +708,24 @@ mod tests {
             }
         });
         assert_eq!((end, std::fs::read_dir(t.path()).unwrap().count()), (Err(KEY.into()), 0));
+    }
+
+    /// Every thread has its own processor: together they do more than any few of them could.
+    #[test]
+    fn threads_do_not_share_a_core() {
+        let Some([fast, _]) = cpusets::kinds() else { return };
+        static SEEN: Mutex<std::collections::BTreeSet<u32>> = Mutex::new(std::collections::BTreeSet::new());
+        let job = || -> Box<dyn FnMut() -> bool> {
+            Box::new(|| {
+                // SAFETY: only asks for a number.
+                let at = unsafe { windows::Win32::System::Threading::GetCurrentProcessorNumber() };
+                SEEN.lock().unwrap().insert(at);
+                true
+            })
+        };
+        crew(fast.len(), &fast, Duration::from_millis(60), Control::new(), &job).unwrap();
+        let n = SEEN.lock().unwrap().len();
+        assert!(n >= fast.len(), "{n} of {}", fast.len());
     }
 
     #[test]
