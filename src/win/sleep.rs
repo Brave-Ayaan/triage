@@ -59,13 +59,19 @@ pub fn set_wake(name: &str, on: bool) -> Result<(), String> {
     if may_wake(name)? == on { Ok(()) } else { Err("Windows did not take the change".into()) }
 }
 
-/// Runs a `powercfg` report into a file of `dir`, and deletes the file after reading it.
-pub fn report(dir: &Path, name: &str, args: &[&str]) -> Result<String, String> {
+/// How long one report of Windows may take.
+const LIMIT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// Runs a `powercfg` report into a file of `dir`, and deletes the file after reading it. `go` is asked
+/// all the time whether to go on.
+pub fn report(dir: &Path, name: &str, args: &[&str], go: &mut dyn FnMut() -> bool) -> Result<String, String> {
     let file = dir.join(name);
-    let o = super::power::powercfg().args(args).arg("/output").arg(&file).current_dir(dir).output();
+    let mut c = super::power::powercfg();
+    c.args(args).arg("/output").arg(&file).current_dir(dir);
+    let o = super::shell::output(c, LIMIT, go);
     let text = std::fs::read(&file);
     let _ = std::fs::remove_file(&file);
-    o.map_err(|e| e.to_string())?;
+    o?;
     let b = text.map_err(|_| "Windows did not write the report".to_string())?;
     // The file can be UTF-16.
     Ok(if b.starts_with(&[0xFF, 0xFE]) {
@@ -82,7 +88,9 @@ pub fn lines(arg: &str) -> Vec<String> {
 
 /// The same, or `None` when the command failed.
 pub fn ask(arg: &str) -> Option<Vec<String>> {
-    let o = super::power::powercfg().arg(arg).output().ok().filter(|o| o.status.success())?;
+    let mut c = super::power::powercfg();
+    c.arg(arg);
+    let o = super::shell::output(c, LIMIT, &mut || true).ok().filter(|o| o.status.success())?;
     Some(super::console_text(&o.stdout).lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect())
 }
 

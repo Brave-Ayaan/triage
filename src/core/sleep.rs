@@ -132,7 +132,7 @@ impl Sleep {
             old.reverse();
             s.capacity = by_day(old.iter().chain(&list).filter_map(|x| Some((events::time(x)?, reading(x)?.1))).collect());
             // Some versions of Windows only write this report for administrators.
-            if let Ok(x) = temp().and_then(|dir| battery_report(&dir)) {
+            if let Ok(x) = temp().and_then(|dir| battery_report(&dir, &mut || true)) {
                 s.add_report(report_levels(&x), report_capacity(&x));
             }
             let p = win::power::read();
@@ -467,12 +467,12 @@ fn temp() -> Result<std::path::PathBuf, String> {
     if win::security::elevated() { super::fix::private_temp() } else { Ok(std::env::temp_dir()) }
 }
 
-fn battery_report(dir: &Path) -> Result<String, String> {
+fn battery_report(dir: &Path, go: &mut dyn FnMut() -> bool) -> Result<String, String> {
     // A scan and the timeline may ask at the same time.
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let name = format!("triage-battery-{}-{n}.xml", std::process::id());
-    win::sleep::report(dir, &name, &["/batteryreport", "/duration", "7", "/xml"])
+    win::sleep::report(dir, &name, &["/batteryreport", "/duration", "7", "/xml"], go)
 }
 
 /// The gaps that mean nobody knows whether a timer waits.
@@ -486,13 +486,13 @@ impl Locked {
     }
 }
 
-/// Everything only administrators can read. `go` is asked between the reports whether to go on.
+/// Everything only administrators can read. `go` is asked all the time whether to go on.
 pub fn locked(dir: &Path, go: &mut dyn FnMut() -> bool) -> Locked {
     let mut l = Locked { at: win::now(), ..Default::default() };
     let since = l.at - WEEK;
     let mut gap = |what: &str, e: String| l.gaps.push(format!("{what}: {e}"));
     if win::battery::read().is_some() {
-        match win::sleep::report(dir, "srum.csv", &["/srumutil", "/csv"]).and_then(|t| energy_log(&t, since)) {
+        match win::sleep::report(dir, "srum.csv", &["/srumutil", "/csv"], go).and_then(|t| energy_log(&t, since)) {
             Ok(v) => l.uses = v,
             Err(e) => gap("Energy by app", e),
         }
@@ -500,7 +500,7 @@ pub fn locked(dir: &Path, go: &mut dyn FnMut() -> bool) -> Locked {
             l.gaps.push(STOPPED.into());
             return l;
         }
-        match battery_report(dir) {
+        match battery_report(dir, go) {
             Ok(x) => (l.levels, l.capacity) = (report_levels(&x), report_capacity(&x)),
             Err(e) => gap("Battery report", e),
         }
@@ -509,7 +509,7 @@ pub fn locked(dir: &Path, go: &mut dyn FnMut() -> bool) -> Locked {
         l.gaps.push(STOPPED.into());
         return l;
     }
-    match win::sleep::report(dir, "sleep.xml", &["/sleepstudy", "/duration", "7", "/xml"]) {
+    match win::sleep::report(dir, "sleep.xml", &["/sleepstudy", "/duration", "7", "/xml"], go) {
         Ok(x) => l.busy = sleep_study(&x),
         Err(e) => gap("Sleep study", e),
     }

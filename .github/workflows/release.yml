@@ -40,7 +40,8 @@ jobs:
               description: "The honest PC doctor for your terminal",
               homepage: $repo,
               license: "MIT",
-              notes: "Before you uninstall it, run: triage uninstall. That removes its settings, data and watcher.",
+              notes: ["Before you uninstall it, run: triage uninstall. That removes its settings, data and watcher.",
+                "Before you update it, run: triage watch off, if the watcher is on. Turn it on again afterwards."],
               architecture: {"64bit": $x64, arm64: $arm},
               bin: "triage.exe"
             }' > dist/triage.json

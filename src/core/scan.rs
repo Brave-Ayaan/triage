@@ -160,7 +160,14 @@ pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit
     });
     // Only when the user already allowed it. A scan never shows the Windows prompt.
     if super::elevate::active()
-        && let Ok(r) = super::elevate::run(cfg, super::elevate::Action::reads(false, !quick), ctl, &mut |_| ())
+        && let Ok(r) = {
+            emit(Event::Stage("reading what only administrators can see".into(), 0.01));
+            super::elevate::run(cfg, super::elevate::Action::reads(false, !quick), ctl, &mut |r| {
+                if matches!(r, super::elevate::Reply::Now(1)) {
+                    emit(Event::Stage("reading battery and sleep reports, which can take a minute".into(), 0.03));
+                }
+            })
+        }
     {
         if let Some(a) = r.readings {
             a.merge(&mut snap);

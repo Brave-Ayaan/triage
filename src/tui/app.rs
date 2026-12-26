@@ -715,6 +715,13 @@ impl App {
         Some(ctl)
     }
 
+    /// The helper may have started, or ended, with the last step.
+    fn see_admin(&mut self) {
+        if self.tx.is_some() {
+            self.admin = elevate::active();
+        }
+    }
+
     /// Shows the Windows prompt. Everything after it uses the same helper until Triage closes.
     pub fn ask_admin(&mut self) {
         self.admin = elevate::active();
@@ -776,10 +783,14 @@ impl App {
         self.found_new.clear();
         let (cfg, paths) = (self.cfg.clone(), self.paths.clone());
         self.spawn(move |tx| {
-            let s = scan::run(&cfg, &paths, quick, ctl, &mut |e| {
-                let _ = tx.send(Msg::Scan(e));
-            });
-            let _ = tx.send(Msg::ScanDone(s.map(Box::new)));
+            // A scan that was stopped is over for the user, and a new one may run already.
+            let send = |m| {
+                if !ctl.cancelled() {
+                    let _ = tx.send(m);
+                }
+            };
+            let s = scan::run(&cfg, &paths, quick, ctl, &mut |e| send(Msg::Scan(e)));
+            send(Msg::ScanDone(s.map(Box::new)));
         });
     }
 
@@ -919,6 +930,7 @@ impl App {
         self.spawn(move |tx| {
             let mut end = Finished::default();
             match elevate::run(&cfg, elevate::Action::reads(true, true), ctl, &mut |_| ()) {
+                _ if ctl.cancelled() => end.error = Some("Stopped. Nothing was read".into()),
                 Ok(r) => {
                     // The rest may be from last week, and all of it will count as read now.
                     s.refresh(&cfg);
@@ -1392,6 +1404,7 @@ impl App {
         self.over();
         self.job = None;
         self.quit |= self.quitting;
+        self.see_admin();
         let Some(s) = s else { return self.say("Scan cancelled. Nothing was changed") };
         if let Err(e) = scan::record(&s, &self.paths) {
             self.say(e);
@@ -1470,7 +1483,7 @@ impl App {
     fn done(&mut self, d: Finished) {
         self.over();
         let Some(j) = self.job.take() else { return };
-        self.admin |= elevate::active() && self.tx.is_some();
+        self.see_admin();
         let before = self.log.records.iter().map(|r| r.id).max().unwrap_or(0);
         if self.quitting && j.kind == JobKind::Apply {
             self.log = Log::open(self.paths.changes(), self.log.session.clone());
@@ -1712,7 +1725,7 @@ impl App {
             return;
         }
         match &self.job {
-            Some(j) if !self.quitting => {
+            Some(j) if !self.quitting && j.kind != JobKind::Scan => {
                 j.ctl.cancel.store(true, Relaxed);
                 j.ctl.pause.store(false, Relaxed);
                 self.quitting = true;
@@ -2407,6 +2420,10 @@ impl App {
     }
 
     fn back(&mut self) {
+        // The panel says that esc stops what runs, so it does.
+        if self.panel.0 && self.job.as_ref().is_some_and(|j| j.kind.home() == Some(self.tab)) {
+            self.toggle_panel();
+        }
         if self.panel.0 {
             self.toggle_panel();
         } else if !self.filter.is_empty() {
@@ -2459,8 +2476,12 @@ impl App {
     pub fn stop(&mut self) {
         let Some(j) = &self.job else { return };
         j.ctl.cancel.store(true, Relaxed);
+        // It only reads, so nobody has to wait until it notices.
+        if j.kind == JobKind::Scan {
+            return self.scan_done(None);
+        }
         self.say(match j.kind {
-            JobKind::Admin | JobKind::Remove => "This cannot be stopped halfway. It ends by itself in a moment",
+            JobKind::Remove => "This cannot be stopped halfway. It ends by itself in a moment",
             JobKind::Clean | JobKind::Apply | JobKind::Undo | JobKind::Free => "Stopping after the step that runs now",
             _ => "Stopping…",
         });

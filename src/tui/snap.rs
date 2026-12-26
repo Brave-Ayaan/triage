@@ -1702,8 +1702,15 @@ fn a_check_is_offered_and_needs_a_yes() {
     assert!(a.job.as_ref().is_some_and(|j| j.kind == JobKind::Scan) && a.tab == DASH);
     // Quitting waits for the running step; a second time quits at once.
     let ctrl_c = KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL);
+    a.job = None;
+    start(&mut a, JobKind::Bench, 0.1, "x");
     a.key(ctrl_c);
     assert!(!a.quit && a.job.as_ref().unwrap().ctl.cancelled());
+    a.key(ctrl_c);
+    assert!(a.quit);
+    // A scan only reads, so nothing has to be waited for.
+    let mut a = app(&t);
+    start(&mut a, JobKind::Scan, 0.1, "x");
     a.key(ctrl_c);
     assert!(a.quit);
 }
@@ -2768,4 +2775,130 @@ fn a_terminal_that_fails_for_a_moment_does_not_end_triage() {
     assert!((0..100).all(|_| matches!(super::patient(&mut lost, bad()), Ok(None))));
     assert!(super::patient(&mut lost, bad()).is_err(), "it stays away");
     assert!(matches!(super::patient(&mut lost, Ok(1)), Ok(Some(1))));
+}
+
+/// Windows can take a minute for a report. The user does not have to wait for it, also not with the
+/// panel open that says that esc stops the scan.
+#[test]
+fn esc_stops_a_scan_at_once() {
+    let t = TempDir::new();
+    for panel in [false, true] {
+        let mut a = app(&t);
+        a.go(DOCTOR);
+        start(&mut a, JobKind::Scan, 0.0, "x");
+        let ctl = a.job.as_ref().unwrap().ctl;
+        if panel {
+            a.toggle_panel();
+        }
+        press(&mut a, "\x1b");
+        assert!(ctl.cancelled() && a.job.is_none() && !a.panel.0 && !a.quit, "{panel}");
+        a.tick();
+        assert!(a.message.text.contains("cancelled"), "{}", a.message.text);
+        // A new one can start, and tapping esc again does not end it by accident.
+        a.now += 5000;
+        press(&mut a, "s");
+        assert!(a.job.as_ref().is_some_and(|j| !j.ctl.cancelled()));
+    }
+    // From another tab the scan goes on, as the message says.
+    let mut a = app(&t);
+    start(&mut a, JobKind::Scan, 0.0, "x");
+    press(&mut a, "7\x1b");
+    a.tick();
+    assert!(a.job.is_some() && a.message.text.contains("press 3"), "{}", a.message.text);
+}
+
+/// Thousands of keys and clicks in any order, on every screen and size: nothing may crash, and a key that
+/// only looks around may not quit. `TRIAGE_STEPS` makes it longer.
+#[test]
+fn any_order_of_keys_and_clicks_is_fine() {
+    let steps = std::env::var("TRIAGE_STEPS").ok().and_then(|s| s.parse().ok()).unwrap_or(400);
+    let keys: Vec<KeyCode> = "0123456789abdefghijklmnprstuvwxzBIKLMRSTUWZ?/+-, "
+        .chars()
+        .map(KeyCode::Char)
+        .chain([KeyCode::Esc, KeyCode::Enter, KeyCode::Tab, KeyCode::BackTab, KeyCode::Up, KeyCode::Down, KeyCode::Left, KeyCode::Right])
+        .chain([KeyCode::Home, KeyCode::End, KeyCode::PageUp, KeyCode::PageDown, KeyCode::Backspace, KeyCode::Esc])
+        .collect();
+    let t = TempDir::new();
+    for seed in 1..=4u64 {
+        let mut a = app(&t);
+        let mut x = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        let mut roll = |n: usize| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            (x >> 20) as usize % n
+        };
+        let mut last = std::collections::VecDeque::new();
+        for _ in 0..steps {
+            let (w, h) = SIZES[roll(SIZES.len())];
+            a.small = false;
+            a.page = h as usize - 12;
+            let mut b = Buffer::empty(Rect::new(0, 0, w, h));
+            let hits = frame(&a, &mut b).0;
+            a.set_hits(hits);
+            a.now += [40, 400, 1200][roll(3)];
+            a.tick();
+            // What a yes, or a switch of Windows, does is tested on its own, and never on a real PC.
+            let real = a.tab == SETTINGS && a.modal.is_none()
+                || matches!(a.modal, Some(Modal::Confirm(_) | Modal::Lab(_) | Modal::Ram(_) | Modal::Preview(_) | Modal::Export { .. }));
+            let what = match roll(8) {
+                0 if a.job.is_some() => {
+                    let scan = a.job.as_ref().is_some_and(|j| j.kind == JobKind::Scan);
+                    a.update(if scan { Msg::ScanDone(None) } else { Msg::Done(Box::default()) });
+                    "the job ends".to_string()
+                }
+                0 | 1 => {
+                    let (column, row) = (roll(w as usize) as u16, roll(h as usize) as u16);
+                    let on = a.hits.iter().rev().find(|(r, _)| r.contains((column, row).into())).map(|h| h.1);
+                    if real && !matches!(on, None | Some(Hit::Esc | Hit::Tab(_)))
+                        || matches!(on, Some(Hit::Key(_) | Hit::Yes))
+                        || on == Some(Hit::Do(Action::Quit))
+                    {
+                        continue;
+                    }
+                    click(&mut a, column, row);
+                    format!("click {column} {row} {on:?}")
+                }
+                _ => {
+                    let k = keys[roll(keys.len())];
+                    if real
+                        && matches!(k, KeyCode::Enter | KeyCode::Left | KeyCode::Right | KeyCode::Char(_))
+                        && !matches!(k, KeyCode::Char('0'..='9'))
+                    {
+                        continue;
+                    }
+                    if matches!(a.modal, Some(Modal::Page(_))) && matches!(k, KeyCode::Char(_)) {
+                        continue;
+                    }
+                    a.update(Msg::Input(Event::Key(KeyEvent::new(k, KeyModifiers::NONE))));
+                    a.update(Msg::Input(Event::Key(KeyEvent::new_with_kind(k, KeyModifiers::NONE, KeyEventKind::Release))));
+                    format!("{k:?}")
+                }
+            };
+            last.push_back(format!("tab {} {what}", a.tab));
+            if last.len() > 12 {
+                last.pop_front();
+            }
+            assert!(!a.quit, "seed {seed}: {last:?}");
+        }
+        // Esc leads out of everything, and never out of Triage.
+        for _ in 0..25 {
+            a.now += 2000;
+            a.tick();
+            if a.job.as_ref().is_some_and(|j| j.ctl.cancelled()) {
+                a.update(Msg::Done(Box::default()));
+            }
+            a.update(Msg::Input(Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE))));
+            a.update(Msg::Input(Event::Key(KeyEvent::new_with_kind(KeyCode::Esc, KeyModifiers::NONE, KeyEventKind::Release))));
+        }
+        assert!(
+            !a.quit && a.modal.is_none() && !a.monitor.open && a.edit.is_none() && !a.panel.0,
+            "seed {seed}: modal {} monitor {} edit {} panel {} tab {} {last:?}",
+            a.modal.is_some(),
+            a.monitor.open,
+            a.edit.is_some(),
+            a.panel.0,
+            a.tab
+        );
+    }
 }

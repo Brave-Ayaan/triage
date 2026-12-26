@@ -213,6 +213,10 @@ scoop install https://github.com/Brave-Ayaan/triage/releases/latest/download/tri
 
 Then run `triage`, best in Windows Terminal. `scoop update triage` gets a new version. Scoop checks the checksum for you.
 
+> [!NOTE]
+> Scoop does not update a program that runs. Close Triage first, and if the watcher is on, turn it off for the update:
+> `triage watch off`, then `scoop update triage`, then `triage watch on` (with `--fix` if you had that). Your rules stay.
+
 **Or by hand:**
 
 1. Download `triage-x86_64.exe` (or `triage-aarch64.exe` for ARM) from [**Releases**](../../releases/latest).

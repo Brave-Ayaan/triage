@@ -505,5 +505,5 @@
 <text x="840" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
 <text x="870" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
-<text x="1140" y="715" fill="#52525B" textLength="50">0.1.0</text>
+<text x="1140" y="715" fill="#52525B" textLength="50">0.1.1</text>
 </svg>

@@ -27,4 +27,4 @@
  │          ▄▄█ ▄▄█ .6 GB undo for 7 days, not for Delivery…          │ │                              ▀██▄▄█▄▄██▄▄   │
  │                        check-first items are never ticked for you  │ │                               ▀▀▀▀▀▀▄▄▄▄▄▄  │
  └────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────┘
-  c  pause   esc  stop   ?  help                                                                           triage 0.1.0
+  c  pause   esc  stop   ?  help                                                                           triage 0.1.1

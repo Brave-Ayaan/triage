@@ -170,10 +170,65 @@ pub fn clean_command(name: &str) -> std::process::Command {
     c
 }
 
+/// What a program prints. It is ended when it takes longer than `limit`, or when `go` says to stop,
+/// so nothing that waits for it can hang.
+pub fn output(
+    mut c: std::process::Command,
+    limit: std::time::Duration,
+    go: &mut dyn FnMut() -> bool,
+) -> Result<std::process::Output, String> {
+    use std::io::Read;
+    use std::process::Stdio;
+    let mut p = c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e| e.to_string())?;
+    let mut pipe = p.stdout.take().ok_or("the program did not start")?;
+    let text = std::thread::spawn(move || {
+        let mut b = vec![];
+        let _ = pipe.read_to_end(&mut b);
+        b
+    });
+    let start = std::time::Instant::now();
+    let why = loop {
+        match p.try_wait() {
+            Ok(Some(status)) => return Ok(std::process::Output { status, stdout: text.join().unwrap_or_default(), stderr: vec![] }),
+            Err(e) => break e.to_string(),
+            Ok(None) if start.elapsed() >= limit => break format!("Windows needed more than {} seconds", limit.as_secs()),
+            Ok(None) if !go() => break "stopped".into(),
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(20)),
+        }
+    };
+    let _ = p.kill();
+    let _ = p.wait();
+    Err(why)
+}
+
 /// Only load DLLs from System32 from now on.
 pub fn harden() {
     // SAFETY: a process-wide switch with no memory arguments.
     unsafe {
         let _ = SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    /// Nothing that waits for a program of Windows may hang with it.
+    #[test]
+    fn a_slow_program_is_ended() {
+        let slow = || {
+            let mut c = clean_command("ping.exe");
+            c.args(["-n", "30", "127.0.0.1"]);
+            c
+        };
+        let at = Instant::now();
+        assert!(output(slow(), Duration::from_millis(300), &mut || true).unwrap_err().contains("needed more"));
+        assert_eq!(output(slow(), Duration::from_secs(20), &mut || false).unwrap_err(), "stopped");
+        assert!(at.elapsed() < Duration::from_secs(5), "{:?}", at.elapsed());
+        let mut c = clean_command("ping.exe");
+        c.args(["-n", "1", "127.0.0.1"]);
+        let o = output(c, Duration::from_secs(20), &mut || true).unwrap();
+        assert!(o.status.success() && !o.stdout.is_empty());
     }
 }

@@ -99,6 +99,10 @@ impl Wire {
     /// A message if one is there. Never waits: a pipe handle does one thing at a time, so a thread
     /// that waits for a message could not send one.
     pub fn poll<T: DeserializeOwned>(&mut self) -> Result<Option<T>, String> {
+        // What has arrived counts, also when the other end is gone by now.
+        if let Some(v) = self.take()? {
+            return Ok(Some(v));
+        }
         let mut n = 0;
         // SAFETY: only asks how many bytes are waiting.
         unsafe { PeekNamedPipe(self.handle(), None, 0, None, Some(&mut n), None).map_err(|_| "the connection to the helper ended")? };
@@ -160,6 +164,25 @@ pub fn wake_when_gone(child: &Owned, token: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The helper may end right after its last answer.
+    #[test]
+    fn messages_that_arrived_survive_the_end_of_the_other_side() {
+        let token = crate::win::security::random_token();
+        let mut a = Wire::create(&token).unwrap();
+        let t = std::thread::spawn(move || {
+            let mut b = Wire::connect(&token).unwrap().0;
+            b.send(&1u32).unwrap();
+            b.send(&2u32).unwrap();
+            b.delivered();
+        });
+        a.accept(std::process::id()).unwrap();
+        std::thread::sleep(Duration::from_millis(100));
+        assert_eq!(a.poll::<u32>().unwrap(), Some(1));
+        t.join().unwrap();
+        assert_eq!(a.poll::<u32>().unwrap(), Some(2));
+        assert!(a.poll::<u32>().is_err());
+    }
 
     #[test]
     fn talks_both_ways() {

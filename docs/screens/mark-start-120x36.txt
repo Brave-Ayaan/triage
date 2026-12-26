@@ -33,4 +33,4 @@
  │                                                                                                                    │
  │                                                                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  enter  quick run   space  full run   esc  back   ?  help                                                 triage 0.1.0
+  enter  quick run   space  full run   esc  back   ?  help                                                 triage 0.1.1

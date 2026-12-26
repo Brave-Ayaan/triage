@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1
+
+- A full scan with administrator rights could stay at 0% while Windows wrote its battery and sleep reports. It now says
+  what it waits for, and no report may take longer than 30 seconds.
+- `esc` stops a scan at once, also while the panel at the top is open. It only closed the panel before.
+- Stopping a test no longer closes Triage: a key that stays down, or is pressed again, counts once. A second click on
+  "esc" does not press the button that takes its place.
+- A terminal that fails for a moment no longer ends Triage.
+- An answer of the administrator helper could get lost when the helper ended right after it.
+- The watcher says so when it is set to "tell me and fix" but every rule still only tells.
+
 ## 0.1.0
 
 First version: scan with a 60-second watch, report card, one-click and guided fixes with undo, cleaner with an undo

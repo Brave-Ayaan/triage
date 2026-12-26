@@ -28,8 +28,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
-use std::sync::{Mutex, PoisonError};
-use std::time::Duration;
+use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Action {
@@ -280,7 +280,7 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
         Action::Read { timers } => {
             let mut r = collect::admin_readings();
             if *timers {
-                match fix::private_temp().and_then(|dir| win::power::timer_users(&dir)) {
+                match fix::private_temp().and_then(|dir| win::power::timer_users(&dir, &mut || go(None))) {
                     Ok(v) => r.timers = Some(v),
                     Err(e) => r.timer_error = e,
                 }
@@ -294,7 +294,8 @@ fn act(a: &Action, sys: &mut dyn System, area: &UndoArea, guard: &Guard, go: &mu
                 let r = cleaner::rule(id).filter(|r| r.info().admin && r.info().method == Method::Move)?;
                 Some((id.clone(), cleaner::find(r, &ctx, guard, area)))
             };
-            go(Some(Reply::Found(ids.iter().filter_map(find).collect())));
+            let found = ids.iter().take_while(|_| go(None)).filter_map(find).collect();
+            go(Some(Reply::Found(found)));
             ok("read")
         }
         Action::Sizes(list) if !list.iter().all(|s| diskmap::local(&s.path)) => done(Err("only folders on this PC can be measured".into())),
@@ -443,10 +444,26 @@ fn open(link: &mut Option<Link>) -> Result<(), String> {
     Ok(())
 }
 
+/// How long the helper may take to stop reading.
+const GIVE_UP: Duration = Duration::from_secs(5);
+
+/// The connection, once nothing else uses it. `None` when the user stops waiting first.
+fn hold(stop: &dyn Fn() -> bool) -> Option<MutexGuard<'static, Option<Link>>> {
+    loop {
+        match LINK.try_lock() {
+            Ok(l) => return Some(l),
+            Err(TryLockError::Poisoned(e)) => return Some(e.into_inner()),
+            Err(TryLockError::WouldBlock) if stop() => return None,
+            Err(TryLockError::WouldBlock) => std::thread::sleep(Duration::from_millis(20)),
+        }
+    }
+}
+
 /// Sends one request and collects the replies.
-fn talk(wire: &mut Wire, q: Request, ctl: &Control, each: &mut dyn FnMut(&Reply)) -> Results {
+fn talk(wire: &mut Wire, q: Request, stop: &dyn Fn() -> bool, each: &mut dyn FnMut(&Reply)) -> Results {
     let mut r = Results::default();
-    let mut asked = false;
+    let mut asked: Option<Instant> = None;
+    let reads = !q.actions.iter().any(Action::changes);
     let mut sent = wire.send(&Ask::Work(q));
     while r.lost.is_none() {
         match sent.and_then(|_| wire.poll::<Reply>()) {
@@ -456,9 +473,14 @@ fn talk(wire: &mut Wire, q: Request, ctl: &Control, each: &mut dyn FnMut(&Reply)
                 r.add(m);
             }
             Ok(None) => {
-                if ctl.cancelled() && !asked {
-                    asked = true;
-                    let _ = wire.send(&Ask::Cancel);
+                match asked {
+                    None if stop() => {
+                        asked = Some(Instant::now());
+                        let _ = wire.send(&Ask::Cancel);
+                    }
+                    // Nothing is half done, so nobody has to wait for a helper that hangs in Windows.
+                    Some(at) if reads && at.elapsed() > GIVE_UP => r.lost = Some("the helper did not stop in time".into()),
+                    _ => {}
                 }
                 std::thread::sleep(Duration::from_millis(5));
             }
@@ -472,6 +494,10 @@ fn talk(wire: &mut Wire, q: Request, ctl: &Control, each: &mut dyn FnMut(&Reply)
 /// Runs steps as administrator and waits for them. Called off the UI thread. An error means that
 /// nothing was started. Steps without a result in `done` may or may not have happened.
 pub fn run(cfg: &Config, actions: Vec<Action>, ctl: &Control, each: &mut dyn FnMut(&Reply)) -> Result<Results, String> {
+    run_until(cfg, actions, &|| ctl.cancelled(), each)
+}
+
+fn run_until(cfg: &Config, actions: Vec<Action>, stop: &dyn Fn() -> bool, each: &mut dyn FnMut(&Reply)) -> Result<Results, String> {
     if cfg.broken && actions.iter().any(Action::changes) {
         return Err("config.toml has a mistake, so your protected folders are unknown. Repair it first".into());
     }
@@ -486,15 +512,15 @@ pub fn run(cfg: &Config, actions: Vec<Action>, ctl: &Control, each: &mut dyn FnM
                 each(&m);
                 r.add(m);
             }
-            ctl.go()
+            !stop()
         });
         return Ok(r);
     }
-    let mut link = LINK.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut link = hold(stop).ok_or("stopped before it began")?;
     open(&mut link)?;
     let l = link.as_mut().ok_or("the helper is not there")?;
     BUSY.store(true, Relaxed);
-    let r = talk(&mut l.wire, q, ctl, each);
+    let r = talk(&mut l.wire, q, stop, each);
     BUSY.store(false, Relaxed);
     // The helper checked its folder when it started. Without the folder a new one has to begin.
     if r.lost.is_some() || last {
@@ -505,12 +531,12 @@ pub fn run(cfg: &Config, actions: Vec<Action>, ctl: &Control, each: &mut dyn FnM
 }
 
 /// What the elevated cleaner rules find, when there is a helper. Never asks for one.
-pub fn measure(cfg: &Config, rules: &[&str]) -> HashMap<String, Vec<Item>> {
+pub fn measure(cfg: &Config, rules: &[&str], cancel: Option<&AtomicBool>) -> HashMap<String, Vec<Item>> {
     if rules.is_empty() || !ACTIVE.load(Relaxed) {
         return HashMap::new();
     }
     let a = Action::Measure { rules: rules.iter().map(|r| r.to_string()).collect() };
-    run(cfg, vec![a], Control::new(), &mut |_| ()).map(|r| r.found).unwrap_or_default()
+    run_until(cfg, vec![a], &|| cancel.is_some_and(|c| c.load(Relaxed)), &mut |_| ()).map(|r| r.found).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -664,13 +690,47 @@ mod tests {
         });
         wire.accept(std::process::id()).unwrap();
         let q = |actions| Request { actions, ..Default::default() };
-        let ctl = Control::new();
         for n in [1, 2] {
-            let r = talk(&mut wire, q(vec![hw(n)]), ctl, &mut |_| ());
+            let r = talk(&mut wire, q(vec![hw(n)]), &|| false, &mut |_| ());
             assert!(r.done[0].ok && r.lost.is_none(), "{r:?}");
         }
         drop(wire);
         assert_eq!(h.join().unwrap().values.values().collect::<Vec<_>>(), [&Value::Dword(2)]);
+    }
+
+    /// A report of Windows that hangs must not hold the scan. A step that changes something is waited for.
+    #[test]
+    fn a_helper_that_hangs_is_given_up() {
+        let start = |actions: Vec<Action>, wait: u64| {
+            let token = security::random_token();
+            let mut wire = Wire::create(&token).unwrap();
+            let h = std::thread::spawn(move || {
+                let mut w = Wire::connect(&token).unwrap().0;
+                let _: Ask = w.recv().unwrap();
+                std::thread::sleep(Duration::from_secs(wait));
+                let _ = w.send(&Reply::Done(Done { ok: true, ..Default::default() }));
+                let _ = w.send(&Reply::End);
+                w.delivered();
+            });
+            wire.accept(std::process::id()).unwrap();
+            let at = Instant::now();
+            let r = talk(&mut wire, Request { actions, ..Default::default() }, &|| true, &mut |_| ());
+            let took = at.elapsed();
+            drop(wire);
+            h.join().unwrap();
+            (r, took)
+        };
+        let (r, took) = start(vec![Action::Sleep], GIVE_UP.as_secs() + 3);
+        assert!(r.lost.is_some() && took < GIVE_UP + Duration::from_secs(2), "{took:?}");
+        let (r, _) = start(vec![hw(1)], GIVE_UP.as_secs() + 1);
+        assert!(r.lost.is_none() && r.done[0].ok, "{r:?}");
+    }
+
+    /// Something else may use the helper for a long time, and stopping works all the same.
+    #[test]
+    fn waiting_for_the_helper_can_be_stopped() {
+        let _busy = LINK.lock().unwrap_or_else(PoisonError::into_inner);
+        std::thread::spawn(|| assert!(hold(&|| true).is_none())).join().unwrap();
     }
 
     #[test]
@@ -685,7 +745,7 @@ mod tests {
             std::thread::sleep(Duration::from_millis(200));
         });
         wire.accept(std::process::id()).unwrap();
-        let r = talk(&mut wire, Request { actions: vec![hw(1), hw(2)], ..Default::default() }, Control::new(), &mut |_| ());
+        let r = talk(&mut wire, Request { actions: vec![hw(1), hw(2)], ..Default::default() }, &|| false, &mut |_| ());
         assert!(r.done.len() == 1 && r.lost.is_some());
         h.join().unwrap();
     }

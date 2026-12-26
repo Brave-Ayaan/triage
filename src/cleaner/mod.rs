@@ -401,7 +401,7 @@ pub fn scan_some(
     let rules: Vec<_> = rules().into_iter().filter(|r| pick(r.info())).collect();
     // With an administrator session open, the helper measures what only it can see.
     let ids: Vec<_> = rules.iter().map(|r| r.info()).filter(|i| i.admin && i.method == Method::Move).map(|i| i.id).collect();
-    let mut admin = crate::core::elevate::measure(cfg, &ids);
+    let mut admin = crate::core::elevate::measure(cfg, &ids, cancel);
     for r in rules {
         if ctx.cancelled() {
             break;

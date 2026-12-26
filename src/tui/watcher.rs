@@ -8,7 +8,7 @@ use crate::core::model::{Area, checks};
 use crate::core::settings::{RealSystem, System};
 use crate::core::watch::control::{self, Life};
 use crate::core::watch::store::{self, Act, Alert, Say};
-use crate::core::watch::{Mode, Rule, chosen, engine, since, whole};
+use crate::core::watch::{Mode, Rule, chosen, engine, mode, since, whole};
 use std::sync::Arc;
 
 /// What the page says besides the settings. Read on another thread.
@@ -41,6 +41,10 @@ pub fn page(cfg: &crate::core::config::Config, f: &Facts, now: i64) -> Page {
         Life::Waiting => ("On, but not running. It starts when you sign in, or now with s".into(), Ink::Warn),
     };
     let mut l = vec![fact("Now", text, ink, None), fact("It may", sentence(whole(cfg).words()), Ink::Plain, Some(Go::Watcher))];
+    if whole(cfg) == Mode::Fix && !Rule::ALL.iter().any(|r| mode(cfg, *r) == Mode::Fix) {
+        let text = "Every rule below only tells so far. Press enter on one that may fix, until it says \"tell me and fix\"";
+        l.push(fact("But", text.into(), Ink::Warn, Some(Go::Rule(Rule::Refresh))));
+    }
     if let Some(p) = &f.other {
         l.push(fact("Task", format!("It starts another copy: {p}. Press s to use this one"), Ink::Warn, None));
     }

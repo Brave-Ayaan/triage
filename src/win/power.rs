@@ -66,9 +66,7 @@ pub fn set_plan(guid: &str) -> Result<(), String> {
 
 /// Who keeps the PC awake, as Windows words it: "[PROCESS] ...". Only administrators may ask.
 pub fn requests() -> Vec<String> {
-    let o = powercfg().arg("/requests").output();
-    let text = o.map(|o| super::console_text(&o.stdout)).unwrap_or_default();
-    text.lines().map(str::trim).filter(|l| l.starts_with('[')).map(String::from).collect()
+    super::sleep::lines("/requests").into_iter().filter(|l| l.starts_with('[')).collect()
 }
 
 /// Whether something keeps the PC, or its screen, from going to sleep.
@@ -202,8 +200,8 @@ pub fn set_full_speed(exe: &str, on: bool) -> Result<(), String> {
 
 /// Which programs asked for a faster system timer in the next ten seconds, and its period in
 /// milliseconds, from Windows' own energy report. Needs administrator rights.
-pub fn timer_users(dir: &std::path::Path) -> Result<Vec<(String, f32)>, String> {
-    let text = super::sleep::report(dir, "energy.xml", &["/energy", "/xml", "/duration", "10"])?;
+pub fn timer_users(dir: &std::path::Path, go: &mut dyn FnMut() -> bool) -> Result<Vec<(String, f32)>, String> {
+    let text = super::sleep::report(dir, "energy.xml", &["/energy", "/xml", "/duration", "10"], go)?;
     Ok(parse_timers(&text))
 }
 
@@ -303,6 +301,9 @@ pub fn read() -> Power {
 
 /// Opens a file, folder, `ms-settings:` page or web page with its normal app.
 pub fn open_link(target: &str) {
+    if cfg!(test) {
+        return;
+    }
     use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     use windows::core::{PCWSTR, w};

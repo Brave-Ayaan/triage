@@ -27,4 +27,4 @@
  │                                              │ │  setting. If you can't find it, that's normal: add rated_speed    │
  │                                              │ │  source  learn.microsoft.com · win32-physicalmemory  ↓ page down  │
  └──────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────┘
-  f  fix   esc  back   j/k  move   d  details   o  open source   ?  help                                   triage 0.1.0
+  f  fix   esc  back   j/k  move   d  details   o  open source   ?  help                                   triage 0.1.1

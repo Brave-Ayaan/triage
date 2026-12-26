@@ -137,6 +137,7 @@ impl App {
         self.spawn(move |tx| {
             let mut end = Finished::default();
             match elevate::run(&cfg, vec![elevate::Action::Sleep], ctl, &mut |_| ()) {
+                _ if ctl.cancelled() => end.error = Some("Stopped. Nothing was read".into()),
                 Ok(r) => match r.sleep {
                     Some(l) => {
                         d.unlock(l);

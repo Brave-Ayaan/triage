@@ -229,6 +229,8 @@ impl Engine {
             self.resting = None;
         }
         self.age(now);
+        // Gone for longer than a gap may be, so it would start over anyway.
+        self.since.retain(|_, s| now.time - s.1 <= GRACE);
         self.tick = now.time;
         self.listen(hands);
         let mut found = Vec::new();
