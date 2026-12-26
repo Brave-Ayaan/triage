@@ -93,7 +93,7 @@ pub const FIXED: &[(&str, &str)] = &[
     ("esc", "back, or cancel"),
     ("space", "tick, switch or pause"),
     ("h", "heat map (on X-RAY), history (on the Benchmark tab)"),
-    ("3", "3D view (X-RAY); tab 3 from there: 1, then 3"),
+    ("x", "3D view or 2D view (on X-RAY)"),
     ("arrows, + -, r, a", "3D view: turn, zoom, reset, turn by itself"),
     ("page up/down", "3D view: light the parts of another app"),
     ("f, s, x", "changes list: undo fix, undo session, free space"),

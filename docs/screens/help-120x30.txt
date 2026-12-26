@@ -14,7 +14,7 @@
  ┌─ PROCESSOR CORES ────│    space             Tick, switch or pause                           │▓─────────────────────┐
  │ performance 32%   eff│    h                 Heat map (on X-RAY), history (on the            │▓               2 min │
  │                      │                      Benchmark tab)                                  │▓                 5 s │
- │ ▅▅       ▃▃    ▆▆    │    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓n            33.6 GB │
+ │ ▅▅       ▃▃    ▆▆    │    x                 3D view or 2D view (on X-RAY)                   │▓n            33.6 GB │
  │ ██ ▇▇ ▂▂ ██ ▅▅ ██ ██ │    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓               1 min │
  │ 0  1  2  3  4  5  6  │    page up/down      3D view: light the parts of another app         │▓change               │
  └──────────────────────│    f, s, x           Changes list: undo fix, undo session, free      │▓nels                 │

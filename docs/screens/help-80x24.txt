@@ -14,7 +14,7 @@
 │  M│    space             Tick, switch or pause                           │▓  │
 │  C│    h                 Heat map (on X-RAY), history (on the            │▓  │
 │  C│                      Benchmark tab)                                  │▓  │
-│  M│    3                 3D view (X-RAY); tab 3 from there: 1, then 3    │▓  │
+│  M│    x                 3D view or 2D view (on X-RAY)                   │▓  │
 │  T│    arrows, + -, r, a 3D view: turn, zoom, reset, turn by itself      │▓  │
 │  D│    page up/down      3D view: light the parts of another app         │▓  │
 │  W│    f, s, x           Changes list: undo fix, undo session, free      │▓  │

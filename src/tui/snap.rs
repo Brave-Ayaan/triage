@@ -493,8 +493,8 @@ fn xray_3d() {
     press(&mut a, "2");
     settle(&mut a);
     let flat = draw(&a, size);
-    assert!(text(&flat).contains("3  3D"), "the footer names the key");
-    press(&mut a, "3");
+    assert!(text(&flat).contains("x  3D"), "the footer names the key");
+    press(&mut a, "x");
     settle(&mut a);
     assert_eq!(a.tab, XRAY);
     check("xray-3d", &a);
@@ -556,13 +556,14 @@ fn xray_3d() {
     assert!(text(&draw(&a, size)).contains("FINS") && a.tour.is_some());
     press(&mut a, "\x1b\x1b");
     assert!(!a.xray.solid.on && a.tab == XRAY);
-    press(&mut a, "313");
+    // The Doctor keeps its number, also in the 3D view.
+    press(&mut a, "x3");
     assert_eq!(a.tab, DOCTOR);
     // Without colour there is nothing to see in it.
     a.depth = Depth::None;
     press(&mut a, "2");
     a.xray.solid.on = false;
-    press(&mut a, "3");
+    press(&mut a, "x");
     assert!(!a.xray.solid.on);
 }
 
@@ -571,7 +572,7 @@ fn xray_3d() {
 fn xray_3d_draws_only_what_changed() {
     let t = TempDir::new();
     let mut a = app(&t);
-    press(&mut a, "23");
+    press(&mut a, "2x");
     settle(&mut a);
     let step = |a: &App| {
         let before = a.xray.solid.drawn.get();
@@ -626,7 +627,7 @@ fn xray_3d_draws_only_what_changed() {
 fn xray_3d_is_fast() {
     let t = TempDir::new();
     let mut a = app(&t);
-    press(&mut a, "23");
+    press(&mut a, "2x");
     settle(&mut a);
     let once = |a: &mut App| {
         press(a, "→");
@@ -1839,7 +1840,7 @@ fn every_look_draws() {
     a.apply_look();
     // Views with a picture of their own. The terminal's background is no ink.
     let lacking = "┃╿▕◯◀┏┓┗┛━▶✓◢";
-    for keys in ["23", "m", "1e"] {
+    for keys in ["2x", "m", "1e"] {
         let mut a = app(&t);
         (a.basic, a.cfg.look.transparent) = (true, true);
         a.apply_look();
@@ -2010,7 +2011,7 @@ fn frame_time() {
 
         // The 3D view while it turns: a new picture each time, and what of it goes to the terminal.
         a.go(XRAY);
-        press(&mut a, "3a");
+        press(&mut a, "xa");
         let (mut time, mut out, mut old) = (std::time::Duration::ZERO, Vec::new(), draw(&a, size));
         for _ in 0..500 {
             a.now += 83;

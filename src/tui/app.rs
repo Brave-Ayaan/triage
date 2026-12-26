@@ -1736,12 +1736,10 @@ impl App {
         let Some(s) = &self.scan else { return "Press s to find out what slows this PC down. It changes nothing".into() };
         let n = s.count(Severity::Warn) + s.count(Severity::Problem);
         let at = self.when(s.snapshot.taken);
-        // On X-RAY, 3 is the 3D view.
-        let key = if self.tab == XRAY { "1, then 3" } else { "3" };
         match n {
             0 => format!("Last scan {at} · nothing to fix"),
-            1 => format!("Last scan {at} · 1 thing worth fixing · press {key} to see it"),
-            _ => format!("Last scan {at} · {n} things worth fixing · press {key} to see them"),
+            1 => format!("Last scan {at} · 1 thing worth fixing · press 3 to see it"),
+            _ => format!("Last scan {at} · {n} things worth fixing · press 3 to see them"),
         }
     }
 
@@ -2859,11 +2857,11 @@ impl App {
                     Some(Hit::Yes) => self.key(key(KeyCode::Char('y'))),
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
                     Some(Hit::Esc) => self.key(key(KeyCode::Esc)),
-                    Some(Hit::Solid) => self.key(key(KeyCode::Char('3'))),
                     Some(Hit::Model) => xray3d::mouse(self, e.kind, e.column, e.row),
                     Some(Hit::Heat) => self.key(key(KeyCode::Char('h'))),
                     // The letters may belong to other actions, by the user's own keys.
                     Some(Hit::Since) => self.toggle_space(),
+                    Some(Hit::Solid) => _ = xray3d::key(self, KeyCode::Char('x')),
                     Some(Hit::Beat) => self.show_beat(),
                     Some(Hit::Other) if self.modal.is_none() => self.measure_again(),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),

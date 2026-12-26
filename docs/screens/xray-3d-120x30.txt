@@ -27,4 +27,4 @@
  │                                                            ▀▀▀                   │ │ drag or arrows turn it        │
  │ tab or a click: what a part does right now                                       │ │ pgup/pgdn picks an app        │
  └──────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────┘
-  3  flat board   arrows  turn   + -  zoom   a  turn by itself   r  reset   ?  help   tab  part            triage 0.1.0
+  x  2D view   arrows  turn   + -  zoom   a  turn by itself   r  reset   ?  help   tab  part               triage 0.1.0

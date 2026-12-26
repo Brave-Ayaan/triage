@@ -96,7 +96,7 @@ pub fn shown(a: &App) -> bool {
 /// The keys of the 3D view, and the one that switches it. Whether the key was one of them.
 pub fn key(a: &mut App, k: KeyCode) -> bool {
     let (now, still) = (a.now, a.still());
-    if k == KeyCode::Char('3') && a.tour.is_none() {
+    if k == KeyCode::Char('x') && a.tour.is_none() {
         if a.depth == Depth::None {
             a.say("The 3D view needs colours, and this terminal shows none");
             return true;

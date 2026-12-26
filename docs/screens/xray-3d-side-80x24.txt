@@ -21,4 +21,4 @@
 │ tab or a click: what a part does right now                                   │
 │ Browser 12% · 5.3G · GPU 3% · disk 1.0M · net 1.1M     pgup/pgdn another app │
 └──────────────────────────────────────────────────────────────────────────────┘
-  3  flat board   arrows  turn   + -  zoom   a  turn by itself   ?  help
+  x  2D view   arrows  turn   + -  zoom   a  turn by itself   ?  help
