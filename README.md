@@ -1,162 +1,319 @@
+<div align="center">
+
+<img src="docs/screens/splash.svg" alt="Triage" width="720">
+
 # Triage
 
-**An honest PC doctor for Windows 10 and 11, in your terminal.** It finds what really slows a computer down, explains it
-in plain words, fixes what is safe to fix with undo, and measures before and after so you see what helped.
+### The honest PC doctor for your terminal
 
-![The dashboard](docs/screens/dashboard.svg)
+**Finds what really slows Windows down, explains it in plain words, fixes what's safe with undo,<br>and measures before and after so you can see what helped.**
+
+[![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-27272A?style=for-the-badge&logo=windows&logoColor=E5E7EB)](#-install)
+[![Rust 1.89+](https://img.shields.io/badge/Rust-1.89%2B-27272A?style=for-the-badge&logo=rust&logoColor=DF8CA3)](https://rustup.rs)
+[![MIT](https://img.shields.io/badge/license-MIT-27272A?style=for-the-badge&labelColor=18181B)](LICENSE)
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+
+![one exe](https://img.shields.io/badge/one%20exe-7%20MB-3F3F46?style=flat-square)
+![memory](https://img.shields.io/badge/memory-~10%20MB-3F3F46?style=flat-square)
+![start](https://img.shields.io/badge/opens%20in-~110%20ms-3F3F46?style=flat-square)
+![telemetry](https://img.shields.io/badge/telemetry-none-8DBF9A?style=flat-square)
+![offline](https://img.shields.io/badge/works-offline-8DBF9A?style=flat-square)
+![undo](https://img.shields.io/badge/every%20fix-undoable-DF8CA3?style=flat-square)
+
+[**Download**](../../releases/latest) · [Features](#-features) · [How it works](#-how-it-works) · [Keys](#%EF%B8%8F-keys) · [Watcher](#-the-watcher) · [Checks](#-everything-it-checks) · [Privacy](#-privacy)
+
+<img src="docs/screens/dashboard.svg" alt="The Dashboard" width="100%">
+
+</div>
+
+---
+
+## 🩺 Why Triage?
+
+Most "PC optimizers" sell you a scary number and a big green button. Triage does the opposite: it shows its evidence, says how sure it is, and proves whether a fix helped.
+
+| | Typical cleaner | **Triage** |
+|---|:---:|:---:|
+| Explains *why* something is slow, with sources | ❌ | ✅ |
+| Shows exactly what will change before changing it | ⚠️ | ✅ |
+| Undo for every setting and every cleaned file | ❌ | ✅ |
+| Measures before **and** after | ❌ | ✅ |
+| "RAM boosters" and registry cleaning | ✅ 😬 | ❌ never |
+| Runs in the background | always | only if you turn the watcher on |
+| Telemetry, account, upsells | often | none |
+| Size | hundreds of MB | **one 7 MB exe** |
+
+---
+
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🔬 X-RAY
+The PC drawn as an x-ray of an open laptop. Every core, the GPU's engines, VRAM, heat pipes, the fan, RAM, SSD and Wi-Fi show what they're doing **right now**. Dots on the traces move at the real data rate and watts, and a selected app lights up the parts it uses. Press `h` for a heat map, or `x` for **3D**.
+
+</td>
+<td width="50%"><img src="docs/screens/xray.svg" alt="X-RAY"></td>
+</tr>
+<tr>
+<td><img src="docs/screens/report-card.svg" alt="Report card"></td>
+<td valign="top">
+
+### 📋 Doctor
+A full scan reads settings and hardware, then watches the PC for 60 seconds. It **changes nothing**. You get a report card with a health score, one tile per area, and findings in plain words, each with evidence, a source and how much it matters.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🧭 Investigate
+Watches everything that runs and follows wasted work to its **exact cause**: the line in a settings file, the line of a script, the function, the scheduled task. Change the value after a preview, measure again, or undo.
+
+</td>
+<td><img src="docs/screens/investigate-result.svg" alt="Investigate"></td>
+</tr>
+<tr>
+<td><img src="docs/screens/bottleneck.svg" alt="Bottleneck finder"></td>
+<td valign="top">
+
+### 🎮 Bottleneck finder
+Start it, switch to your game and play for a minute. It tells you, second by second, whether the **GPU, CPU, heat, power, video memory or a frame limit** is setting the pace.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🧹 Cleaner
+Temp files, caches, developer junk (`target\`, `node_modules`, package caches), old installers and duplicates. Every item says what it is and what happens if it goes. Everything moves to an **undo area for 7 days**.
+
+</td>
+<td><img src="docs/screens/cleaner.svg" alt="Cleaner"></td>
+</tr>
+<tr>
+<td><img src="docs/screens/monitor.svg" alt="Monitor mode"></td>
+<td valign="top">
+
+### 💓 Monitor mode
+Press `m` for the whole PC as a hospital patient monitor: the CPU as a pulse, the GPU as a breath, big readouts for memory, temperature, watts and fan, and alarms when something crosses its limit.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🏁 Triage Mark
+A deep benchmark: CPU path tracer, compression, memory with a map of the caches, the drive, and **Direct3D 12** compute. Every result is checked, not just timed, and your scores are kept over time.
+
+</td>
+<td><img src="docs/screens/mark.svg" alt="Triage Mark"></td>
+</tr>
+<tr>
+<td><img src="docs/screens/battery-sleep.svg" alt="Battery and sleep"></td>
+<td valign="top">
+
+### 🔋 Battery & sleep
+A day or a week of battery, coloured by the apps that used it, every sleep with what woke the PC, and an estimate of when the battery wears to 80%.
+
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>…and more</b> (click to expand)</summary>
 
 | | |
 |---|---|
-| ![Report card](docs/screens/report-card.svg) | ![A finding](docs/screens/findings.svg) |
-| ![Fix preview](docs/screens/fix-preview.svg) | ![Cleaner](docs/screens/cleaner.svg) |
-| ![Startup](docs/screens/startup.svg) | ![Benchmark](docs/screens/benchmark.svg) |
+| 🕵️ **Process detective** (`i`) | who started a program and why it runs, its signature, files, connections, and how to stop it for good |
+| 🧠 **Honest "free up RAM"** (`R`) | asks apps to close the way their X button does, so they can ask to save, then shows what was really freed |
+| 🎬 **Scenes** (`M`) | Game, Battery, Quiet or your own: settings that change together after a preview, and go back in one step |
+| 🧪 **Stress lab** (`T`) | load on purpose, with every result checked; stops itself near a temperature limit |
+| 💡 **Explain my PC** (`L`) | a tour of your own hardware in plain words |
+| 💸 **Electricity cost** | what the PC and each app cost per hour, day and month |
+| 💾 **Where did my space go?** | which folders grew since last week, as a map of the changes |
+| 📏 **Healthy baseline** | `triage baseline save` now, `triage baseline diff` when it feels slow |
+| 🌡️ **Dust detector** | notices when the PC runs hotter than it used to at the same load |
+| 🧩 **Custom layouts** (`e`) | drag and resize panels, add widgets, save layouts |
+| 🎨 **Themes** | zinc, light, your terminal's colours, or your own |
 
-*Drawn from made-up data by the tests. Recording: [PLACEHOLDER].*
+<p align="center">
+<img src="docs/screens/xray-3d.svg" width="49%" alt="3D X-RAY">
+<img src="docs/screens/heatmap.svg" width="49%" alt="Heat map">
+</p>
+<p align="center">
+<img src="docs/screens/detective.svg" width="49%" alt="Process detective">
+<img src="docs/screens/space.svg" width="49%" alt="Where did my space go">
+</p>
 
-## What it never does
+</details>
 
-- No registry cleaning, no RAM boosters, no "optimising" without a documented effect
-- Never turns off or weakens Windows security, never installs drivers
-- No service, no telemetry, no account. Nothing runs in the background, except the watcher after you turn it on
-- Never changes anything before showing you exactly what, and asking. The one exception is up to you: rules of the watcher
-  that you set to *fix*
+<sub>All screenshots are drawn by the test suite from made-up data.</sub>
 
-## Install
+---
 
-Download `triage-x86_64.exe` (or `triage-aarch64.exe` for ARM) from the releases page and run it in a terminal, best in
-Windows Terminal. It is one file with no installer.
+## 🔁 How it works
 
-The exe is **not signed**, so SmartScreen may warn about it. Compare its checksum with `SHA256SUMS.txt` first:
+```mermaid
+flowchart LR
+    A([🔍 Scan<br/>read + watch 60 s]) --> B[📋 Report card<br/>health score]
+    B --> C[🩺 Findings<br/>evidence + source]
+    C --> D{Fix?}
+    D -->|one-click| E[👀 Preview<br/>every change]
+    D -->|guided| G[📝 Steps you do]
+    D -->|info| H[💬 Just explained]
+    E --> F[✅ Apply]
+    F --> I[📈 Measure again]
+    F -.->|any time| J[↩️ Undo]
+```
+
+Every fix goes through the **same** preview → apply → undo engine. Cleaned files go to an undo area first, and every setting change records the old value. `U` lists everything Triage has ever changed.
+
+---
+
+## ⚡ Tiny and fast
+
+```mermaid
+xychart-beta
+    title "Measured vs. goal (lower is better)"
+    x-axis ["Exe size (MB)", "Memory on Dashboard (MB)", "Watcher memory (MB)"]
+    y-axis "MB" 0 --> 22
+    bar [10, 20, 6]
+    bar [7.0, 9.8, 4.5]
+```
+
+| | Goal | Measured |
+|---|---|---|
+| 📦 Size of the exe | under 10 MB | **7.0 MB** |
+| 🚀 Start to first frame | under 150 ms | **~110 ms** |
+| 🧠 Memory on the Dashboard | under 20 MB | **9.8 MB** |
+| 🔬 CPU on X-RAY, animating | under 1% | **0.18%** |
+| 👁️ Watcher, over 10 minutes | under 0.1% CPU · 6 MB | **0.006% · 4.5 MB** |
+
+<sub>Measured on a 24-core laptop with Windows 11. Details and method in <a href="PERF.md">PERF.md</a>.</sub>
+
+---
+
+## 📥 Install
+
+1. Download `triage-x86_64.exe` (or `triage-aarch64.exe` for ARM) from [**Releases**](../../releases/latest).
+2. Run it in a terminal (Windows Terminal is best). It's one file with no installer.
+
+> [!NOTE]
+> The exe is **not signed**, so SmartScreen may warn about it. Compare its checksum with `SHA256SUMS.txt` first:
+> ```powershell
+> Get-FileHash .\triage-x86_64.exe -Algorithm SHA256
+> ```
+
+**Build from source** with [Rust](https://rustup.rs) (MSVC toolchain, the Windows default):
 
 ```powershell
-Get-FileHash .\triage-x86_64.exe -Algorithm SHA256
+cargo build --release
+.\target\release\triage.exe
 ```
 
-Or build it from source with [Rust](https://rustup.rs): `cargo build --release`. Use the MSVC toolchain, the default on
-Windows: only it can stop the exe from loading a DLL that somebody planted next to it.
+> [!TIP]
+> An empty file named `portable` next to the exe keeps settings and data in that folder.
 
-An empty file named `portable` next to the exe keeps settings and data in that folder.
+---
 
-## Use
+## ⌨️ Keys
 
-Run `triage`. Press `s` to scan, `1` to `9` and `0` to switch screens, `?` for every key. The mouse works too.
+| Key | Does | Key | Does |
+|:---:|---|:---:|---|
+| `1`–`9`, `0` | switch screens | `s` | scan |
+| `?` | every key | `I` | investigate |
+| `B` | bottleneck finder | `m` | monitor mode |
+| `M` | scenes | `R` | free up memory |
+| `T` | stress lab | `L` | explain my PC |
+| `W` | watcher | `e` | edit layout |
+| `h` / `x` | heat map / 3D (on X-RAY) | `u` / `U` | undo last / all changes |
 
-When it opens, Triage asks Windows for administrator rights once, so nothing interrupts you later. You can say no, or
-switch the question off in Settings. When the last check is a week old, it offers a new one. It never starts one itself.
+The mouse works too.
 
-- **Dashboard:** every processor core, graphics, memory, disk and network, and what each app uses
-- **X-RAY:** the PC as an x-ray of an open laptop. Every part shows what it does right now, dots on the traces follow the
-  real data and watts, and a selected app lights the parts it uses. Needs a window of 110 × 32; smaller ones get a list
-- **Your own layout (key `e` on the Dashboard or X-RAY):** drag panels by their title, drag their other edges to resize
-  them, add or remove panels, and save it under a name. *Default*, *Minimal* and *Gamer* are included; Settings or
-  `triage layout gamer` switches. In a small window the panels stack in order
-- **Monitor (key `m`):** the PC like a patient in a hospital, over the whole window: the processor's load as a pulse, the
-  graphics chip's as a breath, large numbers for memory, temperature, watts and fan, and an alarm when one passes its limit
-- **Scenes (key `M`):** Game, Battery, Quiet or your own: settings that change together after a preview, and go back in one
-  step. For scripts: `triage scene game --yes` and `triage scene off`
-- **Explain my PC (key `L`):** a tour of the parts in plain words, with your own hardware and something to try at each stop
-- **Stress lab (key `T`):** load on purpose, with every result checked. Finds heat problems and unstable parts, and stops
-  itself close to a temperature limit. Where a PC shows no temperature, it says n/a and the part's own protection remains
-- **Heat map (`h` on X-RAY):** every part in the colour of its temperature. Parts without a sensor stay grey
-- **3D view (`x` on X-RAY):** the same live laptop as a model. Drag or use the arrows to turn it, `+` `-` zoom, `r` resets,
-  `a` lets it turn by itself, page up and down pick an app. `x` or esc goes back to the 2D view
-- **Electricity cost:** what the PC and each app cost per hour, day and month on X-RAY's power part, and per day in
-  History. Measured at the battery, or from the processor's and card's own meters plus a labelled estimate
-- **Process detective (key `i` on an app):** who started a program and why it runs, its signature, command line, open
-  files and connections, and the switch that keeps it from starting again
-- **Free memory (key `R` on the Dashboard or X-RAY):** the apps that use the most memory. You tick some, and Triage asks
-  each to close the way its X does, so it can ask you to save. Then it shows what that really freed. No boosting
-- **Bottleneck finder (key `B`):** start it, switch to your game, and play for a minute. It says whether the graphics
-  card, the processor, heat, power, graphics memory or a frame limit sets the pace, second by second
-- **Investigate (key `I`):** watches everything that runs for a few minutes and follows what wastes work to its cause: the
-  line in a settings file, the line of a script, the function, the task. Change the number after a preview, measure again,
-  undo it. A finding can beat on the X-RAY board at its real rate
-- **Battery and sleep (key `Z`):** the battery level of a day or a week, coloured by the apps that used it, every sleep
-  with what woke the PC, and an estimate of when the battery falls to 80%. What wakes it for nothing can be switched off,
-  with undo. Which apps used the battery, Windows only tells an administrator, so that is read when you press `A`
+<details>
+<summary><b>Command line</b></summary>
 
-- **Triage Mark (key `K` on the Benchmark tab, or `triage mark`):** the deep benchmark, about 30 seconds or 3 minutes. Path
-  tracer, compression, memory with a map of the caches, drive, and Direct3D 12 graphics. Every result is checked, not only
-  timed. The score and its formula are in [docs/MARK.md](docs/MARK.md)
-- **Disk (key `0`):** every folder on the drive, sorted into games, photos, work, developer files and more
-- **Where did my space go? (`x` on Disk):** which folders grew, shrank, are new or only moved since last week, and how much
-  nobody can explain. A map of the changes, the free space over time, and the way to the Cleaner's rule or to Explorer
-
-- **Watcher (key `W`):** off until you turn it on. Then it starts when you sign in and tells you when a screen loses its
-  refresh rate, the power mode changes, a program keeps the processor busy or grows, a drive fills up, or something new
-  starts with Windows. More below
-- **Top line:** click it or press `w` to see what Triage is doing and what it did
-- **Settings:** themes, accent colours, borders, graph styles, Medi's shell, and what the Dashboard shows.
-  Your own themes go into the `themes` folder next to the settings file
-
-A full scan reads settings and hardware, then watches the PC for 60 seconds. It changes nothing. After a scan in the app, Triage
-adds up the folders of the built-in drives, at most once an hour and not on battery, so that it can tell later what grew.
-The same exe works in scripts:
-
-```
+```text
 triage scan --quick --json
 triage clean developer --older-than 90d      only shows what can go; --yes moves it
 triage undo --last
 triage bottleneck --seconds 60               play while it measures
 triage investigate --app myapp               what it does all the time, down to the file and line
-triage mark --quick --json                   the deep benchmark, for scripts
+triage mark --quick --json                   the deep benchmark
 triage what chrome                           why a program runs, what it does, how to stop it
-triage baseline save                         remember how the PC is set up while it is fast
-triage baseline diff                         everything that changed since, most likely causes first
+triage baseline save | diff                  remember a fast PC, compare later
 triage report --html report.html
-triage watch on                              tell me when something slows this PC down
+triage scene game --yes | off
+triage watch on | off | status
 triage lag                                   what happened in the last 30 seconds
 triage --help
 ```
 
-Triage runs as a normal user. A few checks and fixes need administrator rights; Windows then asks for that one step.
+Exit codes: `0` fine · `1` something worth fixing · `2` wrong command · `3` failed · `4` not confirmed.
 
-## The watcher
+</details>
 
-The only part of Triage that runs in the background. It is off, and stays off, until you turn it on in Settings or with
-`triage watch on`. Then Windows starts the same exe at every sign-in, without a window, as you and without administrator
-rights. `triage watch off` ends it and removes the task, the notification entry and the links.
+---
 
-Every rule is *off*, *tell me* or *fix*. All of them only tell until you say otherwise. Four may fix by themselves: the
-refresh rate, the power mode, a scene you switched on, and the graphics chip of a game from your list. Each such change is
-listed as "by the watcher" and can be undone. It never closes programs, deletes files, edits files, or changes anything
-that needs an administrator, whatever the settings file says.
+## 👁️ The watcher
 
-It is quiet while a game or a full-screen program runs, and shows at most three notifications in ten minutes. *Fix* in a
-notification opens Triage with a preview first. It keeps one minute of readings in memory; `triage lag` asks for them.
-`triage watch try` runs it in the terminal without setting anything up.
+The **only** part of Triage that runs in the background, and it's **off until you turn it on**.
 
-A pause holds everything back: what is still wrong afterwards is told then. A rate or mode you choose yourself counts as
-the right one after half a minute, or as soon as you press *Ignore*.
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Off
+    Off --> TellMe: triage watch on
+    TellMe --> Fix: you allow it per rule
+    Fix --> TellMe
+    TellMe --> Off: triage watch off
+    note right of Fix
+        only safe, reversible fixes:
+        refresh rate · power mode ·
+        your scene · a game's GPU
+    end note
+```
 
-## Undo
+- **Every rule** is *off*, *tell me* or *fix*. All of them only tell until you say otherwise.
+- **It never** closes programs, deletes or edits files, or does anything that needs administrator rights, whatever the settings say.
+- **During games** it stays quiet: at most 3 notifications in 10 minutes, and none while something is fullscreen.
+- **Light:** 4.5 MB and 0.006% CPU. `triage watch off` removes it completely.
 
-- **Settings:** the old value is saved before a change. `u` undoes the last fix, `U` lists every change ever made.
-- **Files:** cleaned files move to an undo area on the same drive for 7 days. The space is free after that, or when you
-  empty the area yourself.
-- **Cannot be undone:** emptying the Recycle Bin and Windows' own cleanup of old updates and Delivery Optimization
-  files. The preview says so.
+---
 
-## Privacy
+## 🛡️ What it never does
 
-Everything stays on your PC. The names and sizes of large folders are kept in Triage's data folder to show what grew; they
-are in no report, and *Remove everything* deletes them. Triage uses the network only for the two checks marked
-**[online]**, when you start them: they ask your DNS server, Cloudflare, Google and Quad9 for five well-known names, and
-open ten empty connections to Cloudflare (1.1.1.1) to measure the delay. An investigation can also ask Microsoft's symbol
-server for names of functions, only when you tick that; it sends file names and build numbers of modules. Reports leave
-out the computer name, user name, serial numbers and addresses unless you ask for them.
+> [!IMPORTANT]
+> - No registry "cleaning", no RAM boosters, no "optimising" without a documented effect
+> - Never turns off or weakens Windows security, and never installs drivers
+> - No service, no telemetry, no account
+> - Never changes anything before showing you exactly what, and asking (except watcher rules *you* set to *fix*)
 
-## Remove it
+## 🔒 Privacy
 
-`triage uninstall`, or Settings, *Remove everything*. It tells you when cleaned files can still be restored, then asks,
-and deletes the settings (`%USERPROFILE%\.config\triage`), the data (`%LOCALAPPDATA%\Triage`), the undo areas, the
-reminder task, and the watcher with its task, links and notification entry. In portable mode these are the folders
-`triage-config` and `triage-data` next to the exe. Then delete the exe.
+Everything stays on your PC. Triage uses the network only for the two checks marked **[online]**, when you start them (DNS speed and connection delay), and an investigation can ask Microsoft's symbol server for function names, only when you tick that. Reports leave out the computer name, user name, serial numbers and addresses unless you ask for them.
 
-## What it checks and cleans
+## ↩️ Undo
 
-Details, reasons and sources are in [CHECKS.md](CHECKS.md), and what Triage Mark measures is in
-[docs/MARK.md](docs/MARK.md). Speed and size are in [PERF.md](PERF.md).
+- **Settings:** the old value is saved before every change. `u` undoes the last fix, `U` lists every change ever made.
+- **Files:** cleaned files move to an undo area on the same drive for 7 days.
+- **Can't be undone:** emptying the Recycle Bin, and Windows' own cleanup of old updates and Delivery Optimization files. The preview says so.
+
+## 🗑️ Remove it
+
+`triage uninstall`, or Settings → *Remove everything*. It deletes the settings, the data, the undo areas, the reminder task and the watcher. Then delete the exe.
+
+---
+
+## 📚 Everything it checks
+
+Details, reasons and sources are in [CHECKS.md](CHECKS.md). What Triage Mark measures is in [docs/MARK.md](docs/MARK.md).
+
+<details>
+<summary><b>Full list of checks and cleaner rules</b></summary>
 
 <!-- list -->
 | Checks | |
@@ -179,12 +336,16 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md), and what Triage Mark
 | **APP LEFTOVERS** | App data without an app · Program folders without an app |
 <!-- end -->
 
-## Left out on purpose
+</details>
+
+### Left out on purpose
 
 - **Diagnostic data and activity history** have no documented switch for one user, only company policies. Those make
   Settings say that an organisation manages your PC. You find both in Settings, Privacy & security.
 
-## Limits
+---
+
+## ⚠️ Honest limits
 
 - Temperatures come from what Windows offers without a driver. Many PCs offer little.
 - Windows shows boot times only to administrators.
@@ -198,6 +359,16 @@ Details, reasons and sources are in [CHECKS.md](CHECKS.md), and what Triage Mark
 - No Wi-Fi band or signal check: Windows counts reading them as using your location, and Triage never does that.
 - The power mode slider has no documented Windows function for programs; Triage uses the one Windows itself uses.
 
-## License
+---
 
-[MIT](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) to add a check.
+## 🤝 Contributing
+
+New checks are welcome. Each needs a primary source and tests; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 License
+
+[MIT](LICENSE)
+
+<div align="center">
+<sub>Built with Rust and <a href="https://ratatui.rs">ratatui</a>. Made with care, not with telemetry.</sub>
+</div>
