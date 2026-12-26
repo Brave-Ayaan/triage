@@ -211,11 +211,16 @@ With [Scoop](https://scoop.sh):
 scoop install https://github.com/Brave-Ayaan/triage/releases/latest/download/triage.json
 ```
 
-Then run `triage`, best in Windows Terminal. `scoop update triage` gets a new version. Scoop checks the checksum for you.
+Then run `triage`, best in Windows Terminal.
 
-> [!NOTE]
-> Scoop does not update a program that runs. Close Triage first, and if the watcher is on, turn it off for the update:
-> `triage watch off`, then `scoop update triage`, then `triage watch on` (with `--fix` if you had that). Your rules stay.
+To update, close Triage and run:
+
+```powershell
+triage update
+```
+
+It runs `scoop update triage` in a new window, which checks the checksum. If the watcher is on, it stops for the update and
+starts again with the same rules. From version 0.1.2 or older, run `triage watch off`, `scoop update triage` and `triage watch on` once instead (with `--fix` if you had that).
 
 **Or by hand:**
 

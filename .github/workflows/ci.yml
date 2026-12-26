@@ -18,6 +18,17 @@ jobs:
       - run: sh fmt.sh --check
         shell: bash
       - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --all-targets --target aarch64-pc-windows-msvc -- -D warnings
       - run: cargo test --locked
       - run: cargo build --locked --release
       - run: cargo build --locked --release --target aarch64-pc-windows-msvc
+  # The same tests on a PC with an ARM processor.
+  arm:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
+        shell: bash
+      - run: cargo test --locked

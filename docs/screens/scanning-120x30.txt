@@ -27,4 +27,4 @@
  │    · Dual channel                                          │ │                              ╰─     ▄ ██▄██▄██ ▀    │
  │                                                            │ │                                     ▀ ▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────┘
-  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.2
+  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.1.3

@@ -33,4 +33,4 @@
  │ └───────────────────┘    22.6 used · 9.4 available                └────────────┘ │ ·  ·  ·  · ·  ·  ·  ·  ·  · ·  ·
  │◯                                                                   ·             │ ·  ·  ·  · ·  ·  ·  ·  ·  · ·  ·
  └────────────────────────────────────────────────────────────────── X-RAY · live ──┘ ·  ·  ·  · ·  ·  ·  ·  ·  · ·  ·
-  arrows  move   shift  size   enter  place   esc  leave   a  add   x  remove   s  save   l  layouts       triage 0.1.2
+  arrows  move   shift  size   enter  place   esc  leave   a  add   x  remove   s  save   l  layouts       triage 0.1.3

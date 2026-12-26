@@ -1,6 +1,7 @@
 //! The plain command line. Same engine as the TUI, text or JSON output, meaningful exit codes.
 
 mod mark;
+mod update;
 mod watch;
 
 use crate::cleaner::{self, Category};
@@ -72,6 +73,7 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
                                         you turn it on; then the only part that runs in the background
   triage watch try [--minutes 5]        run it in this terminal, without setting anything up
   triage lag                            ask the watcher what happened in the last 30 seconds
+  triage update                         get the new version from Scoop, and start the watcher again
   triage uninstall [--yes]              remove Triage's settings, data, undo area,
                                         monthly reminder and the watcher
   triage --version
@@ -150,7 +152,7 @@ pub fn run(args: &[String]) -> i32 {
         "investigate" => &["--seconds=", "--app=", "--deep", "--online", "--json", "--html=", "--md=", "--keep-names"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
-        "remind" | "layout" | "lag" => &[],
+        "remind" | "layout" | "lag" | "update" => &[],
         "watch" => &["--fix", "--minutes="],
         "--version" | "-V" | "version" => {
             out(&format!("triage {}", env!("CARGO_PKG_VERSION")));
@@ -175,7 +177,8 @@ pub fn run(args: &[String]) -> i32 {
     {
         return usage(&format!("{cmd} does not know what to do with {x}"));
     }
-    FINISH.store(matches!(cmd, "fix" | "undo" | "clean" | "scene" | "uninstall" | "watch"), std::sync::atomic::Ordering::Relaxed);
+    FINISH
+        .store(matches!(cmd, "fix" | "undo" | "clean" | "scene" | "uninstall" | "watch" | "update"), std::sync::atomic::Ordering::Relaxed);
     if cmd == "report" && a.value("--html").is_some() == a.value("--md").is_some() {
         return usage("report needs --html FILE or --md FILE");
     }
@@ -210,6 +213,7 @@ pub fn run(args: &[String]) -> i32 {
         "investigate" => investigation(seconds, &a),
         "watch" => watch::watch(&c.paths, &c.cfg, &a),
         "lag" => watch::lag(&c.paths),
+        "update" => update::run(&c.paths, &c.cfg),
         "uninstall" => c.uninstall(&a),
         _ => remind(),
     };

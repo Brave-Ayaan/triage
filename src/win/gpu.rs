@@ -22,6 +22,9 @@ pub fn is_dedicated(name: &str, vram: u64) -> bool {
         // Arc cards have their own memory; Arc-branded integrated graphics do not.
         return n.contains("arc") && vram >= 3 * GB;
     }
+    if n.contains("adreno") {
+        return false;
+    }
     // AMD integrated graphics are plain "Radeon Graphics" or an "M" part without its own memory.
     // Those since 2023 have a number: "Radeon 780M Graphics", "Radeon 8060S Graphics".
     let part = n.strip_suffix(" graphics").and_then(|n| n.rsplit(' ').next()).unwrap_or("");
@@ -252,6 +255,7 @@ mod tests {
         assert!(is_dedicated("Intel(R) Arc(TM) A770 Graphics", 16 * GB));
         assert!(!is_dedicated("Intel(R) Arc(TM) 140V GPU", GB / 8));
         assert!(!is_dedicated("Intel(R) Graphics", GB / 8));
+        assert!(!is_dedicated("Qualcomm(R) Adreno(TM) X1-85 GPU", 8 * GB));
         assert!(!is_dedicated("AMD Radeon(TM) Graphics", 4 * GB));
         assert!(!is_dedicated("AMD Radeon(TM) 780M Graphics", 4 * GB));
         assert!(!is_dedicated("AMD Radeon(TM) 8060S Graphics", 16 * GB));

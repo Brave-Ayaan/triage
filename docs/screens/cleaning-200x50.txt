@@ -47,4 +47,4 @@
  │          ▄▄█ ▄▄█ .6 GB undo for 7 days, not for Delivery Optimization files                                        │ │                                                              ▀██▄▄█▄▄██▄▄   │
  │                        check-first items are never ticked for you                                                  │ │                                                               ▀▀▀▀▀▀▄▄▄▄▄▄  │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────────────────────────────┘
-  c  pause   esc  stop   ?  help                                                                                                                                                           triage 0.1.2
+  c  pause   esc  stop   ?  help                                                                                                                                                           triage 0.1.3

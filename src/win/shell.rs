@@ -93,6 +93,23 @@ pub fn restore_point(name: &str) -> Result<(), String> {
     Err("Windows did not create a restore point. System protection may be off.".into())
 }
 
+/// Starts a console program in a window of its own, which also gets what it prints. Only for a command
+/// that prints on one thread, because meanwhile this program has no output.
+pub fn in_new_window(c: &mut std::process::Command) -> std::io::Result<()> {
+    use std::os::windows::process::CommandExt;
+    use windows::Win32::System::Console::*;
+    const NEW_CONSOLE: u32 = 0x10;
+    let all = [STD_INPUT_HANDLE, STD_OUTPUT_HANDLE, STD_ERROR_HANDLE];
+    // SAFETY: the handles are only put away and put back, never closed.
+    unsafe {
+        let old = all.map(|h| GetStdHandle(h).unwrap_or_default());
+        all.iter().for_each(|h| drop(SetStdHandle(*h, Default::default())));
+        let r = c.creation_flags(NEW_CONSOLE).spawn();
+        all.iter().zip(old).for_each(|(h, o)| drop(SetStdHandle(*h, o)));
+        r.map(drop)
+    }
+}
+
 /// Makes a console window when Triage was opened without one: from Explorer, Windows leaves that to us.
 pub fn own_console() {
     use windows::Win32::System::Console::*;

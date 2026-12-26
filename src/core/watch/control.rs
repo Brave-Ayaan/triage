@@ -298,6 +298,21 @@ mod tests {
         assert!(!p.data.exists());
     }
 
+    /// An update starts it again, and it must not forget what it knows. Turning it on from off does.
+    #[test]
+    fn starting_again_keeps_what_it_knows() {
+        let (_t, p) = home();
+        let mut d = Desktop::default();
+        on(&mut d, &p, Mode::Fix).unwrap();
+        let known = store::State { open: [("refresh".to_string(), 7)].into(), ..Default::default() };
+        store::save_state(&p, &known).unwrap();
+        on(&mut d, &p, Mode::Fix).unwrap();
+        assert!(store::state(&p) == known && whole(&config::load(&p).0) == Mode::Fix);
+        off(&mut d, &p).unwrap();
+        on(&mut d, &p, Mode::Fix).unwrap();
+        assert!(store::state(&p) == store::State::default());
+    }
+
     #[test]
     fn the_task_runs_this_program_quoted_and_with_normal_rights() {
         let x = task_xml(r"C:\My <Tools> & more\triage.exe", "S-1-5-21-1-2-3-1001").unwrap();

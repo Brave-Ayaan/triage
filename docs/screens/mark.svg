@@ -17,7 +17,7 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M760 80h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 80h10v20h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M780 90h20v10h-20z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M820 90h30v10h-30z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M820 90h20v10h-20z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M860 90h30v10h-30z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M900 90h30v10h-30z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 100h10v20h-10z"/>
@@ -26,12 +26,11 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M760 100h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 100h10v20h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M790 100h10v20h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M820 110h20v10h-20z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M840 100h10v20h-10z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M830 100h10v20h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M860 110h20v10h-20z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M880 100h10v20h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M900 100h10v20h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M910 110h20v10h-20z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M910 110h10v10h-10z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M920 100h10v10h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 120h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 120h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 120h70v20h-70z"/>
@@ -39,19 +38,18 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 120h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 120h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 120h10v20h-10z"/>
-<path fill="#7C7C83" shape-rendering="crispEdges" d="M280 120h10v20h-10z"/>
-<path fill="#87878F" shape-rendering="crispEdges" d="M290 120h10v20h-10z"/>
-<path fill="#93939B" shape-rendering="crispEdges" d="M300 120h10v20h-10z"/>
-<path fill="#9E9EA7" shape-rendering="crispEdges" d="M310 120h10v20h-10z"/>
+<path fill="#7E7E85" shape-rendering="crispEdges" d="M280 120h10v20h-10z"/>
+<path fill="#8B8B93" shape-rendering="crispEdges" d="M290 120h10v20h-10z"/>
+<path fill="#9898A1" shape-rendering="crispEdges" d="M300 120h10v20h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M780 130h10v10h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M790 120h10v20h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M800 130h10v10h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M820 120h10v20h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M830 130h20v10h-20z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M820 130h10v10h-10z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M830 120h10v20h-10z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M840 130h10v10h-10z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M860 130h20v10h-20z"/>
 <path fill="#FAFAFA" shape-rendering="crispEdges" d="M880 120h10v20h-10z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M900 130h20v10h-20z"/>
-<path fill="#FAFAFA" shape-rendering="crispEdges" d="M920 120h10v20h-10z"/>
+<path fill="#FAFAFA" shape-rendering="crispEdges" d="M910 120h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 140h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 140h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 140h70v20h-70z"/>
@@ -59,11 +57,12 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 140h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 140h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 140h10v20h-10z"/>
-<path fill="#7A7A81" shape-rendering="crispEdges" d="M280 140h10v20h-10z"/>
-<path fill="#84848B" shape-rendering="crispEdges" d="M290 140h10v20h-10z"/>
-<path fill="#8E8E96" shape-rendering="crispEdges" d="M300 140h10v20h-10z"/>
-<path fill="#9797A0" shape-rendering="crispEdges" d="M310 140h10v20h-10z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M320 140h10v20h-10z"/>
+<path fill="#78787F" shape-rendering="crispEdges" d="M280 140h10v20h-10z"/>
+<path fill="#818188" shape-rendering="crispEdges" d="M290 140h10v20h-10z"/>
+<path fill="#898990" shape-rendering="crispEdges" d="M300 140h10v20h-10z"/>
+<path fill="#919199" shape-rendering="crispEdges" d="M310 140h10v20h-10z"/>
+<path fill="#9999A2" shape-rendering="crispEdges" d="M320 140h10v20h-10z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M330 140h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 160h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 160h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 160h70v20h-70z"/>
@@ -82,10 +81,11 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 180h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 180h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 180h10v20h-10z"/>
-<path fill="#7B7B82" shape-rendering="crispEdges" d="M280 180h10v20h-10z"/>
-<path fill="#86868E" shape-rendering="crispEdges" d="M290 180h10v20h-10z"/>
-<path fill="#91919A" shape-rendering="crispEdges" d="M300 180h10v20h-10z"/>
-<path fill="#9D9DA5" shape-rendering="crispEdges" d="M310 180h10v20h-10z"/>
+<path fill="#7A7A81" shape-rendering="crispEdges" d="M280 180h10v20h-10z"/>
+<path fill="#83838B" shape-rendering="crispEdges" d="M290 180h10v20h-10z"/>
+<path fill="#8D8D95" shape-rendering="crispEdges" d="M300 180h10v20h-10z"/>
+<path fill="#97979F" shape-rendering="crispEdges" d="M310 180h10v20h-10z"/>
+<path fill="#A0A0A9" shape-rendering="crispEdges" d="M320 180h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 200h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 200h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 200h70v20h-70z"/>
@@ -93,9 +93,9 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 200h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 200h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 200h10v20h-10z"/>
-<path fill="#808088" shape-rendering="crispEdges" d="M280 200h10v20h-10z"/>
-<path fill="#909099" shape-rendering="crispEdges" d="M290 200h10v20h-10z"/>
-<path fill="#A0A0A9" shape-rendering="crispEdges" d="M300 200h10v20h-10z"/>
+<path fill="#7E7E85" shape-rendering="crispEdges" d="M280 200h10v20h-10z"/>
+<path fill="#8B8B93" shape-rendering="crispEdges" d="M290 200h10v20h-10z"/>
+<path fill="#9898A1" shape-rendering="crispEdges" d="M300 200h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 220h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 220h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 220h70v20h-70z"/>
@@ -103,8 +103,8 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 220h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 220h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 220h10v20h-10z"/>
-<path fill="#88888F" shape-rendering="crispEdges" d="M280 220h10v20h-10z"/>
-<path fill="#9F9FA8" shape-rendering="crispEdges" d="M290 220h10v20h-10z"/>
+<path fill="#84848B" shape-rendering="crispEdges" d="M280 220h10v20h-10z"/>
+<path fill="#9797A0" shape-rendering="crispEdges" d="M290 220h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 240h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 240h740v20h-740z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 240h10v20h-10z"/>
@@ -117,10 +117,9 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 260h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 260h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 260h10v20h-10z"/>
-<path fill="#7C7C83" shape-rendering="crispEdges" d="M280 260h10v20h-10z"/>
-<path fill="#87878F" shape-rendering="crispEdges" d="M290 260h10v20h-10z"/>
-<path fill="#92929B" shape-rendering="crispEdges" d="M300 260h10v20h-10z"/>
-<path fill="#9E9EA7" shape-rendering="crispEdges" d="M310 260h10v20h-10z"/>
+<path fill="#7F7F86" shape-rendering="crispEdges" d="M280 260h10v20h-10z"/>
+<path fill="#8E8E96" shape-rendering="crispEdges" d="M290 260h10v20h-10z"/>
+<path fill="#9D9DA6" shape-rendering="crispEdges" d="M300 260h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 280h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 280h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 280h70v20h-70z"/>
@@ -128,10 +127,10 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 280h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 280h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 280h10v20h-10z"/>
-<path fill="#7D7D84" shape-rendering="crispEdges" d="M280 280h10v20h-10z"/>
-<path fill="#898991" shape-rendering="crispEdges" d="M290 280h10v20h-10z"/>
-<path fill="#95959E" shape-rendering="crispEdges" d="M300 280h10v20h-10z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M310 280h10v20h-10z"/>
+<path fill="#7B7B82" shape-rendering="crispEdges" d="M280 280h10v20h-10z"/>
+<path fill="#86868D" shape-rendering="crispEdges" d="M290 280h10v20h-10z"/>
+<path fill="#909098" shape-rendering="crispEdges" d="M300 280h10v20h-10z"/>
+<path fill="#9B9BA4" shape-rendering="crispEdges" d="M310 280h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 300h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 300h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 300h70v20h-70z"/>
@@ -139,10 +138,10 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 300h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 300h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 300h10v20h-10z"/>
-<path fill="#7C7C83" shape-rendering="crispEdges" d="M280 300h10v20h-10z"/>
-<path fill="#87878F" shape-rendering="crispEdges" d="M290 300h10v20h-10z"/>
-<path fill="#93939B" shape-rendering="crispEdges" d="M300 300h10v20h-10z"/>
-<path fill="#9F9FA8" shape-rendering="crispEdges" d="M310 300h10v20h-10z"/>
+<path fill="#7C7C84" shape-rendering="crispEdges" d="M280 300h10v20h-10z"/>
+<path fill="#898990" shape-rendering="crispEdges" d="M290 300h10v20h-10z"/>
+<path fill="#95959D" shape-rendering="crispEdges" d="M300 300h10v20h-10z"/>
+<path fill="#A1A1AA" shape-rendering="crispEdges" d="M310 300h10v20h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 320h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 320h270v20h-270z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M280 320h70v20h-70z"/>
@@ -169,10 +168,8 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 360h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 360h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 360h10v20h-10z"/>
-<path fill="#7D7D84" shape-rendering="crispEdges" d="M280 360h10v20h-10z"/>
-<path fill="#898991" shape-rendering="crispEdges" d="M290 360h10v20h-10z"/>
-<path fill="#95959E" shape-rendering="crispEdges" d="M300 360h10v20h-10z"/>
-<path fill="#A1A1AA" shape-rendering="crispEdges" d="M310 360h10v20h-10z"/>
+<path fill="#818189" shape-rendering="crispEdges" d="M280 360h10v20h-10z"/>
+<path fill="#93939B" shape-rendering="crispEdges" d="M290 360h10v20h-10z"/>
 <path fill="#DF8CA3" shape-rendering="crispEdges" d="M1110 370h10v10h-10z"/>
 <path fill="#DF8CA3" shape-rendering="crispEdges" d="M1120 360h10v20h-10z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M1130 360h40v20h-40z"/>
@@ -186,9 +183,9 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M1120 380h70v20h-70z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 380h10v20h-10z"/>
 <path fill="#7B7B82" shape-rendering="crispEdges" d="M280 380h10v20h-10z"/>
-<path fill="#85858D" shape-rendering="crispEdges" d="M290 380h10v20h-10z"/>
-<path fill="#8F8F98" shape-rendering="crispEdges" d="M300 380h10v20h-10z"/>
-<path fill="#9A9AA2" shape-rendering="crispEdges" d="M310 380h10v20h-10z"/>
+<path fill="#86868E" shape-rendering="crispEdges" d="M290 380h10v20h-10z"/>
+<path fill="#919199" shape-rendering="crispEdges" d="M300 380h10v20h-10z"/>
+<path fill="#9B9BA4" shape-rendering="crispEdges" d="M310 380h10v20h-10z"/>
 <path fill="#DF8CA3" shape-rendering="crispEdges" d="M1050 380h10v20h-10z"/>
 <path fill="#DF8CA3" shape-rendering="crispEdges" d="M1060 380h60v10h-60z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M1120 380h50v20h-50z"/>
@@ -199,10 +196,8 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 400h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 400h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 400h10v20h-10z"/>
-<path fill="#7C7C83" shape-rendering="crispEdges" d="M280 400h10v20h-10z"/>
-<path fill="#888890" shape-rendering="crispEdges" d="M290 400h10v20h-10z"/>
-<path fill="#94949D" shape-rendering="crispEdges" d="M300 400h10v20h-10z"/>
-<path fill="#A0A0A9" shape-rendering="crispEdges" d="M310 400h10v20h-10z"/>
+<path fill="#87878F" shape-rendering="crispEdges" d="M280 400h10v20h-10z"/>
+<path fill="#9E9EA7" shape-rendering="crispEdges" d="M290 400h10v20h-10z"/>
 <path fill="#DF8CA3" shape-rendering="crispEdges" d="M990 410h60v10h-60z"/>
 <path fill="#DF8CA3" shape-rendering="crispEdges" d="M1050 400h10v20h-10z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M1060 400h110v20h-110z"/>
@@ -215,10 +210,9 @@
 <path fill="#27272A" shape-rendering="crispEdges" d="M940 420h60v20h-60z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M1000 420h190v20h-190z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 420h10v20h-10z"/>
-<path fill="#7B7B82" shape-rendering="crispEdges" d="M280 420h10v20h-10z"/>
-<path fill="#86868E" shape-rendering="crispEdges" d="M290 420h10v20h-10z"/>
-<path fill="#919199" shape-rendering="crispEdges" d="M300 420h10v20h-10z"/>
-<path fill="#9C9CA5" shape-rendering="crispEdges" d="M310 420h10v20h-10z"/>
+<path fill="#7E7E85" shape-rendering="crispEdges" d="M280 420h10v20h-10z"/>
+<path fill="#8C8C93" shape-rendering="crispEdges" d="M290 420h10v20h-10z"/>
+<path fill="#9999A2" shape-rendering="crispEdges" d="M300 420h10v20h-10z"/>
 <path fill="#DF8CA3" shape-rendering="crispEdges" d="M930 420h10v20h-10z"/>
 <path fill="#DF8CA3" shape-rendering="crispEdges" d="M940 420h60v10h-60z"/>
 <path fill="#27272A" shape-rendering="crispEdges" d="M1000 420h170v20h-170z"/>
@@ -283,11 +277,9 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M750 540h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M760 540h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 540h10v20h-10z"/>
-<path fill="#7A7A81" shape-rendering="crispEdges" d="M280 540h10v20h-10z"/>
-<path fill="#83838B" shape-rendering="crispEdges" d="M290 540h10v20h-10z"/>
-<path fill="#8C8C94" shape-rendering="crispEdges" d="M300 540h10v20h-10z"/>
-<path fill="#96969E" shape-rendering="crispEdges" d="M310 540h10v20h-10z"/>
-<path fill="#9F9FA8" shape-rendering="crispEdges" d="M320 540h10v20h-10z"/>
+<path fill="#7E7E86" shape-rendering="crispEdges" d="M280 540h10v20h-10z"/>
+<path fill="#8C8C94" shape-rendering="crispEdges" d="M290 540h10v20h-10z"/>
+<path fill="#9B9BA3" shape-rendering="crispEdges" d="M300 540h10v20h-10z"/>
 <path fill="#52525B" shape-rendering="crispEdges" d="M780 550h20v10h-20z"/>
 <path fill="#52525B" shape-rendering="crispEdges" d="M810 550h20v10h-20z"/>
 <path fill="#52525B" shape-rendering="crispEdges" d="M840 550h20v10h-20z"/>
@@ -300,8 +292,8 @@
 <path fill="#131316" shape-rendering="crispEdges" d="M760 560h430v20h-430z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1190 560h10v20h-10z"/>
 <path fill="#7E7E85" shape-rendering="crispEdges" d="M280 560h10v20h-10z"/>
-<path fill="#8B8B93" shape-rendering="crispEdges" d="M290 560h10v20h-10z"/>
-<path fill="#9898A1" shape-rendering="crispEdges" d="M300 560h10v20h-10z"/>
+<path fill="#8C8C94" shape-rendering="crispEdges" d="M290 560h10v20h-10z"/>
+<path fill="#9A9AA2" shape-rendering="crispEdges" d="M300 560h10v20h-10z"/>
 <path fill="#52525B" shape-rendering="crispEdges" d="M780 560h20v20h-20z"/>
 <path fill="#52525B" shape-rendering="crispEdges" d="M810 560h20v20h-20z"/>
 <path fill="#52525B" shape-rendering="crispEdges" d="M840 560h20v20h-20z"/>
@@ -421,7 +413,7 @@
 <text x="1180" y="95" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="115" fill="#A1A1AA" textLength="90" font-weight="bold">PROCESSOR</text>
-<text x="280" y="115" fill="#FAFAFA" textLength="40" font-weight="bold">1310</text>
+<text x="280" y="115" fill="#FAFAFA" textLength="40" font-weight="bold">1432</text>
 <text x="330" y="115" fill="#FAFAFA" textLength="60" font-weight="bold">points</text>
 <text x="740" y="115" fill="#3F3F46" textLength="10">│</text>
 <text x="760" y="115" fill="#3F3F46" textLength="10">│</text>
@@ -431,7 +423,7 @@
 <text x="90" y="135" fill="#E5E7EB" textLength="70">tracer,</text>
 <text x="170" y="135" fill="#E5E7EB" textLength="10">1</text>
 <text x="190" y="135" fill="#E5E7EB" textLength="60">thread</text>
-<text x="320" y="135" fill="#A1A1AA" textLength="10">▎</text>
+<text x="310" y="135" fill="#A1A1AA" textLength="10">▋</text>
 <text x="390" y="135" fill="#FAFAFA" textLength="40">36.4</text>
 <text x="440" y="135" fill="#FAFAFA" textLength="70">Mrays/s</text>
 <text x="560" y="135" fill="#8DBF9A" textLength="50" font-weight="bold">+4.2%</text>
@@ -466,7 +458,7 @@
 <text x="1180" y="175" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="195" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="195" fill="#E5E7EB" textLength="100">Decompress</text>
-<text x="320" y="195" fill="#A1A1AA" textLength="10">▍</text>
+<text x="330" y="195" fill="#A1A1AA" textLength="10">▏</text>
 <text x="430" y="195" fill="#FAFAFA" textLength="30">755</text>
 <text x="470" y="195" fill="#FAFAFA" textLength="40">MB/s</text>
 <text x="560" y="195" fill="#8DBF9A" textLength="50" font-weight="bold">+4.2%</text>
@@ -484,6 +476,7 @@
 <text x="90" y="215" fill="#E5E7EB" textLength="30">the</text>
 <text x="130" y="215" fill="#E5E7EB" textLength="40">fast</text>
 <text x="180" y="215" fill="#E5E7EB" textLength="50">cores</text>
+<text x="310" y="215" fill="#A1A1AA" textLength="10">▋</text>
 <text x="400" y="215" fill="#FAFAFA" textLength="30">260</text>
 <text x="440" y="215" fill="#FAFAFA" textLength="70">Mrays/s</text>
 <text x="560" y="215" fill="#8DBF9A" textLength="50" font-weight="bold">+4.2%</text>
@@ -500,7 +493,7 @@
 <text x="90" y="235" fill="#E5E7EB" textLength="30">the</text>
 <text x="130" y="235" fill="#E5E7EB" textLength="40">slow</text>
 <text x="180" y="235" fill="#E5E7EB" textLength="50">cores</text>
-<text x="300" y="235" fill="#A1A1AA" textLength="10">▏</text>
+<text x="300" y="235" fill="#A1A1AA" textLength="10">▌</text>
 <text x="400" y="235" fill="#FAFAFA" textLength="30">178</text>
 <text x="440" y="235" fill="#FAFAFA" textLength="70">Mrays/s</text>
 <text x="560" y="235" fill="#8DBF9A" textLength="50" font-weight="bold">+4.2%</text>
@@ -519,7 +512,7 @@
 <text x="1180" y="235" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="255" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="255" fill="#A1A1AA" textLength="60" font-weight="bold">MEMORY</text>
-<text x="280" y="255" fill="#FAFAFA" textLength="40" font-weight="bold">1144</text>
+<text x="280" y="255" fill="#FAFAFA" textLength="40" font-weight="bold">1097</text>
 <text x="330" y="255" fill="#FAFAFA" textLength="60" font-weight="bold">points</text>
 <text x="740" y="255" fill="#3F3F46" textLength="10">│</text>
 <text x="760" y="255" fill="#3F3F46" textLength="10">│</text>
@@ -536,7 +529,7 @@
 <text x="10" y="275" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="275" fill="#E5E7EB" textLength="60">Memory</text>
 <text x="110" y="275" fill="#E5E7EB" textLength="40">read</text>
-<text x="320" y="275" fill="#A1A1AA" textLength="10">▎</text>
+<text x="310" y="275" fill="#A1A1AA" textLength="10">▎</text>
 <text x="420" y="275" fill="#FAFAFA" textLength="40">61.0</text>
 <text x="470" y="275" fill="#FAFAFA" textLength="40">GB/s</text>
 <text x="560" y="275" fill="#71717A" textLength="50">+4.2%</text>
@@ -554,6 +547,7 @@
 <text x="10" y="295" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="295" fill="#E5E7EB" textLength="60">Memory</text>
 <text x="110" y="295" fill="#E5E7EB" textLength="50">write</text>
+<text x="320" y="295" fill="#A1A1AA" textLength="10">▋</text>
 <text x="420" y="295" fill="#FAFAFA" textLength="40">34.0</text>
 <text x="470" y="295" fill="#FAFAFA" textLength="40">GB/s</text>
 <text x="560" y="295" fill="#71717A" textLength="50">+4.2%</text>
@@ -566,7 +560,6 @@
 <text x="10" y="315" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="315" fill="#E5E7EB" textLength="60">Memory</text>
 <text x="110" y="315" fill="#E5E7EB" textLength="40">copy</text>
-<text x="320" y="315" fill="#A1A1AA" textLength="10">▎</text>
 <text x="420" y="315" fill="#FAFAFA" textLength="40">24.0</text>
 <text x="470" y="315" fill="#FAFAFA" textLength="40">GB/s</text>
 <text x="560" y="315" fill="#71717A" textLength="50">+4.2%</text>
@@ -588,7 +581,7 @@
 <text x="940" y="335" fill="#3F3F46" textLength="250">────────────────────────┐</text>
 <text x="10" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="355" fill="#A1A1AA" textLength="50" font-weight="bold">DRIVE</text>
-<text x="280" y="355" fill="#FAFAFA" textLength="40" font-weight="bold">1246</text>
+<text x="280" y="355" fill="#FAFAFA" textLength="40" font-weight="bold">1065</text>
 <text x="330" y="355" fill="#FAFAFA" textLength="60" font-weight="bold">points</text>
 <text x="740" y="355" fill="#3F3F46" textLength="10">│</text>
 <text x="760" y="355" fill="#3F3F46" textLength="10">│</text>
@@ -600,6 +593,7 @@
 <text x="90" y="375" fill="#E5E7EB" textLength="20">in</text>
 <text x="120" y="375" fill="#E5E7EB" textLength="60">order,</text>
 <text x="190" y="375" fill="#E5E7EB" textLength="10">1</text>
+<text x="300" y="375" fill="#A1A1AA" textLength="10">▉</text>
 <text x="410" y="375" fill="#FAFAFA" textLength="50">3,400</text>
 <text x="470" y="375" fill="#FAFAFA" textLength="40">MB/s</text>
 <text x="560" y="375" fill="#71717A" textLength="50">+4.2%</text>
@@ -612,7 +606,7 @@
 <text x="90" y="395" fill="#E5E7EB" textLength="20">in</text>
 <text x="120" y="395" fill="#E5E7EB" textLength="60">order,</text>
 <text x="190" y="395" fill="#E5E7EB" textLength="20">32</text>
-<text x="320" y="395" fill="#A1A1AA" textLength="10">▊</text>
+<text x="320" y="395" fill="#A1A1AA" textLength="10">▌</text>
 <text x="410" y="395" fill="#FAFAFA" textLength="50">6,700</text>
 <text x="470" y="395" fill="#FAFAFA" textLength="40">MB/s</text>
 <text x="560" y="395" fill="#71717A" textLength="50">+4.2%</text>
@@ -625,6 +619,7 @@
 <text x="100" y="415" fill="#E5E7EB" textLength="20">in</text>
 <text x="130" y="415" fill="#E5E7EB" textLength="60">order,</text>
 <text x="200" y="415" fill="#E5E7EB" textLength="10">1</text>
+<text x="300" y="415" fill="#A1A1AA" textLength="10">▏</text>
 <text x="410" y="415" fill="#FAFAFA" textLength="50">2,900</text>
 <text x="470" y="415" fill="#FAFAFA" textLength="40">MB/s</text>
 <text x="560" y="415" fill="#71717A" textLength="50">+4.2%</text>
@@ -637,7 +632,7 @@
 <text x="100" y="435" fill="#E5E7EB" textLength="20">in</text>
 <text x="130" y="435" fill="#E5E7EB" textLength="60">order,</text>
 <text x="200" y="435" fill="#E5E7EB" textLength="20">32</text>
-<text x="320" y="435" fill="#A1A1AA" textLength="10">▌</text>
+<text x="310" y="435" fill="#A1A1AA" textLength="10">▋</text>
 <text x="410" y="435" fill="#FAFAFA" textLength="50">5,100</text>
 <text x="470" y="435" fill="#FAFAFA" textLength="40">MB/s</text>
 <text x="560" y="435" fill="#71717A" textLength="50">+4.2%</text>
@@ -709,15 +704,15 @@
 <text x="1180" y="515" fill="#3F3F46" textLength="10">┐</text>
 <text x="10" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="535" fill="#A1A1AA" textLength="80" font-weight="bold">GRAPHICS</text>
-<text x="280" y="535" fill="#FAFAFA" textLength="40" font-weight="bold">1245</text>
-<text x="330" y="535" fill="#FAFAFA" textLength="60" font-weight="bold">points</text>
+<text x="280" y="535" fill="#FAFAFA" textLength="30" font-weight="bold">997</text>
+<text x="320" y="535" fill="#FAFAFA" textLength="60" font-weight="bold">points</text>
 <text x="740" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="760" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="1180" y="535" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="555" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="555" fill="#E5E7EB" textLength="80">Graphics</text>
 <text x="130" y="555" fill="#E5E7EB" textLength="110">calculation</text>
-<text x="330" y="555" fill="#A1A1AA" textLength="10">▏</text>
+<text x="310" y="555" fill="#A1A1AA" textLength="10">▌</text>
 <text x="380" y="555" fill="#FAFAFA" textLength="60">14,800</text>
 <text x="450" y="555" fill="#FAFAFA" textLength="60">GFLOPS</text>
 <text x="560" y="555" fill="#8DBF9A" textLength="50" font-weight="bold">+4.2%</text>
@@ -728,7 +723,7 @@
 <text x="10" y="575" fill="#3F3F46" textLength="10">│</text>
 <text x="40" y="575" fill="#E5E7EB" textLength="80">Graphics</text>
 <text x="130" y="575" fill="#E5E7EB" textLength="60">memory</text>
-<text x="310" y="575" fill="#A1A1AA" textLength="10">▋</text>
+<text x="310" y="575" fill="#A1A1AA" textLength="10">▌</text>
 <text x="430" y="575" fill="#FAFAFA" textLength="30">262</text>
 <text x="470" y="575" fill="#FAFAFA" textLength="40">GB/s</text>
 <text x="560" y="575" fill="#8DBF9A" textLength="50" font-weight="bold">+4.2%</text>
@@ -772,7 +767,7 @@
 <text x="760" y="675" fill="#3F3F46" textLength="10">│</text>
 <text x="780" y="675" fill="#D6B26E" textLength="30">Dec</text>
 <text x="820" y="675" fill="#D6B26E" textLength="20">14</text>
-<text x="850" y="675" fill="#D6B26E" textLength="30">864</text>
+<text x="850" y="675" fill="#D6B26E" textLength="30">796</text>
 <text x="890" y="675" fill="#D6B26E" textLength="10">·</text>
 <text x="910" y="675" fill="#D6B26E" textLength="30">not</text>
 <text x="950" y="675" fill="#D6B26E" textLength="110">comparable:</text>
@@ -792,5 +787,5 @@
 <text x="510" y="715" fill="#0E0E10" textLength="10" font-weight="bold">?</text>
 <text x="540" y="715" fill="#71717A" textLength="40">help</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
-<text x="1140" y="715" fill="#52525B" textLength="50">0.1.2</text>
+<text x="1140" y="715" fill="#52525B" textLength="50">0.1.3</text>
 </svg>

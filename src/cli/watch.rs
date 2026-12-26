@@ -40,6 +40,14 @@ pub fn watch(paths: &Paths, cfg: &Config, a: &Args) -> Exit {
             out("The watcher is off. Its task, links and notification entry are gone.");
             Ok(OK)
         }
+        // After an update. The task and the links may name an older program.
+        ["again"] => {
+            if whole(cfg) != Mode::Off {
+                control::on(&mut RealDesk(paths), paths, whole(cfg))?;
+                out("The watcher runs again.");
+            }
+            Ok(OK)
+        }
         ["try"] => attempt(paths, a.value("--minutes")),
         ["run"] => {
             shell::leave_console();

@@ -27,4 +27,4 @@
  │                                                                            │ ·         ·         ·         ·
  │ enter expand   k end app   i what is this?   < > sort   / filter           │ ·         ·         ·         ·
  └────────────────────────────────────────────────────────────────────────────◢ ·         ·         ·         ·
-  enter  add   esc  close   j/k  move                                                                      triage 0.1.2
+  enter  add   esc  close   j/k  move                                                                      triage 0.1.3

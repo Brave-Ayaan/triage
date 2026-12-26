@@ -33,4 +33,4 @@
  │                                                                             │        ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     ▀██▀▄█▄▄██ ▀
  └─────────────────────────────────────────────────────────────────────────────┘                         ▀▀▀▀▀▀▀▀▀
-  enter  close ticked   esc  close   j/k  move                                                             triage 0.1.2
+  enter  close ticked   esc  close   j/k  move                                                             triage 0.1.3

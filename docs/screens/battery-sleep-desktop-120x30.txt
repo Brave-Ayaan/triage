@@ -27,4 +27,4 @@
  │ ▲ 1:47 AM   Example Wi-Fi 6E                                                                          slept 30 min │
  │ ▲ 1:14 AM   Example Wi-Fi 6E                                                                          slept 30 min │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  f  what may wake it   tab  7 days   enter  details   esc  back   A  sleep study   ?  help                triage 0.1.2
+  f  what may wake it   tab  7 days   enter  details   esc  back   A  sleep study   ?  help                triage 0.1.3

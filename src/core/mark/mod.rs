@@ -135,28 +135,28 @@ impl Test {
             _ => Group::Drive,
         }
     }
-    /// The value that gives 1000 points. Round numbers near what a mid-range PC of 2024 reaches; they
-    /// only set the scale. Kept in step with `docs/MARK.md` by a test.
+    /// The value that gives 1000 points: what a mid-range PC of 2024 reaches, worked out from published
+    /// results as `docs/MARK.md` explains. A test keeps the two in step.
     pub fn reference(self) -> f64 {
         match self {
-            TraceOne => 30.0,
-            TraceAll | TraceFast | TraceSlow => 300.0,
+            TraceOne => 35.0,
+            TraceAll | TraceFast | TraceSlow => 250.0,
             Pack => 250.0,
-            Unpack => 600.0,
-            MemRead => 50.0,
-            MemWrite => 30.0,
-            MemCopy => 20.0,
+            Unpack => 520.0,
+            MemRead => 65.0,
+            MemWrite => 26.0,
+            MemCopy => 21.0,
             MemLatency => 100.0,
-            SeqRead1 => 3000.0,
-            SeqRead32 => 5000.0,
-            SeqWrite1 => 2500.0,
-            SeqWrite32 => 4000.0,
+            SeqRead1 => 4200.0,
+            SeqRead32 => 5200.0,
+            SeqWrite1 => 4800.0,
+            SeqWrite32 => 5000.0,
             RandRead1 => 60.0,
             RandRead32 => 800.0,
             RandWrite1 => 200.0,
             RandWrite32 => 800.0,
-            GpuCompute => 10_000.0,
-            GpuMemory => 250.0,
+            GpuCompute => 15_000.0,
+            GpuMemory => 260.0,
         }
     }
     /// Not every processor has two kinds of cores, so these two are shown but not in the score.
@@ -649,7 +649,7 @@ mod tests {
         let (a, mut b) = (mark(1.0), mark(1.0));
         let set = |m: &mut Mark, t: Test, v: f64| m.parts.iter_mut().find(|p| p.0 == t).unwrap().1 = v;
         set(&mut b, MemLatency, 80.0);
-        set(&mut b, SeqRead1, 3300.0);
+        set(&mut b, SeqRead1, SeqRead1.reference() * 1.1);
         let c = compare(&a, &b);
         let row = |t: Test| c.rows.iter().find(|r| r.0 == t).unwrap().3;
         assert!((row(MemLatency) - 0.25).abs() < 1e-9, "lower is better");

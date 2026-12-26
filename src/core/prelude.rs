@@ -35,6 +35,12 @@ pub fn short_name(name: &str) -> String {
     if let Some(i) = n.find(" @ ") {
         n.truncate(i);
     }
+    // "Snapdragon X Elite - X1E80100 - Qualcomm Oryon"
+    if n.starts_with("Snapdragon")
+        && let Some(i) = n.find(" - ")
+    {
+        n.truncate(i);
+    }
     // Plain "Intel Graphics" needs its maker's name to make sense.
     if n != "Intel Graphics" {
         n = n.trim_start_matches("Intel ").to_string();
@@ -61,6 +67,7 @@ mod tests {
         assert_eq!(short_name("NVIDIA GeForce RTX 4060 Laptop GPU"), "RTX 4060 Laptop");
         assert_eq!(short_name("Intel(R) Core(TM) i7-9700 CPU @ 3.00GHz"), "Core i7-9700");
         assert_eq!(short_name("Intel(R) Graphics"), "Intel Graphics");
+        assert_eq!(short_name("Snapdragon(R) X Elite - X1E80100 - Qualcomm(R) Oryon(TM) CPU"), "Snapdragon X Elite");
         assert!(same_exe(r"C:\Games\Demo.EXE", "demo") && !same_exe(r"C:\Games\Demo.exe", ""));
         let g = Gpu { name: "NVIDIA X".into(), driver: "32.0.15.8097".into(), ..Default::default() };
         assert_eq!(driver_version(&g), "580.97");

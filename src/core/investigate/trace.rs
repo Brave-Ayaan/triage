@@ -31,7 +31,7 @@ pub struct Method {
 impl Spot {
     /// Whether it lies in a file of Windows every program calls and waits in. It says nothing about the cause.
     pub fn passes_on(&self) -> bool {
-        const FILES: [&str; 12] = [
+        const FILES: [&str; 14] = [
             "ntdll.dll",
             "win32u.dll",
             "kernel32.dll",
@@ -44,6 +44,9 @@ impl Spot {
             "wow64.dll",
             "wow64win.dll",
             "wow64cpu.dll",
+            // Run programs for Intel and AMD on an ARM processor.
+            "xtajit.dll",
+            "xtajit64.dll",
         ];
         let name = self.module.rsplit('\\').next().unwrap_or_default();
         self.method.is_none() && FILES.iter().any(|f| f.eq_ignore_ascii_case(name))

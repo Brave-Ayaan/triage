@@ -563,10 +563,11 @@ pub fn folders(exe: &Path, app: &str) -> Vec<PathBuf> {
         return vec![];
     }
     // These hold the files of many programs.
-    const GENERAL: [&str; 24] = [
+    const GENERAL: [&str; 25] = [
         "bin",
         "app",
         "x64",
+        "arm64",
         "release",
         "debug",
         "target",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- `triage update` gets the new version from Scoop. It stops the watcher for the update and starts it again with the same rules.
+- Triage Mark: 1000 is now worked out from published results of real mid-range parts of 2024, and `docs/MARK.md` names them. Scores
+  change, and older runs are recalculated. Comparing two runs gives the same as before.
+- ARM: knows Snapdragon processors and Adreno graphics.
+
 ## 0.1.2
 
 - With administrator rights, Triage reads Windows' battery and sleep reports in the background as soon as it opens. A

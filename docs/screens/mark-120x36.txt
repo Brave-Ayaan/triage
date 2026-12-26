@@ -2,35 +2,35 @@
   1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE   ▌7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
 
  ┌─ TESTS ──────────────────────────────────────────── quick run, 2:14 PM ┐ ┌─ TRIAGE MARK ──────────────────── quick ┐
- │                                           result  last run   baseline  │ │ ▄▄  ▄▄▄ ▄▄▄ ▄▄▄                         │
- │  PROCESSOR               1310 points                                   │ │  █  ▄▄█ ▄▄█ █▄▄                         │
- │  Path tracer, 1 thread   ████▎      36.4 Mrays/s     +4.2%      +2.0%  │ │ ▄█▄ █▄▄ ▄▄█ ▄▄█ points                  │
- │  Path tracer, all cores  █████       427 Mrays/s     +4.2%      +2.0%  │ │                                         │
+ │                                           result  last run   baseline  │ │ ▄▄  ▄▄  ▄▄▄ ▄▄▄                         │
+ │  PROCESSOR               1432 points                                   │ │  █   █  ▄▄█  ▄▀                         │
+ │  Path tracer, 1 thread   ███▋       36.4 Mrays/s     +4.2%      +2.0%  │ │ ▄█▄ ▄█▄ ▄▄█  █  points                  │
+ │  Path tracer, all cores  ██████      427 Mrays/s     +4.2%      +2.0%  │ │                                         │
  │  Compress                ████           287 MB/s     +4.2%      +2.0%  │ │ last run  +2.1%                         │
- │  Decompress              ████▍          755 MB/s     +4.2%      +2.0%  │ │ baseline  no change beyond noise        │
- │  Only the fast cores     ███         260 Mrays/s     +4.2%      +2.0%  │ │ plugged in · Balanced                   │
- │  Only the slow cores     ██▏         178 Mrays/s     +4.2%      +2.0%  │ │ PC 46°C → 83°C · card 41°C → 67°C       │
- │  MEMORY                  1144 points                                   │ │ 1000 is a mid-range PC of 2024, 2000 is │
- │  Memory read             ████▎         61.0 GB/s     +4.2%      +2.0%  │ │ twice as fast. All four groups count    │
- │  Memory write            ████          34.0 GB/s     +4.2%      +2.0%  │ │ the same.                               │
- │  Memory copy             ████▎         24.0 GB/s     +4.2%      +2.0%  │ └─────────────────────────────────────────┘
+ │  Decompress              █████▏         755 MB/s     +4.2%      +2.0%  │ │ baseline  no change beyond noise        │
+ │  Only the fast cores     ███▋        260 Mrays/s     +4.2%      +2.0%  │ │ plugged in · Balanced                   │
+ │  Only the slow cores     ██▌         178 Mrays/s     +4.2%      +2.0%  │ │ PC 46°C → 83°C · card 41°C → 67°C       │
+ │  MEMORY                  1097 points                                   │ │ 1000 is a mid-range PC of 2024, 2000 is │
+ │  Memory read             ███▎          61.0 GB/s     +4.2%      +2.0%  │ │ twice as fast. All four groups count    │
+ │  Memory write            ████▋         34.0 GB/s     +4.2%      +2.0%  │ │ the same.                               │
+ │  Memory copy             ████          24.0 GB/s     +4.2%      +2.0%  │ └─────────────────────────────────────────┘
  │  Memory latency          ███▋            97.0 ns     +4.2%      +2.0%  │ ┌─ MEMORY LATENCY ────────────────────────┐
- │  DRIVE                   1246 points                                   │ │ 97 ns                             █▀▀▀▀ │
- │  Read in order, 1        ████         3,400 MB/s     +4.2%      +2.0%  │ │                                  ▄█████ │
- │  Read in order, 32       ████▊        6,700 MB/s     +4.2%      +2.0%  │ │                            █▀▀▀▀▀▀█████ │
- │  Write in order, 1       ████         2,900 MB/s     +4.2%      +2.0%  │ │                      ▄▄▄▄▄▄████████████ │
- │  Write in order, 32      ████▌        5,100 MB/s     +4.2%      +2.0%  │ │                █▀▀▀▀▀▀█████████████████ │
+ │  DRIVE                   1065 points                                   │ │ 97 ns                             █▀▀▀▀ │
+ │  Read in order, 1        ██▉          3,400 MB/s     +4.2%      +2.0%  │ │                                  ▄█████ │
+ │  Read in order, 32       ████▌        6,700 MB/s     +4.2%      +2.0%  │ │                            █▀▀▀▀▀▀█████ │
+ │  Write in order, 1       ██▏          2,900 MB/s     +4.2%      +2.0%  │ │                      ▄▄▄▄▄▄████████████ │
+ │  Write in order, 32      ███▋         5,100 MB/s     +4.2%      +2.0%  │ │                █▀▀▀▀▀▀█████████████████ │
  │  Random read, 1          ████▏         71.0 MB/s     +4.2%      +2.0%  │ │1.1 ns ▀▀▀▀▀▀▀▀▀▀███████████████████████ │
  │  Random read, 32         █████▍       1,240 MB/s     +4.2%      +2.0%  │ │       4 KB  32 KB        2 MB    128 MB │
  │  Random write, 1         ████           230 MB/s     +4.2%      +2.0%  │ └─────────────────────────────────────────┘
  │  Random write, 32        ████▎          980 MB/s     +4.2%      +2.0%  │ ┌─ RUNS ───────────────── 4 like this one ┐
- │  GRAPHICS                1245 points                                   │ │                                         │
- │  Graphics calculation    █████▏    14,800 GFLOPS     +4.2%      +2.0%  │ │ ▄▄ ▄▄ ▄▄ ██                             │
- │  Graphics memory         ███▋           262 GB/s     +4.2%      +2.0%  │ │ ██ ██ ██ ██                             │
+ │  GRAPHICS                997 points                                    │ │                                         │
+ │  Graphics calculation    ███▌      14,800 GFLOPS     +4.2%      +2.0%  │ │ ▄▄ ▄▄ ▄▄ ██                             │
+ │  Graphics memory         ███▌           262 GB/s     +4.2%      +2.0%  │ │ ██ ██ ██ ██                             │
  │                                                                        │ │ ██ ██ ██ ██                             │
  │                                                                        │ │ ██ ██ ██ ██                             │
  │                                                                        │ │ ██ ██ ██ ██                             │
  │                                                                        │ │ Nov 13                                  │
- │  Full bar: twice a mid-range PC of 2024. 1, 32: requests at once.      │ │ Dec 14 864 · not comparable: one run…   │
+ │  Full bar: twice a mid-range PC of 2024. 1, 32: requests at once.      │ │ Dec 14 796 · not comparable: one run…   │
  └────────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────┘
-  enter  quick run   space  full run   esc  back   ?  help                                                 triage 0.1.2
+  enter  quick run   space  full run   esc  back   ?  help                                                 triage 0.1.3

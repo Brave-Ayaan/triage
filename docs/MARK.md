@@ -11,34 +11,54 @@ to compare with.
    tests on one thread count half together, and all cores the other half.
 3. **Triage Mark is the geometric mean of the four groups.** Each group counts the same, however many tests it has.
 
-So 1000 is a mid-range PC of 2024, and 2000 is a PC that is twice as fast in everything. The references are round numbers
-near what such a PC reaches. They are an estimate and only set the scale; comparing two runs on one PC does not depend on them.
+So 1000 is a mid-range PC of 2024, and 2000 is a PC that is twice as fast in everything.
 
 A test without a result is left out and listed with the reason. A whole group can be missing, for example graphics without
 Direct3D 12. The score then stands for the other groups, and is not compared with runs that have it.
 
-| Test | Reference |
-|---|---|
-| Path tracer, 1 thread | 30 Mrays/s |
-| Path tracer, all cores | 300 Mrays/s |
-| Compress | 250 MB/s |
-| Decompress | 600 MB/s |
-| Only the fast cores | not in the score |
-| Only the slow cores | not in the score |
-| Memory read | 50 GB/s |
-| Memory write | 30 GB/s |
-| Memory copy | 20 GB/s |
-| Memory latency | 100 ns |
-| Read in order, 1 | 3000 MB/s |
-| Read in order, 32 | 5000 MB/s |
-| Write in order, 1 | 2500 MB/s |
-| Write in order, 32 | 4000 MB/s |
-| Random read, 1 | 60 MB/s |
-| Random read, 32 | 800 MB/s |
-| Random write, 1 | 200 MB/s |
-| Random write, 32 | 800 MB/s |
-| Graphics calculation | 10000 GFLOPS |
-| Graphics memory | 250 GB/s |
+| Test | Reference | From |
+|---|---|---|
+| Path tracer, 1 thread | 35 Mrays/s | A |
+| Path tracer, all cores | 250 Mrays/s | A |
+| Compress | 250 MB/s | A |
+| Decompress | 520 MB/s | A |
+| Only the fast cores | not in the score | |
+| Only the slow cores | not in the score | |
+| Memory read | 65 GB/s | B |
+| Memory write | 26 GB/s | B |
+| Memory copy | 21 GB/s | B |
+| Memory latency | 100 ns | estimate |
+| Read in order, 1 | 4200 MB/s | C |
+| Read in order, 32 | 5200 MB/s | C |
+| Write in order, 1 | 4800 MB/s | C |
+| Write in order, 32 | 5000 MB/s | C |
+| Random read, 1 | 60 MB/s | C |
+| Random read, 32 | 800 MB/s | estimate |
+| Random write, 1 | 200 MB/s | C |
+| Random write, 32 | 800 MB/s | estimate |
+| Graphics calculation | 15000 GFLOPS | D |
+| Graphics memory | 260 GB/s | D |
+
+### Where the references come from
+
+The reference PC has a Core i5-14400F or Ryzen 5 7600, two sticks of DDR5, a WD Black SN770 and a GeForce RTX 4060. Triage did
+not run on such a PC. Published results of these parts were turned into Triage's units:
+
+- **A, processor.** In Cinebench 2024 the i5-14400F gets [105 on one core and 927 on
+  all](https://nanoreview.net/en/cpu/intel-core-i5-14400f), and the Ryzen 5 7600 [95 and
+  840](https://www.cpu-monkey.com/en/benchmark-amd_ryzen_5_7600-cinebench_2024_single_core). Triage measured a faster processor,
+  and the results went down by the ratio of its published points to these.
+- **B, memory.** AIDA64 reads [58 GB/s on the Ryzen 5 7600 and 76 GB/s on the
+  i5-14400F](https://www.hwcooling.net/wp-content/uploads/2024/08/amd-ryzen-5-9600x-g302.html); the reference is in between. Triage
+  writes and copies the way normal programs do, which is slower than AIDA64's way, so these two follow from the read speed and
+  the ratio Triage measured.
+- **C, drive.** CrystalDiskMark on the SN770, [one request at a
+  time](https://ssd-tester.com/western_digital_sn770_1tb.html) and [several](https://lanoc.org/review/storage/wd-black-sn770-1tb?showall=1).
+- **D, graphics.** The [RTX 4060's](https://www.tomshardware.com/reviews/nvidia-geforce-rtx-4060-review-asus-dual) 15.1 TFLOPS and 272 GB/s,
+  of which a real card reaches about 95% in the memory test.
+
+The parts marked "estimate" have no published result that measures the same thing. Expect the whole score to be right within
+10% or so, not to the point. Comparing two runs on one PC does not depend on the references at all.
 
 ## What the tests do, and how each one is checked
 
