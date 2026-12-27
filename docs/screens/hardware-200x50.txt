@@ -47,4 +47,4 @@
  │ computer name and serial number are left out of copies and exports unless you choose to include them                                                                                               │
  │                                                                                                                                                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  c  copy all   e  export   ?  help                                                                                                                                                        triage 0.2.0
+  c  copy all   e  export   ?  help                                                                                                                                                        triage 0.2.1

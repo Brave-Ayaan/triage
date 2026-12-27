@@ -224,11 +224,11 @@ pub fn started(h: &Owned) -> Option<i64> {
 
 /// Ends a process, but only if it is still the same one the user saw.
 pub fn end(pid: u32, created: i64) -> Result<(), String> {
-    if !list(false).iter().any(|p| p.pid == pid && p.created == created) {
-        return Err("it already closed".into());
-    }
-    let h =
-        open(pid, PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION).ok_or("Windows does not allow ending it without admin rights")?;
+    // The list takes a while, and a browser has many processes, so it is only read to say what went wrong.
+    let h = open(pid, PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION).ok_or_else(|| {
+        let there = list(false).iter().any(|p| p.pid == pid && p.created == created);
+        if there { "Windows does not allow ending it without admin rights" } else { "it already closed" }
+    })?;
     if super::detail::critical(pid) {
         return Err("Windows would stop without it".into());
     }

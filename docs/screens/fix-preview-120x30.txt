@@ -27,4 +27,4 @@
  │ startup apps. No large…   │ │ total). DNS answers in…   │ │ indexes your own folders… │ │ 3 devices may wake the…  │
  │ 0 to fix                  │ │ 0 to fix                  │ │ 9 tips                    │ │ 1 tip                    │
  └───────────────────────────┘ └───────────────────────────┘ └───────────────────────────┘ └──────────────────────────┘
-  enter  apply   esc  close   j/k  move                                                                    triage 0.2.0
+  enter  apply   esc  close   j/k  move                                                                    triage 0.2.1

@@ -33,4 +33,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                           triage 0.2.0
+  enter  turn it on   esc  close                                                                           triage 0.2.1

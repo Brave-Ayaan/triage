@@ -47,4 +47,4 @@
  │                                                                                                                                                                                                    │
  │                                                                                                                                                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  f  what may wake it   tab  7 days   enter  details   esc  back   A  sleep study   ?  help                                                                                                triage 0.2.0
+  f  what may wake it   tab  7 days   enter  details   esc  back   A  sleep study   ?  help                                                                                                triage 0.2.1

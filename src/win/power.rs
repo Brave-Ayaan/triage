@@ -304,14 +304,28 @@ pub fn open_link(target: &str) {
     if cfg!(test) {
         return;
     }
-    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+    use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     use windows::core::{PCWSTR, w};
     let t = wide(target);
-    // SAFETY: strings are NUL-terminated.
-    unsafe {
-        ShellExecuteW(None, w!("open"), PCWSTR(t.as_ptr()), PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL);
-    }
+    // Windows may wait for the other app, and Triage's own picture must not.
+    std::thread::spawn(move || {
+        let mut i = SHELLEXECUTEINFOW {
+            cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
+            // This thread ends right after the call.
+            fMask: SEE_MASK_NOASYNC,
+            lpVerb: w!("open"),
+            lpFile: PCWSTR(t.as_ptr()),
+            nShow: SW_SHOWNORMAL.0,
+            ..Default::default()
+        };
+        // SAFETY: the strings are NUL-terminated and live longer than the call. COM belongs to this thread.
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+            let _ = ShellExecuteExW(&mut i);
+        }
+    });
 }
 
 #[cfg(test)]

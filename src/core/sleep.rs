@@ -475,7 +475,7 @@ fn temp() -> Result<std::path::PathBuf, String> {
 
 type History = (Vec<Level>, Vec<(i64, u32)>);
 
-/// Most PCs write the report in less. Without administrator rights, others refuse only after minutes.
+/// Most PCs write the report in less. Without administrator rights, others refuse only after half a minute or more.
 const HISTORY_WAIT: std::time::Duration = std::time::Duration::from_millis(1500);
 
 /// The battery report, read once in the background while Triage runs, so nobody waits for a slow

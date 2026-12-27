@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- Switching a startup app on or off shows at once, and the next one can follow immediately. Before, the list waited up to
+  half a minute for a battery report that some PCs refuse. Fixes, undo and scans no longer wait for that report either.
+- The window draws a whole screen in about half the time, and Medi in two thirds, which slow PCs notice most.
+- Keys no longer pile up while a picture is drawn, so lists stop when you let go of the key.
+- Opening a link or file, and ending a program with many processes, no longer stops the picture.
+
 ## 0.2.0
 
 - Triage has a window of its own, with an icon: open it from the Start menu, with a double-click on the exe, or with

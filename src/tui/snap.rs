@@ -3096,3 +3096,63 @@ fn a_switched_app_shows_at_once() {
     step(&mut a, JobKind::Undo, Kind::Undone { of });
     assert!(on(&a));
 }
+
+/// Keys that came while a picture was drawn are handled together, and a click waits for the next one.
+#[test]
+fn keys_do_not_pile_up() {
+    use ratatui::crossterm::event::Event;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let click = MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 0, row: 0, modifiers: KeyModifiers::NONE };
+    let key = || Event::Key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
+    [key(), key(), Event::Mouse(click), key()].into_iter().for_each(|e| tx.send(Msg::Input(e)).unwrap());
+    let mut waiting = None;
+    let mut next = || (super::more(&rx, &mut waiting), waiting.is_some());
+    assert_eq!([next(), next(), next(), next(), next()], [(true, true), (true, true), (false, true), (true, true), (false, false)]);
+}
+
+/// How long the processor needs for each screen in a large window, in milliseconds:
+/// `cargo test --release how_fast -- --ignored --nocapture`
+#[test]
+#[ignore = "a measurement"]
+fn how_fast() {
+    use std::time::Instant;
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.window = true;
+    let mut font = crate::win::window::Font::new(24, true).unwrap();
+    let mut c = super::canvas::Canvas::new((2560, 1570), font.cell, font.grid);
+    let area = Rect::new(0, 0, c.cells().0, c.cells().1);
+    println!("screen     tick+layout (mid, worst)   pixels (mid, worst)   everything new");
+    let at = Instant::now();
+    (0..100).for_each(|i| _ = std::hint::black_box(super::pixel::medi_alone(&a.theme, super::pixel::Mood::Idle, i * 16, 4)));
+    println!("Medi {:.2}", at.elapsed().as_secs_f64() * 10.0);
+    for tab in 0..10 {
+        a.go(tab);
+        let (mut first, mut times) = (0.0, vec![]);
+        for i in 0..150 {
+            a.now += 16;
+            let at = Instant::now();
+            a.tick();
+            let mut b = Buffer::empty(area);
+            super::frame(&a, &mut b);
+            let layout = at.elapsed();
+            let at = Instant::now();
+            c.show(&b, &a.robots.borrow(), &a.theme, a.cfg.look.crt, &mut |s, bold, w| font.draw(s, bold, w));
+            let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.0;
+            times.push((ms(layout), ms(at.elapsed())));
+            if i == 149 {
+                let robots = a.robots.borrow();
+                let at = Instant::now();
+                c.show(&b, &robots, &a.theme, !a.cfg.look.crt, &mut |s, bold, w| font.draw(s, bold, w));
+                first = ms(at.elapsed());
+            }
+        }
+        let of = |f: fn(&(f64, f64)) -> f64| {
+            let mut v: Vec<f64> = times.iter().map(f).collect();
+            v.sort_by(f64::total_cmp);
+            (v[v.len() / 2], v[v.len() - 1])
+        };
+        let (l, p) = (of(|x| x.0), of(|x| x.1));
+        println!("{tab:<10} {:>8.2} {:>8.2}          {:>8.2} {:>8.2}       {first:>8.2}", l.0, l.1, p.0, p.1);
+    }
+}

@@ -280,6 +280,7 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
     // A second full picture shortly after a resize: some terminals move text around on their own.
     let mut again = None;
     let mut lost = 0;
+    let mut waiting = None;
     while !app.quit {
         app.now = ms();
         app.clock = win::now();
@@ -318,9 +319,11 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
         let next = [wake, app.next_change(), again, Some(minute)].into_iter().flatten().min().unwrap_or(minute);
         let soon = app.now + gap;
         let mut due = next.max(soon);
+        // Counted from here, because on a slow PC the picture alone took longer than that.
+        let long = ms() + gap;
         while !app.quit {
             let left = due.saturating_sub(ms());
-            let m = match rx.recv_timeout(Duration::from_millis(left)) {
+            let m = match waiting.take().map_or_else(|| rx.recv_timeout(Duration::from_millis(left)), Ok) {
                 Ok(m) => m,
                 Err(RecvTimeoutError::Timeout) => break,
                 Err(RecvTimeoutError::Disconnected) => return Ok(()),
@@ -338,7 +341,7 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
             if app.dirty {
                 due = due.min(soon.max(app.now));
             }
-            if due <= app.now {
+            if due <= app.now && !(more(&rx, &mut waiting) && app.now < long) {
                 break;
             }
         }
@@ -346,6 +349,13 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
     stage.off(&app);
     app.save_meter(true);
     Ok(())
+}
+
+/// Whether the next message can be handled before the next picture. On a slow PC keys come faster than
+/// pictures, and lists would go on moving after the key is up. A click waits for the picture it is meant for.
+fn more(rx: &Receiver<Msg>, waiting: &mut Option<Msg>) -> bool {
+    *waiting = rx.try_recv().ok();
+    waiting.as_ref().is_some_and(|m| !matches!(m, Msg::Input(Event::Mouse(e)) if matches!(e.kind, MouseEventKind::Down(_))))
 }
 
 /// How long to wait before asking a terminal again that did not answer.

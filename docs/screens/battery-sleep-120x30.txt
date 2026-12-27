@@ -27,4 +27,4 @@
  │ ▲ 6:11 AM   Example Wi-Fi 6E                          slept 30 min │ │ Estimate: 80% in about 30 months, if it     │
  │ ▲ 5:38 AM   Example Wi-Fi 6E                          slept 30 min │ │ goes on like this                           │
  └────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────┘
-  f  what may wake it   tab  7 days   enter  details   esc  back   A  by app   ?  help                     triage 0.2.0
+  f  what may wake it   tab  7 days   enter  details   esc  back   A  by app   ?  help                     triage 0.2.1

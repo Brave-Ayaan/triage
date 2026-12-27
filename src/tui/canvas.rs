@@ -67,11 +67,12 @@ pub struct Canvas {
     pub cell: (usize, usize),
     shown: Buffer,
     /// Every sign drawn so far: how much of each pixel it covers, and its glow.
-    signs: HashMap<(String, bool), Vec<[u8; 2]>>,
+    /// The bold ones are the second kind.
+    signs: [HashMap<String, Vec<[u8; 2]>>; 2],
     /// Pixels of the screen for one of an old monitor, or 0 for a new one.
     grid: f32,
     /// How much light a column and a row let through, of 256, and how far the corners cut into a row.
-    light: (Vec<u32>, Vec<u32>, Vec<usize>),
+    light: (Vec<u16>, Vec<u16>, Vec<usize>),
     /// Cells with Medi in them. The buffer does not know what he looks like here.
     robots: Vec<(u16, u16)>,
     crt: bool,
@@ -80,12 +81,17 @@ pub struct Canvas {
 /// Left, top, right and bottom in pixels.
 pub type Dirty = (usize, usize, usize, usize);
 
-fn mix(a: Rgb, b: Rgb, part: u8) -> Rgb {
-    std::array::from_fn(|i| ((a[i] as u32 * (255 - part as u32) + b[i] as u32 * part as u32 + 127) / 255) as u8)
+/// `b` over `a`, as bright as the place on the monitor lets it be: `light` of 256. Without a branch or
+/// a number of more than 16 bits, so that the processor does many pixels at once.
+#[inline(always)]
+fn lit(a: Rgb, b: Rgb, part: u8, light: u16) -> [u8; 4] {
+    let part = part as u16 + (part >> 7) as u16;
+    let one = |i: usize| ((((a[i] as u16 * (256 - part) + b[i] as u16 * part) >> 8) * light) >> 8) as u8;
+    [one(2), one(1), one(0), 255]
 }
 
 fn wide(c: &Cell) -> u16 {
-    super::ui::width(c.symbol()).clamp(1, 2)
+    if c.symbol().len() == 1 { 1 } else { super::ui::width(c.symbol()).clamp(1, 2) }
 }
 
 impl Canvas {
@@ -97,7 +103,7 @@ impl Canvas {
             size,
             cell,
             shown: Buffer::default(),
-            signs: HashMap::new(),
+            signs: Default::default(),
             robots: vec![],
             crt: false,
         }
@@ -162,29 +168,49 @@ impl Canvas {
             let (back, gray) = (names.rgb(*back, true), names.rgb(t.border, false));
             let dim = r.dim * fx::DIM;
             let from = ((*cx as i32 - r.x) as usize * cw, (*cy as i32 - r.y) as usize * ch);
+            let (left, top) = (*cx as usize * cw, *cy as usize * ch);
             for py in 0..ch {
-                for px in 0..cw {
+                self.row(top + py, left, 0..cw, |px| {
                     let at = |p: usize, cell: usize, n: usize| (p * FINE / cell).min(n - 1);
                     let (sx, sy) = (at(from.0 + px, cw, *w), at((from.1 + py) * 2, ch, *h));
                     let [r, g, b, a] = medi[sy * w + sx];
                     let a = a as f32 / 255.0;
                     let over =
-                        |c: u8, i: usize| (c as f32 * (1.0 - dim) + gray[i] as f32 * a * dim + back[i] as f32 * (1.0 - a)).round() as u8;
-                    self.put(*cx as usize * cw + px, *cy as usize * ch + py, [over(r, 0), over(g, 1), over(b, 2)]);
-                }
+                        |c: u8, i: usize| (c as f32 * (1.0 - dim) + gray[i] as f32 * a * dim + back[i] as f32 * (1.0 - a) + 0.5) as u8;
+                    ([0; 3], [over(r, 0), over(g, 1), over(b, 2)], 255)
+                });
             }
-            touch((*cx as usize * cw, *cy as usize * ch, (*cx as usize + 1) * cw, (*cy as usize + 1) * ch));
+            let d = (left, top, left + cw, top + ch);
+            self.round(d);
+            touch(d);
         }
         self.shown.clone_from(next);
         dirty
     }
 
-    fn put(&mut self, x: usize, y: usize, [r, g, b]: Rgb) {
-        if x < self.size.0 && y < self.size.1 {
+    /// Draws a part of a row: `color` gives what is behind, what is on it, and how much of that shows.
+    #[inline(always)]
+    fn row<T>(&mut self, y: usize, left: usize, from: impl ExactSizeIterator<Item = T>, color: impl Fn(T) -> (Rgb, Rgb, u8)) {
+        let w = self.size.0;
+        let right = (left + from.len()).min(w);
+        if y < self.size.1 && left < right {
+            let by = self.light.1[y];
+            let to = &mut self.px[y * w + left..y * w + right];
+            for ((to, l), t) in to.iter_mut().zip(&self.light.0[left..right]).zip(from) {
+                let (a, b, part) = color(t);
+                *to = lit(a, b, part, ((*l as u32 * by as u32) >> 8) as u16);
+            }
+        }
+    }
+
+    /// Takes the corners of the monitor out of what was just drawn.
+    fn round(&mut self, (left, top, right, bottom): Dirty) {
+        let w = self.size.0;
+        for y in top..bottom.min(self.size.1) {
             let cut = self.light.2[y];
-            let part = if x < cut || x >= self.size.0 - cut { 0 } else { self.light.0[x] * self.light.1[y] };
-            let lit = |c: u8| ((c as u32 * part) >> 16) as u8;
-            self.px[y * self.size.0 + x] = [lit(b), lit(g), lit(r), 255];
+            for x in (left..right.min(cut)).chain(left.max(w - cut)..right.min(w)) {
+                self.px[y * w + x] = [0, 0, 0, 255];
+            }
         }
     }
 
@@ -199,19 +225,21 @@ impl Canvas {
         // What is left over at the edges of the window takes the colour of the last cell.
         let right = if x + w == area.width { self.size.0 } else { left + w as usize * cw };
         let bottom = if y + 1 == area.height { self.size.1 } else { top + ch };
-        for py in top..bottom {
-            for px in left..right {
-                self.put(px, py, bg);
-            }
-        }
         let s = c.symbol();
         let mut one = s.chars();
         let single = one.next().filter(|_| one.next().is_none());
-        if single.is_some_and(|c| c == ' ') || s.is_empty() {
-        } else {
+        let blank = single.is_some_and(|c| c == ' ') || s.is_empty();
+        // A sign brings its own background.
+        for py in top..bottom {
+            let from = if blank || py >= top + ch { left } else { left + w as usize * cw };
+            self.row(py, from, from..right.max(from), |_| (bg, bg, 0));
+        }
+        if !blank {
             let bold = c.modifier.contains(Modifier::BOLD);
             let mw = cw * w as usize;
-            let mask = self.signs.remove(&(s.to_string(), bold)).unwrap_or_else(|| {
+            let kept = self.signs[bold as usize].get_mut(s).map(std::mem::take);
+            let known = kept.is_some();
+            let mask = kept.unwrap_or_else(|| {
                 let m = match single.and_then(|c| shape(c, cw, ch)) {
                     Some(shape) => (0..ch).flat_map(|y| (0..cw).map(move |x| (x, y))).map(|(x, y)| shape(x, y)).collect(),
                     None => raster(s, bold, w),
@@ -221,18 +249,21 @@ impl Canvas {
             // Only light glows, not a dark sign on a light key.
             let sum = |c: Rgb| c.iter().map(|v| *v as u32).sum::<u32>();
             let glows = sum(fg) > sum(bg);
-            for (i, [part, halo]) in mask.iter().enumerate().filter(|m| m.1[1] > 0) {
-                let part = if glows { *halo } else { *part };
-                self.put(left + i % mw, top + i / mw, mix(bg, fg, part));
+            for (y, row) in mask.chunks(mw).enumerate() {
+                self.row(top + y, left, row.iter(), |m| (bg, fg, m[glows as usize]));
             }
-            self.signs.insert((s.to_string(), bold), mask);
+            // Its place is still there, so nothing is copied for a sign that is known.
+            match self.signs[bold as usize].get_mut(s).filter(|_| known) {
+                Some(m) => *m = mask,
+                None => _ = self.signs[bold as usize].insert(s.to_string(), mask),
+            }
         }
         if c.modifier.contains(Modifier::UNDERLINED) {
-            for px in left..left + w as usize * cw {
-                self.put(px, top + ch - 2, fg);
-            }
+            self.row(top + ch - 2, left, 0..w as usize * cw, |_| (bg, fg, 255));
         }
-        (left, top, right, bottom)
+        let d = (left, top, right, bottom);
+        self.round(d);
+        d
     }
 }
 
@@ -257,7 +288,7 @@ fn glow(mask: Vec<u8>, w: usize, grid: f32) -> Vec<[u8; 2]> {
 const GLOW: f32 = 0.42;
 
 /// An old monitor: dark lines between its rows, less light at the edges, and round corners.
-fn light((w, h): (usize, usize), grid: f32, crt: bool) -> (Vec<u32>, Vec<u32>, Vec<usize>) {
+fn light((w, h): (usize, usize), grid: f32, crt: bool) -> (Vec<u16>, Vec<u16>, Vec<usize>) {
     if grid == 0.0 {
         let row = |y| if crt && y % 3 == 2 { 180 } else { 256 };
         return (vec![256; w], (0..h).map(row).collect(), vec![0; h]);
@@ -274,7 +305,7 @@ fn light((w, h): (usize, usize), grid: f32, crt: bool) -> (Vec<u32>, Vec<u32>, V
         let near = y.min(h - 1 - y) as f32 + 0.5;
         if near >= r { 0 } else { (r - (r * r - (r - near).powi(2)).sqrt()).round() as usize }
     };
-    let all = |f: &dyn Fn(usize) -> f32, n| (0..n).map(|i| (f(i) * 256.0) as u32).collect();
+    let all = |f: &dyn Fn(usize) -> f32, n| (0..n).map(|i| (f(i) * 256.0) as u16).collect();
     (all(&|x| edge(x, w), w), all(&row, h), (0..h).map(cut).map(|c| c.min(w / 2)).collect())
 }
 
