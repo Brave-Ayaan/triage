@@ -74,8 +74,8 @@ you set them to "fix"; all others only tell.
 - **A scene comes undone** (can fix): another program changed a setting of the scene that is on
 - **A game on the slow graphics** (can fix): a game from your list draws on the built-in graphics of a PC with two chips
 - **An exempt program is slowed**: a program you exempted from power throttling runs in efficiency mode. Only tells: the fix needs an administrator
-- **The processor is held back**: busy, plugged in, and firmware keeps the processor below full speed for 3 minutes
-- **High temperature**: 90 °C or more for 3 minutes, where Windows shows a temperature
+- **The processor is held back**: busy, plugged in, and firmware keeps the processor below full speed for 3 minutes, where Windows says so
+- **High temperature** (can fix): 3 minutes at 90 °C (PC), 85 °C (graphics card) or 78 °C (drive). A fix lowers the power mode until it is cool
 - **A busy background program**: a program that is not in front keeps the processor busy for the time set in Settings
 - **A program that keeps growing**: memory (by 300 MB and 30%) or handles (by 3000 and half) of a program rise for an hour without coming back
 - **A drive is nearly full**: the same limits as the Free space check

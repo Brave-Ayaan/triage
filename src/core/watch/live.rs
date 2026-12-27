@@ -17,6 +17,7 @@ use crate::core::settings::{RealSystem, Setting, System, Value};
 use crate::win::listen::{Ears, Health, Pick, Tray, Woke};
 use crate::win::{self, ask, listen, pdh, procs};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::io::Read;
 use std::os::windows::process::CommandExt;
 use std::process::{Child, Command, Stdio};
@@ -112,6 +113,12 @@ impl Hands for Do<'_> {
         }
         guard::fix(rule, title, c, self.cfg, self.paths, &mut RealSystem)
     }
+    fn undo(&mut self, id: u32) -> Result<(), String> {
+        if self.trying {
+            return Err("this is only a try".into());
+        }
+        guard::undo(id, self.cfg, self.paths, &mut RealSystem)
+    }
     fn toast(&mut self, a: &Alert) {
         if self.trying {
             println!("{}\n  {}\n  before: {}", a.title, a.text, a.before.join("; "));
@@ -128,9 +135,13 @@ const COUNTERS: [&str; 4] = [
     r"\Thermal Zone Information(*)\Throttle Reasons",
     r"\Thermal Zone Information(*)\% Passive Limit",
 ];
-/// Only read while a listed game runs.
-const GAME: [&str; 3] =
+const GRAPHICS: [&str; 3] =
     [r"\GPU Engine(*)\Utilization Percentage", r"\GPU Adapter Memory(*)\Dedicated Usage", r"\GPU Adapter Memory(*)\Shared Usage"];
+
+/// Comes before the readings of this moment.
+const NOW: &str = "Right now:";
+/// How long whoever asked has to read the answer.
+const READ: Duration = Duration::from_millis(300);
 
 struct Watch {
     paths: Paths,
@@ -139,7 +150,10 @@ struct Watch {
     trying: bool,
     engine: Engine,
     counters: Option<pdh::Query>,
-    game: Option<pdh::Query>,
+    graphics: Option<pdh::Query>,
+    /// The graphics chips by their id, as far as they can be asked for a temperature.
+    cards: Vec<(u64, win::gpu::Sensor)>,
+    drive_temp: Option<f32>,
     chips: Vec<(u64, bool, u64)>,
     exempt: Vec<String>,
     asked: Option<(Receiver<Inventory>, Instant, Child)>,
@@ -208,6 +222,7 @@ impl Watch {
             let why = q.array(2).iter().filter(|x| slowed(&x.0)).fold(0, |a, x| a | x.1 as u32);
             now.zone = (why & 1 != 0, why & 2 != 0);
         }
+        self.graphics(&mut now);
         now.game = self.game(&now.procs);
         if self.settings || self.engine.unsure || time - self.looked >= SETTINGS {
             (self.settings, self.looked) = (false, time);
@@ -224,7 +239,9 @@ impl Watch {
         if time - self.drives >= DRIVES {
             self.drives = time;
             now.space = Some(win::disks::volumes());
+            self.drive_temp = win::disks::system_temp();
         }
+        now.drive_temp = self.drive_temp;
         if std::mem::take(&mut self.log) {
             // The line that woke it up may also be a new service.
             self.startup = true;
@@ -243,6 +260,7 @@ impl Watch {
             match r.try_recv() {
                 Ok(i) => {
                     (self.asked, self.chips) = (None, i.chips);
+                    self.cards = self.chips.iter().filter_map(|c| Some((c.0, win::gpu::Sensor::open(c.0)?))).collect();
                     now.starts = Some(i.starts);
                 }
                 Err(TryRecvError::Empty) if since.elapsed() < Duration::from_secs(120) => {}
@@ -290,26 +308,34 @@ impl Watch {
         log.active().iter().filter_map(one).collect()
     }
 
+    /// How much each program uses the graphics, and how warm the chips are that work.
+    fn graphics(&self, now: &mut Now) {
+        let Some(q) = &self.graphics else { return };
+        q.collect();
+        let mut engines: HashMap<(u64, String), f32> = HashMap::new();
+        let mut programs: HashMap<u32, f32> = HashMap::new();
+        for (n, v) in q.array(0).into_iter().filter(|x| x.1 > 0.0) {
+            let Some((pid, luid, engine, _)) = parse_engine(&n) else { continue };
+            *engines.entry((luid, engine.into())).or_default() += v as f32;
+            let most = programs.entry(pid).or_default();
+            *most = most.max(v as f32);
+        }
+        now.gpu = programs.into_iter().collect();
+        let works = |luid| engines.iter().any(|e| e.0.0 == luid && *e.1 >= 3.0);
+        now.gpu_temp = self.cards.iter().filter(|c| works(c.0)).filter_map(|c| c.1.read().0).reduce(f32::max);
+    }
+
     /// The listed game that runs, and which chip it uses.
-    fn game(&mut self, all: &[procs::Proc]) -> Option<GameUse> {
+    fn game(&self, all: &[procs::Proc]) -> Option<GameUse> {
         let list = &self.cfg.games.list;
-        let Some(p) = all.iter().find(|p| list.iter().any(|g| same_exe(&p.name, g))) else {
-            self.game = None;
-            return None;
-        };
+        let p = all.iter().find(|p| list.iter().any(|g| same_exe(&p.name, g)))?;
         let name = super::engine::program(&p.name).to_string();
         let mut out = GameUse { name, path: procs::path(p.pid).unwrap_or_default(), ..Default::default() };
         let both = self.chips.iter().any(|c| c.1) && self.chips.iter().any(|c| !c.1);
         let card = self.chips.iter().find(|c| c.1);
         // A chip that is on neither list may be new, and says nothing.
         let dedicated = |luid| self.chips.iter().find(|c| c.0 == luid).map(|c| c.1);
-        // Rates need two readings, so the first tick of a game only starts the counters.
-        let first = self.game.is_none();
-        let q = self.game.get_or_insert_with(|| pdh::Query::new(&GAME).unwrap_or_else(pdh::Query::none));
-        q.collect();
-        if first {
-            return Some(out);
-        }
+        let Some(q) = &self.graphics else { return Some(out) };
         if both && !out.path.is_empty() {
             let (mut small, mut large) = (0.0, 0.0);
             for (n, v) in q.array(0) {
@@ -351,12 +377,16 @@ impl Watch {
             0 => "Triage watcher: nothing in the last day".into(),
             n => format!("Triage watcher: {} in the last day", crate::core::fmt::count(n as u64, "alert")),
         };
+        // The part about the PC and the program that uses most. The rest is one click away.
+        let tip = self.engine.readings.iter().take(2).fold(tip, |a, l| format!("{a}\n{l}"));
         Some(Tray { health, tip, recent: day.iter().rev().take(5).map(|a| a.title.clone()).collect() })
     }
 
-    /// What `triage lag` gets: lines of plain text.
+    /// What `triage lag` and the window of the watcher get: lines of plain text.
     fn lag(&self) -> String {
         let mut lines = self.engine.ring.explain(win::now(), 30);
+        lines.push(NOW.into());
+        lines.extend(self.engine.readings.iter().cloned());
         lines.iter_mut().for_each(|l| *l = l.chars().take(300).collect());
         lines.truncate(20);
         lines.join("\n")
@@ -389,7 +419,9 @@ pub fn run(paths: Paths, trying: Option<Duration>) -> Result<(), String> {
         cfg_time: None,
         trying: trying.is_some(),
         counters: pdh::Query::new(&COUNTERS),
-        game: None,
+        graphics: pdh::Query::new(&GRAPHICS),
+        cards: vec![],
+        drive_temp: None,
         chips: vec![],
         exempt: vec![],
         asked: None,
@@ -406,8 +438,9 @@ pub fn run(paths: Paths, trying: Option<Duration>) -> Result<(), String> {
     let start = Instant::now();
     let mut due = Instant::now();
     let (mut ticks, mut tidied) = (0u32, 0);
+    let mut close: Option<Instant> = None;
     let end = 'watch: loop {
-        let left = due.saturating_duration_since(Instant::now());
+        let left = close.unwrap_or(due).min(due).saturating_duration_since(Instant::now());
         let woke = ears.wait(left.as_millis() as u32, server.as_ref().map(|s| s.event()));
         for x in &woke {
             match x {
@@ -439,11 +472,16 @@ pub fn run(paths: Paths, trying: Option<Duration>) -> Result<(), String> {
             let on_ac = win::power::status().ACLineStatus != 0;
             due = Instant::now() + Duration::from_secs(if on_ac { TICK.0 } else { TICK.1 });
             ears.tray(w.tray());
+        }
+        // Only then does the reader know that this was all.
+        if close.is_some_and(|c| Instant::now() >= c) {
+            close = None;
             if let Some(s) = &mut server {
                 s.close_old();
             }
         }
         if asked && let Some(s) = &mut server {
+            close = Some(Instant::now() + READ);
             // An end that is used up would wake the loop for ever.
             if s.answer(&w.lag()).is_err() {
                 // The old end has to go first, because only one may have the name.
@@ -471,8 +509,12 @@ pub fn run(paths: Paths, trying: Option<Duration>) -> Result<(), String> {
     };
     if trying.is_some() {
         let (set, own) = listen::own_memory();
+        println!("{}", w.engine.readings.join("\n"));
         println!("{} KB working set, {} KB private, {} looks", set / 1024, own / 1024, ticks);
     }
+    // Nobody is left to do it later.
+    let mut hands = Do { cfg: &w.cfg, paths: &paths, trying: w.trying, children: &mut w.children };
+    w.engine.stop_cooling(&mut hands);
     beat.stopped = true;
     let _ = store::save_state(&paths, &w.engine.state);
     let _ = store::save_beat(&paths, &beat);
@@ -488,6 +530,11 @@ pub fn lag(paths: &Paths) -> Result<Vec<String>, String> {
     let text = ask::ask(&n.pipe)?;
     // From another process, so nothing in it may steer the terminal.
     Ok(text.lines().map(|l| l.chars().filter(|c| !c.is_control()).collect()).collect())
+}
+
+/// What the watcher measured last: the PC in one line, then the programs that use most.
+pub fn readings(paths: &Paths) -> Vec<String> {
+    lag(paths).map_or(vec![], |l| l.into_iter().skip_while(|l| l != NOW).skip(1).collect())
 }
 
 #[cfg(test)]

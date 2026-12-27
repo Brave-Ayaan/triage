@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.4
+
+- The watcher warns about heat on PCs where Windows shows no processor temperature, as on most laptops: it also reads the
+  graphics card (while it works) and the drive. The message names the hot part and the program that uses most.
+- Messages about heat and a throttled processor come during games and full-screen programs too. All others still wait.
+- New: set "High temperature" to fix, and the watcher lowers the power mode until the PC is cool, then puts it back.
+- `triage watch status`, `triage lag` and the watcher's window (`W`) show temperatures and the 8 programs that use most:
+  processor, graphics and memory. The icon next to the clock shows the first of them.
+- `triage lag` said "the watcher does not answer" on battery.
+
 ## 0.1.3
 
 - `triage update` gets the new version from Scoop. It stops the watcher for the update and starts it again with the same rules.

@@ -235,6 +235,8 @@ pub struct State {
     pub toasts: Vec<i64>,
     /// When each rule last fixed something.
     pub fixes: BTreeMap<String, i64>,
+    /// The change that lowered the power mode because of heat, and whether it is the one for mains power.
+    pub cooling: Option<(u32, bool)>,
 }
 
 fn load<T: DeserializeOwned>(paths: &Paths, name: &str) -> Option<T> {
@@ -252,13 +254,14 @@ pub fn state(paths: &Paths) -> State {
     load(paths, "state.json").unwrap_or_default()
 }
 
-/// What was right before the watcher was off says nothing about today.
+/// What was right before the watcher was off says nothing about today. A power mode it lowered still
+/// has to go back.
 pub fn forget(paths: &Paths) -> Result<(), String> {
     let s = state(paths);
-    if s == State::default() {
+    if s == (State { cooling: s.cooling, ..Default::default() }) {
         return Ok(());
     }
-    save_state(paths, &State { answered: s.answered, ..Default::default() })
+    save_state(paths, &State { answered: s.answered, cooling: s.cooling, ..Default::default() })
 }
 
 pub fn save_state(paths: &Paths, s: &State) -> Result<(), String> {

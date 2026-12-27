@@ -211,7 +211,12 @@ pub fn options() -> &'static [Opt] {
             help: "The only part of Triage that runs in the background, from sign-in on. Off removes it completely. W shows it",
             kind: Kind::Choice(|c| watch::whole(c).words().into(), |a, d| next(&watch::Mode::NAMES, &a.cfg.watcher.mode, d)),
         },
-        switch!(WATCH, "Icon next to the clock", watcher.tray, "Grey is calm, amber told you something, pink is serious"),
+        switch!(
+            WATCH,
+            "Icon next to the clock",
+            watcher.tray,
+            "Medi's face in the taskbar while the watcher runs. Point at it for temperatures and the busiest program, click it for the latest alerts, to open Triage or to pause. Grey is calm, amber told you something, pink is serious"
+        ),
         steps!(
             WATCH,
             "Busy for",

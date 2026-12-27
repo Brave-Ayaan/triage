@@ -154,6 +154,9 @@ fn status(paths: &Paths, cfg: &Config) -> Exit {
     if let Some(b) = beat.filter(|_| life != Life::Off) {
         out(&format!("Started {}, last sign of life {}.", since(b.started, now), since(b.time, now)));
     }
+    if life == Life::Running {
+        live::readings(paths).iter().enumerate().for_each(|(i, l)| out(&format!("{}{l}", if i == 0 { "" } else { "  " })));
+    }
     let own: Vec<String> =
         Rule::ALL.iter().filter(|r| mode(cfg, **r) != Mode::Tell).map(|r| format!("{} ({})", r.id(), mode(cfg, *r).words())).collect();
     if life != Life::Off && !own.is_empty() {

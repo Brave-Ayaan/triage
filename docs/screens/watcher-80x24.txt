@@ -5,17 +5,17 @@
 │ │ ▌ Now                          Running, started 3 h ago                  │▓│
 │ │   It may                       Tell me and fix                         ▸ │▓│
 │ │                                                                          │▓│
-│ │  LATELY                                                                  │▓│
-└─│   5 min ago                    exporter keeps the processor busy       ▸ │▓┘
- C│   2 h ago                      Display set back to 180 Hz · fixed by   ▸ │▓
-┌─│                                the watcher                               │▓┐
+│ │  RIGHT NOW                                                               │▓│
+└─│   processor 24% · 9.4 GB memory free · graphics card 61°C · drive 44°C   │▓┘
+ C│   browser: 11.6% processor, 3% graphics, 5.3 GB memory                   │▓
+┌─│   exporter: 6.0% processor, 410 MB memory                                │▓┐
 │ │                                                                          │▓│
-│▶│  WHAT IT LOOKS FOR                                                       │▓│
-│ │   Refresh rate drops           tell me and fix: plugged in, and a      ▸ │▓│
-│ │                                screen runs below the rate you or your    │▓│
-│ │                                scene chose                               │▓│
-│ │   Power mode or plan changes   tell me: it is no longer what you, your ▸ │▓│
-│ │                                scene or Triage set last                  │▓│
+│▶│  LATELY                                                                  │▓│
+│ │   5 min ago                    exporter keeps the processor busy       ▸ │▓│
+│ │   2 h ago                      Display set back to 180 Hz · fixed by   ▸ │▓│
+│ │                                the watcher                               │▓│
+│ │                                                                          │▓│
+│ │  WHAT IT LOOKS FOR                                                       │▓│
 │ │                                                                          │▓│
 │ │     s  start again         p  pause 1 hour         esc  close            │▓│
 │ │                                                                          │▓│

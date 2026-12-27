@@ -960,7 +960,22 @@ fn the_watcher() {
         cpu: 1.0,
         disk: 0.0,
     });
-    let facts = |life, alerts| Facts { life, started: NOW - 10_800, beat: NOW - 1200, other: None, alerts, answers: answers.clone() };
+    let readings: Vec<String> = [
+        "processor 24% · 9.4 GB memory free · graphics card 61°C · drive 44°C",
+        "browser: 11.6% processor, 3% graphics, 5.3 GB memory",
+        "exporter: 6.0% processor, 410 MB memory",
+    ]
+    .map(String::from)
+    .into();
+    let facts = |life, alerts| Facts {
+        life,
+        started: NOW - 10_800,
+        beat: NOW - 1200,
+        other: None,
+        alerts,
+        answers: answers.clone(),
+        readings: readings.clone(),
+    };
     a.cfg.watcher.mode = "fix".into();
     a.cfg.watcher.rules.insert("refresh".into(), "fix".into());
     // A rule that may never fix shows what is true, not what the file says.

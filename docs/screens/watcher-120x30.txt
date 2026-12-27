@@ -5,26 +5,26 @@
  │ ▄▄│ ▌ Now                           Running, started 3 h ago                                                   │▓  │
  │ ▄▄│   It may                        Tell me and fix                                                          ▸ │▓  │
  │ █▄│                                                                                                            │▓  │
- │   │  LATELY                                                                                                    │▓  │
- │  ▁│   5 min ago                     exporter keeps the processor busy                                        ▸ │▓  │
- │ ▆█│   2 h ago                       Display set back to 180 Hz · fixed by the watcher                        ▸ │▓█ │
- │ ██│                                                                                                            │▓█ │
- │ Ex│  WHAT IT LOOKS FOR                                                                                         │▓s │
- └───│   Refresh rate drops            tell me and fix: plugged in, and a screen runs below the rate you or     ▸ │▓──┘
- ┌─ P│                                 your scene chose                                                           │▓──┐
- │ pe│   Power mode or plan changes    tell me: it is no longer what you, your scene or Triage set last         ▸ │▓n │
- │   │   A scene comes undone          tell me: another program changed a setting of the scene that is on       ▸ │▓s │
- │ ▅▅│   A game on the slow graphics   tell me: a game from your list draws on the built-in graphics of a PC    ▸ │▓B │
- │ ██│                                 with two chips                                                             │▓n │
- │ 0 │   An exempt program is slowed   tell me: a program you exempted from power throttling runs in efficiency ▸ │▓  │
- └───│                                 mode. Only tells: the fix needs an administrator                           │▓  │
- ┌─ A│   The processor is held back    tell me: busy, plugged in, and firmware keeps the processor below full   ▸ │▓──┘
- │   │                                 speed for 3 minutes                                                        │▓M ┐
- │   │   High temperature              tell me: 90 °C or more for 3 minutes, where Windows shows a temperature  ▸ │▓  │
- │▶▸ │   A busy background program     tell me: a program that is not in front keeps the processor busy for the ▸ │▓  │
+ │   │  RIGHT NOW                                                                                                 │▓  │
+ │  ▁│   processor 24% · 9.4 GB memory free · graphics card 61°C · drive 44°C                                     │▓  │
+ │ ▆█│   browser: 11.6% processor, 3% graphics, 5.3 GB memory                                                     │▓█ │
+ │ ██│   exporter: 6.0% processor, 410 MB memory                                                                  │▓█ │
+ │ Ex│                                                                                                            │▓s │
+ └───│  LATELY                                                                                                    │▓──┘
+ ┌─ P│   5 min ago                     exporter keeps the processor busy                                        ▸ │▓──┐
+ │ pe│   2 h ago                       Display set back to 180 Hz · fixed by the watcher                        ▸ │▓n │
+ │   │                                                                                                            │▓s │
+ │ ▅▅│  WHAT IT LOOKS FOR                                                                                         │▓B │
+ │ ██│   Refresh rate drops            tell me and fix: plugged in, and a screen runs below the rate you or     ▸ │▓n │
+ │ 0 │                                 your scene chose                                                           │▓  │
+ └───│   Power mode or plan changes    tell me: it is no longer what you, your scene or Triage set last         ▸ │▓  │
+ ┌─ A│   A scene comes undone          tell me: another program changed a setting of the scene that is on       ▸ │▓──┘
+ │   │   A game on the slow graphics   tell me: a game from your list draws on the built-in graphics of a PC    ▸ │▓M ┐
+ │   │                                 with two chips                                                             │▓  │
+ │▶▸ │   An exempt program is slowed   tell me: a program you exempted from power throttling runs in efficiency ▸ │▓  │
  │ ▸ │                                                                                                            │▓  │
- │ ▸ │     s  start again         p  pause 1 hour         esc  close                                   ↓ 17 more  │▓  │
+ │ ▸ │     s  start again         p  pause 1 hour         esc  close                                   ↓ 23 more  │▓  │
  │   │                                                                                                            │▓──┘
  │ en└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓
  └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-  esc  close   j/k  move                                                                                   triage 0.1.3
+  esc  close   j/k  move                                                                                   triage 0.1.4

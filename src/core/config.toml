@@ -80,7 +80,8 @@
 # busy_minutes = 10         # how long a background program may keep the processor busy
 
 [watcher.rules]
-# Every rule is off, tell or fix. A rule without a line tells. Only refresh, mode, scene and game can fix by themselves:
+# Every rule is off, tell or fix. A rule without a line tells. Only refresh, mode, scene, game and heat can fix by
+# themselves (heat lowers the power mode until the PC is cool):
 # refresh, mode, scene, game, exempt, throttle, heat, busy, leak, disk, startup, driver, drain, vram, pinned
 
 [keys]

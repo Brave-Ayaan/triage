@@ -32,6 +32,7 @@ pub fn check(rule: Rule, c: &Change, cfg: &Config) -> Result<(), String> {
         (Setting::PowerPlan, Value::Text(plan)) => rule == Rule::Mode && parse_guid(plan).is_some(),
         (Setting::ModeOn { .. }, Value::Text(m)) => {
             rule == Rule::Mode && [MODE_EFFICIENCY, MODE_BALANCED, MODE_PERFORMANCE].contains(&m.as_str())
+                || rule == Rule::Heat && m == MODE_EFFICIENCY
         }
         (Setting::Animations, Value::Dword(0 | 1)) => rule == Rule::Scene,
         // Only the choice "high performance", and only for a game the user listed.
@@ -86,6 +87,16 @@ pub fn fix(rule: Rule, title: &str, c: &Change, cfg: &Config, paths: &Paths, sys
         Some(o) => Err(o.message.clone()),
         None => Err("it did not run".into()),
     }
+}
+
+/// Takes back one change of the watcher.
+pub fn undo(id: u32, cfg: &Config, paths: &Paths, sys: &mut dyn System) -> Result<(), String> {
+    let mut log = Log::open(paths.changes(), SESSION.into());
+    if !log.get(id).is_some_and(|r| r.by_watcher()) {
+        return Err("this is no change of the watcher".into());
+    }
+    let done = ops::undo(sys, paths, cfg, &mut log, &[id], Control::new(), &mut |_| ());
+    if done.first().is_some_and(|o| o.ok) { Ok(()) } else { Err("it could not be taken back".into()) }
 }
 
 #[cfg(test)]
@@ -153,6 +164,8 @@ mod tests {
         }
         assert!(sys.values.is_empty() && !paths.changes().exists(), "not even a line in the log");
         assert!(check(Rule::Refresh, &fine, &cfg).is_ok());
+        let slower = |m| change(Setting::ModeOn { ac: true }, text(m));
+        assert!(check(Rule::Heat, &slower(MODE_EFFICIENCY), &cfg).is_ok() && check(Rule::Heat, &slower(MODE_PERFORMANCE), &cfg).is_err());
         assert!(check(Rule::Game, &change(user(PREFS, r"C:\Games\Demo.exe"), text("A=1;GpuPreference=2;")), &cfg).is_ok());
     }
 

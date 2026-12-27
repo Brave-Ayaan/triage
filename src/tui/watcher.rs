@@ -7,6 +7,7 @@ use crate::core::fmt::count;
 use crate::core::model::{Area, checks};
 use crate::core::settings::{RealSystem, System};
 use crate::core::watch::control::{self, Life};
+use crate::core::watch::live;
 use crate::core::watch::store::{self, Act, Alert, Say};
 use crate::core::watch::{Mode, Rule, chosen, engine, mode, since, whole};
 use std::sync::Arc;
@@ -20,6 +21,8 @@ pub struct Facts {
     pub other: Option<String>,
     pub alerts: Vec<Alert>,
     pub answers: store::Answers,
+    /// The PC in one line, then the programs that use most.
+    pub readings: Vec<String>,
 }
 
 fn read(paths: &crate::core::paths::Paths, cfg: &crate::core::config::Config) -> Facts {
@@ -27,7 +30,8 @@ fn read(paths: &crate::core::paths::Paths, cfg: &crate::core::config::Config) ->
     let me = std::env::current_exe().unwrap_or_default().display().to_string();
     let life = control::life(paths, cfg);
     let other = if life == Life::Off { None } else { control::task_program().filter(|p| !p.eq_ignore_ascii_case(&me)) };
-    Facts { life, started: b.started, beat: b.time, other, alerts: store::alerts(paths), answers: store::answers(paths) }
+    let readings = if life == Life::Running { live::readings(paths) } else { vec![] };
+    Facts { readings, life, started: b.started, beat: b.time, other, alerts: store::alerts(paths), answers: store::answers(paths) }
 }
 
 /// Lines of the page for a made-up or real watcher.
@@ -50,6 +54,10 @@ pub fn page(cfg: &crate::core::config::Config, f: &Facts, now: i64) -> Page {
     }
     if f.answers.paused > now {
         l.push(fact("Paused", format!("for {} more", count(((f.answers.paused - now) as u64).div_ceil(60), "minute")), Ink::Warn, None));
+    }
+    if !f.readings.is_empty() {
+        l.extend([Line::Gap, Line::Head("RIGHT NOW".into())]);
+        l.extend(f.readings.iter().map(|r| Line::Text(r.clone(), Ink::Plain)));
     }
     l.extend([Line::Gap, Line::Head("LATELY".into())]);
     let lately: Vec<&Alert> = f.alerts.iter().rev().filter(|a| a.rule.is_some()).take(8).collect();

@@ -49,7 +49,7 @@ pub const MINUTES: [u32; 3] = [1, 5, 15];
 /// Where parts are close to the temperature at which they protect themselves.
 pub const CPU_C: f32 = 97.0;
 pub const GPU_C: f32 = 90.0;
-const DRIVE_C: f32 = 78.0;
+pub const DRIVE_C: f32 = 78.0;
 const BATTERY_PCT: u8 = 20;
 /// NVML: the card's own emergency brake for heat.
 pub const HW_THERMAL: u64 = 0x40;

@@ -177,7 +177,7 @@ START TO FIRST FRAME    ███████████████░░░�
 MEMORY, DASHBOARD       ██████████░░░░░░░░░░  9.8 MB    limit 20 MB
 CPU, X-RAY ANIMATING    ████░░░░░░░░░░░░░░░░  0.18 %    limit 1 %
 WATCHER CPU, 10 MIN     █░░░░░░░░░░░░░░░░░░░  0.006 %   limit 0.1 %
-WATCHER MEMORY          ███████████████░░░░░  4.5 MB    limit 6 MB
+WATCHER MEMORY          ██████████████████░░  5.3 MB    limit 6 MB
 ```
 
 <sub>Shorter is better. Measured on a 24-core laptop with Windows 11. Details and method in <a href="PERF.md">PERF.md</a>.</sub>
@@ -270,10 +270,11 @@ Exit codes: `0` fine · `1` something worth fixing · `2` wrong command · `3` f
 The **only** part of Triage that runs in the background, and it's **off until you turn it on**.
 
 - **Every rule** is *off*, *tell me* or *fix*. All of them only tell until you say otherwise.
-- **It only fixes** what is safe and goes back: refresh rate, power mode, your scene, a game's graphics card.
+- **It only fixes** what is safe and goes back: refresh rate, power mode, your scene, a game's graphics card. When the PC stays very hot, it can lower the power mode until it is cool.
+- **Right now:** `W` or `triage watch status` shows temperatures and the 8 programs that use most, with processor, graphics and memory.
 - **It never** closes programs, deletes or edits files, or does anything that needs administrator rights, whatever the settings say.
-- **During games** it stays quiet: at most 3 notifications in 10 minutes, and none while something is fullscreen.
-- **Light:** 4.5 MB and 0.006% CPU. `triage watch off` removes it completely.
+- **During games** it stays quiet: at most 3 notifications in 10 minutes, and none while something is fullscreen, except about heat.
+- **Light:** 5.3 MB and 0.006% CPU. `triage watch off` removes it completely.
 
 ## ░▒▓ WHAT IT NEVER DOES
 

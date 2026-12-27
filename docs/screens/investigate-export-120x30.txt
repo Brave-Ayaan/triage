@@ -27,4 +27,4 @@
  │                                                 │ │                                                                │
  │                                                 │ │    f  preview the fix       r  measure again   x  on the board │
  └─────────────────────────────────────────────────┘ └────────────────────────────────────────────────────────────────┘
-  enter  save   esc  close   j/k  move                                                                     triage 0.1.3
+  enter  save   esc  close   j/k  move                                                                     triage 0.1.4

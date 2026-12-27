@@ -12,9 +12,10 @@ use crate::core::paths::Paths;
 use crate::core::prelude::{file_name, same_exe};
 use crate::core::scene;
 use crate::core::settings::{Setting, Value};
-use crate::core::snapshot::{GB, Hold, MB, SysSample, Volume};
+use crate::core::snapshot::{GB, HOT_C, Hold, MB, SysSample, Volume};
+use crate::core::stress::DRIVE_C;
 use crate::win::gpu::{PREFS, parse_pref, with_high_performance};
-use crate::win::power;
+use crate::win::power::{self, MODE_EFFICIENCY};
 use crate::win::procs::Proc;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -66,7 +67,12 @@ pub struct Now {
     pub limit: f32,
     pub zone: (bool, bool),
     pub temp: Option<f32>,
+    /// The graphics card, while it works. Asking one that sleeps would wake it.
+    pub gpu_temp: Option<f32>,
+    pub drive_temp: Option<f32>,
     pub free: u64,
+    /// Percent of the graphics cards that each process uses, as in Task Manager.
+    pub gpu: Vec<(u32, f32)>,
     pub procs: Vec<Proc>,
     pub screens: Option<Vec<Screen>>,
     pub space: Option<Vec<Volume>>,
@@ -83,6 +89,8 @@ pub trait Hands {
     fn read(&self, s: &Setting) -> Result<Value, String>;
     /// Through `guard::fix`, which asks once more whether this is allowed.
     fn fix(&mut self, rule: Rule, title: &str, c: &Change) -> Result<u32, String>;
+    /// Takes back a fix of the watcher.
+    fn undo(&mut self, id: u32) -> Result<(), String>;
     fn toast(&mut self, a: &Alert);
 }
 
@@ -115,6 +123,14 @@ fn once(r: Rule) -> bool {
     matches!(r, Rule::Startup | Rule::Driver | Rule::Drain)
 }
 
+/// What gets too hot at which temperature. A laptop's card slows itself down from about 87 °C on.
+fn temps(now: &Now) -> [(&'static str, Option<f32>, f32); 3] {
+    [("PC", now.temp, HOT_C), ("graphics card", now.gpu_temp, 85.0), ("drive", now.drive_temp, DRIVE_C)]
+}
+
+/// This far below its limit, a part is cool again.
+const COOLER: f32 = 12.0;
+
 /// Memory and handles of a process, every ten minutes.
 type Growth = Vec<(u64, u32)>;
 
@@ -128,6 +144,8 @@ pub struct Engine {
     before: HashMap<u32, Before>,
     /// When a condition was first and last true.
     since: HashMap<String, (i64, i64)>,
+    /// The readings of the last tick and the programs that use most, for whoever asks.
+    pub readings: Vec<String>,
     waiting: Vec<Alert>,
     /// Found during a pause, for afterwards.
     kept: Vec<Found>,
@@ -157,6 +175,17 @@ fn not_a_program(name: &str) -> bool {
     const NAMES: [&str; 9] =
         ["System", "Registry", "Memory Compression", "MemCompression", "Secure System", "Interrupts", "dwm", "csrss", "triage"];
     NAMES.iter().any(|n| n.eq_ignore_ascii_case(program(name)))
+}
+
+/// The PC in one line. What Windows does not say is left out.
+fn readings(now: &Now, cpu: Option<f32>) -> String {
+    let mut v: Vec<String> = cpu.map(|c| format!("processor {}%", dec(c as f64, 0))).into_iter().collect();
+    if now.limit < 97.0 {
+        v.push(format!("held at {}% of its speed", dec(now.limit as f64, 0)));
+    }
+    v.push(format!("{} memory free", size(now.free)));
+    v.extend(temps(now).iter().filter_map(|(n, t, _)| Some(format!("{n} {}°C", dec((*t)? as f64, 0)))));
+    v.join(" · ")
 }
 
 fn words(s: &Setting, v: &Value) -> String {
@@ -196,6 +225,7 @@ impl Engine {
             answers_size: None,
             before: HashMap::new(),
             since: HashMap::new(),
+            readings: vec![],
             waiting: vec![],
             kept: vec![],
             skipped: false,
@@ -233,10 +263,11 @@ impl Engine {
         self.since.retain(|_, s| now.time - s.1 <= GRACE);
         self.tick = now.time;
         self.listen(hands);
+        self.warm_up(cfg, now, hands);
         let mut found = Vec::new();
         self.programs(cfg, now, &mut found);
         self.drain(now, &mut found);
-        self.parts(now, &mut found);
+        self.parts(now, hands, &mut found);
         self.growth(now, &mut found);
         self.settings(cfg, now, hands, &mut found);
         if let Some(list) = &now.starts {
@@ -317,6 +348,8 @@ impl Engine {
             cpu: u64,
             io: u64,
             written: u64,
+            memory: u64,
+            gpu: f32,
         }
         let first = self.before.is_empty();
         let mut all: HashMap<&str, Use> = HashMap::new();
@@ -338,11 +371,14 @@ impl Engine {
             u.cpu += p.cpu_time.saturating_sub(cpu);
             u.io += io.saturating_sub(was);
             u.written += p.write_bytes.saturating_sub(written);
+            u.memory += p.private;
+            u.gpu += now.gpu.iter().filter(|g| g.0 == p.pid).map(|g| g.1).sum::<f32>();
             next.insert(p.pid, Before { created: p.created, cpu: p.cpu_time, io, written: p.write_bytes });
         }
         self.before = next;
         let secs = now.seconds.max(0.1);
-        let percent = |t: u64| t as f32 / 1e5 / secs / self.threads as f32;
+        let threads = self.threads as f32;
+        let percent = |t: u64| t as f32 / 1e5 / secs / threads;
         let mut top: Vec<(String, f32)> = all.iter().map(|(n, u)| (n.to_string(), percent(u.cpu))).collect();
         let io = all.values().map(|u| u.io).sum::<u64>() as f32 / secs;
         let io_top = all.iter().max_by_key(|u| u.1.io).map(|(n, u)| (n.to_string(), u.io as f32 / secs));
@@ -402,6 +438,13 @@ impl Engine {
         top.sort_by(|a, b| b.1.total_cmp(&a.1));
         let cpu = top.iter().map(|t| t.1).sum::<f32>().min(100.0);
         top.truncate(3);
+        let mut most: Vec<_> = all.iter().filter(|a| !first && !not_a_program(a.0)).map(|(n, u)| (*n, percent(u.cpu), u)).collect();
+        most.sort_by(|a, b| b.1.max(b.2.gpu).total_cmp(&a.1.max(a.2.gpu)).then(b.2.memory.cmp(&a.2.memory)).then(a.0.cmp(b.0)));
+        self.readings = vec![readings(now, (!first).then_some(cpu))];
+        self.readings.extend(most.iter().take(8).map(|(n, cpu, u)| {
+            let gpu = if u.gpu >= 0.5 { format!(", {}% graphics", dec(u.gpu.min(100.0) as f64, 0)) } else { String::new() };
+            format!("{n}: {}% processor{gpu}, {} memory", dec(*cpu as f64, 1), size(u.memory))
+        }));
         let started = started.into_iter().map(String::from).collect();
         // The first tick has nothing to compare with.
         if !first {
@@ -415,7 +458,7 @@ impl Engine {
                 free: now.free,
                 limit: now.limit,
                 hold,
-                temp: now.temp,
+                temp: now.temp.into_iter().chain(now.gpu_temp).reduce(f32::max),
                 started,
             });
         }
@@ -427,7 +470,7 @@ impl Engine {
                 Rule::Throttle,
                 "",
                 title,
-                format!("Firmware keeps it at {}% of its speed. {why}", dec(now.limit as f64, 0)),
+                format!("Firmware keeps it at {}% of its speed. {why}{}", dec(now.limit as f64, 0), self.busiest()),
             ));
         }
     }
@@ -436,12 +479,66 @@ impl Engine {
         SysSample { limit_pct: now.limit, zone: now.zone, temp_c: now.temp, ..Default::default() }.hold()
     }
 
+    /// The program that uses most, for a message about heat.
+    fn busiest(&self) -> String {
+        self.readings.get(1).map_or(String::new(), |p| format!(" Most is used by {p}."))
+    }
+
+    /// Lets the PC run at full speed again once it is cool, or for good when the user chose a mode.
+    fn warm_up(&mut self, cfg: &Config, now: &Now, hands: &mut dyn Hands) {
+        let Some((_, ac)) = self.state.cooling else { return };
+        let mine = hands.read(&Setting::ModeOn { ac }).is_ok_and(|v| v.text() == Some(MODE_EFFICIENCY));
+        let cool = temps(now)[..2].iter().all(|(_, t, limit)| t.is_none_or(|t| t < limit - COOLER));
+        let cool = self.held("cool", cool, now.time, 120);
+        if !mine || cool || mode(cfg, Rule::Heat) != Mode::Fix {
+            self.stop_cooling(hands);
+            if mine && cool {
+                // It may help again. After an answer of the user it waits an hour.
+                self.state.fixes.remove(Rule::Heat.id());
+            }
+        }
+    }
+
+    /// Takes the lower power mode back, unless somebody chose another one since.
+    pub fn stop_cooling(&mut self, hands: &mut dyn Hands) {
+        let Some((id, ac)) = self.state.cooling.take() else { return };
+        let setting = Setting::ModeOn { ac };
+        if hands.read(&setting).is_ok_and(|v| v.text() == Some(MODE_EFFICIENCY)) {
+            let _ = hands.undo(id);
+        }
+        // What is there now is how the user wants it, so the rule for the power mode stays quiet.
+        if let Ok(v) = hands.read(&setting) {
+            self.set_base(&setting, v);
+        }
+        self.state.seen = self.state.seen.max(id);
+        self.dirty = true;
+    }
+
     /// Heat, drives, the display driver and the game that runs.
-    fn parts(&mut self, now: &Now, out: &mut Vec<Found>) {
-        if self.held("heat", now.temp.is_some_and(|t| t >= 90.0), now.time, 180) {
-            let t = dec(now.temp.unwrap_or_default() as f64, 0);
-            let text = format!("{t}°C for several minutes. Check that the fans turn and nothing blocks the vents.");
-            out.push(Found::new(Rule::Heat, "", "This PC stays very hot", text));
+    fn parts(&mut self, now: &Now, hands: &dyn Hands, out: &mut Vec<Found>) {
+        let hot = temps(now).into_iter().find_map(|(n, t, limit)| t.filter(|t| *t >= limit).map(|t| (n, t)));
+        if self.held("heat", hot.is_some(), now.time, 180)
+            && let Some((name, t)) = hot
+        {
+            let text = format!(
+                "{}°C for several minutes. Check that the fans turn and nothing blocks the vents.{}",
+                dec(t as f64, 0),
+                self.busiest()
+            );
+            let mut f = Found::new(Rule::Heat, "", format!("The {name} stays very hot"), text);
+            f.fix = "Cooling down".into();
+            let setting = Setting::ModeOn { ac: now.on_ac };
+            // The drive does not get cooler from a slower processor.
+            if name != "drive"
+                && self.state.cooling.is_none()
+                && let Ok(old) = hands.read(&setting)
+                && old.text() != Some(MODE_EFFICIENCY)
+            {
+                let new = Value::Text(MODE_EFFICIENCY.into());
+                let label = format!("Power mode ({})", if now.on_ac { "plugged in" } else { "on battery" });
+                f.change = Some(Change { label, new_text: words(&setting, &new), old_text: words(&setting, &old), setting, new });
+            }
+            out.push(f);
         }
         for v in now.space.iter().flatten().filter(|v| v.total > 4 * GB || v.system) {
             if crate::checks::storage::free_space::level(v).is_some() {
@@ -583,8 +680,11 @@ impl Engine {
             list.push((Setting::Refresh { device: s.device.clone() }, format!("Refresh rate of {}", s.title)));
         }
         list.push((Setting::PowerPlan, "Power plan".into()));
-        list.push((Setting::ModeOn { ac: true }, "Power mode (plugged in)".into()));
-        list.push((Setting::ModeOn { ac: false }, "Power mode (on battery)".into()));
+        // While it cools the PC down, the mode is the watcher's own.
+        if self.state.cooling.is_none() {
+            list.push((Setting::ModeOn { ac: true }, "Power mode (plugged in)".into()));
+            list.push((Setting::ModeOn { ac: false }, "Power mode (on battery)".into()));
+        }
         let on = scene::active(&log);
         let of_scene = |s: &Setting| {
             let ids = on.as_ref().map(|o| &o.1)?;
@@ -758,6 +858,7 @@ impl Engine {
             }
             return;
         }
+        let hot = f.title.clone();
         let mut a = Alert::new(now.time, Some(f.rule), &f.key, f.title, f.text);
         a.before = self.ring.explain(now.time, 30).into_iter().map(store::clean).collect();
         a.change = f.change.filter(|_| f.rule.can_fix());
@@ -774,12 +875,17 @@ impl Engine {
                         a.title = format!("{}: {}", c.label, c.new_text);
                         a.text = "Takes effect at its next start.".into();
                     }
+                    if let (Rule::Heat, Setting::ModeOn { ac }) = (f.rule, &c.setting) {
+                        self.state.cooling = Some((id, *ac));
+                        a.title = format!("{hot}. Cooling down");
+                        a.text = format!("Power mode is {} now, and goes back by itself when it is cool.{}", c.new_text, self.busiest());
+                    }
                     a.fixed = Some(id);
                 }
                 Err(e) => a.text = format!("{} The watcher could not fix it: {e}.", a.text),
             }
         }
-        if a.fixed.is_none() || f.rule == Rule::Game {
+        if a.fixed.is_none() || matches!(f.rule, Rule::Game | Rule::Heat) {
             self.state.open.insert(entry, now.time);
             self.dirty = true;
         }
@@ -789,13 +895,18 @@ impl Engine {
         }
         let a = a.link();
         let _ = store::add_alert(&self.paths, &a);
-        self.waiting.push(a);
+        // A long game may heat up again and again. The list shows every time, a message only the first.
+        if !(told && f.rule == Rule::Heat) {
+            self.waiting.push(a);
+        }
     }
 
-    /// Shows what waits, unless a game or a full-screen program would be disturbed.
+    /// Shows what waits, unless a game or a full-screen program would be disturbed. Heat cannot wait.
     fn deliver(&mut self, now: &Now, hands: &mut dyn Hands) {
         let (most, within) = TOASTS;
-        if self.waiting.is_empty() || now.busy || now.game.is_some() || self.paused(now.time) {
+        let quiet = now.busy || now.game.is_some();
+        let urgent = |a: &Alert| matches!(a.rule, Some(Rule::Heat | Rule::Throttle));
+        if self.paused(now.time) || !self.waiting.iter().any(|a| !quiet || urgent(a)) {
             return;
         }
         self.state.toasts.retain(|t| (0..within).contains(&(now.time - t)));
@@ -804,7 +915,8 @@ impl Engine {
         }
         self.state.toasts.push(now.time);
         self.dirty = true;
-        let list = std::mem::take(&mut self.waiting);
+        let (list, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut self.waiting).into_iter().partition(|a| !quiet || urgent(a));
+        self.waiting = rest;
         if let [one] = list.as_slice() {
             return hands.toast(one);
         }
@@ -875,6 +987,9 @@ mod tests {
         fn fix(&mut self, rule: Rule, title: &str, c: &Change) -> Result<u32, String> {
             self.fixes.push(format!("{title}: {}", c.new_text));
             guard::fix(rule, title, c, &self.cfg, &self.paths, &mut self.sys)
+        }
+        fn undo(&mut self, id: u32) -> Result<(), String> {
+            guard::undo(id, &self.cfg, &self.paths, &mut self.sys)
         }
         fn toast(&mut self, a: &Alert) {
             self.toasts.push(a.clone());
@@ -1141,10 +1256,70 @@ mod tests {
     #[test]
     fn full_screen_programs_are_not_disturbed() {
         let mut t = Test::new();
-        t.run(300, |n, _| (n.temp, n.busy) = (Some(95.0), true));
+        t.run(300, |n, _| (n.crashes, n.busy) = (1, true));
         assert!(t.pc.toasts.is_empty());
+        // Heat happens in games, so it does not wait for their end. The rest still does.
+        t.run(300, |n, _| (n.temp, n.busy) = (Some(95.0), true));
+        assert_eq!(t.titles(), ["The PC stays very hot"]);
         t.run(0, |_, _| ());
-        assert_eq!(t.titles(), ["This PC stays very hot"]);
+        assert_eq!(t.titles().len(), 2);
+    }
+
+    /// Hot for minutes: the power mode goes down, the user hears of it even in a game, and it comes back.
+    #[test]
+    fn it_cools_the_pc_down_and_lets_go_again() {
+        let mode = |t: &Test| t.pc.sys.values[&mode_on()].text().unwrap().to_string();
+        let hot = |n: &mut Now, _| (n.gpu_temp, n.busy) = (Some(88.0), true);
+        let mut t = Test::new();
+        t.run(300, hot);
+        assert_eq!((mode(&t), t.pc.toasts.len()), (MODE_BALANCED.into(), 1), "without its rule it only tells");
+        assert!(t.pc.toasts[0].text.contains("88°C") && t.pc.toasts[0].change.is_some());
+
+        let mut t = Test::new();
+        t.rule(Rule::Heat, "fix");
+        t.run(170, hot);
+        assert_eq!(mode(&t), MODE_BALANCED);
+        t.run(60, hot);
+        assert_eq!((mode(&t), t.titles()), (MODE_EFFICIENCY.into(), vec!["The graphics card stays very hot. Cooling down"]));
+        t.run(300, |n, _| n.gpu_temp = Some(80.0));
+        assert_eq!(mode(&t), MODE_EFFICIENCY, "not cool yet");
+        t.run(130, |n, _| n.gpu_temp = Some(60.0));
+        assert_eq!(mode(&t), MODE_BALANCED);
+        t.run(300, |_, _| ());
+        t.run(240, hot);
+        assert_eq!((mode(&t), t.pc.toasts.len()), (MODE_EFFICIENCY.into(), 1), "again, without a second message");
+
+        // The user wants full speed all the same: nobody argues, and the mode counts as chosen.
+        t.set(mode_on(), Value::Text(MODE_PERFORMANCE.into()));
+        t.run(600, hot);
+        assert_eq!((mode(&t), t.pc.toasts.len(), t.e.state.cooling), (MODE_PERFORMANCE.into(), 1, None));
+
+        // The watcher ends in the middle of it.
+        let mut t = Test::new();
+        t.rule(Rule::Heat, "fix");
+        t.run(240, hot);
+        assert_eq!(mode(&t), MODE_EFFICIENCY);
+        t.e.stop_cooling(&mut t.pc);
+        assert_eq!(mode(&t), MODE_BALANCED);
+    }
+
+    #[test]
+    fn it_says_what_the_programs_use() {
+        let mut t = Test::new();
+        t.run(20, |n, i| {
+            (n.gpu, n.drive_temp) = (vec![(2, 41.0)], Some(44.0));
+            n.procs.push(Proc {
+                pid: 2,
+                name: "game.exe".into(),
+                created: 2,
+                cpu_time: i as u64 * 100_000_000,
+                private: 2 * GB,
+                ..Default::default()
+            });
+        });
+        assert_eq!(t.e.readings[0], "processor 10% · 8.0 GB memory free · drive 44°C");
+        assert_eq!(t.e.readings[1], "game: 10.0% processor, 41% graphics, 2.0 GB memory");
+        assert!(t.e.readings[2].starts_with("calm: 0.0%"));
     }
 
     #[test]

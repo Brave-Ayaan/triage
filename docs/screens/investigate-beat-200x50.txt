@@ -47,4 +47,4 @@
  │ └──────────────────────────────────────┘       22.6 GB in use · 9.4 GB really available                                    └─────────────────────────┘ │ │                                         │
  │◯                              ·                                                                                                                  ·  ·· │ │  esc  back to the list                  │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── X-RAY · live ──┘ └─────────────────────────────────────────┘
-  tab  next part   enter  zoom   x  3D   h  heat   k  end app   p  pause   g  other GPU   L  learn   ?  help                                                                               triage 0.1.3
+  tab  next part   enter  zoom   x  3D   h  heat   k  end app   p  pause   g  other GPU   L  learn   ?  help                                                                               triage 0.1.4

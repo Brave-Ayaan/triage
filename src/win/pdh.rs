@@ -35,11 +35,6 @@ impl Query {
         }
     }
 
-    /// Stands in for a query Windows refused: every value is missing.
-    pub fn none() -> Self {
-        Query { q: PDH_HQUERY::default(), counters: vec![] }
-    }
-
     pub fn collect(&self) {
         // SAFETY: the query is open for the life of `self`.
         unsafe { PdhCollectQueryData(self.q) };

@@ -106,8 +106,8 @@ impl Rule {
             Rule::Exempt => {
                 "a program you exempted from power throttling runs in efficiency mode. Only tells: the fix needs an administrator"
             }
-            Rule::Throttle => "busy, plugged in, and firmware keeps the processor below full speed for 3 minutes",
-            Rule::Heat => "90 °C or more for 3 minutes, where Windows shows a temperature",
+            Rule::Throttle => "busy, plugged in, and firmware keeps the processor below full speed for 3 minutes, where Windows says so",
+            Rule::Heat => "3 minutes at 90 °C (PC), 85 °C (graphics card) or 78 °C (drive). A fix lowers the power mode until it is cool",
             Rule::Busy => "a program that is not in front keeps the processor busy for the time set in Settings",
             Rule::Leak => "memory (by 300 MB and 30%) or handles (by 3000 and half) of a program rise for an hour without coming back",
             Rule::Disk => "the same limits as the Free space check",
@@ -122,7 +122,7 @@ impl Rule {
     /// Whether the user may let it act alone: only what is safe, needs no administrator, and can be
     /// undone. `guard::check` decides again for every single change.
     pub fn can_fix(self) -> bool {
-        matches!(self, Rule::Refresh | Rule::Mode | Rule::Scene | Rule::Game)
+        matches!(self, Rule::Refresh | Rule::Mode | Rule::Scene | Rule::Game | Rule::Heat)
     }
 
     /// The check of the Doctor that explains it.
