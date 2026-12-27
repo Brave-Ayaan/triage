@@ -112,9 +112,10 @@ fn scan_then_report() {
 #[test]
 fn a_fix_needs_confirmation() {
     let h = Home::new("fix");
-    // Storage Sense always has a switch, so there is always a preview.
+    // Where it is on already, there is nothing to ask about.
     let o = h.run(&["fix", "storage_sense"]);
-    assert_eq!(code(&o), 4, "{}", text(&o));
+    let want = if text(&o).contains("nothing to fix") { 0 } else { 4 };
+    assert_eq!(code(&o), want, "{}", text(&o));
     assert!(text(&o).contains("Storage Sense"));
     assert!(!h.data().join("changes.jsonl").exists(), "nothing was changed");
 }
