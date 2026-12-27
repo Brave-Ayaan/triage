@@ -13,38 +13,38 @@
  │   Clock                                                             │   midnight              ■  ■  ■  ■  ■  ■  ■  ■         │▓8 GB                                                                │
  │   Temperatures                                                      │ ▌ dracula               ■  ■  ■  ■  ■  ■  ■  ■         │▓of your own                                                         │
  │   Transparent background                                            │   nord                  ■  ■  ■  ■  ■  ■  ■  ■         │▓f, except [online] checks                                           │
- │   CRT mode                                                          │   gruvbox               ■  ■  ■  ■  ■  ■  ■  ■         │▓nfig.toml                                                           │
- │   Screenshot mode                                                   │   gruvbox-light         ■  ■  ■  ■  ■  ■  ■  ■         │▓keys, games, protected                                              │
- │   Medi the robot medic                                              │   catppuccin            ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Medi's shell                                                      │   latte                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │                                                                     │   tokyo-night           ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │  MOTION & INPUT                                                     │   one-dark              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Smoothness                                                        │   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Reduce motion                                                     │   solarized-light       ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Splash screen                                                     │   monokai               ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Mouse                                                             │   rose-pine             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │                                                                     │   everforest            ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │  DASHBOARD                                                          │   kanagawa              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Layout                                                            │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Reset layout                                                      │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Time between readings                                             │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Processor cores                                                   │   sunset                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Shortcuts                                                         │   sakura                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Top findings                                                      │   coffee                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Activity                                                          │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │                                                                     │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │  WHEN TRIAGE OPENS                                                  │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   First tab                                                         │   matrix                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Ask for administrator rights                                      │   amber                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │   Offer a check after                                               │   contrast              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
- │                                                                     │                                                        │▓                                                                    │
- │  SCAN & CLEANER                                                     │     enter  USE IT         esc  keep the old one        │▓                                                                    │
- │   Watch time                                                        │                                                        │▓                                                                    │
- │   Keep cleaned files                                                └────────────────────────────────────────────────────────┘▓                                                                    │
- │   Developer junk older than                                          ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                    │
+ │   Its own window                                                    │   gruvbox               ■  ■  ■  ■  ■  ■  ■  ■         │▓nfig.toml                                                           │
+ │   CRT mode                                                          │   gruvbox-light         ■  ■  ■  ■  ■  ■  ■  ■         │▓keys, games, protected                                              │
+ │   Screenshot mode                                                   │   catppuccin            ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Medi the robot medic                                              │   latte                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Medi's shell                                                      │   tokyo-night           ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │   one-dark              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │  MOTION & INPUT                                                     │   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Smoothness                                                        │   solarized-light       ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Reduce motion                                                     │   monokai               ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Splash screen                                                     │   rose-pine             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Mouse                                                             │   everforest            ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │   kanagawa              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │  DASHBOARD                                                          │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Layout                                                            │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Reset layout                                                      │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Time between readings                                             │   sunset                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Processor cores                                                   │   sakura                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Shortcuts                                                         │   coffee                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Top findings                                                      │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Activity                                                          │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │                                                                     │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │  WHEN TRIAGE OPENS                                                  │   matrix                ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   First tab                                                         │   amber                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Ask for administrator rights                                      │   contrast              ■  ■  ■  ■  ■  ■  ■  ■         │▓                                                                    │
+ │   Offer a check after                                               │                                                        │▓                                                                    │
+ │                                                                     │     enter  USE IT         esc  keep the old one        │▓                                                                    │
+ │  SCAN & CLEANER                                                     │                                                        │▓                                                                    │
+ │   Watch time                                                        └────────────────────────────────────────────────────────┘▓                                                                    │
+ │   Keep cleaned files                                                 ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                    │
+ │   Developer junk older than                                                                         30 days  │ │                                                                                   │
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
  │  WATCHER                                                                                                     │ │                                                                                   │
- │   Watcher                                                                                               off  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
   enter  use it   esc  close   j/k  move                                                                                                                                                   triage 0.2.0

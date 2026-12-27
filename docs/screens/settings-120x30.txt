@@ -13,9 +13,10 @@
  │   Clock                                                     12  │ │                                                │
  │   Temperatures                                               c  │ │  undo area  1.8 GB                             │
  │   Transparent background                                   OFF  │ │  protected  0 of your own                      │
- │   CRT mode                                                 OFF  │ │  network    off, except [online] checks        │
- │   Screenshot mode                                          ON   │ │  file       config.toml                        │
- │   Medi the robot medic                                     ON   │ │  o  opens it: keys, games, protected           │
+ │   Its own window                                         retro  │ │  network    off, except [online] checks        │
+ │   CRT mode                                                 OFF  │ │  file       config.toml                        │
+ │   Screenshot mode                                          ON   │ │  o  opens it: keys, games, protected           │
+ │   Medi the robot medic                                     ON   │ │                                                │
  │   Medi's shell                                           steel  │ │                                                │
  │                                                                 │ │                                                │
  │  MOTION & INPUT                                                 │ │                                                │
@@ -25,6 +26,5 @@
  │   Mouse                                                    ON   │ │                                                │
  │                                                                 │ │                                                │
  │  DASHBOARD                                                      │ │                                                │
- │   Layout                                               default  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                   triage 0.2.0

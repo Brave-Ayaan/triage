@@ -11,14 +11,14 @@
 │   Clock                                    12  │ │  THEME                    │
 │   Temperatures                              c  │ │  ██████████████████████   │
 │   Transparent background                  OFF  │ │  ██████████████████████   │
-│   CRT mode                                OFF  │ │                           │
-│   Screenshot mode                         ON   │ │  undo area  1.8 GB        │
-│   Medi the robot medic                    ON   │ │  protected  0 of your…    │
-│   Medi's shell                          steel  │ │  network    off, except…  │
-│                                                │ │  file       config.toml   │
-│  MOTION & INPUT                                │ │  o  opens it: keys…       │
+│   Its own window                        retro  │ │                           │
+│   CRT mode                                OFF  │ │  undo area  1.8 GB        │
+│   Screenshot mode                         ON   │ │  protected  0 of your…    │
+│   Medi the robot medic                    ON   │ │  network    off, except…  │
+│   Medi's shell                          steel  │ │  file       config.toml   │
+│                                                │ │  o  opens it: keys…       │
+│  MOTION & INPUT                                │ │                           │
 │   Smoothness             60 pictures a second  │ │                           │
 │   Reduce motion                           OFF  │ │                           │
-│   Splash screen                           OFF  │ │                           │
 └────────────────────────────────────────────────┘ └───────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help

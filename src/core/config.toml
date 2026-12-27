@@ -16,6 +16,7 @@
 # mascot = true             # show Medi, the robot medic
 # reduce_motion = false     # no animations
 # splash = false            # show the splash screen at every start, not only the first
+# window = "retro"          # Triage's own window: retro (pixel letters, glow, scanlines) or clean
 # crt = false               # faint scanlines, like an old monitor
 # screenshot_mode = false   # hide the computer name
 # mouse = true              # click, scroll and hover

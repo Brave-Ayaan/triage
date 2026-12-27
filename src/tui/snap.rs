@@ -2982,16 +2982,22 @@ fn preparing_makes_room_for_a_benchmark() {
 /// The window draws every screen, with Medi in more pixels than a cell has, and only what changes.
 #[test]
 fn the_window() {
+    for retro in [false, true] {
+        in_a_window(retro);
+    }
+}
+
+fn in_a_window(retro: bool) {
     let t = TempDir::new();
     let mut a = app(&t);
     a.window = true;
     press(&mut a, "\n");
     a.touched = false;
     settle(&mut a);
-    let mut font = crate::win::window::Font::new(24).unwrap();
-    let cell = font.cell;
+    let mut font = crate::win::window::Font::new(24, retro).unwrap();
+    let (cell, grid) = (font.cell, font.grid);
     let size = (cell.0 * 132 + 5, cell.1 * 40 + 7);
-    let mut c = super::canvas::Canvas::new(size, cell);
+    let mut c = super::canvas::Canvas::new(size, cell, grid);
     let mut show = |a: &App, c: &mut super::canvas::Canvas| {
         let b = draw(a, c.cells());
         c.show(&b, &a.robots.borrow(), &a.theme, a.cfg.look.crt, &mut |s, bold, w| font.draw(s, bold, w))
@@ -3016,7 +3022,8 @@ fn the_window() {
             ] {
                 f.extend(v.to_le_bytes());
             }
-            std::fs::write(Path::new(&to).join(format!("{name}.bmp")), [f, c.px.concat()].concat()).unwrap();
+            std::fs::write(Path::new(&to).join(format!("{name}{}.bmp", if retro { "-retro" } else { "" })), [f, c.px.concat()].concat())
+                .unwrap();
         }
     };
     assert_eq!(show(&a, &mut c), Some((0, 0, size.0, size.1)));
@@ -3032,7 +3039,7 @@ fn the_window() {
     show(&a, &mut c);
     save("help", &c);
     assert!(c.robots() > 60, "he is behind it, and as sharp as before");
-    let mut fresh = super::canvas::Canvas::new(size, cell);
+    let mut fresh = super::canvas::Canvas::new(size, cell, grid);
     show(&a, &mut fresh);
     assert!(c.px == fresh.px, "the same as drawn from the start");
     for (key, name) in [("\x1b2", "xray"), ("3", "doctor"), ("4", "clean"), ("m", "monitor")] {
@@ -3040,7 +3047,7 @@ fn the_window() {
         settle(&mut a);
         show(&a, &mut c);
         save(name, &c);
-        let mut fresh = super::canvas::Canvas::new(size, cell);
+        let mut fresh = super::canvas::Canvas::new(size, cell, grid);
         show(&a, &mut fresh);
         assert!(c.px == fresh.px, "{name}");
     }

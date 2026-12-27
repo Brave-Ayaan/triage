@@ -11,14 +11,14 @@
 │   Clock  │   gruvbox-light         ■  ■  ■  ■  ■  ■  ■  ■         │▓         │
 │   Tempera│   catppuccin            ■  ■  ■  ■  ■  ■  ■  ■         │▓██████   │
 │   Transpa│   latte                 ■  ■  ■  ■  ■  ■  ■  ■         │▓██████   │
-│   CRT mod│   tokyo-night           ■  ■  ■  ■  ■  ■  ■  ■         │▓         │
-│   Screens│   one-dark              ■  ■  ■  ■  ■  ■  ■  ■         │▓B        │
-│   Medi th│   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓your…    │
-│   Medi's │   solarized-light       ■  ■  ■  ■  ■  ■  ■  ■         │▓except…  │
-│          │   monokai               ■  ■  ■  ■  ■  ■  ■  ■         │▓g.toml   │
-│  MOTION &│                                                        │▓s…       │
-│   Smoothn│     enter  USE IT         esc  keep the old one        │▓         │
-│   Reduce │                                                        │▓         │
-│   Splash └────────────────────────────────────────────────────────┘▓         │
+│   Its own│   tokyo-night           ■  ■  ■  ■  ■  ■  ■  ■         │▓         │
+│   CRT mod│   one-dark              ■  ■  ■  ■  ■  ■  ■  ■         │▓B        │
+│   Screens│   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓your…    │
+│   Medi th│   solarized-light       ■  ■  ■  ■  ■  ■  ■  ■         │▓except…  │
+│   Medi's │   monokai               ■  ■  ■  ■  ■  ■  ■  ■         │▓g.toml   │
+│          │                                                        │▓s…       │
+│  MOTION &│     enter  USE IT         esc  keep the old one        │▓         │
+│   Smoothn│                                                        │▓         │
+│   Reduce └────────────────────────────────────────────────────────┘▓         │
 └───────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓─────────┘
   enter  use it   esc  close   j/k  move

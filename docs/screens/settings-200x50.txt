@@ -13,8 +13,9 @@
  │   Clock                                                                                                  12  │ │  undo area  1.8 GB                                                                │
  │   Temperatures                                                                                            c  │ │  protected  0 of your own                                                         │
  │   Transparent background                                                                                OFF  │ │  network    off, except [online] checks                                           │
- │   CRT mode                                                                                              OFF  │ │  file       config.toml                                                           │
- │   Screenshot mode                                                                                       ON   │ │  o  opens it: keys, games, protected                                              │
+ │   Its own window                                                                                      retro  │ │  file       config.toml                                                           │
+ │   CRT mode                                                                                              OFF  │ │  o  opens it: keys, games, protected                                              │
+ │   Screenshot mode                                                                                       ON   │ │                                                                                   │
  │   Medi the robot medic                                                                                  ON   │ │                                                                                   │
  │   Medi's shell                                                                                        steel  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
@@ -45,6 +46,5 @@
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
  │  WATCHER                                                                                                     │ │                                                                                   │
- │   Watcher                                                                                               off  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
   j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.2.0

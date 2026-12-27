@@ -225,15 +225,17 @@ cargo build --release
 
 ## ░▒▓ WINDOW OR TERMINAL
 
-The same app, the same keys, two places to run it.
+The same app, the same keys, two places to run it. The window is an old monitor: pixel letters, phosphor glow, scanlines and round corners, and it switches on and off like one. Prefer a new one? Set *Its own window* to **clean** in Settings (`9`).
+
+<img src="docs/window.png" alt="X-RAY in Triage's own window" width="100%">
 
 | | **Its own window** | **Your terminal** |
 |---|---|---|
 | Open | Start menu, double-click, or `triage window` | `triage` |
-| Letters | <kbd>ctrl</kbd> with <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> or the wheel, sharp at every size | what your terminal uses |
+| Letters | <kbd>ctrl</kbd> with <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> or the wheel | what your terminal uses |
 | Full screen | <kbd>F11</kbd> | what your terminal does |
 | Medi | in four times the detail | made of characters |
-| CRT mode | real scanlines | every second row |
+| CRT mode | darker scanlines | every second row |
 
 ## ░▒▓ KEYS
 

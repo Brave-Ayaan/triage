@@ -27,6 +27,8 @@ pub struct Shared {
     zoom: AtomicU32,
     /// Width and height of a cell, for the mouse.
     cell: AtomicU64,
+    /// Letters made of pixels.
+    retro: AtomicBool,
     /// Windows threw the picture away.
     pub stale: AtomicBool,
 }
@@ -47,7 +49,14 @@ impl Shared {
     }
     /// Height of the letters in pixels.
     pub fn letters(&self) -> i32 {
-        (LETTERS * self.dpi.load(Relaxed) as f32 / 96.0 * self.zoom.load(Relaxed) as f32 / 100.0).round().max(6.0) as i32
+        self.letters_at(self.zoom.load(Relaxed))
+    }
+    fn letters_at(&self, zoom: u32) -> i32 {
+        (LETTERS * self.dpi.load(Relaxed) as f32 / 96.0 * zoom as f32 / 100.0).round().max(6.0) as i32
+    }
+    /// Switches between pixels and smooth letters.
+    pub fn retro(&self, on: bool) {
+        self.retro.store(on, Relaxed);
     }
     /// The frame takes the colours of the app. Windows 10 only knows dark or light.
     pub fn bar(&self, color: [u8; 3]) {
@@ -163,8 +172,18 @@ fn changed() {
 fn zoom(step: Option<i32>) {
     with(|s| {
         let old = s.shared.zoom.load(Relaxed);
-        let new = step.map_or(100, |n| (old as i32 + n * 10).clamp(ZOOM.0 as i32, ZOOM.1 as i32) as u32);
+        let next = |z: u32, n: i32| (z as i32 + n * 10).clamp(ZOOM.0 as i32, ZOOM.1 as i32) as u32;
+        let new = step.map_or(100, |n| next(old, n));
         s.shared.zoom.store(new, Relaxed);
+        // Letters made of pixels have few sizes, and every press should show.
+        if let (Some(n), true) = (step, s.shared.retro.load(Relaxed)) {
+            let before = s.shared.letters_at(old);
+            let mut z = new;
+            while grid(s.shared.letters_at(z)) == grid(before) && next(z, n.signum()) != z {
+                z = next(z, n.signum());
+            }
+            s.shared.zoom.store(z, Relaxed);
+        }
     });
     changed();
 }
@@ -373,12 +392,15 @@ fn outer(w: usize, h: usize, dpi: u32) -> (i32, i32) {
     (r.right - r.left, r.bottom - r.top)
 }
 
+/// Where the letters of the first PCs are in the list of fonts.
+const OLD: usize = 5;
+
 /// The number of the picture in the exe.
 pub const ICON: u16 = 1;
 const CLASS: PCWSTR = w!("TriageWindow");
 
 /// Makes the window. It belongs to this thread, which has to call `run` next.
-pub fn open(place: Option<Place>, bar: [u8; 3], show: bool, send: Box<dyn Fn(Event)>) -> Result<Arc<Shared>, String> {
+pub fn open(place: Option<Place>, bar: [u8; 3], retro: bool, show: bool, send: Box<dyn Fn(Event)>) -> Result<Arc<Shared>, String> {
     let text = |e: windows::core::Error| e.message();
     // SAFETY: the class and the window belong to this thread; names are NUL-terminated; structures
     // carry their sizes.
@@ -403,6 +425,7 @@ pub fn open(place: Option<Place>, bar: [u8; 3], show: bool, send: Box<dyn Fn(Eve
             dpi: AtomicU32::new(96),
             zoom: AtomicU32::new(zoom),
             cell: AtomicU64::new(both(1, 1)),
+            retro: AtomicBool::new(retro),
             stale: AtomicBool::new(false),
         });
         let state = State {
@@ -427,7 +450,7 @@ pub fn open(place: Option<Place>, bar: [u8; 3], show: bool, send: Box<dyn Fn(Eve
         shared.window.store(h.0 as isize, Relaxed);
         let dpi = GetDpiForWindow(h);
         shared.dpi.store(dpi, Relaxed);
-        let cell = Font::new(shared.letters()).ok_or("Windows has no font for the window")?.cell;
+        let cell = Font::new(shared.letters(), retro).ok_or("Windows has no font for the window")?.cell;
         shared.cell.store(both(cell.0, cell.1), Relaxed);
         shared.bar(bar);
         let mut i = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
@@ -470,8 +493,19 @@ pub fn run() -> Place {
     STATE.take().map(|s| s.place).unwrap_or_default()
 }
 
+/// Pixels of the screen for one pixel of a retro letter, in halves.
+fn grid(letters: i32) -> f32 {
+    (letters as f32 * 1.2 / 16.0 * 2.0).round().max(2.0) / 2.0
+}
+
 /// Letters of one size.
 pub struct Font {
+    /// The cell the letters are drawn in, before they grow. The same as `cell` for smooth ones.
+    small: (usize, usize),
+    /// How much they grow, or 0 for smooth ones.
+    pub grid: f32,
+    /// How far down the retro letters stand.
+    line: i32,
     dc: HDC,
     old: HGDIOBJ,
     map: HBITMAP,
@@ -483,7 +517,10 @@ pub struct Font {
 }
 
 impl Font {
-    pub fn new(letters: i32) -> Option<Self> {
+    pub fn new(letters: i32, retro: bool) -> Option<Self> {
+        let quality = if retro { NONANTIALIASED_QUALITY } else { ANTIALIASED_QUALITY };
+        // Drawn small, as in the days of 16 rows for a letter.
+        let (full, letters) = (letters, if retro { 14 } else { letters });
         let make = |name: PCWSTR, weight: FONT_WEIGHT| {
             // SAFETY: a plain request; Windows takes the closest font it has.
             unsafe {
@@ -499,7 +536,7 @@ impl Font {
                     DEFAULT_CHARSET,
                     OUT_DEFAULT_PRECIS,
                     CLIP_DEFAULT_PRECIS,
-                    ANTIALIASED_QUALITY,
+                    quality,
                     (FIXED_PITCH.0 | FF_MODERN.0) as u32,
                     name,
                 )
@@ -522,17 +559,24 @@ impl Font {
                 make(w!("Segoe UI Symbol"), FW_NORMAL),
                 make(w!("Yu Gothic UI"), FW_NORMAL),
                 make(w!("Microsoft YaHei UI"), FW_NORMAL),
+                make(w!("Fixedsys"), FW_NORMAL),
             ];
             SelectObject(dc, fonts[0].into());
             let mut t = TEXTMETRICW::default();
             let _ = GetTextMetricsW(dc, &mut t);
-            let cell = (t.tmAveCharWidth.max(3) as usize, t.tmHeight.max(6) as usize);
+            let small = if retro { (8, 16) } else { (t.tmAveCharWidth.max(3) as usize, t.tmHeight.max(6) as usize) };
+            let grid = if retro { grid(full) } else { 0.0 };
+            SelectObject(dc, fonts[OLD].into());
+            let _ = GetTextMetricsW(dc, &mut t);
+            let line = t.tmAscent;
+            let grown = |n: usize| (n as f32 * grid).round() as usize;
+            let cell = if retro { (grown(small.0), grown(small.1)) } else { small };
             let head = BITMAPINFOHEADER {
                 biSize: size_of::<BITMAPINFOHEADER>() as u32,
                 // The widest sign takes two cells.
-                biWidth: cell.0 as i32 * 2,
+                biWidth: small.0 as i32 * 2,
                 // Negative: the first row is the top one.
-                biHeight: -(cell.1 as i32),
+                biHeight: -(small.1 as i32),
                 biPlanes: 1,
                 biBitCount: 32,
                 ..Default::default()
@@ -548,7 +592,7 @@ impl Font {
             let old = SelectObject(dc, map.into());
             SetBkMode(dc, TRANSPARENT);
             SetTextColor(dc, COLORREF(0xFF_FF_FF));
-            Some(Font { dc, old, map, bits: bits.cast(), fonts, old_font, cell })
+            Some(Font { dc, old, map, bits: bits.cast(), fonts, old_font, cell, small, grid, line })
         }
     }
 
@@ -566,23 +610,47 @@ impl Font {
 
     /// One sign in white on black, for so many cells. One byte for each pixel.
     pub fn draw(&mut self, s: &str, bold: bool, cells: u16) -> Vec<u8> {
-        let (w, h) = (self.cell.0 * cells.clamp(1, 2) as usize, self.cell.1);
+        let (w, h) = (self.small.0 * cells.clamp(1, 2) as usize, self.small.1);
         let mut text: Vec<u16> = s.encode_utf16().collect();
-        let own = self.fonts[bold as usize];
-        let font = [own].into_iter().chain(self.fonts[2..].iter().copied()).find(|f| self.has(*f, &text)).unwrap_or(own);
-        let stride = self.cell.0 * 2;
+        // Fixedsys has one weight, and its other letters depend on the language of Windows.
+        let old = self.grid > 0.0 && s.is_ascii();
+        let own = self.fonts[if old { OLD } else { bold as usize }];
+        let font = [own].into_iter().chain(self.fonts[2..OLD].iter().copied()).find(|f| old || self.has(*f, &text)).unwrap_or(own);
+        let stride = self.small.0 * 2;
         // SAFETY: the bitmap has stride x h pixels, and Windows is done with it after the flush.
         unsafe {
             let px = std::slice::from_raw_parts_mut(self.bits, stride * h);
             px.fill([0; 4]);
             SelectObject(self.dc, font.into());
-            let mut r = RECT { left: 0, top: 0, right: w as i32, bottom: h as i32 };
+            // Everything stands on the line of the retro letters.
+            let mut t = TEXTMETRICW::default();
+            let _ = GetTextMetricsW(self.dc, &mut t);
+            let top = if self.grid > 0.0 && font == own { self.line - t.tmAscent } else { 0 };
+            let mut r = RECT { left: 0, top, right: w as i32, bottom: h as i32 };
             let how = DT_SINGLELINE | DT_NOPREFIX | if font == own { DT_LEFT | DT_TOP | DT_NOCLIP } else { DT_CENTER | DT_VCENTER };
             DrawTextW(self.dc, &mut text, &mut r, how);
             let _ = GdiFlush();
-            (0..h).flat_map(|y| px[y * stride..y * stride + w].iter().map(|p| p[1])).collect()
+            let small: Vec<u8> = (0..h).flat_map(|y| px[y * stride..y * stride + w].iter().map(|p| p[1])).collect();
+            if self.grid == 0.0 { small } else { grow(&small, (w, h), (self.cell.0 * cells.clamp(1, 2) as usize, self.cell.1)) }
         }
     }
+}
+
+/// Makes a picture larger. A pixel that covers two old ones takes a share of both.
+fn grow(from: &[u8], (w, h): (usize, usize), (tw, th): (usize, usize)) -> Vec<u8> {
+    let parts = |i: usize, n: usize, to: usize| {
+        let (a, b) = (i as f32 * n as f32 / to as f32, (i + 1) as f32 * n as f32 / to as f32);
+        let mid = (a.floor() + 1.0).min(b);
+        [(a as usize, (mid - a) / (b - a)), ((mid as usize).min(n - 1), (b - mid) / (b - a))]
+    };
+    let mut to = Vec::with_capacity(tw * th);
+    for y in 0..th {
+        for x in 0..tw {
+            let sum: f32 = parts(y, h, th).iter().flat_map(|v| parts(x, w, tw).map(|u| from[v.0 * w + u.0] as f32 * u.1 * v.1)).sum();
+            to.push(sum.round() as u8);
+        }
+    }
+    to
 }
 
 impl Drop for Font {
@@ -645,7 +713,17 @@ mod tests {
     /// Signs the screens use have a picture in one of the fonts, and it fits its cell.
     #[test]
     fn the_font_draws_every_sign() {
-        let mut f = Font::new(24).unwrap();
+        for retro in [false, true] {
+            signs(Font::new(24, retro).unwrap());
+        }
+        let f = Font::new(24, true).unwrap();
+        assert_eq!((f.cell, f.grid), ((16, 32), 2.0));
+        assert_eq!(grow(&[0, 200], (2, 1), (3, 1)), [0, 100, 200]);
+        // Every size zoom can ask for is one of the grid.
+        assert!((6..150).all(|n| grid(n) >= 1.0 && grid(n) * 2.0 % 1.0 == 0.0));
+    }
+
+    fn signs(mut f: Font) {
         assert!(f.cell.0 >= 10 && f.cell.1 > f.cell.0);
         for c in "aW9°±·×–…‹›€←↑→↓⇥√■▪▲▶▸►▼▾◀◄●◐◢◯✓✗".chars() {
             assert!(f.draw(&c.to_string(), false, 1).iter().any(|p| *p > 100), "{c}");
@@ -653,7 +731,7 @@ mod tests {
             assert!(f.fonts.clone().into_iter().any(|x| f.has(x, &t)), "{c}");
         }
         assert_eq!(f.draw("日", false, 2).len(), f.cell.0 * 2 * f.cell.1);
-        assert_ne!(f.draw("a", false, 1), f.draw("a", true, 1));
+        assert_eq!(f.draw("a", false, 1) == f.draw("a", true, 1), f.grid > 0.0, "the old font has one weight");
         assert!(f.draw(" ", false, 1).iter().all(|p| *p == 0));
     }
 
@@ -661,7 +739,7 @@ mod tests {
     #[test]
     fn what_the_user_does_arrives() {
         let (tx, rx) = channel();
-        let shared = open(None, [20; 3], false, Box::new(move |e| _ = tx.send(e))).unwrap();
+        let shared = open(None, [20; 3], false, false, Box::new(move |e| _ = tx.send(e))).unwrap();
         let h = shared.hwnd();
         shared.set_cell((10, 20));
         let post = |m: u32, a: usize, b: isize| {
@@ -698,7 +776,7 @@ mod tests {
         let p = run();
         assert!(p.zoom == 120 && p.w > 100 && p.h > 100 && !p.large, "{p:?}");
         // It opens where it was, and not a little higher each time.
-        open(Some(p), [20; 3], false, Box::new(|_| ())).unwrap().close();
+        open(Some(p), [20; 3], false, false, Box::new(|_| ())).unwrap().close();
         assert_eq!(run(), p);
     }
 

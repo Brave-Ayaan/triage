@@ -66,7 +66,12 @@ pub struct Canvas {
     pub size: (usize, usize),
     pub cell: (usize, usize),
     shown: Buffer,
-    signs: HashMap<(String, bool), Vec<u8>>,
+    /// Every sign drawn so far: how much of each pixel it covers, and its glow.
+    signs: HashMap<(String, bool), Vec<[u8; 2]>>,
+    /// Pixels of the screen for one of an old monitor, or 0 for a new one.
+    grid: f32,
+    /// How much light a column and a row let through, of 256, and how far the corners cut into a row.
+    light: (Vec<u32>, Vec<u32>, Vec<usize>),
     /// Cells with Medi in them. The buffer does not know what he looks like here.
     robots: Vec<(u16, u16)>,
     crt: bool,
@@ -84,8 +89,10 @@ fn wide(c: &Cell) -> u16 {
 }
 
 impl Canvas {
-    pub fn new(size: (usize, usize), cell: (usize, usize)) -> Self {
+    pub fn new(size: (usize, usize), cell: (usize, usize), grid: f32) -> Self {
         Canvas {
+            grid,
+            light: light(size, grid, false),
             px: vec![[0; 4]; size.0 * size.1],
             size,
             cell,
@@ -114,6 +121,7 @@ impl Canvas {
         let all = self.shown.area != next.area || std::mem::replace(&mut self.crt, crt) != crt;
         if all {
             self.shown = next.clone();
+            self.light = light(self.size, self.grid, crt);
         }
         let mut stale = std::mem::take(&mut self.robots);
         let mut dirty: Option<Dirty> = None;
@@ -173,8 +181,9 @@ impl Canvas {
 
     fn put(&mut self, x: usize, y: usize, [r, g, b]: Rgb) {
         if x < self.size.0 && y < self.size.1 {
-            // Lines of an old screen: finer than a cell, as they were.
-            let lit = |c: u8| if self.crt && y % 3 == 2 { (c as u16 * 7 / 10) as u8 } else { c };
+            let cut = self.light.2[y];
+            let part = if x < cut || x >= self.size.0 - cut { 0 } else { self.light.0[x] * self.light.1[y] };
+            let lit = |c: u8| ((c as u32 * part) >> 16) as u8;
             self.px[y * self.size.0 + x] = [lit(b), lit(g), lit(r), 255];
         }
     }
@@ -199,22 +208,24 @@ impl Canvas {
         let mut one = s.chars();
         let single = one.next().filter(|_| one.next().is_none());
         if single.is_some_and(|c| c == ' ') || s.is_empty() {
-        } else if let Some(shape) = single.and_then(|c| shape(c, cw, ch)) {
-            for py in 0..ch {
-                for px in 0..cw {
-                    let part = shape(px, py);
-                    if part > 0 {
-                        self.put(left + px, top + py, mix(bg, fg, part));
-                    }
-                }
-            }
         } else {
             let bold = c.modifier.contains(Modifier::BOLD);
-            let mask = self.signs.entry((s.to_string(), bold)).or_insert_with(|| raster(s, bold, w)).clone();
             let mw = cw * w as usize;
-            for (i, part) in mask.iter().enumerate().filter(|m| *m.1 > 0) {
-                self.put(left + i % mw, top + i / mw, mix(bg, fg, *part));
+            let mask = self.signs.remove(&(s.to_string(), bold)).unwrap_or_else(|| {
+                let m = match single.and_then(|c| shape(c, cw, ch)) {
+                    Some(shape) => (0..ch).flat_map(|y| (0..cw).map(move |x| (x, y))).map(|(x, y)| shape(x, y)).collect(),
+                    None => raster(s, bold, w),
+                };
+                glow(m, if single.is_some_and(|c| shape(c, cw, ch).is_some()) { cw } else { mw }, self.grid)
+            });
+            // Only light glows, not a dark sign on a light key.
+            let sum = |c: Rgb| c.iter().map(|v| *v as u32).sum::<u32>();
+            let glows = sum(fg) > sum(bg);
+            for (i, [part, halo]) in mask.iter().enumerate().filter(|m| m.1[1] > 0) {
+                let part = if glows { *halo } else { *part };
+                self.put(left + i % mw, top + i / mw, mix(bg, fg, part));
             }
+            self.signs.insert((s.to_string(), bold), mask);
         }
         if c.modifier.contains(Modifier::UNDERLINED) {
             for px in left..left + w as usize * cw {
@@ -223,6 +234,48 @@ impl Canvas {
         }
         (left, top, right, bottom)
     }
+}
+
+/// The light around a sign, as from phosphor behind glass: what it covers, and that with the glow.
+fn glow(mask: Vec<u8>, w: usize, grid: f32) -> Vec<[u8; 2]> {
+    if grid == 0.0 {
+        return mask.into_iter().map(|m| [m, m]).collect();
+    }
+    let (h, r) = (mask.len() / w, (grid * 1.5).round() as i32);
+    // Twice in one direction each is as good as a round one.
+    let soft = |from: &[f32], dx: i32, dy: i32| -> Vec<f32> {
+        let at =
+            |x: i32, y: i32| if (0..w as i32).contains(&x) && (0..h as i32).contains(&y) { from[y as usize * w + x as usize] } else { 0.0 };
+        let one = |i: usize| (-r..=r).map(|k| at((i % w) as i32 + k * dx, (i / w) as i32 + k * dy)).sum::<f32>() / (2 * r + 1) as f32;
+        (0..from.len()).map(one).collect()
+    };
+    let light: Vec<f32> = mask.iter().map(|m| *m as f32).collect();
+    let light = soft(&soft(&light, 1, 0), 0, 1);
+    mask.iter().zip(light).map(|(m, l)| [*m, (*m).max((l * GLOW) as u8)]).collect()
+}
+
+const GLOW: f32 = 0.42;
+
+/// An old monitor: dark lines between its rows, less light at the edges, and round corners.
+fn light((w, h): (usize, usize), grid: f32, crt: bool) -> (Vec<u32>, Vec<u32>, Vec<usize>) {
+    if grid == 0.0 {
+        let row = |y| if crt && y % 3 == 2 { 180 } else { 256 };
+        return (vec![256; w], (0..h).map(row).collect(), vec![0; h]);
+    }
+    let edge = |i: usize, n: usize| {
+        let far = (i as f32 * 2.0 + 1.0 - n as f32).abs() / n as f32;
+        1.0 - 0.16 * far.powi(6)
+    };
+    let every = grid.round().max(2.0) as usize;
+    let dark = if crt { 0.62 } else { 0.82 };
+    let row = |y: usize| edge(y, h) * if y % every == every - 1 { dark } else { 1.0 };
+    let r = 9.0 * grid;
+    let cut = |y: usize| {
+        let near = y.min(h - 1 - y) as f32 + 0.5;
+        if near >= r { 0 } else { (r - (r * r - (r - near).powi(2)).sqrt()).round() as usize }
+    };
+    let all = |f: &dyn Fn(usize) -> f32, n| (0..n).map(|i| (f(i) * 256.0) as u32).collect();
+    (all(&|x| edge(x, w), w), all(&row, h), (0..h).map(cut).map(|c| c.min(w / 2)).collect())
 }
 
 /// How much of a pixel of the cell a sign covers, from 0 to 255.
@@ -399,7 +452,7 @@ mod tests {
     #[test]
     fn draws_only_what_changed() {
         let area = Rect::new(0, 0, 10, 3);
-        let mut c = Canvas::new((95, 60), (9, 19));
+        let mut c = Canvas::new((95, 60), (9, 19), 0.0);
         assert_eq!(c.cells(), (10, 3));
         let mut b = Buffer::empty(area);
         let t = Theme::default();

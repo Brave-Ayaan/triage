@@ -154,7 +154,7 @@ pub fn run_window(alert: Option<&str>) -> i32 {
     };
     let (tx, rx) = channel();
     let input = tx.clone();
-    let opened = window::open(place, bar, true, Box::new(move |e| _ = input.send(Msg::Input(e))));
+    let opened = window::open(place, bar, cfg.look.window != "clean", true, Box::new(move |e| _ = input.send(Msg::Input(e))));
     let shared = match opened {
         Ok(s) => s,
         Err(e) => {
@@ -290,7 +290,7 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
         if app.sampling.load(Relaxed) {
             sampler.unpark();
         }
-        let Some((w, h)) = patient(&mut lost, stage.size())? else {
+        let Some((w, h)) = patient(&mut lost, stage.size(&app))? else {
             std::thread::sleep(PAUSE);
             continue;
         };
@@ -343,6 +343,7 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
             }
         }
     }
+    stage.off(&app);
     app.save_meter(true);
     Ok(())
 }

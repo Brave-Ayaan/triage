@@ -51,6 +51,7 @@ pub struct Look {
     pub reduce_motion: bool,
     pub splash: bool,
     pub crt: bool,
+    pub window: String,
     pub screenshot_mode: bool,
     pub mouse: bool,
 }
@@ -73,6 +74,7 @@ impl Default for Look {
             reduce_motion: false,
             splash: false,
             crt: false,
+            window: "retro".into(),
             screenshot_mode: false,
             mouse: true,
         }

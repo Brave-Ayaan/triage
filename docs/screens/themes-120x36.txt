@@ -13,24 +13,24 @@
  │   Clock                     │   latte                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
  │   Temperatures              │   tokyo-night           ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
  │   Transparent background    │   one-dark              ■  ■  ■  ■  ■  ■  ■  ■         │▓ur own                      │
- │   CRT mode                  │   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓cept [online] checks        │
- │   Screenshot mode           │   solarized-light       ■  ■  ■  ■  ■  ■  ■  ■         │▓toml                        │
- │   Medi the robot medic      │   monokai               ■  ■  ■  ■  ■  ■  ■  ■         │▓ games, protected           │
- │   Medi's shell              │   rose-pine             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │                             │   everforest            ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │  MOTION & INPUT             │   kanagawa              ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Smoothness                │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Reduce motion             │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Splash screen             │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Mouse                     │   sunset                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │                             │   sakura                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │  DASHBOARD                  │   coffee                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Layout                    │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Reset layout              │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Time between readings     │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
- │   Processor cores           │                                                        │▓                            │
- │   Shortcuts                 │     enter  USE IT         esc  keep the old one        │▓                            │
- │   Top findings              │                                                        │▓                            │
- │   Activity                  └────────────────────────────────────────────────────────┘▓                            │
+ │   Its own window            │   solarized             ■  ■  ■  ■  ■  ■  ■  ■         │▓cept [online] checks        │
+ │   CRT mode                  │   solarized-light       ■  ■  ■  ■  ■  ■  ■  ■         │▓toml                        │
+ │   Screenshot mode           │   monokai               ■  ■  ■  ■  ■  ■  ■  ■         │▓ games, protected           │
+ │   Medi the robot medic      │   rose-pine             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Medi's shell              │   everforest            ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │                             │   kanagawa              ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │  MOTION & INPUT             │   ayu                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Smoothness                │   ocean                 ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Reduce motion             │   forest                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Splash screen             │   sunset                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Mouse                     │   sakura                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │                             │   coffee                ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │  DASHBOARD                  │   ice                   ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Layout                    │   cyberpunk             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Reset layout              │   vaporwave             ■  ■  ■  ■  ■  ■  ■  ■         │▓                            │
+ │   Time between readings     │                                                        │▓                            │
+ │   Processor cores           │     enter  USE IT         esc  keep the old one        │▓                            │
+ │   Shortcuts                 │                                                        │▓                            │
+ │   Top findings              └────────────────────────────────────────────────────────┘▓                            │
  └──────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓────────────────────────────┘
   enter  use it   esc  close   j/k  move                                                                   triage 0.2.0
