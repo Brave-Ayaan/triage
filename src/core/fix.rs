@@ -275,7 +275,7 @@ pub fn settle(log: &mut Log, of: u32, count: u32, bytes: u64, now: i64, o: &mut 
 }
 
 /// Empties undo batches older than the limit. Runs when Triage opens or cleans, since the
-/// watcher, the only part in the background, never deletes.
+/// watcher, which runs in the background, never deletes.
 pub fn purge_expired(area: &UndoArea, log: &mut Log, days: u32, now: i64) {
     let known = |log: &Log, b: &str| log.records.iter().any(|r| matches!(&r.kind, Kind::Files { batch, .. } if batch == b));
     // Files a crash left without a log line get one, so they can be undone like any other.

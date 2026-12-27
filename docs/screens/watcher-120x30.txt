@@ -1,6 +1,6 @@
   2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
  ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
-     ┌─ THE WATCHER ─────────────────────────────────────────────────── the only part that runs in the background ┐
+     ┌─ THE WATCHER ───────────────────────────────────────────────────── the part that watches in the background ┐
  ┌─ C│                                                                                                            │▓──┐
  │ ▄▄│ ▌ Now                           Running, started 3 h ago                                                   │▓  │
  │ ▄▄│   It may                        Tell me and fix                                                          ▸ │▓  │
@@ -27,4 +27,4 @@
  │   │                                                                                                            │▓──┘
  │ en└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘▓
  └────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
-  esc  close   j/k  move                                                                                   triage 0.1.4
+  esc  close   j/k  move                                                                                   triage 0.1.5

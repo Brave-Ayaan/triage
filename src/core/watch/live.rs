@@ -4,7 +4,7 @@
 
 use super::control::{NO_WINDOW, names};
 use super::engine::{Engine, GameUse, Hands, Now, Screen};
-use super::store::{self, Alert, Beat, Say};
+use super::store::{self, Alert, Beat};
 use super::{Mode, Rule, guard, whole};
 use crate::core::changes::{Kind, Log};
 use crate::core::collect;
@@ -14,7 +14,7 @@ use crate::core::paths::Paths;
 use crate::core::prelude::{file_name, same_exe};
 use crate::core::sampler::{parse_engine, parse_luid};
 use crate::core::settings::{RealSystem, Setting, System, Value};
-use crate::win::listen::{Ears, Health, Pick, Tray, Woke};
+use crate::win::listen::{Ears, Woke};
 use crate::win::{self, ask, listen, pdh, procs};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -72,7 +72,7 @@ pub fn inventory() -> Inventory {
     }
 }
 
-fn child(args: &[&str]) -> Result<Command, String> {
+pub fn child(args: &[&str]) -> Result<Command, String> {
     // In tests this program is the test runner, which would run every test again.
     if cfg!(test) {
         return Err("no child processes in tests".into());
@@ -359,29 +359,6 @@ impl Watch {
         Some(out)
     }
 
-    fn tray(&self) -> Option<Tray> {
-        if !self.cfg.watcher.tray || self.trying {
-            return None;
-        }
-        let now = win::now();
-        let all = store::alerts(&self.paths);
-        let day: Vec<&Alert> = all.iter().filter(|a| a.rule.is_some() && now - a.time < 86_400).collect();
-        let bad = |a: &&Alert| matches!(a.rule, Some(Rule::Heat | Rule::Driver | Rule::Disk));
-        let health = match day.len() {
-            0 => Health::Calm,
-            _ if day.iter().any(bad) => Health::Bad,
-            _ => Health::Told,
-        };
-        let tip = match day.len() {
-            _ if self.engine.paused(now) => "Triage watcher: paused".into(),
-            0 => "Triage watcher: nothing in the last day".into(),
-            n => format!("Triage watcher: {} in the last day", crate::core::fmt::count(n as u64, "alert")),
-        };
-        // The part about the PC and the program that uses most. The rest is one click away.
-        let tip = self.engine.readings.iter().take(2).fold(tip, |a, l| format!("{a}\n{l}"));
-        Some(Tray { health, tip, recent: day.iter().rev().take(5).map(|a| a.title.clone()).collect() })
-    }
-
     /// What `triage lag` and the window of the watcher get: lines of plain text.
     fn lag(&self) -> String {
         let mut lines = self.engine.ring.explain(win::now(), 30);
@@ -438,6 +415,9 @@ pub fn run(paths: Paths, trying: Option<Duration>) -> Result<(), String> {
     let start = Instant::now();
     let mut due = Instant::now();
     let (mut ticks, mut tidied) = (0u32, 0);
+    if trying.is_none() && w.cfg.widget.on {
+        w.children.extend(child(&["widget", "again"]).ok().and_then(|mut c| c.spawn().ok()));
+    }
     let mut close: Option<Instant> = None;
     let end = 'watch: loop {
         let left = close.unwrap_or(due).min(due).saturating_duration_since(Instant::now());
@@ -448,15 +428,6 @@ pub fn run(paths: Paths, trying: Option<Duration>) -> Result<(), String> {
                 Woke::Settings => w.settings = true,
                 Woke::Startup => w.startup = true,
                 Woke::Log => w.log = true,
-                Woke::Tray(Pick::Alert(i)) => {
-                    let all = store::alerts(&paths);
-                    let newest = all.iter().rev().filter(|a| a.rule.is_some()).nth(*i);
-                    let _ = open_app(newest.map(|a| a.id()));
-                }
-                Woke::Tray(Pick::Open) => drop(open_app(None)),
-                Woke::Tray(Pick::Pause) => drop(store::answer(&paths, Say::Pause(win::now() + 3600))),
-                // Removes the task and everything else. That needs COM, and ends this process too.
-                Woke::Tray(Pick::Off) => drop(child(&["watch", "off"]).map(|mut c| c.spawn())),
                 Woke::Pipe => {}
             }
         }
@@ -471,7 +442,6 @@ pub fn run(paths: Paths, trying: Option<Duration>) -> Result<(), String> {
             }
             let on_ac = win::power::status().ACLineStatus != 0;
             due = Instant::now() + Duration::from_secs(if on_ac { TICK.0 } else { TICK.1 });
-            ears.tray(w.tray());
         }
         // Only then does the reader know that this was all.
         if close.is_some_and(|c| Instant::now() >= c) {

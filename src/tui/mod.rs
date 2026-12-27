@@ -33,6 +33,7 @@ mod theme;
 mod tour;
 mod ui;
 mod watcher;
+pub mod widget;
 
 use crate::core::config;
 use crate::core::ops;

@@ -1,9 +1,9 @@
 //! How the watcher waits: asleep until Windows says that something changed, or until the next tick.
-//! One thread, one hidden window for broadcasts and the tray icon, and a few event objects.
+//! One thread, one hidden window for broadcasts, and a few event objects.
 
 use super::{Owned, wide};
 use crate::core::settings::Hive;
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use windows::Win32::Foundation::*;
 use windows::Win32::System::EventLog::*;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -27,43 +27,12 @@ pub enum Woke {
     Pipe,
     /// Turn off, or the user signs out.
     Stop,
-    Tray(Pick),
-}
-
-/// What the user chose in the menu of the tray icon.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Pick {
-    Alert(usize),
-    Open,
-    Pause,
-    Off,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Health {
-    Calm,
-    Told,
-    Bad,
-}
-
-/// What the tray icon shows.
-#[derive(Clone, PartialEq)]
-pub struct Tray {
-    pub health: Health,
-    pub tip: String,
-    /// Titles of the newest alerts.
-    pub recent: Vec<String>,
 }
 
 thread_local! {
     static HEARD: RefCell<Vec<Woke>> = const { RefCell::new(vec![]) };
-    static TRAY: RefCell<Option<Tray>> = const { RefCell::new(None) };
-    /// The number of Explorer's message that it started again, without the icons it had.
-    static TASKBAR: Cell<u32> = const { Cell::new(0) };
-    static AGAIN: Cell<bool> = const { Cell::new(false) };
 }
 
-const TRAY_MESSAGE: u32 = WM_APP + 1;
 const CLASS: PCWSTR = w!("TriageWatcher");
 
 fn hear(w: Woke) {
@@ -83,51 +52,10 @@ unsafe extern "system" fn window(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESU
         }
         // The process may be ended right after this returns, so the loop never sees it in time.
         WM_ENDSESSION if a.0 != 0 => hear(Woke::Stop),
-        // Sent straight to this window, so the loop never gets to see it.
-        m if m != 0 && m == TASKBAR.get() => AGAIN.set(true),
-        TRAY_MESSAGE if matches!(b.0 as u32, WM_LBUTTONUP | WM_RBUTTONUP) => menu(h),
         // SAFETY: the default for everything else, with the arguments as they came.
         _ => return unsafe { DefWindowProcW(h, m, a, b) },
     }
     LRESULT(0)
-}
-
-fn menu(h: HWND) {
-    let recent = TRAY.with_borrow(|t| t.as_ref().map(|t| t.recent.clone()).unwrap_or_default());
-    // SAFETY: the menu is destroyed again, texts are NUL-terminated and copied by Windows, and the
-    // window is the one this thread owns.
-    let pick = unsafe {
-        let Ok(m) = CreatePopupMenu() else { return };
-        let add = |id: usize, text: &str| {
-            // An ampersand would underline the next letter.
-            let t = wide(text.replace('&', "&&"));
-            let _ = AppendMenuW(m, MF_STRING, id, PCWSTR(t.as_ptr()));
-        };
-        for (i, t) in recent.iter().enumerate() {
-            add(i + 10, t);
-        }
-        if recent.is_empty() {
-            let _ = AppendMenuW(m, MF_STRING | MF_GRAYED, 9, w!("No recent alerts"));
-        }
-        let _ = AppendMenuW(m, MF_SEPARATOR, 0, None);
-        add(1, "Open Triage");
-        add(2, "Pause for 1 hour");
-        add(3, "Turn the watcher off");
-        let mut p = POINT::default();
-        let _ = GetCursorPos(&mut p);
-        // Without this the menu stays open when the user clicks elsewhere.
-        let _ = SetForegroundWindow(h);
-        let pick = TrackPopupMenu(m, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, p.x, p.y, None, h, None);
-        let _ = DestroyMenu(m);
-        pick.0
-    };
-    match pick {
-        1 => hear(Woke::Tray(Pick::Open)),
-        2 => hear(Woke::Tray(Pick::Pause)),
-        3 => hear(Woke::Tray(Pick::Off)),
-        n if n >= 10 => hear(Woke::Tray(Pick::Alert(n as usize - 10))),
-        _ => {}
-    }
 }
 
 /// An event Windows sets when a registry key changes.
@@ -218,7 +146,6 @@ pub struct Ears {
     stop: Owned,
     keys: Vec<Key>,
     log: Option<Log>,
-    icon: Option<HICON>,
 }
 
 impl Ears {
@@ -241,8 +168,7 @@ impl Ears {
                 Key::new(Hive::User, RUN, Woke::Startup),
                 Key::new(Hive::Machine, RUN, Woke::Startup),
             ];
-            TASKBAR.set(RegisterWindowMessageW(w!("TaskbarCreated")));
-            Ok(Ears { window, stop, keys: keys.into_iter().flatten().collect(), log: Log::new(), icon: None })
+            Ok(Ears { window, stop, keys: keys.into_iter().flatten().collect(), log: Log::new() })
         }
     }
 
@@ -276,92 +202,17 @@ impl Ears {
                 DispatchMessageW(&m);
             }
         }
-        if AGAIN.take()
-            && let Some(t) = TRAY.take()
-        {
-            self.tray(Some(t));
-        }
         HEARD.take()
-    }
-
-    /// Shows, changes or removes the icon next to the clock.
-    pub fn tray(&mut self, t: Option<Tray>) {
-        if TRAY.with_borrow(|old| *old == t) {
-            return;
-        }
-        let had = TRAY.replace(t.clone()).is_some() && self.icon.is_some();
-        let mut d = NOTIFYICONDATAW { cbSize: size_of::<NOTIFYICONDATAW>() as u32, hWnd: self.window, uID: 1, ..Default::default() };
-        // SAFETY: the structure carries its size; the old icon is destroyed after the new one is set.
-        unsafe {
-            let Some(t) = t else {
-                let _ = Shell_NotifyIconW(NIM_DELETE, &d);
-                self.icon.take().into_iter().for_each(|i| drop(DestroyIcon(i)));
-                return;
-            };
-            let new = icon(t.health);
-            d.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-            d.uCallbackMessage = TRAY_MESSAGE;
-            d.hIcon = new.unwrap_or_default();
-            for (to, from) in d.szTip.iter_mut().take(127).zip(t.tip.encode_utf16()) {
-                *to = from;
-            }
-            if !had || !Shell_NotifyIconW(NIM_MODIFY, &d).as_bool() {
-                let _ = Shell_NotifyIconW(NIM_ADD, &d);
-            }
-            std::mem::replace(&mut self.icon, new).into_iter().for_each(|i| drop(DestroyIcon(i)));
-        }
     }
 }
 
 impl Drop for Ears {
     fn drop(&mut self) {
-        self.tray(None);
         // SAFETY: made by this thread, destroyed once.
         unsafe {
             let _ = DestroyWindow(self.window);
         }
     }
-}
-
-/// Medi's face, 16 by 16.
-const FACE: [&str; 16] = [
-    "................",
-    ".......##.......",
-    ".......##.......",
-    "..############..",
-    ".##############.",
-    ".##..........##.",
-    ".##.oo....oo.##.",
-    ".##.oo....oo.##.",
-    ".##.oo....oo.##.",
-    ".##..........##.",
-    ".##..oooooo..##.",
-    ".##..........##.",
-    ".##############.",
-    "..############..",
-    "................",
-    "................",
-];
-
-/// The picture as rows from top to bottom, blue, green, red and opacity.
-fn pixels(h: Health) -> Vec<u8> {
-    let [r, g, b] = match h {
-        Health::Calm => [0xA1, 0xA1, 0xAA],
-        Health::Told => [0xFB, 0xBF, 0x24],
-        Health::Bad => [0xF4, 0x72, 0xB6],
-    };
-    let one = |c: char| match c {
-        '#' => [b, g, r, 255],
-        'o' => [255, 255, 255, 255],
-        _ => [0; 4],
-    };
-    FACE.iter().flat_map(|l| l.chars()).flat_map(one).collect()
-}
-
-fn icon(h: Health) -> Option<HICON> {
-    let (mask, color) = ([0u8; 32], pixels(h));
-    // SAFETY: one bit for each of the 256 pixels in the mask, four bytes in the picture.
-    unsafe { CreateIcon(None, 16, 16, 1, 32, mask.as_ptr(), color.as_ptr()).ok() }
 }
 
 /// Seconds since the user last touched the keyboard or the mouse.
@@ -474,10 +325,7 @@ mod tests {
     }
 
     #[test]
-    fn the_icon_has_the_colour_of_the_health() {
-        assert!(FACE.iter().all(|l| l.len() == 16));
-        let all = [Health::Calm, Health::Told, Health::Bad].map(pixels);
-        assert!(all.iter().all(|p| p.len() == 1024) && all[0] != all[1] && all[1] != all[2]);
+    fn memory_has_a_size() {
         assert!(free_memory() > 0 && own_memory().0 > 0);
     }
 }

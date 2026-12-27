@@ -39,12 +39,12 @@
  │                                                              │    U                 Changes and undo                                │▓  │ │                                                        │
  │                                                              │    v                 What changed since the healthy baseline         │▓  │ │                                                        │
  │                                                              │    W                 The watcher: what it saw, and what it may do    │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    /                 Filter the list                                 │▓  │
- │                                                              │    ?                 All keys                                        │▓  │                                                ▀▀▀
- │                                                              │    q                 Quit                                            │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │  DASHBOARD                                                           │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    k                 End the selected app (also on X-RAY)            │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    D                 Medi on the desktop: show or hide him           │▓  │
+ │                                                              │    /                 Filter the list                                 │▓  │                                                ▀▀▀
+ │                                                              │    ?                 All keys                                        │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    q                 Quit                                            │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │  DASHBOARD                                                           │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀
-  esc  close   j/k  move                                                                                                                                                                   triage 0.1.4
+  esc  close   j/k  move                                                                                                                                                                   triage 0.1.5

@@ -441,6 +441,7 @@ pub fn sync_reminder(cfg: &Config) {
 
 /// Removes every trace of Triage except the exe itself. Undo what you want back first.
 pub fn remove_everything(paths: &Paths, cfg: &Config, log: &mut Log) -> Result<(), String> {
+    crate::tui::widget::stop(paths)?;
     let mut desk = super::watch::control::RealDesk(paths);
     remove_all(paths, log, &cleaner::area(paths), &mut desk, &mut || remove_shared(cfg))
 }

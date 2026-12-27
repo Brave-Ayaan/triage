@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5
+
+- Medi can live on your desktop, between the wallpaper and your windows: load, temperatures, the busiest programs and the
+  latest alert. Switch him on and off with `D`, with `triage widget` or in Settings, or hide him with a right-click. Drag
+  him anywhere. He runs apart from the watcher, stands still behind full-screen programs, and replaces the icon next to
+  the clock.
+
 ## 0.1.4
 
 - The watcher warns about heat on PCs where Windows shows no processor temperature, as on most laptops: it also reads the

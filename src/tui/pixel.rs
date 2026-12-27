@@ -151,12 +151,14 @@ struct Pen<'a> {
     buf: &'a mut Buffer,
     x: f32,
     y: f32,
+    /// Pixels of the buffer for each of Medi's.
+    k: f32,
 }
 
 impl Pen<'_> {
     fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, c: Color) {
-        let (x0, y0) = (self.x + x, self.y + y);
-        let (x1, y1) = (x0 + w, y0 + h);
+        let (x0, y0) = ((self.x + x) * self.k, (self.y + y) * self.k);
+        let (x1, y1) = (x0 + w * self.k, y0 + h * self.k);
         if x0 < 0.0 || y0 < 0.0 || w <= 0.0 || h <= 0.0 {
             return;
         }
@@ -207,11 +209,14 @@ fn lids(s: f32) -> f32 {
 
 /// Draws Medi with the top left corner at pixel (`x`, `py`). `ms` 0 is a pose at rest.
 pub fn medi(buf: &mut Buffer, t: &Theme, x: u16, py: u16, mood: Mood, ms: u64) {
+    draw(Pen { buf, x: x as f32, y: py as f32, k: 1.0 }, t, mood, ms);
+}
+
+fn draw(mut p: Pen, t: &Theme, mood: Mood, ms: u64) {
     let s = ms as f32 / 1000.0;
     let mix = super::fx::mix;
     let shell = t.robot;
     let shade = mix(shell, t.ink, 0.35);
-    let mut p = Pen { buf, x: x as f32, y: py as f32 };
 
     // The body breathes, the head follows a moment later, the antenna last.
     let (deep, period) = match mood {
@@ -363,6 +368,26 @@ pub fn medi(buf: &mut Buffer, t: &Theme, x: u16, py: u16, mood: Mood, ms: u64) {
         Mood::Asleep if ms > 0 => {}
         _ => {}
     }
+}
+
+/// Medi without anything around: width, height, and each pixel as red, green, blue (already times
+/// opacity) and opacity, for a place that is no terminal. `k` pixels stand for one of his.
+pub fn medi_alone(t: &Theme, mood: Mood, ms: u64, k: u16) -> (usize, usize, Vec<[u8; 4]>) {
+    let area = ratatui::layout::Rect::new(0, 0, 22 * k, 9 * k);
+    let on = |c: Color| {
+        let mut b = Buffer::empty(area);
+        b.set_style(area, ratatui::style::Style::new().bg(c));
+        draw(Pen { buf: &mut b, x: 3.0, y: 4.0, k: k as f32 }, t, mood, ms);
+        let rgb = |x, y| if let Some(Color::Rgb(r, g, b)) = under(&b, x, y) { [r, g, b] } else { [0; 3] };
+        (0..area.height * 2).flat_map(|y| (0..area.width).map(move |x| (x, y))).map(|(x, y)| rgb(x, y)).collect::<Vec<_>>()
+    };
+    // What differs between black and white behind it is what shows through.
+    let (black, white) = (on(Color::Rgb(0, 0, 0)), on(Color::Rgb(255, 255, 255)));
+    let one = |(b, w): (&[u8; 3], &[u8; 3])| {
+        let a = 255 - (0..3).map(|i| w[i].saturating_sub(b[i])).max().unwrap_or(0);
+        [b[0].min(a), b[1].min(a), b[2].min(a), a]
+    };
+    (area.width as usize, area.height as usize * 2, black.iter().zip(&white).map(one).collect())
 }
 
 #[cfg(test)]

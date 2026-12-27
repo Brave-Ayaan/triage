@@ -3,6 +3,7 @@
 use super::app::{App, SETTINGS, sentence};
 use super::modal::{Confirm, Modal, Preview, Then, What};
 use super::page::{Go, Ink, Line, Page};
+use super::widget;
 use crate::core::fmt::count;
 use crate::core::model::{Area, checks};
 use crate::core::settings::{RealSystem, System};
@@ -84,7 +85,7 @@ pub fn page(cfg: &crate::core::config::Config, f: &Facts, now: i64) -> Page {
         l.extend([Line::Gap, Line::Head("NEVER MENTIONED AGAIN".into())]);
         l.extend(f.answers.never.iter().map(|(r, k)| fact(r.name(), k.clone(), Ink::Dim, Some(Go::Again(*r)))));
     }
-    let mut p = Page::new("THE WATCHER", "the only part that runs in the background", l);
+    let mut p = Page::new("THE WATCHER", "the part that watches in the background", l);
     if whole(cfg) != Mode::Off {
         p.keys.push(('s', "start again", Arc::new(|a| a.ask_watcher(whole(&a.cfg)))));
         p.keys.push(('p', "pause 1 hour", Arc::new(|a| a.answer_watcher(Say::Pause(a.clock + 3600), "Quiet for an hour"))));
@@ -240,8 +241,30 @@ impl App {
         }
     }
 
+    /// Medi on the desktop. The setting counts, and he follows it at once.
+    pub fn toggle_widget(&mut self) {
+        let on = !self.cfg.widget.on;
+        self.set_config("widget", "on", on);
+        if self.cfg.widget.on != on {
+            // Nothing was saved, and the reason is on the screen.
+            return;
+        }
+        if !on {
+            widget::ask_to_stop(&self.paths);
+            return self.say("Medi leaves the desktop");
+        }
+        match widget::start(&self.paths) {
+            Ok(()) => self.say("Medi is on your desktop, below your windows. Drag him where you like"),
+            Err(e) => self.say(e),
+        }
+    }
+
     /// Said once at the start, when the watcher should run and does not.
     pub fn check_watcher(&mut self) {
+        // Without the watcher nothing starts him at sign-in.
+        if self.cfg.widget.on {
+            let _ = widget::start(&self.paths);
+        }
         if whole(&self.cfg) != Mode::Off && matches!(control::life(&self.paths, &self.cfg), Life::Crashed | Life::Stuck) {
             self.say("The watcher stopped by itself: press W");
         }

@@ -1,4 +1,4 @@
-//! The watcher: the only part of Triage that runs in the background. It is off until the user turns
+//! The watcher: the part of Triage that watches in the background. It is off until the user turns
 //! it on, runs as a normal user, and only ever tells, unless a rule may fix something by itself.
 
 pub mod control;

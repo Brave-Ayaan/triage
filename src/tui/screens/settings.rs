@@ -208,14 +208,14 @@ pub fn options() -> &'static [Opt] {
             group: WATCH,
             name: "Watcher",
             key: ("watcher", "mode"),
-            help: "The only part of Triage that runs in the background, from sign-in on. Off removes it completely. W shows it",
+            help: "The part of Triage that watches in the background, from sign-in on. Off removes it completely. W shows it",
             kind: Kind::Choice(|c| watch::whole(c).words().into(), |a, d| next(&watch::Mode::NAMES, &a.cfg.watcher.mode, d)),
         },
         switch!(
             WATCH,
-            "Icon next to the clock",
-            watcher.tray,
-            "Medi's face in the taskbar while the watcher runs. Point at it for temperatures and the busiest program, click it for the latest alerts, to open Triage or to pause. Grey is calm, amber told you something, pink is serious"
+            "Medi on the desktop",
+            widget.on,
+            "A widget between your wallpaper and your windows: load, temperatures, the busiest programs and the latest alert. Drag to move, double-click to open Triage, right-click for more. He starts at sign-in while the watcher is on"
         ),
         steps!(
             WATCH,
@@ -345,6 +345,9 @@ pub fn change(app: &mut App, d: i32) {
     };
     if o.key == ("watcher", "mode") {
         return app.ask_watcher(v.as_str().and_then(watch::Mode::parse).unwrap_or(watch::Mode::Off));
+    }
+    if o.key.0 == "widget" {
+        return app.toggle_widget();
     }
     if o.key.0 == "reminder"
         && let Err(e) = ops::set_reminder(v == toml::Value::Boolean(true))

@@ -3,7 +3,7 @@
 ┌─ SETTINGS ────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────┐
 │   Offer a check after        7 days (0 never)  │ │                           │
 │                                                │ │  Watcher                  │
-│  SCAN &┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐Triage  │
+│  SCAN &┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐e that  │
 │   Watch│                                                            │▓       │
 │   Keep │  A small part of Triage then runs in the background, from  │▓       │
 │   Devel│  now on and after every sign-in.                           │▓moves  │
@@ -11,7 +11,7 @@
 │        │  nothing anywhere, and writes only to Triage's data        │▓       │
 │  WATCHE│  folder.                                                   │▓       │
 │▌  Watch│  Windows gets a task, a name for the notifications and an  │▓       │
-│   Icon │  entry for their buttons. "Off" removes all three.         │▓████   │
+│   Medi │  entry for their buttons. "Off" removes all three.         │▓████   │
 │   Busy │  It tells you what it finds, and changes nothing.          │▓████   │
 │        │                                                            │▓       │
 │  ELECTR│     enter  turn it on         esc  cancel                  │▓       │

@@ -6,6 +6,7 @@ use crate::core::config::Config;
 use crate::core::paths::Paths;
 use crate::core::watch::control::{self, RealDesk};
 use crate::core::watch::{Mode, store, whole};
+use crate::tui::widget;
 use crate::win::{procs, shell};
 use std::path::{Path, PathBuf};
 
@@ -17,6 +18,7 @@ Wait-Process -Id $env:TRIAGE_PID -Timeout 20 -ErrorAction SilentlyContinue
 & $env:TRIAGE_SCOOP update $env:TRIAGE_APP
 $exe = Join-Path $env:TRIAGE_DIR 'current\\triage.exe'
 if ($env:TRIAGE_WATCH) { & $exe watch again }
+& $exe widget again
 Write-Host ''
 & $exe --version
 Read-Host 'Done. Press Enter to close this window'";
@@ -47,6 +49,16 @@ fn open(dir: &Path, watcher: Option<u32>) -> bool {
 }
 
 pub fn run(paths: &Paths, cfg: &Config) -> Exit {
+    // He runs from the same file. The new version brings him back.
+    widget::stop(paths)?;
+    let r = update(paths, cfg);
+    if r.is_err() && cfg.widget.on {
+        let _ = widget::start(paths);
+    }
+    r
+}
+
+fn update(paths: &Paths, cfg: &Config) -> Exit {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let Some(s) = scoop(&exe) else {
         return Err(format!(

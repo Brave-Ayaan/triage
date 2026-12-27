@@ -8,6 +8,7 @@ pub mod audio;
 pub mod battery;
 pub mod close;
 pub mod cpusets;
+pub mod desk;
 pub mod detail;
 pub mod dirs;
 pub mod disks;

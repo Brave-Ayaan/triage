@@ -22,6 +22,7 @@ pub struct Config {
     pub reminder: Reminder,
     pub power: Power,
     pub watcher: Watcher,
+    pub widget: Widget,
     /// The user's own scenes, and edits of the three examples.
     pub scenes: BTreeMap<String, Scene>,
     /// Action name to key.
@@ -174,15 +175,21 @@ pub struct Reminder {
 pub struct Watcher {
     /// off, tell or fix.
     pub mode: String,
-    pub tray: bool,
     pub busy_minutes: u32,
     /// Name of a rule to off, tell or fix. What is missing only tells.
     pub rules: BTreeMap<String, String>,
 }
 impl Default for Watcher {
     fn default() -> Self {
-        Watcher { mode: "off".into(), tray: false, busy_minutes: 10, rules: BTreeMap::new() }
+        Watcher { mode: "off".into(), busy_minutes: 10, rules: BTreeMap::new() }
     }
+}
+
+/// Medi on the desktop.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Widget {
+    pub on: bool,
 }
 
 /// Lets an extension adjust the finished settings, for example to add games it found in a file.
@@ -235,6 +242,8 @@ fn unknown(user: &Table) -> Vec<String> {
             _ => out.push(k.clone()),
         }
     }
+    // An icon next to the clock, which is Medi on the desktop now.
+    out.retain(|x| x != "watcher.tray");
     if let Some(rules) = user.get("watcher").and_then(|w| w.get("rules")).and_then(Value::as_table) {
         out.extend(super::watch::unknown_rules(rules));
     }

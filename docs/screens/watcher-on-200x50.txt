@@ -4,8 +4,8 @@
  ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
  │                                                                                                              │ │                                                                                   │
  │   Screenshot mode                                                                                       ON   │ │  Watcher                                                                          │
- │   Medi the robot medic                                                                                  ON   │ │  The only part of Triage that runs in the background, from sign-in on. Off        │
- │   Medi's shell                                                                                        steel  │ │  removes it completely. W shows it                                                │
+ │   Medi the robot medic                                                                                  ON   │ │  The part of Triage that watches in the background, from sign-in on. Off removes  │
+ │   Medi's shell                                                                                        steel  │ │  it completely. W shows it                                                        │
  │                                                                                                              │ │                                                                                   │
  │  MOTION & INPUT                                                                                              │ │  THEME                                                                            │
  │   Smoothness                                                                           60 pictures a second  │ │  ████████████████████████████████████████████                                     │
@@ -35,7 +35,7 @@
  │                                                                                                              │ │                                                                                   │
  │  WATCHER                                                                                                     │ │                                                                                   │
  │▌  Watcher                                                                                           ‹ off ›  │ │                                                                                   │
- │   Icon next to the clock                                                                                OFF  │ │                                                                                   │
+ │   Medi on the desktop                                                                                   OFF  │ │                                                                                   │
  │   Busy for                                                                                       10 minutes  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
  │  ELECTRICITY                                                                                                 │ │                                                                                   │
@@ -47,4 +47,4 @@
  │   Free the undo area now                                                                              enter  │ │                                                                                   │
  │   Remove everything                                                                                   enter  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                                                                                                           triage 0.1.4
+  enter  turn it on   esc  close                                                                                                                                                           triage 0.1.5

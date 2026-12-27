@@ -4,7 +4,7 @@
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
  │   First tab                                               dash  │ │  Watcher                                       │
- │   Ask for administrator rights                             ON   │ │  The only part of Triage that runs in the      │
+ │   Ask for administrator rights                             ON   │ │  The part of Triage that watches in the        │
  │   Offer a check after                         7 days (0 never)  │ │  background, from sign-in on. Off removes it   │
  │                           ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐ it                        │
  │  SCAN & CLEANER           │                                                            │▓                          │
@@ -15,7 +15,7 @@
  │                           │  folder.                                                   │▓                          │
  │  WATCHER                  │  Windows gets a task, a name for the notifications and an  │▓ own                      │
  │▌  Watcher                 │  entry for their buttons. "Off" removes all three.         │▓pt [online] checks        │
- │   Icon next to the clock  │  It tells you what it finds, and changes nothing.          │▓ml                        │
+ │   Medi on the desktop     │  It tells you what it finds, and changes nothing.          │▓ml                        │
  │   Busy for                │                                                            │▓ames, protected           │
  │                           │     enter  turn it on         esc  cancel                  │▓                          │
  │  ELECTRICITY              │                                                            │▓                          │
@@ -27,4 +27,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                           triage 0.1.4
+  enter  turn it on   esc  close                                                                           triage 0.1.5

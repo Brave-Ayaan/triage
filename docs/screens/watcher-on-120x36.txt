@@ -4,7 +4,7 @@
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
  │   Processor cores                                          ON   │ │  Watcher                                       │
- │   Shortcuts                                                ON   │ │  The only part of Triage that runs in the      │
+ │   Shortcuts                                                ON   │ │  The part of Triage that watches in the        │
  │   Top findings                                             ON   │ │  background, from sign-in on. Off removes it   │
  │   Activity                                                 ON   │ │  completely. W shows it                        │
  │                                                                 │ │                                                │
@@ -21,7 +21,7 @@
  │                           │  It tells you what it finds, and changes nothing.          │▓                          │
  │  WATCHER                  │                                                            │▓                          │
  │▌  Watcher                 │     enter  turn it on         esc  cancel                  │▓                          │
- │   Icon next to the clock  │                                                            │▓                          │
+ │   Medi on the desktop     │                                                            │▓                          │
  │   Busy for                └────────────────────────────────────────────────────────────┘▓                          │
  │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
  │  ELECTRICITY                                                    │ │                                                │
@@ -33,4 +33,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                           triage 0.1.4
+  enter  turn it on   esc  close                                                                           triage 0.1.5

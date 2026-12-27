@@ -47,4 +47,4 @@
  │  Turning an item off never uninstalls it. Every switch can be undone (U).                                                                                                                          │
  │                                                                                                                                                                                                    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  j/k  move   space  on/off   enter  details   u  undo   ?  help                                                                                                                           triage 0.1.4
+  j/k  move   space  on/off   enter  details   u  undo   ?  help                                                                                                                           triage 0.1.5

@@ -2706,6 +2706,7 @@ impl App {
             }
             Action::Baseline => self.show_baseline(),
             Action::Watcher => self.show_watcher(),
+            Action::Widget => self.toggle_widget(),
             Action::Stress => self.open_lab(),
             Action::Learn => self.start_tour(),
             Action::Scenes => self.open_scenes(),

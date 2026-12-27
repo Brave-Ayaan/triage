@@ -21,7 +21,7 @@
  │                           │     enter  save         esc  cancel                        │▓                          │
  │  WATCHER                  │                                                            │▓                          │
  │   Watcher                 └────────────────────────────────────────────────────────────┘▓                          │
- │   Icon next to the clock   ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │   Medi on the desktop      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
  │   Busy for                                          10 minutes  │ │                                                │
  │                                                                 │ │                                                │
  │  ELECTRICITY                                                    │ │                                                │
@@ -33,4 +33,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  save   esc  close                                                                                 triage 0.1.4
+  enter  save   esc  close                                                                                 triage 0.1.5

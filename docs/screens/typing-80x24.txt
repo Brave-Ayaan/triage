@@ -9,7 +9,7 @@
 │        │                                                            │▓       │
 │  WATCHE│  A sign or a short name, such as € or CHF. An empty line   │▓       │
 │   Watch│  follows your Windows region.                              │▓████   │
-│   Icon │                                                            │▓████   │
+│   Medi │                                                            │▓████   │
 │   Busy │   qkj y█                                                   │▓       │
 │        │                                                            │▓       │
 │  ELECTR│     enter  save         esc  cancel                        │▓ur…    │

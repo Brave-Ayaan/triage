@@ -251,6 +251,7 @@ triage baseline save | diff                  remember a fast PC, compare later
 triage report --html report.html
 triage scene game --yes | off
 triage watch on | off | status
+triage widget                                Medi on your desktop, on or off
 triage lag                                   what happened in the last 30 seconds
 triage --help
 ```
@@ -267,7 +268,7 @@ Exit codes: `0` fine · `1` something worth fixing · `2` wrong command · `3` f
 
 ## ░▒▓ THE WATCHER
 
-The **only** part of Triage that runs in the background, and it's **off until you turn it on**.
+The part of Triage that watches in the background, and it's **off until you turn it on**.
 
 - **Every rule** is *off*, *tell me* or *fix*. All of them only tell until you say otherwise.
 - **It only fixes** what is safe and goes back: refresh rate, power mode, your scene, a game's graphics card. When the PC stays very hot, it can lower the power mode until it is cool.
@@ -275,6 +276,14 @@ The **only** part of Triage that runs in the background, and it's **off until yo
 - **It never** closes programs, deletes or edits files, or does anything that needs administrator rights, whatever the settings say.
 - **During games** it stays quiet: at most 3 notifications in 10 minutes, and none while something is fullscreen, except about heat.
 - **Light:** 5.3 MB and 0.006% CPU. `triage watch off` removes it completely.
+
+## ░▒▓ MEDI ON YOUR DESKTOP
+
+The robot from the Dashboard, on your wallpaper and below your windows, with load, temperatures, the busiest programs and the latest alert. He gets hot when your PC does, and naps when you are away. **Off until you turn him on.**
+
+- **On and off:** press `D`, run `triage widget`, or right-click him and pick *Hide Medi*.
+- **Drag** him anywhere, **double-click** to open Triage, **right-click** for alerts.
+- He wears your theme, starts at sign-in while the watcher is on, and stands still while something is fullscreen.
 
 ## ░▒▓ WHAT IT NEVER DOES
 

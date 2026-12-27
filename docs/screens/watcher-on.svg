@@ -166,14 +166,13 @@
 <text x="670" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="690" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="720" y="135" fill="#53535A" textLength="30">The</text>
-<text x="760" y="135" fill="#53535A" textLength="40">only</text>
-<text x="810" y="135" fill="#53535A" textLength="40">part</text>
-<text x="860" y="135" fill="#53535A" textLength="20">of</text>
-<text x="890" y="135" fill="#53535A" textLength="60">Triage</text>
-<text x="960" y="135" fill="#53535A" textLength="40">that</text>
-<text x="1010" y="135" fill="#53535A" textLength="40">runs</text>
-<text x="1060" y="135" fill="#53535A" textLength="20">in</text>
-<text x="1090" y="135" fill="#53535A" textLength="30">the</text>
+<text x="760" y="135" fill="#53535A" textLength="40">part</text>
+<text x="810" y="135" fill="#53535A" textLength="20">of</text>
+<text x="840" y="135" fill="#53535A" textLength="60">Triage</text>
+<text x="910" y="135" fill="#53535A" textLength="40">that</text>
+<text x="960" y="135" fill="#53535A" textLength="70">watches</text>
+<text x="1040" y="135" fill="#53535A" textLength="20">in</text>
+<text x="1070" y="135" fill="#53535A" textLength="30">the</text>
 <text x="1180" y="135" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="155" fill="#3F3F46" textLength="10">│</text>
 <text x="50" y="155" fill="#606167" textLength="30">Top</text>
@@ -366,11 +365,10 @@
 <text x="900" y="455" fill="#DF8CA3" textLength="10">│</text>
 <text x="1180" y="455" fill="#3F3F46" textLength="10">│</text>
 <text x="10" y="475" fill="#3F3F46" textLength="10">│</text>
-<text x="50" y="475" fill="#606167" textLength="40">Icon</text>
-<text x="100" y="475" fill="#606167" textLength="40">next</text>
-<text x="150" y="475" fill="#606167" textLength="20">to</text>
-<text x="180" y="475" fill="#606167" textLength="30">the</text>
-<text x="220" y="475" fill="#606167" textLength="50">clock</text>
+<text x="50" y="475" fill="#606167" textLength="40">Medi</text>
+<text x="100" y="475" fill="#606167" textLength="20">on</text>
+<text x="130" y="475" fill="#606167" textLength="30">the</text>
+<text x="170" y="475" fill="#606167" textLength="70">desktop</text>
 <text x="290" y="475" fill="#DF8CA3" textLength="10">│</text>
 <text x="900" y="475" fill="#DF8CA3" textLength="10">│</text>
 <text x="1180" y="475" fill="#3F3F46" textLength="10">│</text>
@@ -446,5 +444,5 @@
 <text x="220" y="715" fill="#0E0E10" textLength="30" font-weight="bold">esc</text>
 <text x="270" y="715" fill="#71717A" textLength="50">close</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
-<text x="1140" y="715" fill="#52525B" textLength="50">0.1.4</text>
+<text x="1140" y="715" fill="#52525B" textLength="50">0.1.5</text>
 </svg>
