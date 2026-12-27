@@ -1408,7 +1408,7 @@ fn held_keys_confirm_and_switch_nothing() {
     assert_eq!(a.job.take().map(|j| j.steps), Some(1));
     let mut f = a.facts.clone().unwrap();
     f.startup.iter_mut().find(|i| i.setting == x.setting).unwrap().on = false;
-    a.update(Msg::Facts(Box::new(f)));
+    a.update(Msg::Facts(a.reading, Box::new(f)));
     assert_eq!(a.startup_items()[a.sel[STARTUP]].setting, x.setting);
 
     // What cannot be undone needs its own key.
@@ -3055,4 +3055,44 @@ fn in_a_window(retro: bool) {
     let start = std::time::Instant::now();
     assert_eq!(show(&a, &mut c), Some((0, 0, size.0, size.1)));
     println!("a whole picture: {:?}", start.elapsed());
+}
+
+/// A startup app shows as off as soon as that is written, and the next one can follow at once.
+#[test]
+fn a_switched_app_shows_at_once() {
+    use crate::core::changes::{Kind, Log};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.go(STARTUP);
+    let x = a.startup_items().iter().find(|x| x.on).copied().unwrap().clone();
+    let c = super::app::startup_change(&x);
+    let kind = Kind::Setting {
+        label: c.label,
+        setting: x.setting.clone(),
+        old: x.on_value.clone(),
+        new: c.new,
+        old_text: "on".into(),
+        new_text: "off".into(),
+    };
+    let on = |a: &App| a.startup_items().iter().find(|i| i.setting == x.setting).unwrap().on;
+    let step = |a: &mut App, job, kind| {
+        a.job = Some(Job {
+            kind: job,
+            ctl: Control::new(),
+            started: 0,
+            part: 0.0,
+            stage: String::new(),
+            done: vec![],
+            steps: 1,
+            bytes: (0, 0, 0),
+            idle: (None, 0),
+        });
+        let id = Log::open(a.paths.changes(), "x".into()).add(1, "startup", kind).unwrap();
+        a.update(Msg::Done(Box::default()));
+        id
+    };
+    let of = step(&mut a, JobKind::Apply, kind);
+    assert!(!on(&a));
+    step(&mut a, JobKind::Undo, Kind::Undone { of });
+    assert!(on(&a));
 }

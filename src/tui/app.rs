@@ -89,7 +89,8 @@ pub enum Msg {
     Admin(Result<(), String>),
     Sample(Box<Sample>),
     /// Hardware and settings, read once at the start and after changes.
-    Facts(Box<Snapshot>),
+    /// What was read, and the number of the reading.
+    Facts(u32, Box<Snapshot>),
     Scan(scan::Event),
     /// What Triage prepares in the background, and how that ended.
     Prep(Tell),
@@ -445,7 +446,7 @@ pub struct App {
     /// The PC is being read again after a change, so lists may still show the old state.
     stale: bool,
     /// The number of the newest reading that was asked for. Older ones come too late.
-    reading: u32,
+    pub reading: u32,
     /// When the findings were last read from the PC, and whether a fix preview waits for that.
     current: Option<u64>,
     fix_after: bool,
@@ -865,8 +866,9 @@ impl App {
     }
 
     pub fn load_facts(&self) {
-        self.spawn(|tx| {
-            let _ = tx.send(Msg::Facts(Box::new(collect::snapshot())));
+        let n = self.reading;
+        self.spawn(move |tx| {
+            let _ = tx.send(Msg::Facts(n, Box::new(collect::snapshot())));
         });
     }
 
@@ -1292,8 +1294,8 @@ impl App {
             Msg::Input(_) => {}
             Msg::Sample(s) => self.sample(*s),
             // Something newer may have arrived first.
-            Msg::Facts(f) if self.stale || !self.fresh => self.set_facts(*f),
-            Msg::Facts(_) => {}
+            Msg::Facts(n, f) if n == self.reading && (self.stale || !self.fresh) => self.set_facts(*f),
+            Msg::Facts(..) => {}
             Msg::Scan(e) => self.scan_event(e),
             Msg::Prep(t) => {
                 if let Tell::Step(s) = t {
@@ -1621,6 +1623,18 @@ impl App {
         self.log = Log::open(self.paths.changes(), self.log.session.clone());
         if let Some(at) = line.and_then(|id| super::modal::change_ids(self).iter().position(|x| *x == id)) {
             self.modal = Some(Modal::Changes(at));
+        }
+        // The screens show it at once. Reading the PC again only confirms it.
+        let written = self.log.written(before);
+        if let Some(mut f) = self.facts.clone().filter(|_| !written.is_empty()) {
+            let fresh = self.fresh;
+            for (s, v) in &written {
+                f.set(s, v);
+                self.scan.iter_mut().for_each(|x| x.snapshot.set(s, v));
+            }
+            // Keeps the selection on the same line.
+            self.set_facts(f);
+            self.fresh = fresh;
         }
         self.history = History::load(&self.paths);
         if let Some(e) = d.error {
@@ -2647,8 +2661,9 @@ impl App {
         if self.held {
             return;
         }
-        if self.stale {
-            return self.say("One moment: Triage is still reading the last change");
+        // What Triage changed itself is known at once, but not what the last scan missed.
+        if self.stale && !self.fresh {
+            return self.say("One moment: Triage is still reading the list");
         }
         let Some(x) = self.startup_items().get(self.sel[STARTUP]).copied().cloned() else { return };
         if x.on && x.guards() {

@@ -86,6 +86,13 @@ impl Snapshot {
     pub fn get(&self, s: &Setting) -> Option<&Value> {
         self.settings.iter().find(|(k, _)| k == s).map(|(_, v)| v)
     }
+    /// Notes a value that was just written, so nobody waits for the PC to be read again.
+    pub fn set(&mut self, s: &Setting, v: &Value) {
+        self.settings.iter_mut().filter(|x| x.0 == *s).for_each(|x| x.1 = v.clone());
+        for i in self.startup.iter_mut().filter(|i| i.setting == *s) {
+            i.on = *v == i.on_value || *v == Value::Absent;
+        }
+    }
     /// A DWORD setting, or `default` when Windows has no explicit value for it.
     /// `None` only when it was not read at all.
     pub fn num(&self, s: &Setting, default: u32) -> Option<u32> {

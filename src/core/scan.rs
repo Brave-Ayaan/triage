@@ -90,7 +90,7 @@ impl Scan {
     pub fn refresh(&mut self, cfg: &Config) {
         let sleep = self.snapshot.sleep.take();
         let (new, sleep) = std::thread::scope(|s| {
-            // Reading everything again takes seconds, but "last night" must not come from days ago.
+            // The event log takes a moment, but "last night" must not come from days ago.
             let again = |s: Sleep| if crate::win::now() - s.taken < 600 { s.switches() } else { s.renew() };
             let sleep = s.spawn(move || sleep.map(again));
             (collect::snapshot(), sleep.join().unwrap_or_default())
@@ -250,6 +250,12 @@ pub fn run(cfg: &Config, paths: &Paths, quick: bool, ctl: &'static Control, emit
         for c in all.iter().filter(|c| c.watches()) {
             check(c, &snap, emit);
         }
+    }
+    // The battery report may have come in the meantime.
+    if let Some(s) = &mut snap.sleep
+        && s.battery.is_some()
+    {
+        s.add_history(Default::default());
     }
     let mut s = Scan { quick, snapshot: snap, findings };
     // A stable order, whichever way the checks ran. Findings of one check stay together.

@@ -153,6 +153,24 @@ impl Log {
         self.records.iter().find(|r| r.id == id)
     }
 
+    /// What the settings are now that changed after this record.
+    pub fn written(&self, after: u32) -> Vec<(Setting, Value)> {
+        let failed = |id| self.records.iter().any(|r| matches!(r.kind, Kind::Failed { of, .. } if of == id));
+        let mut out = vec![];
+        for r in self.records.iter().filter(|r| r.id > after && !failed(r.id)) {
+            match &r.kind {
+                Kind::Setting { setting, new, .. } => out.push((setting.clone(), new.clone())),
+                Kind::Undone { of } => {
+                    if let Some(Kind::Setting { setting, old, .. }) = self.get(*of).map(|r| &r.kind) {
+                        out.push((setting.clone(), old.clone()));
+                    }
+                }
+                _ => {}
+            }
+        }
+        out
+    }
+
     /// Every real change (not the bookkeeping lines) with its state, oldest first.
     pub fn changes(&self) -> Vec<(&Record, State)> {
         let (mut undone, mut failed, mut purged) = (HashSet::new(), HashSet::new(), HashSet::new());

@@ -133,15 +133,19 @@ impl Sleep {
             let mut old = events::query("System", &format!("*[System[{}]]", from("Kernel-Power", "EventID=105")), 2000).unwrap_or_default();
             old.reverse();
             s.capacity = by_day(old.iter().chain(&list).filter_map(|x| Some((events::time(x)?, reading(x)?.1))).collect());
-            // Some versions of Windows only write this report for administrators.
-            if let Ok(x) = temp().and_then(|dir| battery_report(&dir, &mut || true)) {
-                s.add_report(report_levels(&x), report_capacity(&x));
-            }
+            s.add_history(HISTORY_WAIT);
             let p = win::power::read();
             s.levels.extend(p.percent.map(|n| Level { at: now, pct: n as f32, plugged: p.on_ac }));
         }
         s.last_wake = win::sleep::lines("/lastwake");
         s.switches()
+    }
+
+    /// Adds Windows' own battery report, when it is there within this time.
+    pub fn add_history(&mut self, wait: std::time::Duration) {
+        if let Some((levels, capacity)) = history(wait) {
+            self.add_report(levels, capacity);
+        }
     }
 
     /// A new reading, with what only administrators can read kept from the old one.
@@ -467,6 +471,32 @@ fn sessions(list: &[String]) -> Vec<Session> {
 fn temp() -> Result<std::path::PathBuf, String> {
     // Another program could prepare a trap in the user's own folder for a process with more rights.
     if win::security::elevated() { super::fix::private_temp() } else { Ok(std::env::temp_dir()) }
+}
+
+type History = (Vec<Level>, Vec<(i64, u32)>);
+
+/// Most PCs write the report in less. Without administrator rights, others refuse only after minutes.
+const HISTORY_WAIT: std::time::Duration = std::time::Duration::from_millis(1500);
+
+/// The battery report, read once in the background while Triage runs, so nobody waits for a slow
+/// one. What came after it is in the event log. `None`: refused, or not there yet.
+fn history(wait: std::time::Duration) -> Option<History> {
+    static ASKED: std::sync::Once = std::sync::Once::new();
+    static GOT: std::sync::OnceLock<Option<History>> = std::sync::OnceLock::new();
+    let end = std::time::Instant::now() + wait;
+    let mut first = false;
+    ASKED.call_once(|| {
+        first = true;
+        std::thread::spawn(|| {
+            let x = temp().and_then(|dir| battery_report(&dir, &mut || true)).ok();
+            GOT.set(x.map(|x| (report_levels(&x), report_capacity(&x))))
+        });
+    });
+    // Only the first one waits: later ones know that it is slow.
+    while first && GOT.get().is_none() && std::time::Instant::now() < end {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    GOT.get().cloned().flatten()
 }
 
 fn battery_report(dir: &Path, go: &mut dyn FnMut() -> bool) -> Result<String, String> {
