@@ -151,7 +151,9 @@
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M1150 560h50v20h-50z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 580h50v20h-50z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M50 580h1100v20h-1100z"/>
-<path fill="#0E0E10" shape-rendering="crispEdges" d="M1150 580h50v20h-50z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M1150 580h10v20h-10z"/>
+<path fill="#393A41" shape-rendering="crispEdges" d="M1160 580h10v20h-10z"/>
+<path fill="#0E0E10" shape-rendering="crispEdges" d="M1170 580h30v20h-30z"/>
 <path fill="#3B3D45" shape-rendering="crispEdges" d="M1160 590h10v10h-10z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 600h50v20h-50z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M50 600h1100v20h-1100z"/>
@@ -512,5 +514,5 @@
 <text x="150" y="715" fill="#0E0E10" textLength="30" font-weight="bold">j/k</text>
 <text x="200" y="715" fill="#71717A" textLength="40">move</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
-<text x="1140" y="715" fill="#52525B" textLength="50">0.1.5</text>
+<text x="1140" y="715" fill="#52525B" textLength="50">0.2.0</text>
 </svg>

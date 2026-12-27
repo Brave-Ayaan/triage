@@ -1,6 +1,6 @@
 [package]
 name = "triage"
-version = "0.1.5"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT"
@@ -24,6 +24,7 @@ windows = { version = "0.101", features = [
   "Win32_Graphics_Direct3D_Fxc",
   "Win32_Graphics_Dxgi",
   "Win32_Graphics_Dxgi_Common",
+  "Win32_Graphics_Dwm",
   "Win32_Graphics_Gdi",
   "Win32_Media",
   "Win32_Media_Audio",

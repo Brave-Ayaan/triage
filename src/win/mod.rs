@@ -38,6 +38,7 @@ pub mod symserver;
 pub mod tasks;
 pub mod toast;
 pub mod trust;
+pub mod window;
 pub mod wmi;
 
 use windows::Win32::Foundation::{CloseHandle, HANDLE};

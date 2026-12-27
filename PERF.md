@@ -16,6 +16,8 @@ release build (`lto`, one codegen unit, `opt-level = 3`, `panic = "abort"`, stri
 | CPU on the Clean screen | | 1-4% of all cores while it adds up sizes, 0% after that |
 | Output to the terminal on X-RAY | | about 70 KB a second, 92 KB while the 3D model turns |
 | Output to the terminal on the Dashboard | | 8-40 KB a second, depending on how much changes |
+| In its own window (0.2.0): memory (whole working set) | | 55-77 MB, with the picture itself |
+| In its own window (0.2.0): CPU on the Dashboard | under 1% | 0.3-0.6% of all cores, 0.6% in full screen at 2560 x 1600 |
 | CPU of the bottleneck finder | under 1% | 0.12% of all cores, on the command line and with its screen |
 | Quick scan | | 0.5-0.7 s (up to a few seconds the first time) |
 | Full scan | about 2 min | 71 s, 60 of them watching. 0.6% of all cores |

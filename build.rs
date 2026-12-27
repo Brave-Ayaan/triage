@@ -106,6 +106,140 @@ fn shaders(out: &Path) {
     }
 }
 
+/// Medi, for the icon: shell, light, dark, eyes, mouth, and what is pink.
+const FACE: [&str; 16] = [
+    "................",
+    ".......pp.......",
+    ".......ss.......",
+    "...llllllllll...",
+    "..ssssssssssss..",
+    "..s##########s..",
+    "..s##ww##ww##s..",
+    "..s##ww##ww##s..",
+    "..s##########s..",
+    "..s###gggg###s..",
+    "...ssssssssss...",
+    "....dddppddd....",
+    "..s.ddppppdd.s..",
+    "..s.dddppddd.s..",
+    "....dddddddd....",
+    ".....ss..ss.....",
+];
+
+/// The icon at the sizes Windows asks for: the width, and the picture as a resource holds it.
+fn icon() -> Vec<(u8, Vec<u8>)> {
+    let color = |c: u8| -> [u8; 4] {
+        let [r, g, b] = match c {
+            b's' => [0xA1, 0xA1, 0xAA],
+            b'l' => [0xD4, 0xD4, 0xD8],
+            b'd' => [0x71, 0x71, 0x7A],
+            b'#' => [0x0E, 0x0E, 0x10],
+            b'w' => [0xFA, 0xFA, 0xFA],
+            b'g' => [0x8D, 0xBF, 0x9A],
+            b'p' => [0xDF, 0x8C, 0xA3],
+            _ => return [0; 4],
+        };
+        [b, g, r, 255]
+    };
+    let one = |k: usize| {
+        let n = 16 * k as u32;
+        let mut b = Vec::new();
+        // BITMAPINFOHEADER. The height counts the picture and the mask behind it.
+        for v in [40, n, n * 2, 1 | 32 << 16, 0, 0, 0, 0, 0, 0] {
+            b.extend(v.to_le_bytes());
+        }
+        // From the bottom up.
+        for line in FACE.iter().rev().flat_map(|l| std::iter::repeat_n(l, k)) {
+            line.bytes().flat_map(|c| std::iter::repeat_n(color(c), k)).for_each(|c| b.extend(c));
+        }
+        // The mask is empty: the picture has its own opacity.
+        b.extend(vec![0; (n.div_ceil(32) * 4 * n) as usize]);
+        (n as u8, b)
+    };
+    [1, 2, 3, 4, 8].map(one).into()
+}
+
+/// The list of the sizes, which is a resource of its own.
+fn group(images: &[(u8, Vec<u8>)]) -> Vec<u8> {
+    let mut g: Vec<u8> = [0, 1, images.len() as u16].iter().flat_map(|v| v.to_le_bytes()).collect();
+    for (i, (n, b)) in images.iter().enumerate() {
+        g.extend([*n, *n, 0, 0, 1, 0, 32, 0]);
+        g.extend((b.len() as u32).to_le_bytes());
+        g.extend((i as u16 + 1).to_le_bytes());
+    }
+    g
+}
+
+const ICON: u32 = 3;
+const GROUP: u32 = 14;
+const MANIFEST: u32 = 24;
+const ENGLISH: u32 = 1033;
+
+/// The icon as a .res file, which Microsoft's linker takes as it is.
+/// https://learn.microsoft.com/windows/win32/menurc/resourceheader
+fn compiled(images: &[(u8, Vec<u8>)]) -> Vec<u8> {
+    let mut f = Vec::new();
+    let mut add = |kind: u32, name: u32, lang: u32, data: &[u8]| {
+        for v in [data.len() as u32, 32, 0xFFFF | kind << 16, 0xFFFF | name << 16, 0, lang << 16, 0, 0] {
+            f.extend(v.to_le_bytes());
+        }
+        f.extend(data);
+        f.resize(f.len().next_multiple_of(4), 0);
+    };
+    // The first one is empty and marks the format.
+    add(0, 0, 0, &[]);
+    images.iter().enumerate().for_each(|(i, (_, b))| add(ICON, i as u32 + 1, ENGLISH, b));
+    add(GROUP, 1, ENGLISH, &group(images));
+    f
+}
+
+/// The icon and the manifest as a section for the assembler.
+/// https://learn.microsoft.com/windows/win32/debug/pe-format#the-rsrc-section
+fn assembled(out: &Path, images: &[(u8, Vec<u8>)], manifest: &str) -> String {
+    let path = |p: &str| p.replace('\\', "/");
+    let file = |name: String, b: &[u8]| {
+        let p = out.join(name);
+        fs::write(&p, b).unwrap();
+        path(&p.display().to_string())
+    };
+    let icons: Vec<(u32, String)> = images.iter().enumerate().map(|(i, x)| (i as u32 + 1, file(format!("icon{i}.bin"), &x.1))).collect();
+    let types = [(ICON, icons), (GROUP, vec![(1, file("group.bin".into(), &group(images)))]), (MANIFEST, vec![(1, path(manifest))])];
+    let all: Vec<&String> = types.iter().flat_map(|t| t.1.iter().map(|n| &n.1)).collect();
+    // Three levels of folders (kind, name, language), then where each one's bytes are.
+    const FOLDER: u32 = 16;
+    const LINE: u32 = 8;
+    const INSIDE: u32 = 1 << 31;
+    let names = FOLDER + LINE * types.len() as u32;
+    let langs = names + types.iter().map(|t| FOLDER + LINE * t.1.len() as u32).sum::<u32>();
+    let data = langs + (FOLDER + LINE) * all.len() as u32;
+    let mut s = String::from(".section .rsrc,\"dr\"\n.balign 4\n");
+    let folder = |s: &mut String, n: usize| writeln!(s, ".long 0, 0, 0, {}", n << 16).unwrap();
+    let (mut at, mut n) = (names, 0);
+    folder(&mut s, types.len());
+    for (kind, list) in &types {
+        writeln!(s, ".long {kind}, {}", at | INSIDE).unwrap();
+        at += FOLDER + LINE * list.len() as u32;
+    }
+    for (_, list) in &types {
+        folder(&mut s, list.len());
+        for (name, _) in list {
+            writeln!(s, ".long {name}, {}", (langs + (FOLDER + LINE) * n) | INSIDE).unwrap();
+            n += 1;
+        }
+    }
+    for i in 0..all.len() as u32 {
+        folder(&mut s, 1);
+        writeln!(s, ".long {ENGLISH}, {}", data + 16 * i).unwrap();
+    }
+    for i in 0..all.len() {
+        writeln!(s, ".rva triage_r{i}\n.long triage_r{i}_end - triage_r{i}, 0, 0").unwrap();
+    }
+    for (i, f) in all.iter().enumerate() {
+        writeln!(s, ".balign 4\ntriage_r{i}:\n.incbin \"{f}\"\ntriage_r{i}_end:").unwrap();
+    }
+    s + ".text\n"
+}
+
 fn main() {
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
     write(&out.join("checks.rs"), &modules("src/checks"));
@@ -133,7 +267,14 @@ fn main() {
     // Without a console window of its own; see `src/main.rs`. An assembler reads a backslash as an escape.
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("src/triage.manifest").display().to_string();
     println!("cargo:rerun-if-changed=src/triage.manifest");
-    println!("cargo:rustc-env=TRIAGE_MANIFEST={}", manifest.replace('\\', "/"));
+    let images = icon();
+    if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        let file = out.join("icon.res");
+        fs::write(&file, compiled(&images)).unwrap();
+        println!("cargo:rustc-link-arg-bins={}", file.display());
+    } else {
+        write(&out.join("resources.s"), &assembled(&out, &images, &manifest));
+    }
 
     // Load DLLs named in the import table from System32 only (MSVC linker feature).
     if env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {

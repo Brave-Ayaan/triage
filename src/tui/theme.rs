@@ -235,6 +235,11 @@ impl Depth {
     }
 }
 
+/// A colour that is only a name or a number, where no terminal knows better.
+pub fn plain_rgb(c: Color) -> [u8; 3] {
+    ANSI.iter().find(|a| a.0 == c).map_or([128; 3], |a| a.1.map(|v| v as u8))
+}
+
 /// The 16 colours as most terminals draw them.
 const ANSI: [(Color, [i32; 3]); 16] = [
     (Color::Black, [0, 0, 0]),

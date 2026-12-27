@@ -40,6 +40,7 @@ pub const NOT_CONFIRMED: i32 = 4;
 const HELP: &str = "\
 Triage, the honest PC doctor. Run it without arguments to open the app.
 
+  triage window                         open the app in its own window instead of the terminal
   triage scan [--quick] [--json]        find what slows this PC down (changes nothing)
          [--keep-names]                 leave user name and addresses in the JSON. So do changes,
                                         what and baseline diff
@@ -155,7 +156,7 @@ pub fn run(args: &[String]) -> i32 {
         "investigate" => &["--seconds=", "--app=", "--deep", "--online", "--json", "--html=", "--md=", "--keep-names"],
         "clean" => &["--older-than=", "--dry-run", "--yes"],
         "uninstall" => &["--yes"],
-        "remind" | "layout" | "lag" | "update" | "widget" => &[],
+        "remind" | "layout" | "lag" | "update" | "widget" | "window" => &[],
         "watch" => &["--fix", "--minutes="],
         "--version" | "-V" | "version" => {
             out(&format!("triage {}", env!("CARGO_PKG_VERSION")));
@@ -175,7 +176,7 @@ pub fn run(args: &[String]) -> i32 {
         Ok(a) => a,
         Err(e) => return usage(&e),
     };
-    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what" | "scene" | "layout" | "watch" | "widget")
+    if !matches!(cmd, "fix" | "undo" | "clean" | "baseline" | "what" | "scene" | "layout" | "watch" | "widget" | "window")
         && let Some(x) = a.names.first()
     {
         return usage(&format!("{cmd} does not know what to do with {x}"));
@@ -216,6 +217,8 @@ pub fn run(args: &[String]) -> i32 {
         "investigate" => investigation(seconds, &a),
         "watch" => watch::watch(&c.paths, &c.cfg, &a),
         "widget" => widget::widget(&c.paths, &c.cfg, &a),
+        // Without anything else it never gets here.
+        "window" => return usage("window takes nothing else"),
         "lag" => watch::lag(&c.paths),
         "update" => update::run(&c.paths, &c.cfg),
         "uninstall" => c.uninstall(&a),
@@ -906,10 +909,7 @@ fn print_scan(s: &Scan) {
 /// Started by the optional monthly Task Scheduler entry.
 fn remind() -> Exit {
     if win::shell::message_box("Triage", "It has been a month. Check your PC now?") {
-        use std::os::windows::process::CommandExt;
-        const NEW_CONSOLE: u32 = 0x10;
-        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-        std::process::Command::new(exe).creation_flags(NEW_CONSOLE).spawn().map_err(|e| e.to_string())?;
+        crate::core::watch::live::open_app(None)?;
     }
     Ok(OK)
 }

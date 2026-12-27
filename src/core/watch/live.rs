@@ -82,17 +82,15 @@ pub fn child(args: &[&str]) -> Result<Command, String> {
     Ok(c)
 }
 
-/// Opens Triage in a window of the terminal the user chose in Windows, at an alert if there is one.
+/// Opens Triage in its own window, at an alert if there is one.
 pub fn open_app(alert: Option<&str>) -> Result<(), String> {
-    const NEW_CONSOLE: u32 = 0x10;
+    const DETACHED: u32 = 0x8;
     if cfg!(test) {
         return Err("no child processes in tests".into());
     }
     let mut c = Command::new(std::env::current_exe().map_err(|e| e.to_string())?);
-    if let Some(id) = alert {
-        c.args(["watch", "open", id]);
-    }
-    c.creation_flags(NEW_CONSOLE).spawn().map(drop).map_err(|e| e.to_string())
+    c.arg("window").args(alert).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    c.creation_flags(DETACHED).spawn().map(drop).map_err(|e| e.to_string())
 }
 
 /// What the watcher does for real. `trying` shows it on the terminal instead.

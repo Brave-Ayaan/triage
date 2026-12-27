@@ -33,4 +33,4 @@
  │                                                                                                                    │
  │ enter expand   k end app   i what is this?   < > sort   / filter                                                   │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  1-9  tabs   s  scan   c  clean   k  end app   /  filter   ?  help   q  quit                              triage 0.1.5
+  1-9  tabs   s  scan   c  clean   k  end app   /  filter   ?  help   q  quit                              triage 0.2.0

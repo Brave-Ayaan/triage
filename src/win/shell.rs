@@ -110,15 +110,18 @@ pub fn in_new_window(c: &mut std::process::Command) -> std::io::Result<()> {
     }
 }
 
-/// Makes a console window when Triage was opened without one: from Explorer, Windows leaves that to us.
-pub fn own_console() {
+/// Triage was opened from Explorer or the Start menu: no console, and no pipe or file in its place.
+pub fn no_console() -> bool {
     use windows::Win32::System::Console::*;
-    // SAFETY: plain calls. Only when there is no console, and no pipe or file in its place.
-    unsafe {
-        if GetConsoleCP() == 0 && GetStdHandle(STD_OUTPUT_HANDLE).map_or(true, |h| h.is_invalid()) {
-            let _ = AllocConsole();
-        }
-    }
+    // SAFETY: plain calls.
+    unsafe { GetConsoleCP() == 0 && GetStdHandle(STD_OUTPUT_HANDLE).map_or(true, |h| h.is_invalid()) }
+}
+
+/// Whether somebody waits in a terminal for this program to end.
+pub fn in_terminal() -> bool {
+    use windows::Win32::System::Console::*;
+    // SAFETY: the buffer passes its own size.
+    unsafe { GetConsoleProcessList(&mut [0; 4]) > 1 }
 }
 
 /// Lets go of the console, when Windows made it for this process alone (before Windows 11 24H2).

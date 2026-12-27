@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Triage has a window of its own, with an icon: open it from the Start menu, with a double-click on the exe, or with
+  `triage window`. Everything is the same as in the terminal, where `triage` still opens it. Notifications and Medi on
+  the desktop open the window too.
+- In the window, text is sharp at every size: `ctrl` with `+`, `-`, `0` or the wheel changes it. `F11` is full screen.
+  It opens where you left it. Medi is drawn in four times the detail, and CRT mode has real scanlines.
+- Pictures behind an open window, such as Medi, no longer lose half of their pixels.
+
 ## 0.1.5
 
 - Medi can live on your desktop, between the wallpaper and your windows: load, temperatures, the busiest programs and the

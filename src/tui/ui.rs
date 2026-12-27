@@ -1,13 +1,14 @@
 //! Shared drawing helpers: panels, key caps, meters, graphs, and the areas the mouse can hit.
 
 use super::app::App;
+use super::canvas::Robot;
 use super::fx::{self, Smooth};
 use super::keys::Action;
 use super::pixel;
 use super::theme::Theme;
 use crate::core::model::Severity;
-use ratatui::buffer::Buffer;
-use ratatui::layout::Rect;
+use ratatui::buffer::{Buffer, Cell};
+use ratatui::layout::{Position, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::Span;
 
@@ -491,6 +492,21 @@ impl<'a> Ui<'a> {
         &self.app.theme
     }
 
+    /// Medi alone, with the sprite's top left at this cell.
+    pub fn robot(&mut self, x: u16, y: u16, mood: pixel::Mood, ms: u64) {
+        let app = self.app;
+        if !app.window {
+            return pixel::medi(self.buf, &app.theme, x, y * 2, mood, ms);
+        }
+        let area = Robot::area(x, y, self.buf.area);
+        let before: Vec<Cell> = area.positions().map(|p| self.buf[p].clone()).collect();
+        pixel::medi(self.buf, &app.theme, x, y * 2, mood, ms);
+        // Text next to him that he does not cover stays text.
+        let his = |(p, old): &(Position, Cell)| self.buf[*p] != *old || old.symbol() == " ";
+        let cells = area.positions().zip(before).filter(his).map(|(p, old)| (p.x, p.y, old.bg, self.buf[p].clone())).collect();
+        app.robots.borrow_mut().push(Robot { x: x as i32 - 3, y: y as i32 - 2, mood, ms, cells, dim: 0.0 });
+    }
+
     /// Medi with an optional speech bubble to the left. `x`, `y` is the sprite's top left.
     pub fn medi(&mut self, x: u16, y: u16, mood: pixel::Mood, say: &[&str]) {
         if !self.app.show_mascot(self.buf.area) {
@@ -498,7 +514,7 @@ impl<'a> Ui<'a> {
         }
         let (mood, ms, next) = self.app.robot(mood);
         next.into_iter().for_each(|n| self.wake(n));
-        pixel::medi(self.buf, self.app_theme(), x, y * 2, mood, ms);
+        self.robot(x, y, mood, ms);
         let say = if mood == pixel::Mood::Asleep { &["z z z"][..] } else { say };
         let Some(w) = say.iter().map(|s| width(s)).max() else { return };
         let t = self.t();

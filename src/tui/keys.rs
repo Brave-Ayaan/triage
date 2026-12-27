@@ -105,6 +105,8 @@ pub const FIXED: &[(&str, &str)] = &[
     ("a, x, s, l, r", "arranging panels: add, remove, save, layouts, reset"),
     ("enter, space, tab", "Triage Mark: quick run, full run, next page"),
     ("tab", "battery and sleep: one day or seven"),
+    ("ctrl and + - 0", "own window: larger, smaller or normal letters"),
+    ("f11", "own window: full screen"),
     ("ctrl+c", "stop what is running and quit"),
 ];
 

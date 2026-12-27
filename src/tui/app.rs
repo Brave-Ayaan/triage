@@ -427,6 +427,10 @@ pub struct App {
     pub uptime_s: u64,
     /// When the window lost the focus.
     pub away: Option<u64>,
+    /// Triage has a window of its own, which can show more than a terminal.
+    pub window: bool,
+    /// Medi in the picture that is being drawn, for the window.
+    pub robots: std::cell::RefCell<Vec<super::canvas::Robot>>,
     /// When the user last pressed or clicked something.
     pub poke: u64,
     /// The key that is down, and when it was pressed or last repeated.
@@ -590,6 +594,8 @@ impl App {
             free: 0,
             uptime_s: 0,
             away: None,
+            window: false,
+            robots: Default::default(),
             poke: 0,
             down: None,
             held: false,
@@ -670,6 +676,8 @@ impl App {
         self.load_layout();
         self.interval.store(self.cfg.dash.refresh_ms, Relaxed);
         self.nerd = match self.cfg.look.icons.as_str() {
+            // The window has its own letters, without them.
+            _ if self.window => false,
             "nerd" => true,
             "plain" => false,
             // WezTerm ships the icons with every font. Elsewhere nobody can tell.

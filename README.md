@@ -21,6 +21,7 @@ triage
 ```
 
 Press `s` to scan. It changes nothing. No [Scoop](https://scoop.sh)? [Get the exe](#-install) instead.
+Prefer a window? Open **Triage** from the Start menu.
 
 <img src="docs/screens/dashboard.svg" alt="The Dashboard" width="100%">
 
@@ -180,7 +181,7 @@ WATCHER CPU, 10 MIN     █░░░░░░░░░░░░░░░░░�
 WATCHER MEMORY          ██████████████████░░  5.3 MB    limit 6 MB
 ```
 
-<sub>Shorter is better. Measured on a 24-core laptop with Windows 11. Details and method in <a href="PERF.md">PERF.md</a>.</sub>
+<sub>Shorter is better. Measured in a terminal on a 24-core laptop with Windows 11. Details and method in <a href="PERF.md">PERF.md</a>.</sub>
 
 ## ░▒▓ INSTALL
 
@@ -190,7 +191,7 @@ WATCHER MEMORY          ██████████████████�
 scoop install https://github.com/Brave-Ayaan/triage/releases/latest/download/triage.json
 ```
 
-Then run `triage`, best in Windows Terminal. To update, close Triage and run:
+Then open **Triage** from the Start menu, or run `triage` in a terminal. To update, close Triage and run:
 
 ```powershell
 triage update
@@ -204,7 +205,7 @@ It runs `scoop update triage` in a new window, which checks the checksum. If the
 **By hand**
 
 1. Download `triage-x86_64.exe` (or `triage-aarch64.exe` for ARM) from [**Releases**](../../releases/latest).
-2. Run it in a terminal, best in Windows Terminal. It's one file with no installer.
+2. Double-click it, or run it in a terminal. It's one file with no installer.
 
 > [!NOTE]
 > The exe is **not signed**, so SmartScreen may warn about it. Compare its checksum with `SHA256SUMS.txt` first:
@@ -221,6 +222,18 @@ cargo build --release
 
 > [!TIP]
 > An empty file named `portable` next to the exe keeps settings and data in that folder. Yes, it fits on a USB stick.
+
+## ░▒▓ WINDOW OR TERMINAL
+
+The same app, the same keys, two places to run it.
+
+| | **Its own window** | **Your terminal** |
+|---|---|---|
+| Open | Start menu, double-click, or `triage window` | `triage` |
+| Letters | <kbd>ctrl</kbd> with <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> or the wheel, sharp at every size | what your terminal uses |
+| Full screen | <kbd>F11</kbd> | what your terminal does |
+| Medi | in four times the detail | made of characters |
+| CRT mode | real scanlines | every second row |
 
 ## ░▒▓ KEYS
 
@@ -253,6 +266,7 @@ triage scene game --yes | off
 triage watch on | off | status
 triage widget                                Medi on your desktop, on or off
 triage lag                                   what happened in the last 30 seconds
+triage window                                open the app in its own window
 triage --help
 ```
 

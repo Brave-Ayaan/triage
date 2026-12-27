@@ -2978,3 +2978,74 @@ fn preparing_makes_room_for_a_benchmark() {
         assert_eq!(ctl.cancelled(), stops);
     }
 }
+
+/// The window draws every screen, with Medi in more pixels than a cell has, and only what changes.
+#[test]
+fn the_window() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    a.window = true;
+    press(&mut a, "\n");
+    a.touched = false;
+    settle(&mut a);
+    let mut font = crate::win::window::Font::new(24).unwrap();
+    let cell = font.cell;
+    let size = (cell.0 * 132 + 5, cell.1 * 40 + 7);
+    let mut c = super::canvas::Canvas::new(size, cell);
+    let mut show = |a: &App, c: &mut super::canvas::Canvas| {
+        let b = draw(a, c.cells());
+        c.show(&b, &a.robots.borrow(), &a.theme, a.cfg.look.crt, &mut |s, bold, w| font.draw(s, bold, w))
+    };
+    let save = |name: &str, c: &super::canvas::Canvas| {
+        if let Some(to) = std::env::var_os("TRIAGE_WINDOW_BMP") {
+            let mut f = b"BM".to_vec();
+            for v in [
+                54 + c.px.len() as u32 * 4,
+                0,
+                54,
+                40,
+                size.0 as u32,
+                (size.1 as i32).wrapping_neg() as u32,
+                1 | 32 << 16,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ] {
+                f.extend(v.to_le_bytes());
+            }
+            std::fs::write(Path::new(&to).join(format!("{name}.bmp")), [f, c.px.concat()].concat()).unwrap();
+        }
+    };
+    assert_eq!(show(&a, &mut c), Some((0, 0, size.0, size.1)));
+    let robot = a.robots.borrow()[0].cells.len();
+    assert!(robot > 60, "{robot}");
+    save("dash", &c);
+    // Nothing moved but Medi, who is painted again.
+    let d = show(&a, &mut c).unwrap();
+    assert!(d.2 - d.0 <= 22 * cell.0 && d.3 - d.1 <= 9 * cell.1, "{d:?}");
+    // A window on top of him wins, and nothing of him is left.
+    press(&mut a, "?");
+    settle(&mut a);
+    show(&a, &mut c);
+    save("help", &c);
+    assert!(c.robots() > 60, "he is behind it, and as sharp as before");
+    let mut fresh = super::canvas::Canvas::new(size, cell);
+    show(&a, &mut fresh);
+    assert!(c.px == fresh.px, "the same as drawn from the start");
+    for (key, name) in [("\x1b2", "xray"), ("3", "doctor"), ("4", "clean"), ("m", "monitor")] {
+        press(&mut a, key);
+        settle(&mut a);
+        show(&a, &mut c);
+        save(name, &c);
+        let mut fresh = super::canvas::Canvas::new(size, cell);
+        show(&a, &mut fresh);
+        assert!(c.px == fresh.px, "{name}");
+    }
+    a.cfg.look.crt = true;
+    let start = std::time::Instant::now();
+    assert_eq!(show(&a, &mut c), Some((0, 0, size.0, size.1)));
+    println!("a whole picture: {:?}", start.elapsed());
+}

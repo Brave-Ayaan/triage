@@ -1,4 +1,4 @@
-//! The full-screen app: terminal setup, the event loop, and the frame every screen shares.
+//! The app: setting up the terminal or the window, the event loop, and the frame every screen shares.
 
 /// The process detective as text.
 pub fn print_story(s: &crate::core::detective::Story, cfg: &crate::core::config::Config) -> Vec<String> {
@@ -8,6 +8,7 @@ pub fn print_story(s: &crate::core::detective::Story, cfg: &crate::core::config:
 mod activity;
 mod app;
 mod baseline;
+mod canvas;
 mod detective;
 mod freeram;
 mod fx;
@@ -29,6 +30,7 @@ mod snap;
 mod soft3d;
 mod space;
 mod splash;
+mod stage;
 mod theme;
 mod tour;
 mod ui;
@@ -37,10 +39,10 @@ pub mod widget;
 
 use crate::core::config;
 use crate::core::ops;
-use crate::core::paths::Paths;
+use crate::core::paths::{Paths, replace_file};
 use crate::core::sampler::Sampler;
 use crate::core::snapshot::Snapshot;
-use crate::win;
+use crate::win::{self, window};
 use app::{App, JobKind, Msg, TABS};
 use keys::Action;
 use modal::Modal;
@@ -49,15 +51,16 @@ use ratatui::crossterm::event::{
     self, DisableFocusChange, DisableMouseCapture, EnableFocusChange, EnableMouseCapture, Event, MouseEventKind,
 };
 use ratatui::crossterm::terminal::{
-    self, DisableLineWrap, EnableLineWrap, EndSynchronizedUpdate, EnterAlternateScreen, LeaveAlternateScreen, SetTitle, disable_raw_mode,
+    DisableLineWrap, EnableLineWrap, EndSynchronizedUpdate, EnterAlternateScreen, LeaveAlternateScreen, SetTitle, disable_raw_mode,
     enable_raw_mode,
 };
 use ratatui::crossterm::{cursor, execute};
 use ratatui::layout::Rect;
 use ratatui::style::Color;
+use stage::Stage;
 use std::io::{self, stdout};
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::time::{Duration, Instant};
 use theme::Depth;
 pub use ui::wrap;
@@ -128,7 +131,7 @@ pub fn run(alert: Option<&str>) -> i32 {
         restore();
         old(p);
     }));
-    match open(alert) {
+    match terminal(alert) {
         Ok(()) => 0,
         Err(e) => {
             restore();
@@ -138,14 +141,55 @@ pub fn run(alert: Option<&str>) -> i32 {
     }
 }
 
-fn open(alert: Option<&str>) -> io::Result<()> {
-    let start = Instant::now();
+/// The same app in a window of its own.
+pub fn run_window(alert: Option<&str>) -> i32 {
+    std::panic::set_hook(Box::new(|p| window::sorry(&format!("Triage had to stop because of a mistake in it.\n\n{p}"))));
     let paths = Paths::find();
-    let first = !paths.config_file().exists();
-    let (cfg, problem) = config::load(&paths);
-    if let Err(e) = config::create_file(&paths) {
-        eprintln!("{e}");
+    let file = paths.data.join("window.json");
+    let place = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice(&b).ok());
+    let (cfg, _) = config::load(&paths);
+    let bar = match theme::Theme::load(&cfg.look.theme, &paths.themes()).unwrap_or_default().strip {
+        Color::Rgb(r, g, b) => [r, g, b],
+        _ => [0; 3],
+    };
+    let (tx, rx) = channel();
+    let input = tx.clone();
+    let opened = window::open(place, bar, true, Box::new(move |e| _ = input.send(Msg::Input(e))));
+    let shared = match opened {
+        Ok(s) => s,
+        Err(e) => {
+            window::sorry(&format!("Triage could not open its window: {e}\n\nIt still works in a terminal: run triage there."));
+            return 3;
+        }
+    };
+    let alert = alert.map(String::from);
+    let (to, end) = (shared.clone(), shared);
+    // The window stays quick while the app is busy, because each has its own thread.
+    let app = std::thread::Builder::new().stack_size(8 << 20).spawn(move || {
+        let r = stage::Painter::new(to).ok_or(io::Error::other("Windows has no font for it"));
+        let r = r.and_then(|p| live(alert.as_deref(), Stage::Window(Box::new(p)), tx, rx, true));
+        end.close();
+        r
+    });
+    let Ok(app) = app else { return 3 };
+    let place = window::run();
+    let r = app.join();
+    if std::fs::create_dir_all(&paths.data).is_ok()
+        && let Ok(b) = serde_json::to_vec(&place)
+    {
+        let _ = replace_file(&file, b);
     }
+    match r {
+        Ok(Ok(())) => 0,
+        Ok(Err(e)) => {
+            window::sorry(&format!("Triage's window could not be used: {e}"));
+            3
+        }
+        Err(_) => 3,
+    }
+}
+
+fn terminal(alert: Option<&str>) -> io::Result<()> {
     let ansi = ratatui::crossterm::ansi_support::supports_ansi();
     let mut title = [0; 512];
     // SAFETY: the buffer is alive during the call, and the handler is a plain function.
@@ -159,17 +203,43 @@ fn open(alert: Option<&str>) -> io::Result<()> {
     execute!(stdout(), EnterAlternateScreen, SetTitle("Triage"), EnableFocusChange, cursor::Hide)?;
     // A line that is too long for a moment, while the window shrinks, must not scroll the screen.
     execute!(stdout(), DisableLineWrap)?;
-    if cfg.look.mouse {
+    if config::load(&Paths::find()).0.look.mouse {
         execute!(stdout(), EnableMouseCapture)?;
     }
-    let mut screen = screen::Screen::new();
-
     let (tx, rx) = channel();
+    let input = tx.clone();
+    std::thread::spawn(move || {
+        loop {
+            match event::read() {
+                Ok(e) => {
+                    if input.send(Msg::Input(e)).is_err() {
+                        return;
+                    }
+                }
+                // Without this thread no key would work any more.
+                Err(_) => std::thread::sleep(PAUSE),
+            }
+        }
+    });
+    live(alert, Stage::Terminal(screen::Screen::new()), tx, rx, ansi)
+}
+
+/// The app itself, until the user quits.
+fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg>, ansi: bool) -> io::Result<()> {
+    let start = Instant::now();
+    let paths = Paths::find();
+    let first = !paths.config_file().exists();
+    let (cfg, problem) = config::load(&paths);
+    if let Err(e) = config::create_file(&paths) {
+        eprintln!("{e}");
+    }
     let mut app = App::new(paths, cfg, Some(tx.clone()));
+    app.window = stage.is_window();
+    app.nerd &= !app.window;
     let var = |n: &str| std::env::var(n).ok();
-    app.depth = Depth::detect(var, ansi);
+    app.depth = if app.window { Depth::True } else { Depth::detect(var, ansi) };
     // The classic console draws an empty box for characters its font does not have.
-    app.basic = ["WT_SESSION", "TERM_PROGRAM", "TERM", "ALACRITTY_WINDOW_ID"].iter().all(|n| var(n).is_none());
+    app.basic = !app.window && ["WT_SESSION", "TERM_PROGRAM", "TERM", "ALACRITTY_WINDOW_ID"].iter().all(|n| var(n).is_none());
     if (first || app.cfg.look.splash) && !app.still() {
         app.splash = Some(app.now);
     }
@@ -195,24 +265,10 @@ fn open(alert: Option<&str>) -> io::Result<()> {
         Some(id) => app.show_alert(id),
         None => app.check_watcher(),
     }
-    let sampler = start_sampler(&app, tx.clone());
+    let sampler = start_sampler(&app, tx);
     if app.cfg.start.admin {
         app.ask_admin();
     }
-    let input = tx;
-    std::thread::spawn(move || {
-        loop {
-            match event::read() {
-                Ok(e) => {
-                    if input.send(Msg::Input(e)).is_err() {
-                        return;
-                    }
-                }
-                // Without this thread no key would work any more.
-                Err(_) => std::thread::sleep(PAUSE),
-            }
-        }
-    });
     let (paths, cfg) = (app.paths.clone(), app.cfg.clone());
     std::thread::spawn(move || {
         ops::tidy(&paths, &cfg);
@@ -234,22 +290,22 @@ fn open(alert: Option<&str>) -> io::Result<()> {
         if app.sampling.load(Relaxed) {
             sampler.unpark();
         }
-        let Some((w, h)) = patient(&mut lost, terminal::size())? else {
+        let Some((w, h)) = patient(&mut lost, stage.size())? else {
             std::thread::sleep(PAUSE);
             continue;
         };
-        if screen.fit(w, h) {
-            again = Some(app.now + 150);
+        if stage.fit(w, h) {
+            again = (!app.window).then_some(app.now + 150);
         } else if again.is_some_and(|at| app.now >= at) {
-            screen.repaint();
+            stage.repaint();
             again = None;
         }
         app.page = h.saturating_sub(12).max(4) as usize;
         app.small = too_small(w, h);
-        let (hits, wake) = frame(&app, &mut screen.next);
+        let (hits, wake) = frame(&app, stage.next());
         app.set_hits(hits);
-        if patient(&mut lost, screen.show())?.is_none() {
-            screen.repaint();
+        if patient(&mut lost, stage.show(&app))?.is_none() {
+            stage.repaint();
             std::thread::sleep(PAUSE);
             continue;
         }
@@ -271,6 +327,7 @@ fn open(alert: Option<&str>) -> io::Result<()> {
             };
             app.now = ms();
             due = match &m {
+                Msg::Input(Event::Resize(..)) if app.window => due.min(soon.max(app.now)),
                 Msg::Input(Event::Resize(..)) => app.now + SETTLE,
                 // Keys and clicks show at once, everything else with the next picture.
                 Msg::Input(Event::Key(_)) => due.min(app.now),
@@ -337,6 +394,7 @@ fn too_small(w: u16, h: u16) -> bool {
 /// Draws everything. Returns the areas the mouse can hit and when to draw again.
 pub fn frame(app: &App, buf: &mut Buffer) -> (Vec<(Rect, Hit)>, Option<u64>) {
     let area = buf.area;
+    app.robots.borrow_mut().clear();
     let mut ui = Ui { app, buf, hits: vec![], wake: None };
     ui.fill(area, app.theme.bg);
     if too_small(area.width, area.height) {
@@ -347,7 +405,7 @@ pub fn frame(app: &App, buf: &mut Buffer) -> (Vec<(Rect, Hit)>, Option<u64>) {
         whole(&mut ui, area);
     }
     let (hits, wake) = (std::mem::take(&mut ui.hits), ui.wake);
-    theme::finish(buf, &app.theme, app.depth, app.basic, app.cfg.look.crt);
+    theme::finish(buf, &app.theme, app.depth, app.basic, app.cfg.look.crt && !app.window);
     (hits, wake)
 }
 
@@ -375,6 +433,7 @@ fn whole(ui: &mut Ui, area: Rect) {
         let part = if app.still() || app.modal.is_some() && app.poke > app.modal_at { 1.0 } else { fx::part(age, fx::OPEN) };
         ui.hits.clear();
         fx::dim(ui.buf, &app.theme, behind, part);
+        app.robots.borrow_mut().iter_mut().for_each(|r| r.dim(&app.theme, part));
         let r = modal::rect(app, m, area);
         let before = (part < 1.0).then(|| ui.buf.clone());
         modal::draw(ui, m, r);

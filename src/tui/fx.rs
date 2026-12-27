@@ -2,7 +2,7 @@
 //! frame by frame.
 
 use super::theme::Theme;
-use ratatui::buffer::Buffer;
+use ratatui::buffer::{Buffer, Cell};
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier};
 
@@ -135,14 +135,22 @@ pub fn reveal(buf: &mut Buffer, t: &Theme, r: Rect, age: Option<u64>) -> bool {
 /// Takes the colour out of everything behind a window, by a share from 0 to 1.
 pub fn dim(buf: &mut Buffer, t: &Theme, r: Rect, part: f32) {
     for p in r.intersection(buf.area).positions() {
-        let c = &mut buf[p];
-        c.fg = mix(c.fg, t.border, part * 0.8);
-        c.bg = mix(c.bg, t.bg, part);
-        if part > 0.5 {
-            c.modifier = Modifier::empty();
-        }
+        dim_cell(&mut buf[p], t, part);
     }
 }
+
+pub fn dim_cell(c: &mut Cell, t: &Theme, part: f32) {
+    // Half blocks are pictures: both colours are ink there, unless one is the ground.
+    let ink = matches!(c.symbol(), "▀" | "▄") && ![t.bg, t.panel, t.surface].contains(&c.bg);
+    c.fg = mix(c.fg, t.border, part * DIM);
+    c.bg = if ink { mix(c.bg, t.border, part * DIM) } else { mix(c.bg, t.bg, part) };
+    if part > 0.5 {
+        c.modifier = Modifier::empty();
+    }
+}
+
+/// How much of its colour the ink loses.
+pub const DIM: f32 = 0.8;
 
 /// A value that glides to each new reading.
 #[derive(Clone, Copy, Debug, Default)]

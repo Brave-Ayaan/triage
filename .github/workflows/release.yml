@@ -37,13 +37,14 @@ jobs:
           jq -n --arg version "${TAG#v}" --arg repo "https://github.com/$REPO" \
             --argjson x64 "$(file x86_64)" --argjson arm "$(file aarch64)" '{
               $version,
-              description: "The honest PC doctor for your terminal",
+              description: "The honest PC doctor for Windows, in your terminal or its own window",
               homepage: $repo,
               license: "MIT",
               notes: ["Before you uninstall it, run: triage uninstall. That removes its settings, data and watcher.",
                 "To update it, run: triage update. It also stops the watcher and starts it again."],
               architecture: {"64bit": $x64, arm64: $arm},
-              bin: "triage.exe"
+              bin: "triage.exe",
+              shortcuts: [["triage.exe", "Triage", "window"]]
             }' > dist/triage.json
           cat dist/triage.json
         env:

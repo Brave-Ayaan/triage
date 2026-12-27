@@ -109,14 +109,14 @@ pub fn options() -> &'static [Opt] {
             "Icons",
             look.icons,
             ["auto", "nerd", "plain"],
-            "Nerd needs a Nerd Font in your terminal. If you see boxes, choose plain"
+            "Only in a terminal: nerd needs a Nerd Font there. If you see boxes, choose plain"
         ),
         pick!(LOOK, "Clock", look.clock, ["auto", "12", "24"], "Auto follows your Windows region"),
         pick!(LOOK, "Temperatures", look.temperature, ["c", "f"], "Celsius or Fahrenheit on the Dashboard"),
-        switch!(LOOK, "Transparent background", look.transparent, "Uses your terminal's own background"),
+        switch!(LOOK, "Transparent background", look.transparent, "In a terminal: uses its own background"),
         switch!(LOOK, "CRT mode", look.crt, "Faint scanlines, like an old monitor"),
         switch!(LOOK, "Screenshot mode", look.screenshot_mode, "Hides the computer name in the top line"),
-        switch!(LOOK, "Medi the robot medic", look.mascot, "Shows the mascot on wide terminals"),
+        switch!(LOOK, "Medi the robot medic", look.mascot, "Shows the mascot when the window is wide enough"),
         pick!(LOOK, "Medi's shell", look.robot, SHELLS, "What the robot is made of"),
         steps!(
             MOTION,

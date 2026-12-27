@@ -28,23 +28,23 @@
  │ ▸   Memory compression                                       │                      reset                                           │▓  │ │ 3  open in Doctor                                      │
  │ ▸   Code Editor                                              │    enter, space, tab Triage Mark: quick run, full run, next page     │▓  │ └────────────────────────────────────────────────────────┘
  │ ▸   Chat                                                     │    tab               Battery and sleep: one day or seven             │▓  │ ┌─ ACTIVITY ─────────────────────────────── w shows more ┐
- │ ▸   Microsoft Defender                                       │    ctrl+c            Stop what is running and quit                   │▓  │ │ Nothing yet                                            │
- │ ▸   Terminal                                                 │  EVERYWHERE                                                          │▓  │ │                                                        │
- │ ▸   Desktop Window Manager                                   │    M                 Scenes: switch settings together                │▓  │ │                                                        │
- │ ▸   Windows Explorer                                         │    m                 Monitor: load, heat and power at a glance       │▓  │ │                                                        │
- │ ▸   Cloud Drive                                              │    w                 What Triage is doing, opened or closed          │▓  │ │                                                        │
- │ ▸   Music                                                    │    b                 Run the benchmark                               │▓  │ │                                                        │
- │ ▸   Search Indexer                                           │    K                 Deep benchmark: Triage Mark                     │▓  │ │                                                        │
+ │ ▸   Microsoft Defender                                       │    ctrl and + - 0    Own window: larger, smaller or normal letters   │▓  │ │ Nothing yet                                            │
+ │ ▸   Terminal                                                 │    f11               Own window: full screen                         │▓  │ │                                                        │
+ │ ▸   Desktop Window Manager                                   │    ctrl+c            Stop what is running and quit                   │▓  │ │                                                        │
+ │ ▸   Windows Explorer                                         │  EVERYWHERE                                                          │▓  │ │                                                        │
+ │ ▸   Cloud Drive                                              │    M                 Scenes: switch settings together                │▓  │ │                                                        │
+ │ ▸   Music                                                    │    m                 Monitor: load, heat and power at a glance       │▓  │ │                                                        │
+ │ ▸   Search Indexer                                           │    w                 What Triage is doing, opened or closed          │▓  │ │                                                        │
+ │                                                              │    b                 Run the benchmark                               │▓  │ │                                                        │
+ │                                                              │    K                 Deep benchmark: Triage Mark                     │▓  │ │                                                        │
  │                                                              │    u                 Undo the last change                            │▓  │ │                                                        │
- │                                                              │    U                 Changes and undo                                │▓  │ │                                                        │
- │                                                              │    v                 What changed since the healthy baseline         │▓  │ │                                                        │
- │                                                              │    W                 The watcher: what it saw, and what it may do    │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    D                 Medi on the desktop: show or hide him           │▓  │
- │                                                              │    /                 Filter the list                                 │▓  │                                                ▀▀▀
- │                                                              │    ?                 All keys                                        │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    q                 Quit                                            │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │  DASHBOARD                                                           │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    U                 Changes and undo                                │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    v                 What changed since the healthy baseline         │▓  │
+ │                                                              │    W                 The watcher: what it saw, and what it may do    │▓  │                                                ▀▀▀
+ │                                                              │    D                 Medi on the desktop: show or hide him           │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    /                 Filter the list                                 │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    ?                 All keys                                        │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀
-  esc  close   j/k  move                                                                                                                                                                   triage 0.1.5
+  esc  close   j/k  move                                                                                                                                                                   triage 0.2.0

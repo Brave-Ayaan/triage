@@ -28,9 +28,9 @@
  │ ▸   Microsoft Defende│                      reset                                           │▓
  │ ▸   Terminal         │    enter, space, tab Triage Mark: quick run, full run, next page     │▓           ▀▀▀
  │ ▸   Desktop Window Ma│    tab               Battery and sleep: one day or seven             │▓      ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │ ▸   Windows Explorer │    ctrl+c            Stop what is running and quit                   │▓──╮   ██▄█▄█▄█▄████
- │ ▸   Cloud Drive      │  EVERYWHERE                                                          │▓x │   █████▄▄▄▄███▄
+ │ ▸   Windows Explorer │    ctrl and + - 0    Own window: larger, smaller or normal letters   │▓──╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive      │    f11               Own window: full screen                         │▓x │   █████▄▄▄▄███▄
  │                      │                                                              ↓ more  │▓┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end └──────────────────────────────────────────────────────────────────────┘▓╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓        ▀▀▀▀▀▀▀▀▀
-  esc  close   j/k  move                                                                                   triage 0.1.5
+  esc  close   j/k  move                                                                                   triage 0.2.0

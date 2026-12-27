@@ -333,7 +333,7 @@ pub fn draw(ui: &mut Ui, area: Rect) {
     if medi > 0 {
         let mood = if worried { Mood::Worried } else { Mood::Idle };
         let ms = if app.still() { 0 } else { app.away.unwrap_or(now) };
-        pixel::medi(ui.buf, t, body.right() - 16, (bottom.bottom() - 7) * 2, mood, ms);
+        ui.robot(body.right() - 16, bottom.bottom() - 7, mood, ms);
     }
 
     // The two traces above, each with its number.

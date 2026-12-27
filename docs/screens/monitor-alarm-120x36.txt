@@ -33,4 +33,4 @@
            ██   ██  ██│             ██     ██│           ██       ██│  ██         ██ ██  ██ ██  ██       ▀▀▀▀▀▀▀▀▀▀▀▀
            ██   ██████│         ██████ ██████│           ██   ██████│  ██████     ██ ██████ ██████       ▀ ██▄▄█▄▀██▀
           22.4 GB used│          PC · GPU 47°│          PC, estimate│                graphics card         ▀▀▀▀▀▀▀▀▀
-  esc  back   ?  help   q  quit                                                                            triage 0.1.5
+  esc  back   ?  help   q  quit                                                                            triage 0.2.0
