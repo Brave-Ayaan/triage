@@ -34,7 +34,10 @@ pub struct State {
 
 /// What reading a whole drive would disturb, or bring files back after.
 fn disturbed(k: JobKind) -> bool {
-    matches!(k, JobKind::Scan | JobKind::Bench | JobKind::Mark | JobKind::Bottleneck | JobKind::Investigate | JobKind::Remove)
+    matches!(
+        k,
+        JobKind::Scan | JobKind::Tune | JobKind::Bench | JobKind::Mark | JobKind::Bottleneck | JobKind::Investigate | JobKind::Remove
+    )
 }
 
 /// News from the background.

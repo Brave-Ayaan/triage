@@ -101,6 +101,7 @@ pub enum Msg {
     Bench(Part, f32),
     Limits(Box<Session>),
     Probing(crate::core::investigate::Step),
+    Tune(crate::core::tune::News),
     /// Battery and sleep, read in the background.
     Slept(Box<crate::core::sleep::Sleep>),
     Stage(String, f32),
@@ -138,6 +139,7 @@ pub struct Finished {
     pub probe: Option<crate::core::investigate::Report>,
     pub sleep: Option<crate::core::sleep::Sleep>,
     pub mark: Option<Result<crate::core::mark::Mark, String>>,
+    pub tune: Option<Result<crate::core::tune::Report, String>>,
     pub scan: Option<Scan>,
     pub error: Option<String>,
 }
@@ -150,6 +152,7 @@ pub enum JobKind {
     Undo,
     Bench,
     Mark,
+    Tune,
     Bottleneck,
     Investigate,
     Admin,
@@ -169,6 +172,7 @@ impl JobKind {
             JobKind::Undo => "undoing a change",
             JobKind::Bench => "benchmark",
             JobKind::Mark => "Triage Mark",
+            JobKind::Tune => "auto-tuner",
             JobKind::Bottleneck => "bottleneck finder",
             JobKind::Investigate => "investigation",
             JobKind::Admin => "administrator checks",
@@ -199,6 +203,7 @@ impl JobKind {
             JobKind::Mark => {
                 "Measures the speed of every part with work whose result is known. It writes one temporary file and deletes it."
             }
+            JobKind::Tune => "Tries processor settings of Windows one by one and measures each. All of them go back at the end.",
             JobKind::Bottleneck => "Measures graphics card and processor once a second while you play. It changes nothing.",
             JobKind::Investigate => {
                 "Watches every program, then looks for the setting, script line or function behind what it does. It changes nothing."
@@ -419,6 +424,7 @@ pub struct App {
     pub apps: Vec<AppRow>,
     pub xray: xray::State,
     pub monitor: super::monitor::Monitor,
+    pub tune: super::tune::View,
     pub procs: usize,
     /// The use of each logical processor.
     pub cores: Vec<Smooth>,
@@ -588,6 +594,7 @@ impl App {
             apps: vec![],
             xray: Default::default(),
             monitor: Default::default(),
+            tune: Default::default(),
             procs: 0,
             cores: vec![],
             down_bps: 0.0,
@@ -843,6 +850,7 @@ impl App {
             Ok(()) => {
                 self.admin = true;
                 self.say("Administrator rights are on until you close Triage");
+                self.recover_tune(false);
                 // Old cleaned files that only administrators can delete are due now.
                 let (paths, cfg) = (self.paths.clone(), self.cfg.clone());
                 self.spawn(move |_| ops::tidy(&paths, &cfg));
@@ -1321,6 +1329,7 @@ impl App {
                 self.limits = Some(*s);
             }
             Msg::Probing(s) => self.probe_step(s),
+            Msg::Tune(n) => self.tune_news(n),
             Msg::Slept(s) => self.set_sleep(*s),
             Msg::Stage(s, f) => self.stage(s, f),
             Msg::Step(p) => self.step(p),
@@ -1561,7 +1570,8 @@ impl App {
 
     /// A test ends. Someone who was stopping it may press once more, and that key is not for what shows next.
     pub fn over(&mut self) {
-        if self.stress.is_some() || self.job.as_ref().is_some_and(|j| j.kind == JobKind::Mark || j.ctl.cancelled()) {
+        if self.stress.is_some() || self.job.as_ref().is_some_and(|j| matches!(j.kind, JobKind::Mark | JobKind::Tune) || j.ctl.cancelled())
+        {
             self.ended = Some(self.now);
         }
     }
@@ -1656,6 +1666,9 @@ impl App {
         }
         if let Some(r) = d.mark {
             return self.mark_done(r);
+        }
+        if let Some(r) = d.tune {
+            return self.tune_done(r);
         }
         if let Some(s) = d.scan {
             // Whatever is still being read is older than this.
@@ -1795,7 +1808,9 @@ impl App {
         }
         let xray = self.tab == XRAY && self.xray.paused.is_none();
         self.detail.store(xray || self.monitor.open || self.dash_detail(), Relaxed);
-        self.sampling.store((self.tab == DASH || xray || self.monitor.open) && self.splash.is_none(), Relaxed);
+        // Reading the PC would disturb the auto-tuner, which hides all of it anyway.
+        let seen = (self.tab == DASH || xray) && !self.tune.open || self.monitor.open;
+        self.sampling.store(seen && self.splash.is_none(), Relaxed);
     }
 
     /// When the message line next has something else to say by itself.
@@ -2221,7 +2236,7 @@ impl App {
     }
 
     pub fn go(&mut self, tab: usize) {
-        self.monitor.open = false;
+        (self.monitor.open, self.tune.open) = (false, false);
         if tab != self.tab {
             (self.tab_from, self.tab) = (self.tab, tab);
             self.tab_at = self.now;
@@ -2322,6 +2337,9 @@ impl App {
         }
         if self.edit.is_some() {
             return self.edit_key(&k);
+        }
+        if self.tune_key(&k) {
+            return;
         }
         if self.tour_key(k.code) || self.probe_key(&k) || self.nap_key(&k) || self.mark_key(&k) {
             return;
@@ -2697,6 +2715,17 @@ impl App {
         self.start_apply(ops::Job { sets: vec![("startup".into(), startup_change(&x))], ..Default::default() }, false);
     }
 
+    /// Keys while a view hides the tab under it: what works everywhere, and nothing that would act on a
+    /// list nobody sees. Whether the key is done.
+    pub fn view_key(&mut self, k: &KeyEvent) -> bool {
+        use Action::*;
+        match self.keys.find(k) {
+            Some(a @ (Help | Quit | Undo | Changes | Watcher | Widget | Monitor | Activity | Scenes | Tune)) => self.act(a),
+            _ => return !matches!(k.code, KeyCode::Char('0'..='9')),
+        }
+        true
+    }
+
     pub fn act(&mut self, a: Action) {
         match a {
             Action::Scan => self.start_scan(false),
@@ -2734,6 +2763,8 @@ impl App {
             Action::Learn => self.start_tour(),
             Action::Scenes => self.open_scenes(),
             Action::Monitor => (self.monitor.open, self.hover) = (true, None),
+            Action::Tune if self.tune.open => self.tune.open = false,
+            Action::Tune => self.open_tune(),
             Action::Export if matches!(self.tab, DASH | XRAY) => _ = self.start_edit(),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true, lines: None }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
@@ -3067,6 +3098,7 @@ impl App {
                     Some(Hit::Since) => self.toggle_space(),
                     Some(Hit::Solid) => _ = xray3d::key(self, KeyCode::Char('x')),
                     Some(Hit::Beat) => self.show_beat(),
+                    Some(Hit::View(i)) => self.tune_click(i),
                     Some(Hit::Other) if self.modal.is_none() => self.measure_again(),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),
                     Some(Hit::Key(i)) => {

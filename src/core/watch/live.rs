@@ -188,6 +188,10 @@ impl Watch {
     /// One look around.
     fn tick(&mut self) {
         self.reload();
+        // The auto-tuner changes settings and heats the PC on purpose. Nothing of that is news.
+        if crate::core::tune::running(&self.paths) {
+            return;
+        }
         self.children.retain_mut(|c| matches!(c.try_wait(), Ok(None)));
         let time = win::now();
         let seconds = self.last.replace(Instant::now()).map_or(0.0, |l| l.elapsed().as_secs_f32());

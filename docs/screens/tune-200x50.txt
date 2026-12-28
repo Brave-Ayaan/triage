@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ AUTO-TUNER ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── finds the best Windows settings for this PC by trying them ┐
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                               Fastest                       Balanced                    Cool & quiet                                                               │
+ │                                                    ╷ ╷ ┃ ╷ ╷ ╷ ╷ ┃ ╷ ╷ ╷ ╷ ┃ ╷ ╷ ╷ ╷ ┃ ╷ ╷ ╷ ╷ ┃█╷ ╷ ╷ ╷ ┃ ╷ ╷ ╷ ╷ ┃ ╷ ╷ ╷ ╷ ┃ ╷ ╷ ╷ ╷ ┃ ╷ ╷                                                       │
+ │                                                    ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔                                                      │
+ │                                                                                                                                                                                                    │
+ │                                                               keeps what is faster without more heat, or cooler without losing speed                                                               │
+ │                                                                                                                                                                                                    │
+ │                                                    It tries the three power modes. With administrator rights (key a) also the processor's boost                                                    │
+ │                                                    and energy preference.                                                                                                                          │
+ │                                                    Each value is measured against yours in turns, old, new, new, old, so that luck and a PC                                                        │
+ │                                                    that warms up do not count.                                                                                                                     │
+ │                                                    Only normal Windows settings for when it is plugged in: no overclocking, no voltages. They                                                      │
+ │                                                    go back at the end, and you decide what stays.                                                                                                  │
+ │                                                    It takes 5 to 20 minutes and makes the PC warm. Leave it alone, plugged in, with other                                                          │
+ │                                                    programs closed.                                                                                                                                │
+ │                                                                                                                                                                                                    │
+ │                                                       enter  START TUNING      ←→ turn the dial                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ │                                                                                                                                                                                                    │
+ └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+  enter  start   esc  back   left/right  goal   ?  help                                                                                                                                    triage 0.3.0

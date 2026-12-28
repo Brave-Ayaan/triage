@@ -34,6 +34,7 @@ mod splash;
 mod stage;
 mod theme;
 mod tour;
+mod tune;
 mod ui;
 mod watcher;
 pub mod widget;
@@ -271,6 +272,7 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
     if app.cfg.start.admin {
         app.ask_admin();
     }
+    app.recover_tune(false);
     let (paths, cfg) = (app.paths.clone(), app.cfg.clone());
     std::thread::spawn(move || {
         ops::tidy(&paths, &cfg);
@@ -489,6 +491,7 @@ fn pill(app: &App) -> (String, Color) {
             JobKind::Clean => (format!("CLEANING {pct}"), t.pink),
             JobKind::Apply => (format!("APPLYING {step}"), t.pink),
             JobKind::Undo => (format!("UNDOING {step}"), t.pink),
+            JobKind::Tune => (format!("TUNING {pct}"), t.amber),
             JobKind::Bench | JobKind::Mark | JobKind::Bottleneck | JobKind::Investigate => (format!("MEASURING {pct}"), t.amber),
             JobKind::Admin | JobKind::Online => ("CHECKING".into(), t.amber),
             JobKind::Free | JobKind::Remove => (format!("DELETING {step}"), t.pink),

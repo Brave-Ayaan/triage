@@ -232,7 +232,7 @@ pub fn work(r: &mut Rng, buf: &mut [u32; 2048]) -> f64 {
 }
 
 /// Units of work per second on `threads` threads.
-fn cpu(threads: usize, time: Duration, ctl: &Control) -> f64 {
+pub(super) fn cpu(threads: usize, time: Duration, ctl: &Control) -> f64 {
     let total: f64 = std::thread::scope(|s| {
         let jobs: Vec<_> = (0..threads)
             .map(|i| {

@@ -27,6 +27,9 @@ use crate::core::model::Area;
 use ratatui::layout::Rect;
 
 pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
+    if ui.app.tune.open {
+        return crate::tui::tune::draw(ui, r, wide);
+    }
     match ui.app.tab {
         app::DASH => dashboard::draw(ui, r, wide),
         app::XRAY => xray::draw(ui, r, wide),
@@ -98,6 +101,15 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
     }
     if a.monitor.open {
         return vec![fixed("esc", "back", Some(Hit::Esc)), help, cap(a, Action::Quit, "quit")];
+    }
+    if a.tune.open {
+        let running = a.job.as_ref().is_some_and(|j| j.kind == JobKind::Tune);
+        let mut v = vec![fixed("esc", if running { "stop" } else { "back" }, Some(Hit::Esc)), help];
+        if !running {
+            v.insert(0, fixed("enter", if a.tune.fresh { "keep it" } else { "start" }, Some(Hit::Enter)));
+            v.insert(2, if a.tune.report.is_some() { fixed("r", "new goal", None) } else { fixed("left/right", "goal", None) });
+        }
+        return v;
     }
     if a.edit.is_some() {
         use ratatui::crossterm::event::KeyCode::*;

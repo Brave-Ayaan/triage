@@ -2682,6 +2682,117 @@ fn triage_mark() {
     assert!(!a.mark_shown() && a.tab == BENCH);
 }
 
+/// Never a real run: without a channel to the app nothing starts, and all numbers are made up.
+#[test]
+fn auto_tuner() {
+    use crate::core::changes::Kind;
+    use crate::core::model::Change;
+    use crate::core::settings::Value;
+    use crate::core::tune::{Diff, Goal, News, Report, Round, Shift, Trial};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "P");
+    settle(&mut a);
+    assert!(a.tune.open && a.tab == DASH);
+    check("tune", &a);
+    // The dial turns, also by mouse, and a list nobody sees is left alone.
+    press(&mut a, "→");
+    settle(&mut a);
+    assert!(text(&draw(&a, (80, 24))).contains("up to 12% of the speed"));
+    press(&mut a, "kfcs");
+    assert!(a.tune.open && a.modal.is_none() && a.job.is_none());
+    a.update(Msg::Input(Event::Key(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE))));
+    press(&mut a, "\n");
+    assert!(a.job.as_ref().is_some_and(|j| j.kind == JobKind::Tune));
+    let shift = |by| Shift { by, off: 0.4 };
+    let diff = |s, h, w| Diff { speed: shift(s), heat: Some(shift(h)), watts: Some(shift(w)) };
+    let list = [
+        ("Power mode: Best performance", diff(1.1, 2.4, 8.0), false),
+        ("Power mode: Best power efficiency", diff(-14.2, -9.0, -31.0), false),
+        ("Processor boost: efficient", diff(0.4, -9.6, -24.0), true),
+        ("Processor boost: efficient, aggressive", diff(0.2, 0.7, 1.0), false),
+        ("Energy preference: 0 (all for speed)", diff(2.3, 0.4, 1.5), true),
+        ("Energy preference: 60", diff(-3.9, -1.0, -3.0), false),
+    ];
+    let trials: Vec<Trial> = list.iter().map(|(n, diff, kept)| Trial { name: n.to_string(), diff: *diff, kept: *kept }).collect();
+    let mut base = (100.0, 88.0, 61.0);
+    for (i, x) in trials.iter().take(4).enumerate() {
+        a.update(Msg::Tune(News::Now(x.name.clone(), i as f32 / 7.0 + 0.1)));
+        let d = x.diff;
+        let new = (base.0 + d.speed.by, base.1 + d.heat.unwrap().by, base.2 * (1.0 + d.watts.unwrap().by / 100.0));
+        for on in [false, true, true, false, false, true, true, false] {
+            let r = if on { new } else { base };
+            let wave = (a.tune_points() * 7 % 5) as f64 / 5.0;
+            let r = Round { speed: r.0 + wave * 0.8, temp: Some((r.1 + wave) as f32), watts: Some((r.2 + wave) as f32) };
+            a.update(Msg::Tune(News::Point(r, on)));
+        }
+        if x.kept {
+            base = new;
+        }
+        a.update(Msg::Tune(News::Judged(x.clone())));
+    }
+    a.now += 5_000 - a.now % 1000;
+    a.tick();
+    check("tune-running", &a);
+    // Other tabs can be used meanwhile. Esc asks first.
+    press(&mut a, "3");
+    assert!(a.tab == DOCTOR && a.job.is_some());
+    press(&mut a, "P\x1b");
+    assert!(matches!(a.modal, Some(Modal::Confirm(_))) && !a.job.as_ref().unwrap().ctl.cancelled());
+    press(&mut a, "\x1b");
+    let boost = Setting::Processor { plan: crate::win::power::BALANCED.into(), id: crate::win::power::BOOST.into(), ac: true };
+    let change = Change {
+        label: "Processor boost when plugged in".into(),
+        setting: boost,
+        new: Value::Dword(3),
+        new_text: "efficient".into(),
+        old_text: "aggressive".into(),
+    };
+    let r = Report {
+        time: a.clock,
+        goal: Goal::Both,
+        seconds: 900,
+        trials,
+        proof: Some(diff(2.4, -10.8, -23.0)),
+        before: Round::default(),
+        after: Round::default(),
+        changes: vec![change],
+    };
+    a.update(Msg::Done(Box::new(Finished { tune: Some(Ok(r.clone())), ..Default::default() })));
+    settle(&mut a);
+    a.now += 3_000;
+    assert!(a.job.is_none() && a.message.text.contains("11 °C cooler, 2% faster, 23% less power"), "{}", a.message.text);
+    check("tune-result", &a);
+    // Keeping it is a normal change.
+    press(&mut a, "\n");
+    assert!(a.job.as_ref().is_some_and(|j| j.kind == JobKind::Apply && j.steps == 1) && !a.tune.fresh);
+    a.update(Msg::Done(Box::default()));
+    // The end of a run that found nothing, and of one that was stopped.
+    a.tune.report = Some(Report { changes: vec![], proof: None, ..r });
+    assert!(text(&draw(&a, (80, 24))).contains("NOTHING HELPED"));
+    settle(&mut a);
+    press(&mut a, "r");
+    assert!(a.tune.report.is_none());
+    start(&mut a, JobKind::Tune, 0.4, "x");
+    a.update(Msg::Done(Box::new(Finished { tune: Some(Err("You stopped it".into())), ..Default::default() })));
+    settle(&mut a);
+    assert!(text(&draw(&a, (80, 24))).contains("ended early. You stopped it"));
+    // A scene has settings of its own.
+    let kind = Kind::Setting {
+        label: "x".into(),
+        setting: Setting::PowerPlan,
+        old: Value::Absent,
+        new: Value::Dword(1),
+        old_text: String::new(),
+        new_text: String::new(),
+    };
+    a.log.add(1, &crate::core::scene::title("quiet"), kind).unwrap();
+    press(&mut a, "\n");
+    assert!(a.job.is_none() && a.tune.open);
+    press(&mut a, "\x1b");
+    assert!(!a.tune.open);
+}
+
 fn click(a: &mut App, column: u16, row: u16) {
     let e = MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column, row, modifiers: KeyModifiers::NONE };
     a.update(Msg::Input(Event::Mouse(e)));

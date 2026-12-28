@@ -46,6 +46,8 @@ pub enum Hit {
     Model,
     /// What changed on the drive.
     Since,
+    /// Something to click in the auto-tuner or the folder press.
+    View(u16),
 }
 
 pub struct Ui<'a> {
