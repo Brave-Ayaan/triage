@@ -8,7 +8,7 @@ use crate::core::energy;
 use crate::core::fmt::{count, size};
 use crate::core::ops;
 use crate::core::watch;
-use crate::tui::app::{App, SETTINGS, START_TABS};
+use crate::tui::app::{App, SETTINGS, START_TABS, WIDGETS};
 use crate::tui::keys::Action;
 use crate::tui::modal::{Confirm, Modal, Then, Typing, free_undo};
 use crate::tui::pixel;
@@ -243,7 +243,7 @@ pub fn options() -> &'static [Opt] {
             name: "Choose widgets",
             key: ("", ""),
             help: "A switch, a look, a size and a colour for each of them. Also with D",
-            kind: Kind::Button(|a| a.open(Modal::Gadgets(0))),
+            kind: Kind::Button(|a| a.go(WIDGETS)),
         },
         steps!(
             WATCH,

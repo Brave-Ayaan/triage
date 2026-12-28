@@ -86,7 +86,7 @@ fn now(ui: &mut Ui, r: Rect) {
                     y,
                     match j.kind.home() {
                         Some(t) if t == app.tab => format!("{} · esc stops it", span(s)),
-                        Some(t) => format!("{} · {} and esc stops it", span(s), super::app::tab_key(t)),
+                        Some(t) => format!("{} · {} and esc stops it", span(s), app.tab_key(t)),
                         None => span(s),
                     },
                     fg(t.dim),

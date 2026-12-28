@@ -92,18 +92,20 @@ fn frame(h: HWND) -> RECT {
 
 fn put(h: HWND, x: i32, y: i32) {
     // SAFETY: a window of this thread.
-    let _ = unsafe { SetWindowPos(h, Some(HWND_BOTTOM), x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE) };
+    let _ = unsafe { SetWindowPos(h, None, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER) };
 }
 
 unsafe extern "system" fn window(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT {
     let did = |d| DID.with_borrow_mut(|v| v.push((h, d)));
     match m {
-        // Whatever Windows wants, it stays below the other windows.
+        // Whatever Windows wants, it stays below the other windows. A plain move must not change the
+        // order: doing that for every step of the mouse makes it flicker over the wallpaper.
         WM_WINDOWPOSCHANGING => {
             // SAFETY: this message carries a WINDOWPOS that may be changed.
             let p = unsafe { &mut *(b.0 as *mut WINDOWPOS) };
-            p.hwndInsertAfter = HWND_BOTTOM;
-            p.flags &= !SWP_NOZORDER;
+            if !p.flags.contains(SWP_NOZORDER) {
+                p.hwndInsertAfter = HWND_BOTTOM;
+            }
         }
         // A click must not take the keyboard from the program in use.
         WM_MOUSEACTIVATE => return LRESULT(MA_NOACTIVATE as isize),
@@ -495,5 +497,43 @@ impl Drop for Desk {
     fn drop(&mut self) {
         let ids: Vec<usize> = self.windows.keys().copied().collect();
         ids.into_iter().for_each(|i| self.hide(i));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    thread_local!(static STACKED: Cell<usize> = const { Cell::new(0) });
+
+    unsafe extern "system" fn spy(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT {
+        // SAFETY: the arguments as they came; the second message carries a WINDOWPOS.
+        unsafe {
+            let r = window(h, m, a, b);
+            if m == WM_WINDOWPOSCHANGING && !(*(b.0 as *const WINDOWPOS)).flags.contains(SWP_NOZORDER) {
+                STACKED.set(STACKED.get() + 1);
+            }
+            r
+        }
+    }
+
+    /// Changing the order of the windows with every move of the mouse makes them flicker over the wallpaper.
+    #[test]
+    fn dragging_leaves_the_order_of_windows_alone() {
+        // SAFETY: a window of this thread that is never shown, destroyed at the end.
+        unsafe {
+            let me = GetModuleHandleW(None).unwrap().into();
+            let name = w!("TriageWidgetTest");
+            RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(spy), hInstance: me, lpszClassName: name, ..Default::default() });
+            let h = CreateWindowExW(WS_EX_TOOLWINDOW, name, name, WS_POPUP, 0, 0, 9, 9, None, None, Some(me), None).unwrap();
+            STACKED.set(0);
+            (1..50).for_each(|i| put(h, i, i));
+            assert_eq!((frame(h).left, STACKED.get()), (49, 0));
+            // What wants to raise it still sends it to the bottom.
+            let mut p = WINDOWPOS { hwndInsertAfter: HWND_TOP, ..Default::default() };
+            window(h, WM_WINDOWPOSCHANGING, WPARAM(0), LPARAM(&raw mut p as isize));
+            assert_eq!(p.hwndInsertAfter, HWND_BOTTOM);
+            let _ = DestroyWindow(h);
+        }
     }
 }

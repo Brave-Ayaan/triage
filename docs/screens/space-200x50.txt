@@ -1,5 +1,5 @@
   2 TO FIX  ▸ C:\Steam\Tiny Kart                                                                                                                                                  EXAMPLE-PC · 2:14 PM
-  1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS   ▌0 DISK
+  1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS   ▌0 DISK    D WIDGETS    P TUNER    F FOLDERS
 
  ┌─ WHERE DID THE SPACE GO? · C: ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:09 PM compared with Dec 15 ┐
  │ Since Dec 15 (8 days), C: lost 29.0 GB of free space: 60.0 GB Steam\Tiny Kart, 14.0 GB Rust target\, 6.0 GB Windows Update, 3.0 GB Downloads.                                                      │

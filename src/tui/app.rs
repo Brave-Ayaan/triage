@@ -40,8 +40,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::Relaxed};
 use std::sync::mpsc::Sender;
 
-/// Long and short names, in the order of the keys 1 to 9 and 0.
-pub const TABS: [(&str, &str); 10] = [
+/// Long and short names: first the keys 1 to 9 and 0, then the tabs that have a letter.
+pub const TABS: [(&str, &str); 13] = [
     ("DASH", "DASH"),
     ("X-RAY", "XRAY"),
     ("DOCTOR", "DOC"),
@@ -52,6 +52,9 @@ pub const TABS: [(&str, &str); 10] = [
     ("HISTORY", "HIST"),
     ("SETTINGS", "SET"),
     ("DISK", "DISK"),
+    ("WIDGETS", "WIDG"),
+    ("TUNER", "TUNE"),
+    ("FOLDERS", "FOLD"),
 ];
 pub const DASH: usize = 0;
 pub const XRAY: usize = 1;
@@ -63,11 +66,9 @@ pub const BENCH: usize = 6;
 pub const HISTORY: usize = 7;
 pub const SETTINGS: usize = 8;
 pub const DISK: usize = 9;
-
-/// The key that opens a tab.
-pub fn tab_key(tab: usize) -> usize {
-    (tab + 1) % 10
-}
+pub const WIDGETS: usize = 10;
+pub const TUNER: usize = 11;
+pub const FOLDERS: usize = 12;
 
 /// How long an event stays on the message line before tips return.
 const EVENT_MS: u64 = 6000;
@@ -193,6 +194,8 @@ impl JobKind {
             JobKind::Scan | JobKind::Bottleneck | JobKind::Investigate => Some(DOCTOR),
             JobKind::Clean => Some(CLEAN),
             JobKind::Bench | JobKind::Mark => Some(BENCH),
+            JobKind::Tune => Some(TUNER),
+            JobKind::Shrink => Some(FOLDERS),
             _ => None,
         }
     }
@@ -390,7 +393,7 @@ pub struct App {
     pub tab_at: u64,
     /// The tab before this one, for the gliding highlight.
     pub tab_from: usize,
-    pub sel: [usize; 10],
+    pub sel: [usize; TABS.len()],
     /// The user moved the selection on this tab, so its explanation goes on the message line.
     pub touched: bool,
     pub hover: Option<Hit>,
@@ -574,7 +577,7 @@ impl App {
             tab: 0,
             tab_at: 0,
             tab_from: 0,
-            sel: [0; 10],
+            sel: [0; TABS.len()],
             touched: false,
             hover: None,
             hover_at: 0,
@@ -1832,8 +1835,7 @@ impl App {
         }
         let xray = self.tab == XRAY && self.xray.paused.is_none();
         self.detail.store(xray || self.monitor.open || self.dash_detail(), Relaxed);
-        // Reading the PC would disturb the auto-tuner, which hides all of it anyway.
-        let seen = (self.tab == DASH || xray) && !self.tune.open || self.monitor.open;
+        let seen = self.tab == DASH || xray || self.monitor.open;
         self.sampling.store(seen && self.splash.is_none(), Relaxed);
     }
 
@@ -1860,7 +1862,7 @@ impl App {
             && self.stress.is_none()
             && self.modal.is_none()
             && !self.monitor.open
-            && !self.tune.open
+            && self.tab != TUNER
             && self.edit.is_none()
             && self.splash.is_none()
             && !self.typing_filter
@@ -2050,6 +2052,7 @@ impl App {
                 Some(b) => Some(self.bench_message(b)),
                 None => Some("Press b to measure this PC. It takes about a minute".into()),
             },
+            WIDGETS | TUNER | FOLDERS => None,
             HISTORY => Some("How this PC did over time. Everything here stays on this PC".into()),
             _ => super::screens::settings::options().get(i).map(|o| o.help.to_string()),
         }
@@ -2247,6 +2250,7 @@ impl App {
             DISK if self.space.on => self.space_diff().map_or(0, |d| d.list.len()),
             DISK => self.disk_rows().len(),
             SETTINGS => super::screens::settings::options().len(),
+            WIDGETS => super::gadgets::ROWS,
             _ => 0,
         }
     }
@@ -2262,8 +2266,23 @@ impl App {
         self.tab == DOCTOR && (self.area.is_some() || self.probe.open || self.nap.open)
     }
 
+    /// The key that opens a tab.
+    pub fn tab_key(&self, tab: usize) -> String {
+        match tab {
+            WIDGETS => self.keys.label(Action::Widget).into(),
+            TUNER => self.keys.label(Action::Tune).into(),
+            FOLDERS => self.keys.label(Action::Press).into(),
+            _ => ((tab + 1) % 10).to_string(),
+        }
+    }
+
+    /// Esc on a tab with a letter leads back to the tab before it.
+    pub fn leave(&mut self) {
+        self.go(if self.tab_from < WIDGETS { self.tab_from } else { DASH });
+    }
+
     pub fn go(&mut self, tab: usize) {
-        (self.monitor.open, self.tune.open, self.press.open) = (false, false, false);
+        self.monitor.open = false;
         if tab != self.tab {
             (self.tab_from, self.tab) = (self.tab, tab);
             self.tab_at = self.now;
@@ -2289,6 +2308,12 @@ impl App {
             if self.space.on {
                 self.load_space();
             }
+        }
+        if tab == TUNER {
+            self.show_tune();
+        }
+        if tab == FOLDERS {
+            self.show_press();
         }
         if tab == HISTORY {
             self.spawn(|tx| {
@@ -2365,7 +2390,7 @@ impl App {
         if self.edit.is_some() {
             return self.edit_key(&k);
         }
-        if self.tune_key(&k) || self.press_key(&k) {
+        if self.tune_key(&k) || self.press_key(&k) || super::gadgets::key(self, &k) {
             return;
         }
         if self.tour_key(k.code) || self.probe_key(&k) || self.nap_key(&k) || self.mark_key(&k) {
@@ -2632,7 +2657,7 @@ impl App {
             match kind {
                 _ if kind.home().is_some_and(|t| t != self.tab) => {
                     let tab = kind.home().unwrap_or(DASH);
-                    self.say(format!("The {} goes on. To stop it, press {} and then esc", kind.name(), tab_key(tab)));
+                    self.say(format!("The {} goes on. To stop it, press {} and then esc", kind.name(), self.tab_key(tab)));
                 }
                 JobKind::Clean | JobKind::Apply => self.open(Modal::Confirm(Confirm {
                     title: "STOP HERE?".into(),
@@ -2785,15 +2810,13 @@ impl App {
             }
             Action::Baseline => self.show_baseline(),
             Action::Watcher => self.show_watcher(),
-            Action::Widget => self.open(Modal::Gadgets(0)),
+            Action::Widget => self.go(WIDGETS),
             Action::Stress => self.open_lab(),
             Action::Learn => self.start_tour(),
             Action::Scenes => self.open_scenes(),
             Action::Monitor => (self.monitor.open, self.hover) = (true, None),
-            Action::Tune if self.tune.open => self.tune.open = false,
-            Action::Tune => self.open_tune(),
-            Action::Press if self.press.open => self.press.open = false,
-            Action::Press => self.open_press(),
+            Action::Tune => self.go(TUNER),
+            Action::Press => self.go(FOLDERS),
             Action::Export if matches!(self.tab, DASH | XRAY) => _ = self.start_edit(),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true, lines: None }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
@@ -3032,10 +3055,10 @@ impl App {
             Then::Press => {
                 self.start_press();
                 if self.job.is_some() {
-                    self.open_press();
+                    self.go(FOLDERS);
                 }
             }
-            Then::ShowPress => self.open_press(),
+            Then::ShowPress => self.go(FOLDERS),
         }
     }
 
@@ -3083,8 +3106,8 @@ impl App {
                 let d = if e.kind == MouseEventKind::ScrollDown { 3 } else { -3 };
                 match self.modal {
                     Some(_) => super::modal::scroll(self, d),
-                    None if self.monitor.open || self.tune.open => {}
-                    None if self.press.open => self.press_scroll(d),
+                    None if self.monitor.open || self.tab == TUNER => {}
+                    None if self.tab == FOLDERS => self.press_scroll(d),
                     None => self.move_by(d),
                 }
             }
@@ -3125,6 +3148,7 @@ impl App {
                         self.xray.zoom = self.xray.part == p;
                         self.xray.part = p;
                     }
+                    Some(Hit::Item(i)) if self.modal.is_none() => super::gadgets::click(self, i),
                     Some(Hit::Item(i)) => super::modal::click(self, i),
                     Some(Hit::Yes) => self.key(key(KeyCode::Char('y'))),
                     Some(Hit::Enter) => self.key(key(KeyCode::Enter)),
@@ -3135,7 +3159,7 @@ impl App {
                     Some(Hit::Since) => self.toggle_space(),
                     Some(Hit::Solid) => _ = xray3d::key(self, KeyCode::Char('x')),
                     Some(Hit::Beat) => self.show_beat(),
-                    Some(Hit::View(i)) if self.press.open => self.press_click(i),
+                    Some(Hit::View(i)) if self.tab == FOLDERS => self.press_click(i),
                     Some(Hit::View(i)) => self.tune_click(i),
                     Some(Hit::Other) if self.modal.is_none() => self.measure_again(),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),

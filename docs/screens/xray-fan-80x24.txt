@@ -1,5 +1,5 @@
   2 TO FIX  ▸ Nothing is hot. The warmest part is the CPU at 61°C
-  1 DASH ▌2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+  1DASH▌2XRAY 3DOC 4CLEAN 5BOOT 6HW 7BNCH 8HIST 9SET 0DISK D WIDG P TUNE F FOLD
 ┌─ FAN ─────────────────────────── rpm n/a · hottest: CPU 61°C · esc goes back ┐
 │                                                                              │
 │ CPU   ████████████████▌              61°C  Fan speed          n/a            │

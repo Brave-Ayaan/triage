@@ -1,5 +1,5 @@
   2 TO FIX  ▸ Stopping…
-  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+  1DASH 2XRAY▌3DOC 4CLEAN 5BOOT 6HW 7BNCH 8HIST 9SET 0DISK D WIDG P TUNE F FOLD
 ┌─ WHAT LIMITS THE SPEED? ──────────────────────────────────────── 1:00 / 1:00 ┐
 │ The graphics card sets the pace · 56% of the time · Game                     │
 │ Most of the time it worked at full load without being held back. That is how │

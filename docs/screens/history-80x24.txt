@@ -1,5 +1,5 @@
   2 TO FIX  ▸ How this PC did over time. Everything here stays on this PC
-  1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH ▌8 HIST  9 SET  0 DISK
+  1DASH 2XRAY 3DOC 4CLEAN 5BOOT 6HW 7BNCH▌8HIST 9SET 0DISK D WIDG P TUNE F FOLD
 ┌─ HEALTH ─────┐┌─ BOOT TIME ──┐┌─ FREE SPACE ─┐┌─ BENCHMARK ──┐┌─ CPU TAX ────┐
 │ 84      ▲ 15 ││ 11.1 s ▼ 2.3 ││ 287 GB ▲ 77… ││ 1684    ▲ 84 ││ 2.8 %  ▼ 3.3 │
 │              ││              ││              ││              ││              │

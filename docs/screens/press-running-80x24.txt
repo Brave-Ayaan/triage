@@ -1,5 +1,5 @@
   PRESSING 55%    ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to…
- ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+  1DASH 2XRAY 3DOC 4CLEAN 5BOOT 6HW 7BNCH 8HIST 9SET 0DISK D WIDG P TUNE▌F FOLD
 ┌─ FOLDER PRESS ───────────────────────────── untouched for 30 days · balanced ┐
 │ COMPRESSING                                       █▄█▄▄▄▄▄▄▄▄▄▄▄▄▄█▄         │
 │ D:\Games\Rally Legends                    ▄▄▄▄▄▄▄▄█▄█▄▄▄▄▄▄▄▄▄▄▄▄▄█▄▄▄▄▄▄▄▄▄ │

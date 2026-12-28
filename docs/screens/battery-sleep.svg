@@ -2,9 +2,9 @@
 <path fill="#18181B" shape-rendering="crispEdges" d="M0 0h10v20h-10z"/>
 <path fill="#A1A1AA" shape-rendering="crispEdges" d="M10 0h60v20h-60z"/>
 <path fill="#18181B" shape-rendering="crispEdges" d="M70 0h1130v20h-1130z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M0 20h220v20h-220z"/>
-<path fill="#27272A" shape-rendering="crispEdges" d="M220 20h100v20h-100z"/>
-<path fill="#18181B" shape-rendering="crispEdges" d="M320 20h880v20h-880z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M0 20h180v20h-180z"/>
+<path fill="#27272A" shape-rendering="crispEdges" d="M180 20h90v20h-90z"/>
+<path fill="#18181B" shape-rendering="crispEdges" d="M270 20h930v20h-930z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 40h1200v20h-1200z"/>
 <path fill="#0E0E10" shape-rendering="crispEdges" d="M0 60h10v20h-10z"/>
 <path fill="#131316" shape-rendering="crispEdges" d="M10 60h1180v20h-1180z"/>
@@ -489,25 +489,31 @@
 <text x="1160" y="15" fill="#71717A" textLength="20">PM</text>
 <text x="20" y="35" fill="#52525B" textLength="10">1</text>
 <text x="40" y="35" fill="#71717A" textLength="40">DASH</text>
-<text x="120" y="35" fill="#52525B" textLength="10">2</text>
-<text x="140" y="35" fill="#71717A" textLength="50">X-RAY</text>
-<text x="220" y="35" fill="#DF8CA3" textLength="10">▌</text>
-<text x="230" y="35" fill="#DF8CA3" textLength="10" font-weight="bold">3</text>
-<text x="250" y="35" fill="#FAFAFA" textLength="60" font-weight="bold">DOCTOR</text>
-<text x="350" y="35" fill="#52525B" textLength="10">4</text>
-<text x="370" y="35" fill="#71717A" textLength="50">CLEAN</text>
-<text x="460" y="35" fill="#52525B" textLength="10">5</text>
-<text x="480" y="35" fill="#71717A" textLength="70">STARTUP</text>
-<text x="590" y="35" fill="#52525B" textLength="10">6</text>
-<text x="610" y="35" fill="#71717A" textLength="80">HARDWARE</text>
-<text x="730" y="35" fill="#52525B" textLength="10">7</text>
-<text x="750" y="35" fill="#71717A" textLength="50">BENCH</text>
-<text x="840" y="35" fill="#52525B" textLength="10">8</text>
-<text x="860" y="35" fill="#71717A" textLength="70">HISTORY</text>
-<text x="970" y="35" fill="#52525B" textLength="10">9</text>
-<text x="990" y="35" fill="#71717A" textLength="80">SETTINGS</text>
-<text x="1110" y="35" fill="#52525B" textLength="10">0</text>
-<text x="1130" y="35" fill="#71717A" textLength="40">DISK</text>
+<text x="100" y="35" fill="#52525B" textLength="10">2</text>
+<text x="120" y="35" fill="#71717A" textLength="50">X-RAY</text>
+<text x="180" y="35" fill="#DF8CA3" textLength="10">▌</text>
+<text x="190" y="35" fill="#DF8CA3" textLength="10" font-weight="bold">3</text>
+<text x="210" y="35" fill="#FAFAFA" textLength="60" font-weight="bold">DOCTOR</text>
+<text x="290" y="35" fill="#52525B" textLength="10">4</text>
+<text x="310" y="35" fill="#71717A" textLength="50">CLEAN</text>
+<text x="380" y="35" fill="#52525B" textLength="10">5</text>
+<text x="400" y="35" fill="#71717A" textLength="70">STARTUP</text>
+<text x="490" y="35" fill="#52525B" textLength="10">6</text>
+<text x="510" y="35" fill="#71717A" textLength="20">HW</text>
+<text x="550" y="35" fill="#52525B" textLength="10">7</text>
+<text x="570" y="35" fill="#71717A" textLength="50">BENCH</text>
+<text x="640" y="35" fill="#52525B" textLength="10">8</text>
+<text x="660" y="35" fill="#71717A" textLength="70">HISTORY</text>
+<text x="750" y="35" fill="#52525B" textLength="10">9</text>
+<text x="770" y="35" fill="#71717A" textLength="30">SET</text>
+<text x="820" y="35" fill="#52525B" textLength="10">0</text>
+<text x="840" y="35" fill="#71717A" textLength="40">DISK</text>
+<text x="900" y="35" fill="#52525B" textLength="10">D</text>
+<text x="920" y="35" fill="#71717A" textLength="70">WIDGETS</text>
+<text x="1010" y="35" fill="#52525B" textLength="10">P</text>
+<text x="1030" y="35" fill="#71717A" textLength="50">TUNER</text>
+<text x="1100" y="35" fill="#52525B" textLength="10">F</text>
+<text x="1120" y="35" fill="#71717A" textLength="70">FOLDERS</text>
 <text x="10" y="75" fill="#3F3F46" textLength="20">┌─</text>
 <text x="40" y="75" fill="#FAFAFA" textLength="40" font-weight="bold">LAST</text>
 <text x="90" y="75" fill="#FAFAFA" textLength="20" font-weight="bold">24</text>

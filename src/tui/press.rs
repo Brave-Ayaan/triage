@@ -1,6 +1,6 @@
 //! The folder press: big folders nobody uses, and what compressing them would free.
 
-use super::app::{App, DAY, JobKind, Msg};
+use super::app::{App, DAY, FOLDERS, JobKind, Msg, TUNER};
 use super::fx::{Smooth, mix};
 use super::modal::{Confirm, Modal, Then};
 use super::pixel::dot;
@@ -26,7 +26,6 @@ const WORTH: u64 = 500 << 20;
 
 #[derive(Default)]
 pub struct View {
-    pub open: bool,
     pub look: Option<Look>,
     /// A search is running: where it is, and whether the user started it.
     looking: Option<(&'static Control, String, bool)>,
@@ -46,9 +45,8 @@ impl App {
         self.job.as_ref().is_some_and(|j| j.kind == JobKind::Shrink)
     }
 
-    pub fn open_press(&mut self) {
-        self.go(self.tab);
-        (self.press.open, self.tab_at) = (true, self.now);
+    /// The tab was opened.
+    pub fn show_press(&mut self) {
         if self.press.look.is_none() {
             self.press.look = Look::load(&self.paths);
         }
@@ -125,7 +123,7 @@ impl App {
             let paths = self.paths.clone();
             self.spawn(move |_| shrink::note_running(&paths, crate::win::now()));
         }
-        if !quiet || !self.cfg.shrink.ask || self.cfg.broken || self.scan.is_none() || self.press.open || self.tune.open {
+        if !quiet || !self.cfg.shrink.ask || self.cfg.broken || self.scan.is_none() || matches!(self.tab, FOLDERS | TUNER) {
             return;
         }
         if self.press.ask {
@@ -197,7 +195,7 @@ impl App {
 
     /// Keys of this screen. Whether it was one of them.
     pub fn press_key(&mut self, k: &KeyEvent) -> bool {
-        if !self.press.open || self.panel.0 {
+        if self.tab != FOLDERS || self.panel.0 && !(k.code == KeyCode::Esc && self.pressing()) {
             return false;
         }
         let n = self.press.look.as_ref().map_or(0, |l| l.folders.len());
@@ -219,7 +217,7 @@ impl App {
                     then: Then::Stop,
                     other: None,
                 })),
-                None => self.press.open = false,
+                None => self.leave(),
             },
             KeyCode::Char(' ') if n > 0 && idle => self.press_toggle(sel),
             KeyCode::Char('a') if n > 0 && idle => {

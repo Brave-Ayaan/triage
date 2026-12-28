@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Widgets, the auto-tuner and the folder press have tabs of their own at the top: `D`, `P` and `F`, or a click. Esc leads
+  back to the tab before.
+- The widgets tab shows examples of all the widgets you chose, side by side.
+- Fixed: widgets flickered while they were dragged. Every step of the mouse also changed the order of the windows.
+
 ## 0.4.0
 
 - Auto-tuner (`P`): tries the power mode, the processor's boost and its energy preference one by one, measures speed, heat

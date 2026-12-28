@@ -1,5 +1,5 @@
   2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
- ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+ ▌1DASH 2XRAY 3DOC 4CLEAN 5BOOT 6HW 7BNCH 8HIST 9SET 0DISK D WIDG P TUNE F FOLD
 ┌─ CPU ────────┐┌─ GPU ────────┐┌─ RAM ────────┐┌─ DISK ───────┐┌─ NET ────────┐
 │          24% ││           8% ││          71% ││           3% ││       1.1 MB │
 │   ┌─ STRESS LAB ────────────────── load on purpose, every result checked ┐   │

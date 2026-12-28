@@ -1,5 +1,5 @@
   2 TO FIX  ▸ Apps: 3 kinds of files                                                                                                                                              EXAMPLE-PC · 2:14 PM
-  1 DASH    2 X-RAY    3 DOCTOR   ▌4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+  1 DASH    2 X-RAY    3 DOCTOR   ▌4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK    D WIDGETS    P TUNER    F FOLDERS
 
  ┌─ WHAT CAN GO ────────────────────────────────────────────────────────────────────────────── sizes measured 2:14 PM ┐ ┌─ ABOUT THIS LINE ─────────────────────────────────────────────────── 3.3 GB ┐
  │                                                                                                                    │ │                                                                             │

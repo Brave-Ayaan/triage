@@ -1,5 +1,5 @@
   2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
-  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK    D WIDGETS    P TUNER    F FOLDERS
 
  ┌─ INVESTIGATION ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 2:14 PM · 120 s ┐
  │ Your PC wakes up 9,600 times a minute. 3 programs cause 83% of that.                                                                                                                               │

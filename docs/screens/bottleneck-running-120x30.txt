@@ -1,5 +1,5 @@
   MEASURING 50%   ▸ Measuring what limits the speed                                               EXAMPLE-PC · 2:14 PM
-  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+  1 DASH  2 X-RAY ▌3 DOCTOR  4 CLEAN  5 STARTUP  6 HW  7 BENCH  8 HISTORY  9 SET  0 DISK  D WIDGETS  P TUNER  F FOLDERS
 
  ┌─ WHAT LIMITS THE SPEED? ────────────────────────────────────────────────────────────────────────────── 0:30 / 1:00 ┐
  │ ▄▄ So far: the graphics card sets the pace (67% of the time)                                                       │

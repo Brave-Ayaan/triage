@@ -130,7 +130,7 @@ A day or a week of battery, coloured by the apps that used it. Every sleep with 
 
 ### AUTO-TUNER
 
-Press `P`, turn the dial, and Triage tunes *your* PC by experiment: it tries a processor setting, measures speed, heat and watts against yours, and keeps only what wins twice. Normal Windows settings, no overclocking. It ends with *"11 °C cooler, 2% faster"*, or with *"nothing helped, so nothing was changed"*.
+Open the TUNER tab (`P`), turn the dial, and Triage tunes *your* PC by experiment: it tries a processor setting, measures speed, heat and watts against yours, and keeps only what wins twice. Normal Windows settings, no overclocking. It ends with *"11 °C cooler, 2% faster"*, or with *"nothing helped, so nothing was changed"*.
 
 </td>
 <td width="50%"><img src="docs/screens/tune-result.svg" alt="Auto-tuner"></td>
@@ -141,7 +141,7 @@ Press `P`, turn the dial, and Triage tunes *your* PC by experiment: it tries a p
 
 ### FOLDER PRESS
 
-Triage notices which big folders you barely touch and asks to squeeze them (`F`). Games and programs still run from there, only smaller, thanks to the compression built into Windows. Undo unpacks them.
+Triage notices which big folders you barely touch and asks to squeeze them. They wait on the FOLDERS tab (`F`). Games and programs still run from there, only smaller, thanks to the compression built into Windows. Undo unpacks them.
 
 </td>
 </tr>
@@ -318,7 +318,7 @@ The part of Triage that watches in the background, and it's **off until you turn
 
 Fifteen small cards on your wallpaper, below your windows. **Off until you turn them on**, each with a switch of its own.
 
-<img src="docs/screens/widgets-cpu.svg" alt="The widget menu: a switch for each widget, its options and an example" width="100%">
+<img src="docs/screens/widgets-cpu.svg" alt="The widgets tab: a switch for each widget, its options and an example" width="100%">
 
 | | |
 |---|---|
@@ -326,7 +326,7 @@ Fifteen small cards on your wallpaper, below your windows. **Off until you turn 
 | **What goes on** | busiest programs, what the watcher looks for, latest alerts, clock |
 | **Medi** | small, and calm: he blinks now and then. Or lively, or still |
 
-- **Choose:** `D` opens the menu. Look (graph, bar, number, list), size, colour and background, for all of them or for one.
+- **Choose:** on the WIDGETS tab (`D`). Look (graph, bar, number, list), size, colour and background, for all of them or for one.
 - **On the desktop:** drag to move, and they line up with each other. Double-click opens Triage, right-click has the options.
 - **Command line:** `triage widget`, `triage widget list`, `triage widget cpu off`.
 - **Light:** 8 MB and at most 0.5% of one processor core for the first six on the test PC, less while windows cover them. They rest while something is fullscreen, and slow down on battery.

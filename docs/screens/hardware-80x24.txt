@@ -1,5 +1,5 @@
   2 TO FIX  ▸ This is a read-only spec sheet · press c to copy it as text for…
-  1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT ▌6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+  1DASH 2XRAY 3DOC 4CLEAN 5BOOT▌6HW 7BNCH 8HIST 9SET 0DISK D WIDG P TUNE F FOLD
 ┌─ PROCESSOR ─────────────────────────┐ ┌─ GRAPHICS ───────────────────────────┐
 │ Example Core 9 185X                 │ │ NVIDIA GeForce RTX 4060 Laptop GPU…  │
 │ 16 cores (6 P + 10 E) · 22 threads  │ │ Intel Graphics (integrated)          │

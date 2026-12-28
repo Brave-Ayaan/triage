@@ -1,7 +1,7 @@
-//! The menu of the widgets on the desktop: a switch for each, and how it looks.
+//! The tab of the widgets on the desktop: a switch for each, and how it looks.
 
-use super::app::{App, sentence};
-use super::modal::Modal;
+use super::app::{App, WIDGETS, sentence};
+use super::screens::split;
 use super::ui::{Hit, Ui, bold, fg, width, window, wrap};
 use super::widget::{self, Card, Facts, Row, tone};
 use crate::core::gadget::{self, ALL, Gadget, Opt, SECONDS};
@@ -9,7 +9,7 @@ use crate::core::meter::Reading;
 use crate::core::snapshot::GB;
 use crate::core::watch::control::Life;
 use crate::core::watch::{Mode, whole};
-use ratatui::crossterm::event::KeyCode;
+use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::Rect;
 use std::collections::{HashMap, VecDeque};
 
@@ -82,17 +82,34 @@ const KEY: usize = 200;
 
 pub fn click(app: &mut App, i: usize) {
     if i >= KEY {
-        return key(app, KeyCode::Char((i - KEY) as u8 as char));
+        return change(app, KeyCode::Char((i - KEY) as u8 as char));
     }
-    app.modal = Some(Modal::Gadgets(i % SWITCH));
+    app.sel[WIDGETS] = i % SWITCH;
     if i >= SWITCH {
-        key(app, KeyCode::Char(' '));
+        change(app, KeyCode::Char(' '));
     }
 }
 
-pub fn key(app: &mut App, code: KeyCode) {
-    let Some(Modal::Gadgets(sel)) = app.modal else { return };
-    let g = of(sel);
+/// Keys of this tab. Whether it was one of them.
+pub fn key(app: &mut App, k: &KeyEvent) -> bool {
+    if app.tab != WIDGETS || app.panel.0 {
+        return false;
+    }
+    match k.code {
+        // Moving works as in every list.
+        KeyCode::Char('j' | 'k') => return false,
+        KeyCode::Esc => app.leave(),
+        KeyCode::Enter | KeyCode::Char(' ') if app.held => {}
+        KeyCode::Char(c) if c != ' ' && !options(app, of(app.sel[WIDGETS])).iter().any(|o| o.0 == c) => return app.view_key(k),
+        KeyCode::Enter | KeyCode::Char(_) if !app.held => change(app, k.code),
+        KeyCode::Char(_) => {}
+        _ => return false,
+    }
+    true
+}
+
+fn change(app: &mut App, code: KeyCode) {
+    let g = of(app.sel[WIDGETS]);
     match code {
         KeyCode::Enter | KeyCode::Char(' ') => match g {
             Some(g) => app.toggle_gadget(g),
@@ -149,14 +166,19 @@ fn example_card(app: &App, g: Gadget) -> Card {
     widget::card(g, &Facts { cfg: &app.cfg, reading: &reading, past: &past, alerts: &[], life, now: app.clock, uptime: 200_000 })
 }
 
-pub fn draw(ui: &mut Ui, sel: usize, r: Rect) {
+pub fn draw(ui: &mut Ui, r: Rect) {
     let (a, t) = (ui.app, ui.t());
-    let left = r.width.min(76) / 2 - 2;
-    let room = r.height.saturating_sub(3) as usize;
+    let sel = a.sel[WIDGETS];
+    let (r, side) = split(r, (r.width * 2 / 5).min(48));
+    let on = ALL.iter().filter(|i| i.gadget.wanted(&a.cfg)).count();
+    let i = ui.panel(r, "DESKTOP WIDGETS", &format!("{on} of {}{}", ALL.len(), if a.cfg.widget.on { "" } else { ", hidden" }));
+    let r = Rect { x: i.x + 1, width: i.width.saturating_sub(2), ..i };
+    let left = r.width;
+    let room = r.height as usize;
     let top = window(ROWS, sel, room);
     let all_on = a.cfg.widget.on;
     for i in (0..ROWS).skip(top).take(room) {
-        let line = Rect { x: r.x - 1, y: r.y + (i - top) as u16, width: left + 1, height: 1 };
+        let line = Rect { x: r.x - 1, y: r.y + (i - top) as u16, width: left + 2, height: 1 };
         ui.hit(line, Hit::Item(i));
         if i == sel {
             ui.select(line);
@@ -172,14 +194,16 @@ pub fn draw(ui: &mut Ui, sel: usize, r: Rect) {
             (true, false) => fg(t.soft).bg(t.surface),
             _ => fg(t.dim).bg(if i == sel { t.border } else { t.surface }),
         };
-        ui.hit(Rect { x: r.x + left - 6, width: 5, ..line }, Hit::Item(SWITCH + i));
-        ui.right(r.x + left - 1, line.y, if on { " ON " } else { " OFF" }, st);
+        ui.hit(Rect { x: r.x + left - 5, width: 5, ..line }, Hit::Item(SWITCH + i));
+        ui.right(r.x + left, line.y, if on { " ON " } else { " OFF" }, st);
     }
 
     let g = of(sel);
-    let (x, w) = (r.x + left + 3, r.width.saturating_sub(left + 3));
-    let mut y = r.y;
-    let bottom = r.bottom().saturating_sub(3);
+    let i = ui.panel(side, g.map_or("ALL WIDGETS", |g| g.info().title), "");
+    let (x, full) = (i.x + 1, i.width.saturating_sub(2));
+    let w = full.min(64);
+    let mut y = i.y;
+    let bottom = i.bottom().saturating_sub(2);
     let about = match g {
         None => "Between your wallpaper and your windows. Drag them, double-click opens Triage, right-click for more.",
         Some(g) => g.info().about,
@@ -205,15 +229,48 @@ pub fn draw(ui: &mut Ui, sel: usize, r: Rect) {
         Some(g) if y + 4 <= bottom => show(ui, g, &example_card(a, g), Rect { x, y, width: w, height: bottom - y }),
         None if y + 2 <= bottom => {
             let text = "Only what is on gets read. While covered, they rest. The watcher starts them with Windows.";
-            for (y, l) in (y..bottom).zip(wrap(text, w)) {
-                ui.text(x, y, l, fg(t.dim));
+            for l in wrap(text, w) {
+                if y < bottom {
+                    ui.text(x, y, l, fg(t.dim));
+                }
+                y += 1;
             }
+            gallery(ui, Rect { x, y: y + 1, width: full, height: bottom.saturating_sub(y + 1) });
         }
         _ => {}
     }
     let on = g.map_or(all_on, |g| all_on && g.wanted(&a.cfg));
-    let bx = ui.button(r.x, r.bottom() - 2, if on { "space  HIDE" } else { "space  SHOW" }, true, Hit::Space);
-    ui.button(bx, r.bottom() - 2, "esc  done", false, Hit::Esc);
+    ui.button(x, i.bottom() - 1, if on { "space  HIDE" } else { "space  SHOW" }, true, Hit::Space);
+}
+
+/// Examples of all that are chosen, side by side, as many as fit.
+fn gallery(ui: &mut Ui, r: Rect) {
+    let a = ui.app;
+    let (across, gap) = ((r.width + 2) / 34, 2);
+    if across == 0 {
+        return;
+    }
+    let w = (r.width - gap * (across - 1)) / across;
+    let mut ends = vec![r.y; across as usize];
+    for g in ALL.iter().map(|i| i.gadget).filter(|g| *g != Gadget::Medi && g.wanted(&a.cfg)) {
+        let c = example_card(a, g);
+        let h = tall(&c);
+        // The shortest column takes the next one.
+        let (i, end) = ends.iter_mut().enumerate().min_by_key(|e| *e.1).expect("at least one column");
+        if *end + h <= r.bottom() {
+            show(ui, g, &c, Rect { x: r.x + i as u16 * (w + gap), y: *end, width: w, height: h });
+            *end += h;
+        }
+    }
+}
+
+fn high(r: &Row) -> u16 {
+    if matches!(r, Row::Big { .. } | Row::Columns(_)) { 3 } else { 1 }
+}
+
+/// With its frame.
+fn tall(c: &Card) -> u16 {
+    c.rows.iter().map(high).sum::<u16>() + 2
 }
 
 /// The card in letters, close to what the desktop shows.
@@ -222,13 +279,11 @@ fn show(ui: &mut Ui, g: Gadget, c: &Card, r: Rect) {
     let color = gadget::choice(&ui.app.cfg, Some(g), Opt::Color);
     let own = t.clone().personal(color, "");
     let tone = |v: u8| tone(&own, color == "load", v);
-    let tall = |r: &Row| if matches!(r, Row::Big { .. } | Row::Columns(_)) { 3 } else { 1 };
-    let high = (c.rows.iter().map(tall).sum::<u16>() + 2).min(r.height);
-    let b = ui.panel_in(Rect { height: high, ..r }, c.title, &c.note, own.accent, bold(own.accent), t.panel);
+    let b = ui.panel_in(Rect { height: tall(c).min(r.height), ..r }, c.title, &c.note, own.accent, bold(own.accent), t.panel);
     let (x, w) = (b.x + 1, b.width.saturating_sub(2));
     let mut y = b.y;
     for row in &c.rows {
-        if y + tall(row) > b.bottom() {
+        if y + high(row) > b.bottom() {
             break;
         }
         match row {
@@ -258,6 +313,6 @@ fn show(ui: &mut Ui, g: Gadget, c: &Card, r: Rect) {
                 ui.right(x + w, y, right, fg(if *dot { t.dim } else { ink.color(&t) }));
             }
         }
-        y += tall(row);
+        y += high(row);
     }
 }

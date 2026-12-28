@@ -1,5 +1,5 @@
   MEASURING 38%   ▸ Watching every program                                                        EXAMPLE-PC · 2:14 PM
-  1 DASH    2 X-RAY   ▌3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+  1 DASH  2 X-RAY ▌3 DOCTOR  4 CLEAN  5 STARTUP  6 HW  7 BENCH  8 HISTORY  9 SET  0 DISK  D WIDGETS  P TUNER  F FOLDERS
 
  ┌─ INVESTIGATING THE WHOLE PC ────────────────────────────────────────────────────────────────────────── 0:48 / 2:00 ┐
  │ ▄▄ Use the PC as always, or leave it alone                                                                         │

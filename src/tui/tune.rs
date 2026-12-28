@@ -1,6 +1,6 @@
 //! The auto-tuner: choosing a goal on a radio dial, the live curves of a run, and the result.
 
-use super::app::{App, Finished, JobKind, Msg};
+use super::app::{App, Finished, JobKind, Msg, TUNER};
 use super::fx::Smooth;
 use super::modal::{Confirm, Modal, Then};
 use super::pixel::dot;
@@ -17,7 +17,6 @@ use ratatui::style::Color;
 
 #[derive(Default)]
 pub struct View {
-    pub open: bool,
     goal: Goal,
     dial: Smooth,
     /// Every measurement of this run, and whether it was one of the settings on trial.
@@ -37,9 +36,8 @@ impl App {
         self.job.as_ref().is_some_and(|j| j.kind == JobKind::Tune)
     }
 
-    pub fn open_tune(&mut self) {
-        self.go(self.tab);
-        (self.tune.open, self.tab_at) = (true, self.now);
+    /// The tab was opened.
+    pub fn show_tune(&mut self) {
         self.tune.left = tune::left(&self.paths).len();
         if self.tune.report.is_none() {
             self.tune.report = Report::load(&self.paths);
@@ -146,7 +144,7 @@ impl App {
 
     /// Keys of this screen. Whether it was one of them.
     pub fn tune_key(&mut self, k: &KeyEvent) -> bool {
-        if !self.tune.open || self.panel.0 {
+        if self.tab != TUNER || self.panel.0 && !(k.code == KeyCode::Esc && self.tuning()) {
             return false;
         }
         let step = |g: Goal, d: usize| Goal::ALL[(g as usize + d) % 3];
@@ -159,7 +157,7 @@ impl App {
                 then: Then::Stop,
                 other: None,
             })),
-            KeyCode::Esc => self.tune.open = false,
+            KeyCode::Esc => self.leave(),
             KeyCode::Enter if self.tuning() => {}
             KeyCode::Enter if self.tune.fresh => self.keep_tune(),
             KeyCode::Enter => self.start_tune(),

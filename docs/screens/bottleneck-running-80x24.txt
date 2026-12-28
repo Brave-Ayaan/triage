@@ -1,5 +1,5 @@
   MEASURING 50%   ▸ Measuring what limits the speed
-  1 DASH  2 XRAY ▌3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+  1DASH 2XRAY▌3DOC 4CLEAN 5BOOT 6HW 7BNCH 8HIST 9SET 0DISK D WIDG P TUNE F FOLD
 ┌─ WHAT LIMITS THE SPEED? ──────────────────────────────────────── 0:30 / 1:00 ┐
 │ ▄▄ So far: the graphics card sets the pace (67% of the time)                 │
 │                                                                              │

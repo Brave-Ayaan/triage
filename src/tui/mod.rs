@@ -265,7 +265,7 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
     }
     app.go(app::start_tab(&app.cfg.start.tab));
     match alert {
-        Some(widget::CHOOSE) => app.open(Modal::Gadgets(0)),
+        Some(widget::CHOOSE) => app.go(app::WIDGETS),
         Some(id) => app.show_alert(id),
         None => app.check_watcher(),
     }
@@ -544,22 +544,28 @@ fn tabs(ui: &mut Ui, area: Rect) {
     let app = ui.app;
     let bar = Rect { y: 1, height: 1, ..area };
     ui.fill(bar, t.strip);
-    // The roomiest way that fits: long names, the space after a name, the gap between two.
-    let ways = [(true, 4, 2), (true, 4, 1), (true, 3, 1), (false, 3, 1)];
-    let fits = |w: &(bool, u16, u16)| {
-        let names: u16 = TABS.iter().map(|n| if w.0 { n.0 } else { n.1 }.len() as u16 + w.1 + w.2).sum();
-        area.width >= names && (!w.0 || area.width >= 100)
+    // The roomiest way that fits: how many names are long, the room next to a name, the gap between two.
+    let name = |i: usize, long: u8| match long {
+        2 => TABS[i].0,
+        1 if !matches!(i, app::HARDWARE | app::SETTINGS) => TABS[i].0,
+        _ => TABS[i].1,
     };
-    let (long, pad, gap) = ways.into_iter().find(fits).unwrap_or(ways[3]);
+    let keys: Vec<String> = (0..TABS.len()).map(|i| app.tab_key(i)).collect();
+    // The user may have chosen a key with a long name.
+    // A letter needs a space before the name, or it reads as a part of it.
+    let space = |i: usize, pad: u16| (pad > 2 || i >= app::WIDGETS) as u16;
+    let wide = |i: usize, long, pad: u16| name(i, long).len() as u16 + pad.max(2 + space(i, pad)) + width(&keys[i]) - 1;
+    let ways = [(2, 4, 2), (2, 4, 1), (2, 3, 1), (1, 3, 1), (0, 4, 1), (0, 3, 1), (0, 2, 0)];
+    let fits = |w: &(u8, u16, u16)| area.width > (0..TABS.len()).map(|i| wide(i, w.0, w.1) + w.2).sum::<u16>() - w.2;
+    let (long, pad, gap) = ways.into_iter().find(fits).unwrap_or(ways[6]);
     let mut at = Vec::new();
     let mut x = 1;
-    for (i, name) in TABS.iter().enumerate() {
-        let name = if long { name.0 } else { name.1 };
-        let r = Rect::new(x, 1, name.len() as u16 + pad, 1);
+    for (i, key) in keys.iter().enumerate() {
+        let r = Rect::new(x, 1, wide(i, long, pad), 1);
         let on = i == app.tab;
         let hover = app.hover == Some(Hit::Tab(i));
-        ui.text(x + 1, 1, app::tab_key(i).to_string(), if on { bold(t.accent) } else { fg(t.faint) });
-        ui.text(x + 3, 1, name, if on { bold(t.bright) } else { fg(if hover { t.text } else { t.dim }) });
+        let after = ui.text(x + 1, 1, key, if on { bold(t.accent) } else { fg(t.faint) });
+        ui.text(after + space(i, pad), 1, name(i, long), if on { bold(t.bright) } else { fg(if hover { t.text } else { t.dim }) });
         ui.hit(r, Hit::Tab(i));
         at.push(r);
         x = r.right() + gap;

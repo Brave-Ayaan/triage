@@ -1,5 +1,5 @@
   2 TO FIX  ▸ PULSE · 12 × 5 steps · tab goes to the next panel, r resets the layout                                                                                              EXAMPLE-PC · 2:14 PM
-  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+  1 DASH   ▌2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK    D WIDGETS    P TUNER    F FOLDERS
 
  ┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐ ┌─ BUSIEST NOW ──────────────── by impact ┐
  │ ┌BATTERY───────────────────────────────┐          VRM                                           ·                ▄▄▄████████▄▄▄·                 FINS  │ │▌ Browser                                │

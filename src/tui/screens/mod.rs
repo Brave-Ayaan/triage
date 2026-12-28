@@ -27,12 +27,6 @@ use crate::core::model::Area;
 use ratatui::layout::Rect;
 
 pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
-    if ui.app.tune.open {
-        return crate::tui::tune::draw(ui, r, wide);
-    }
-    if ui.app.press.open {
-        return crate::tui::press::draw(ui, r, wide);
-    }
     match ui.app.tab {
         app::DASH => dashboard::draw(ui, r, wide),
         app::XRAY => xray::draw(ui, r, wide),
@@ -52,6 +46,9 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
         app::BENCH if ui.app.mark.open => crate::tui::mark::draw(ui, r, wide),
         app::BENCH => bench::draw(ui, r, wide),
         app::HISTORY => history::draw(ui, r, wide),
+        app::WIDGETS => crate::tui::gadgets::draw(ui, r),
+        app::TUNER => crate::tui::tune::draw(ui, r, wide),
+        app::FOLDERS => crate::tui::press::draw(ui, r, wide),
         _ => settings::draw(ui, r, wide),
     }
 }
@@ -79,7 +76,6 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             Modal::Ram(_) => "close ticked",
             Modal::Layouts(_) => "use it",
             Modal::Widgets(_) => "add",
-            Modal::Gadgets(_) => "show or hide",
             _ => "close",
         };
         let mut v = vec![fixed("enter", ok, Some(Hit::Enter)), fixed("esc", "close", Some(Hit::Esc)), fixed("j/k", "move", None)];
@@ -105,7 +101,16 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
     if a.monitor.open {
         return vec![fixed("esc", "back", Some(Hit::Esc)), help, cap(a, Action::Quit, "quit")];
     }
-    if a.tune.open {
+    if a.tab == app::WIDGETS {
+        return vec![
+            fixed("space", "show or hide", Some(Hit::Space)),
+            fixed("j/k", "move", None),
+            fixed("esc", "back", Some(Hit::Esc)),
+            help,
+            cap(a, Action::Quit, "quit"),
+        ];
+    }
+    if a.tab == app::TUNER {
         let running = a.job.as_ref().is_some_and(|j| j.kind == JobKind::Tune);
         let mut v = vec![fixed("esc", if running { "stop" } else { "back" }, Some(Hit::Esc)), help];
         if !running {
@@ -114,7 +119,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
         }
         return v;
     }
-    if a.press.open {
+    if a.tab == app::FOLDERS {
         let busy = a.press_busy();
         let list = a.press.look.as_ref().is_some_and(|l| !l.folders.is_empty());
         let mut v = vec![fixed("esc", if busy { "stop" } else { "back" }, Some(Hit::Esc)), help];

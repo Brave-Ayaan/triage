@@ -1654,6 +1654,31 @@ fn an_older_reading_never_replaces_a_newer_one() {
     assert_eq!(a.scan.as_ref().unwrap().snapshot.taken, new.snapshot.taken);
 }
 
+/// All tabs can be read and clicked in every window, and esc leads out of those with a letter.
+#[test]
+fn every_tab_fits() {
+    let t = TempDir::new();
+    let mut a = app(&t);
+    for w in 80..=170 {
+        let mut b = Buffer::empty(Rect::new(0, 0, w, 36));
+        let hits = frame(&a, &mut b).0;
+        let at: Vec<Rect> = (0..TABS.len()).map(|i| hits.iter().find(|h| h.0.y == 1 && h.1 == Hit::Tab(i)).unwrap().0).collect();
+        assert!(at.windows(2).all(|p| p[0].right() <= p[1].x) && at[FOLDERS].right() <= w, "{w}: {at:?}");
+        let line = text(&b).lines().nth(1).unwrap().to_string();
+        assert!(line.contains("D WIDG") && line.contains("P TUNE") && line.contains("F FOLD"), "{w}: {line}");
+    }
+    press(&mut a, "5DPF\x1b");
+    assert_eq!(a.tab, DASH, "never round in circles");
+    press(&mut a, "5D\x1b");
+    assert_eq!(a.tab, STARTUP);
+    // With the activity panel open, esc still asks before it ends a tuning run.
+    press(&mut a, "P");
+    start(&mut a, JobKind::Tune, 0.4, "x");
+    a.panel.0 = true;
+    press(&mut a, "\x1b");
+    assert!(matches!(a.modal, Some(Modal::Confirm(_))) && !a.job.as_ref().unwrap().ctl.cancelled());
+}
+
 #[test]
 fn mouse_works() {
     let t = TempDir::new();
@@ -1664,7 +1689,7 @@ fn mouse_works() {
         a.update(Msg::Input(Event::Mouse(MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE })));
     };
     let down = MouseEventKind::Down(MouseButton::Left);
-    click(&mut a, 36, 1, down);
+    click(&mut a, 31, 1, down);
     assert_eq!(a.tab, CLEAN);
     click(&mut a, 20, 6, down);
     assert_eq!(a.sel[CLEAN], 1);
@@ -2692,7 +2717,7 @@ fn folder_press() {
     let mut a = app(&t);
     press(&mut a, "F");
     settle(&mut a);
-    assert!(a.press.open && text(&draw(&a, (80, 24))).contains("LOOK NOW"));
+    assert!(a.tab == FOLDERS && text(&draw(&a, (80, 24))).contains("LOOK NOW"));
     press(&mut a, "\n");
     a.update(Msg::Looking(r"D:\Games\Moon Colony 2".into(), 0.4));
     a.now += 2_000;
@@ -2734,7 +2759,7 @@ fn folder_press() {
     settle(&mut a);
     assert!(text(&draw(&a, (120, 36))).contains("COMPRESS 5 FOLDERS?"));
     press(&mut a, "\n");
-    assert!(a.press.open && a.job.as_ref().is_some_and(|j| j.kind == JobKind::Shrink && j.steps == 5));
+    assert!(a.tab == FOLDERS && a.job.as_ref().is_some_and(|j| j.kind == JobKind::Shrink && j.steps == 5));
     a.update(Msg::Step(Progress::Now(r"D:\Games\Moon Colony 2".into())));
     a.update(Msg::Step(Progress::Bytes(l.folders[0].fit)));
     a.update(Msg::Step(Progress::Done(Outcome::ok(r"Compressed Games\Moon Colony 2", "17.1 GB smaller", 17_500 * MB))));
@@ -2769,7 +2794,7 @@ fn folder_press() {
     press(&mut a, "s→");
     assert!(a.cfg.shrink.strong() && a.cfg.shrink.days == 60);
     press(&mut a, "\x1b");
-    assert!(!a.press.open);
+    assert!(a.tab == DASH);
     // The question that comes once a week.
     a.press.look = Some(l);
     a.ask_press();
@@ -2777,7 +2802,7 @@ fn folder_press() {
     let q = text(&draw(&a, (120, 36)));
     assert!(q.contains("COMPRESS WHAT YOU DO NOT USE?") && q.contains("Moon Colony 2 · last used 7 months ago"), "{q}");
     press(&mut a, "r");
-    assert!(a.press.open && a.job.is_none());
+    assert!(a.tab == FOLDERS && a.job.is_none());
 }
 
 /// Never a real run: without a channel to the app nothing starts, and all numbers are made up.
@@ -2791,14 +2816,14 @@ fn auto_tuner() {
     let mut a = app(&t);
     press(&mut a, "P");
     settle(&mut a);
-    assert!(a.tune.open && a.tab == DASH);
+    assert!(a.tab == TUNER);
     check("tune", &a);
     // The dial turns, also by mouse, and a list nobody sees is left alone.
     press(&mut a, "→");
     settle(&mut a);
     assert!(text(&draw(&a, (80, 24))).contains("up to 12% of the speed"));
     press(&mut a, "kfcs");
-    assert!(a.tune.open && a.modal.is_none() && a.job.is_none());
+    assert!(a.tab == TUNER && a.modal.is_none() && a.job.is_none());
     a.update(Msg::Input(Event::Key(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE))));
     press(&mut a, "\n");
     assert!(a.job.as_ref().is_some_and(|j| j.kind == JobKind::Tune));
@@ -2886,9 +2911,9 @@ fn auto_tuner() {
     };
     a.log.add(1, &crate::core::scene::title("quiet"), kind).unwrap();
     press(&mut a, "\n");
-    assert!(a.job.is_none() && a.tune.open);
+    assert!(a.job.is_none() && a.tab == TUNER);
     press(&mut a, "\x1b");
-    assert!(!a.tune.open);
+    assert!(a.tab == DOCTOR, "back to the tab before it");
 }
 
 fn click(a: &mut App, column: u16, row: u16) {
@@ -3122,7 +3147,7 @@ fn any_order_of_keys_and_clicks_is_fine() {
             a.update(Msg::Input(Event::Key(KeyEvent::new_with_kind(KeyCode::Esc, KeyModifiers::NONE, KeyEventKind::Release))));
         }
         assert!(
-            !a.quit && a.modal.is_none() && !a.monitor.open && !a.tune.open && !a.press.open && a.edit.is_none() && !a.panel.0,
+            !a.quit && a.modal.is_none() && !a.monitor.open && a.tab < WIDGETS && a.edit.is_none() && !a.panel.0,
             "seed {seed}: modal {} monitor {} edit {} panel {} tab {} {last:?}",
             a.modal.is_some(),
             a.monitor.open,
@@ -3379,14 +3404,14 @@ fn desktop_widgets() {
     let mut a = app(&t);
     press(&mut a, "D");
     settle(&mut a);
-    assert!(matches!(a.modal, Some(Modal::Gadgets(0))) && !a.cfg.widget.on);
+    assert!(a.tab == WIDGETS && !a.cfg.widget.on);
     check("widgets-all", &a);
     // Switching one on while all are hidden shows it.
     press(&mut a, "↓↓");
     check("widgets-cpu", &a);
-    a.modal = Some(Modal::Gadgets(13));
+    a.sel[WIDGETS] = 13;
     check("widgets-watcher", &a);
-    a.modal = Some(Modal::Gadgets(2));
+    a.sel[WIDGETS] = 2;
     press(&mut a, " ");
     assert!(a.cfg.widget.on && shown(&a.cfg).contains(&Gadget::Cpu));
     let look = choice(&a.cfg, Some(Gadget::Cpu), Opt::Look);
@@ -3397,14 +3422,17 @@ fn desktop_widgets() {
 
     // Every row has a picture at every size, and each option that is shown can be clicked.
     for i in 0..=ALL.len() {
-        a.modal = Some(Modal::Gadgets(i));
+        a.sel[WIDGETS] = i;
         for size in SIZES {
             let s = text(&draw(&a, size));
             let title = if i == 0 { "ALL WIDGETS" } else { ALL[i - 1].title };
-            assert!(s.contains(title) && s.contains("esc  done") && s.contains("Size"), "{title} {size:?}\n{s}");
+            assert!(
+                s.contains(title) && s.contains("space  SHOW") | s.contains("space  HIDE") && s.contains("Size"),
+                "{title} {size:?}\n{s}"
+            );
         }
     }
-    a.modal = Some(Modal::Gadgets(0));
+    a.sel[WIDGETS] = 0;
     let find = |a: &App, what: &str| {
         let s = text(&draw(a, (120, 36)));
         let (y, line) = s.lines().enumerate().find(|(_, l)| l.contains(what)).unwrap();
@@ -3415,9 +3443,9 @@ fn desktop_widgets() {
     seen(&mut a, (120, 36));
     click(&mut a, x, y);
     assert_ne!(a.cfg.widget.seconds, before);
-    assert!(matches!(a.modal, Some(Modal::Gadgets(0))));
+    assert!(a.sel[WIDGETS] == 0);
     let (x, y) = find(&a, "CLOCK");
     seen(&mut a, (120, 36));
     click(&mut a, x, y);
-    assert!(matches!(a.modal, Some(Modal::Gadgets(15))) && !shown(&a.cfg).contains(&Gadget::Clock), "a click on the name only chooses it");
+    assert!(a.sel[WIDGETS] == 15 && !shown(&a.cfg).contains(&Gadget::Clock), "a click on the name only chooses it");
 }
