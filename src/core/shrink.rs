@@ -70,7 +70,16 @@ pub struct Folder {
 
 impl Folder {
     pub fn name(&self) -> String {
-        self.path.file_name().map_or_else(|| self.path.display().to_string(), |n| n.to_string_lossy().into_owned())
+        short(&self.path)
+    }
+}
+
+/// A folder with the one it is in, because "bin" or "9.1" alone says nothing.
+fn short(p: &Path) -> String {
+    let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
+    match (p.parent().and_then(name), name(p)) {
+        (Some(up), Some(n)) => format!(r"{up}\{n}"),
+        (_, n) => n.unwrap_or_else(|| p.display().to_string()),
     }
 }
 
@@ -428,8 +437,7 @@ pub fn pack(
     ctl: &Control,
     step: &mut dyn FnMut(u64),
 ) -> Outcome {
-    let name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let label = format!("Compressed {name}");
+    let label = format!("Compressed {}", short(dir));
     let ready = || {
         check(guard, dir)?;
         if never.iter().any(|n| inside(dir, n) || inside(n, dir)) {
@@ -653,7 +661,7 @@ mod tests {
         let find = |days, used: &[(String, i64)]| look(&g, &root, &[], used, days, Control::new(), &mut |_, _| ());
         let l = find(60, &[]);
         let f = &l.folders[..];
-        assert!(f.len() == 1 && f[0].name() == "Old" && f[0].files == 21 && l.seen == 3, "{l:?}");
+        assert!(f.len() == 1 && f[0].name() == r"games\Old" && f[0].files == 21 && l.seen == 3, "{l:?}");
         assert!((89..=91).contains(&((l.time - f[0].used) / DAY)));
         assert!(f[0].save > f[0].bytes / 2 && f[0].save < f[0].bytes);
         // The look itself is not use, and a program that ran there is.

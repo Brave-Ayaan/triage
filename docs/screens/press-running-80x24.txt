@@ -10,11 +10,11 @@
 └──────────────────────────────────────────────────────────────────────────────┘
 ┌─ NOBODY USES THESE ──────────────────────────────────────────── looked today ┐
 │     folder                                   last used       size    to gain │
-│ [■] Moon Colony 2                         7 months ago    47.2 GB    17.5 GB │
-│ [■] Rally Legends                         3 months ago    21.6 GB     6.2 GB │
-│▌[■] old-engine                            2 months ago     9.6 GB     5.1 GB │
-│ [■] cad-suite-2023                       13 months ago     6.0 GB     2.6 GB │
-│ [■] survey-data                            5 weeks ago     2.2 GB     1.5 GB │
+│ [■] Games\Moon Colony 2                   7 months ago    47.2 GB    17.5 GB │
+│ [■] Games\Rally Legends                   3 months ago    21.6 GB     6.2 GB │
+│▌[■] Dev\old-engine                        2 months ago     9.6 GB     5.1 GB │
+│ [■] Tools\cad-suite-2023                 13 months ago     6.0 GB     2.6 GB │
+│ [■] Work\survey-data                       5 weeks ago     2.2 GB     1.5 GB │
 │                                                                              │
 │                                                                              │
 │                                                                              │

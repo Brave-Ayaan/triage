@@ -447,9 +447,9 @@
 <text x="30" y="275" fill="#71717A" textLength="10">[</text>
 <text x="40" y="275" fill="#DF8CA3" textLength="10">■</text>
 <text x="50" y="275" fill="#71717A" textLength="10">]</text>
-<text x="70" y="275" fill="#E5E7EB" textLength="40">Moon</text>
-<text x="120" y="275" fill="#E5E7EB" textLength="60">Colony</text>
-<text x="190" y="275" fill="#E5E7EB" textLength="10">2</text>
+<text x="70" y="275" fill="#E5E7EB" textLength="100">Games\Moon</text>
+<text x="180" y="275" fill="#E5E7EB" textLength="60">Colony</text>
+<text x="250" y="275" fill="#E5E7EB" textLength="10">2</text>
 <text x="830" y="275" fill="#E5E7EB" textLength="10">7</text>
 <text x="850" y="275" fill="#E5E7EB" textLength="60">months</text>
 <text x="920" y="275" fill="#E5E7EB" textLength="30">ago</text>
@@ -462,8 +462,8 @@
 <text x="30" y="295" fill="#71717A" textLength="10">[</text>
 <text x="40" y="295" fill="#DF8CA3" textLength="10">■</text>
 <text x="50" y="295" fill="#71717A" textLength="10">]</text>
-<text x="70" y="295" fill="#E5E7EB" textLength="50">Rally</text>
-<text x="130" y="295" fill="#E5E7EB" textLength="70">Legends</text>
+<text x="70" y="295" fill="#E5E7EB" textLength="110">Games\Rally</text>
+<text x="190" y="295" fill="#E5E7EB" textLength="70">Legends</text>
 <text x="680" y="295" fill="#8DBF9A" textLength="10">▍</text>
 <text x="830" y="295" fill="#E5E7EB" textLength="10">3</text>
 <text x="850" y="295" fill="#E5E7EB" textLength="60">months</text>
@@ -478,7 +478,7 @@
 <text x="30" y="315" fill="#71717A" textLength="10">[</text>
 <text x="40" y="315" fill="#DF8CA3" textLength="10">■</text>
 <text x="50" y="315" fill="#71717A" textLength="10">]</text>
-<text x="70" y="315" fill="#FAFAFA" textLength="100" font-weight="bold">old-engine</text>
+<text x="70" y="315" fill="#FAFAFA" textLength="140" font-weight="bold">Dev\old-engine</text>
 <text x="670" y="315" fill="#8DBF9A" textLength="10">▍</text>
 <text x="830" y="315" fill="#E5E7EB" textLength="10">2</text>
 <text x="850" y="315" fill="#E5E7EB" textLength="60">months</text>
@@ -492,7 +492,7 @@
 <text x="30" y="335" fill="#71717A" textLength="10">[</text>
 <text x="40" y="335" fill="#DF8CA3" textLength="10">■</text>
 <text x="50" y="335" fill="#71717A" textLength="10">]</text>
-<text x="70" y="335" fill="#E5E7EB" textLength="140">cad-suite-2023</text>
+<text x="70" y="335" fill="#E5E7EB" textLength="200">Tools\cad-suite-2023</text>
 <text x="650" y="335" fill="#8DBF9A" textLength="10">▎</text>
 <text x="820" y="335" fill="#E5E7EB" textLength="20">13</text>
 <text x="850" y="335" fill="#E5E7EB" textLength="60">months</text>
@@ -506,7 +506,7 @@
 <text x="30" y="355" fill="#71717A" textLength="10">[</text>
 <text x="40" y="355" fill="#DF8CA3" textLength="10">■</text>
 <text x="50" y="355" fill="#71717A" textLength="10">]</text>
-<text x="70" y="355" fill="#E5E7EB" textLength="110">survey-data</text>
+<text x="70" y="355" fill="#E5E7EB" textLength="160">Work\survey-data</text>
 <text x="640" y="355" fill="#8DBF9A" textLength="10">▎</text>
 <text x="840" y="355" fill="#E5E7EB" textLength="10">5</text>
 <text x="860" y="355" fill="#E5E7EB" textLength="50">weeks</text>

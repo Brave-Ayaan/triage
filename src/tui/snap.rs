@@ -2737,7 +2737,7 @@ fn folder_press() {
     assert!(a.press.open && a.job.as_ref().is_some_and(|j| j.kind == JobKind::Shrink && j.steps == 5));
     a.update(Msg::Step(Progress::Now(r"D:\Games\Moon Colony 2".into())));
     a.update(Msg::Step(Progress::Bytes(l.folders[0].fit)));
-    a.update(Msg::Step(Progress::Done(Outcome::ok("Compressed Moon Colony 2", "17.1 GB smaller", 17_500 * MB))));
+    a.update(Msg::Step(Progress::Done(Outcome::ok(r"Compressed Games\Moon Colony 2", "17.1 GB smaller", 17_500 * MB))));
     let half = a.job.as_ref().unwrap().part;
     assert!((0.5..0.6).contains(&half), "{half}");
     a.update(Msg::Step(Progress::Now(r"D:\Games\Rally Legends".into())));
@@ -2748,10 +2748,11 @@ fn folder_press() {
     press(&mut a, "\x1b");
     assert!(matches!(a.modal, Some(Modal::Confirm(_))) && !a.job.as_ref().unwrap().ctl.cancelled());
     press(&mut a, "\x1b");
-    let kind = Kind::Packed { label: "Compressed Moon Colony 2".into(), dir: l.folders[0].path.clone(), count: 700, bytes: 17_500 * MB };
+    let kind =
+        Kind::Packed { label: r"Compressed Games\Moon Colony 2".into(), dir: l.folders[0].path.clone(), count: 700, bytes: 17_500 * MB };
     let mut log = changes::Log::open(a.paths.changes(), "test".into());
     log.add(a.clock, "folder press", kind).unwrap();
-    let outcomes = vec![Outcome::ok("Compressed Moon Colony 2", "17.1 GB smaller", 17_500 * MB)];
+    let outcomes = vec![Outcome::ok(r"Compressed Games\Moon Colony 2", "17.1 GB smaller", 17_500 * MB)];
     a.update(Msg::Done(Box::new(Finished { outcomes, ..Default::default() })));
     settle(&mut a);
     assert!(a.message.text.contains("1 folder") && a.message.text.contains("17.1 GB"), "{}", a.message.text);

@@ -640,7 +640,7 @@ mod tests {
         let out = apply(&mut sys, &p, &cfg, &mut log, &job, Control::new(), &mut |_| ());
         assert!(out.len() == 1 && out[0].ok && out[0].bytes > 2_000_000 && pressed(), "{out:?}");
         let mut log = Log::open(p.changes(), "s2".into());
-        assert!(crate::core::history::notable(&log, &[])[0].what == "Compressed old" && waiting(&log).is_empty());
+        assert!(crate::core::history::notable(&log, &[])[0].what == r"Compressed games\old" && waiting(&log).is_empty());
         let ids = log.active();
         let out = undo(&mut sys, &p, &cfg, &mut log, &ids, Control::new(), &mut |_| ());
         assert!(out[0].ok && !pressed() && log.active().is_empty(), "{out:?}");
