@@ -47,4 +47,4 @@
  │ └──────────────────────────────────────┘       22.6 GB in use · 9.4 GB really available                                    └─────────────────────────┘ │ ·   ·  ·   ·   ·  ·   ·   ·  ·   ·   ·  ·
  │◯                              ·                                                                                                                  ·  ·· │ ·   ·  ·   ·   ·  ·   ·   ·  ·   ·   ·  ·
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── X-RAY · live ──┘
-  arrows  move   shift  size   enter  place   esc  leave   a  add   x  remove   s  save   l  layouts   r  reset                                                                            triage 0.4.0
+  arrows  move   shift  size   enter  place   esc  leave   a  add   x  remove   s  save   l  layouts   r  reset                                                                            triage 0.4.1

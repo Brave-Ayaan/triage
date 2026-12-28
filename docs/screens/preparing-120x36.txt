@@ -33,4 +33,4 @@
  │  MEMORY                                               0/7  │ │                              ╰─     █ ██▄██▄██ ▀    │
  │                                                            │ │                                     ▀ ▀▀▀▀▀▀▀▀      │
  └────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────┘
-  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.4.0
+  esc  cancel scan   space  pause   d  details   ?  help                                                   triage 0.4.1

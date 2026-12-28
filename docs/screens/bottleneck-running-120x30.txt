@@ -27,4 +27,4 @@
  │ held back by      heat 0%, power 0% of the time                  │ │                                               │
  │ frame times       not measured, they need administrator rights   │ │                                               │
  └──────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────┘
-  esc  stop   space  pause   ?  help                                                                       triage 0.4.0
+  esc  stop   space  pause   ?  help                                                                       triage 0.4.1

@@ -27,4 +27,4 @@
  │ D:\Games\Rally Legends                                                                                             │
  │    enter  COMPRESS 4       untouched for 30 days or more                                                           │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  enter  compress   space  choose   n  never   left/right  days   s  strength   r  look again   ?  help    triage 0.4.0
+  enter  compress   space  choose   n  never   left/right  days   s  strength   r  look again   ?  help    triage 0.4.1

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
 
 - Widgets, the auto-tuner and the folder press have tabs of their own at the top: `D`, `P` and `F`, or a click. Esc leads
   back to the tab before.

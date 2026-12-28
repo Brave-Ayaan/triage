@@ -47,4 +47,4 @@
  │   Folder unused after                                                                               30 days  │ │                                                                                   │
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
-  j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.4.0
+  j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.4.1

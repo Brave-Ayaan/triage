@@ -27,4 +27,4 @@
  │   Save as healthy baseline                               enter  │ │                                                │
  │   Free the undo area now                                 enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                           triage 0.4.0
+  enter  turn it on   esc  close                                                                           triage 0.4.1
