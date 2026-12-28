@@ -35,16 +35,16 @@
  │ ▸   Cloud Drive                                              │    M                 Scenes: switch settings together                │▓  │ │                                                        │
  │ ▸   Music                                                    │    m                 Monitor: load, heat and power at a glance       │▓  │ │                                                        │
  │ ▸   Search Indexer                                           │    w                 What Triage is doing, opened or closed          │▓  │ │                                                        │
- │                                                              │    b                 Run the benchmark                               │▓  │ │                                                        │
- │                                                              │    K                 Deep benchmark: Triage Mark                     │▓  │ │                                                        │
- │                                                              │    u                 Undo the last change                            │▓  │ │                                                        │
- │                                                              │    U                 Changes and undo                                │▓  │ └────────────────────────────────────────────────────────┘
- │                                                              │    v                 What changed since the healthy baseline         │▓  │
- │                                                              │    W                 The watcher: what it saw, and what it may do    │▓  │                                                ▀▀▀
- │                                                              │    D                 Desktop widgets: choose them, one by one        │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
- │                                                              │    /                 Filter the list                                 │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
- │                                                              │    ?                 All keys                                        │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                              │    P                 Auto-tuner: tries processor settings, keeps     │▓  │ │                                                        │
+ │                                                              │                      what helps                                      │▓  │ │                                                        │
+ │                                                              │    F                 Folder press: compresses big folders you do     │▓  │ │                                                        │
+ │                                                              │                      not use                                         │▓  │ └────────────────────────────────────────────────────────┘
+ │                                                              │    b                 Run the benchmark                               │▓  │
+ │                                                              │    K                 Deep benchmark: Triage Mark                     │▓  │                                                ▀▀▀
+ │                                                              │    u                 Undo the last change                            │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    U                 Changes and undo                                │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                              │    v                 What changed since the healthy baseline         │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀
-  esc  close   j/k  move                                                                                                                                                                   triage 0.3.0
+  esc  close   j/k  move                                                                                                                                                                   triage 0.4.0

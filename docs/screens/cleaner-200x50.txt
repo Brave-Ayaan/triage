@@ -47,4 +47,4 @@
  │          ▄▄█ ▄▄█ .6 GB undo for 7 days, not for Delivery Optimization files                                        │ │                                                      ╰─     ▄ ██▄██▄██ █    │
  │                        check-first items are never ticked for you                                                  │ │                                                             ▀ ▀▀▀▀▀▀▀▀ ▀    │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └─────────────────────────────────────────────────────────────────────────────┘
-  c  clean ticked   space  tick   a  all safe   n  none   enter  expand   U  undo   /  filter   ?  help                                                                                    triage 0.3.0
+  c  clean ticked   space  tick   a  all safe   n  none   enter  expand   U  undo   /  filter   ?  help                                                                                    triage 0.4.0

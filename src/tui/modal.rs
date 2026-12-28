@@ -87,6 +87,9 @@ pub enum Then {
     RemoveAll,
     /// Turns the watcher on or off.
     Watcher(crate::core::watch::Mode),
+    /// Compresses the chosen folders.
+    Press,
+    ShowPress,
 }
 
 pub enum What {

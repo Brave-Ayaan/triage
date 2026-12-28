@@ -204,6 +204,20 @@ pub fn options() -> &'static [Opt] {
             [0, 7, 14, 30, 60, 90, 180],
             "Only offers build folders you have not touched for this long"
         ),
+        switch!(
+            FILES,
+            "Ask to compress folders",
+            shrink.ask,
+            "Once a week Triage looks for big folders you do not use, and asks. F shows them"
+        ),
+        steps!(
+            FILES,
+            "Folder unused after",
+            shrink.days,
+            "days",
+            [14, 30, 60, 90, 180, 365],
+            "How long a folder must be untouched before Triage offers to compress it"
+        ),
         Opt {
             group: FILES,
             name: "Monthly reminder",

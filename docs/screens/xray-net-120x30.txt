@@ -27,4 +27,4 @@
  │                                                                                                                    │
  │ ▁▁▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇▇                                                     │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  tab  next part   esc  back   k  end app   p  pause   g  other GPU   ?  help                              triage 0.3.0
+  tab  next part   esc  back   k  end app   p  pause   g  other GPU   ?  help                              triage 0.4.0

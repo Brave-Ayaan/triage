@@ -47,4 +47,4 @@
  │                                                                                       │ │    205 GB ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█                                 █              │
  │  enter opens it in Explorer                                                           │ │           Oct 24                                                                                 Dec 23  │
  └───────────────────────────────────────────────────────────────────────────────────────┘ └──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  enter  show in Explorer   x  all folders   tab  other day   left/right  zoom   a  read again   >  next drive   ?  help                                                                   triage 0.3.0
+  enter  show in Explorer   x  all folders   tab  other day   left/right  zoom   a  read again   >  next drive   ?  help                                                                   triage 0.4.0

@@ -3,14 +3,14 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   First tab                                               dash  │ │  Watcher                                       │
- │   Ask for administrator rights                             ON   │ │  The part of Triage that watches in the        │
- │   Offer a check after                         7 days (0 never)  │ │  background, from sign-in on. Off removes it   │
- │                           ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐ it                        │
- │  SCAN & CLEANER           │                                                            │▓                          │
- │   Watch time              │  A small part of Triage then runs in the background, from  │▓                          │
- │   Keep cleaned files      │  now on and after every sign-in.                           │▓████████████████████████  │
- │   Developer junk older tha│  It runs as you, without administrator rights, sends       │▓████████████████████████  │
+ │   Offer a check after                         7 days (0 never)  │ │  Watcher                                       │
+ │                                                                 │ │  The part of Triage that watches in the        │
+ │  SCAN & CLEANER                                                 │ │  background, from sign-in on. Off removes it   │
+ │   Watch time              ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐ it                        │
+ │   Keep cleaned files      │                                                            │▓                          │
+ │   Developer junk older tha│  A small part of Triage then runs in the background, from  │▓                          │
+ │   Ask to compress folders │  now on and after every sign-in.                           │▓████████████████████████  │
+ │   Folder unused after     │  It runs as you, without administrator rights, sends       │▓████████████████████████  │
  │   Monthly reminder        │  nothing anywhere, and writes only to Triage's data        │▓                          │
  │                           │  folder.                                                   │▓                          │
  │  WATCHER                  │  Windows gets a task, a name for the notifications and an  │▓ own                      │
@@ -27,4 +27,4 @@
  │   Save as healthy baseline                               enter  │ │                                                │
  │   Free the undo area now                                 enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                           triage 0.3.0
+  enter  turn it on   esc  close                                                                           triage 0.4.0

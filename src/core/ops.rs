@@ -623,6 +623,30 @@ mod tests {
         assert!(!p.data.exists() && !p.config.exists());
     }
 
+    #[test]
+    fn a_folder_is_compressed_and_undone() {
+        let (t, p, mut cfg) = setup();
+        let f = t.file(r"games\old\data.pak", 3_000_000);
+        let (mut sys, mut log) = (MockSystem::default(), Log::open(p.changes(), "s".into()));
+        let dir = f.parent().unwrap().to_path_buf();
+        let job = Job { packs: vec![(dir.clone(), 3_000_000)], ..Default::default() };
+        assert!(!job.needs_admin() && job.steps() == 1 && job.bytes() == 3_000_000);
+        let pressed = || crate::win::press::Open::new(&f).unwrap().pressed();
+        // What the user protected in the settings stays as it is.
+        cfg.cleaner.protected = vec![t.path().join("games").display().to_string()];
+        let out = apply(&mut sys, &p, &cfg, &mut log, &job, Control::new(), &mut |_| ());
+        assert!(!out[0].ok && !pressed() && log.records.is_empty());
+        cfg.cleaner.protected.clear();
+        let out = apply(&mut sys, &p, &cfg, &mut log, &job, Control::new(), &mut |_| ());
+        assert!(out.len() == 1 && out[0].ok && out[0].bytes > 2_000_000 && pressed(), "{out:?}");
+        let mut log = Log::open(p.changes(), "s2".into());
+        assert!(crate::core::history::notable(&log, &[])[0].what == "Compressed old" && waiting(&log).is_empty());
+        let ids = log.active();
+        let out = undo(&mut sys, &p, &cfg, &mut log, &ids, Control::new(), &mut |_| ());
+        assert!(out[0].ok && !pressed() && log.active().is_empty(), "{out:?}");
+        assert_eq!(std::fs::read(&f).unwrap(), vec![b'x'; 3_000_000]);
+    }
+
     /// Clean and change, then undo the whole session: everything is exactly as before.
     #[test]
     fn a_session_can_be_applied_and_undone() {

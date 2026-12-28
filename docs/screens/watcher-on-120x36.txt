@@ -3,19 +3,19 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   Shortcuts                                                ON   │ │  Watcher                                       │
- │   Top findings                                             ON   │ │  The part of Triage that watches in the        │
- │   Activity                                                 ON   │ │  background, from sign-in on. Off removes it   │
- │                                                                 │ │  completely. W shows it                        │
- │  WHEN TRIAGE OPENS                                              │ │                                                │
- │   First tab                                               dash  │ │  THEME                                         │
- │   Ask for administrator ri┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐█████████████████████████  │
- │   Offer a check after     │                                                            │▓████████████████████████  │
- │                           │  A small part of Triage then runs in the background, from  │▓                          │
- │  SCAN & CLEANER           │  now on and after every sign-in.                           │▓                          │
- │   Watch time              │  It runs as you, without administrator rights, sends       │▓ own                      │
- │   Keep cleaned files      │  nothing anywhere, and writes only to Triage's data        │▓pt [online] checks        │
- │   Developer junk older tha│  folder.                                                   │▓ml                        │
+ │   Activity                                                 ON   │ │  Watcher                                       │
+ │                                                                 │ │  The part of Triage that watches in the        │
+ │  WHEN TRIAGE OPENS                                              │ │  background, from sign-in on. Off removes it   │
+ │   First tab                                               dash  │ │  completely. W shows it                        │
+ │   Ask for administrator rights                             ON   │ │                                                │
+ │   Offer a check after                         7 days (0 never)  │ │  THEME                                         │
+ │                           ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐█████████████████████████  │
+ │  SCAN & CLEANER           │                                                            │▓████████████████████████  │
+ │   Watch time              │  A small part of Triage then runs in the background, from  │▓                          │
+ │   Keep cleaned files      │  now on and after every sign-in.                           │▓                          │
+ │   Developer junk older tha│  It runs as you, without administrator rights, sends       │▓ own                      │
+ │   Ask to compress folders │  nothing anywhere, and writes only to Triage's data        │▓pt [online] checks        │
+ │   Folder unused after     │  folder.                                                   │▓ml                        │
  │   Monthly reminder        │  Windows gets a task, a name for the notifications and an  │▓ames, protected           │
  │                           │  entry for their buttons. "Off" removes all three.         │▓                          │
  │  WATCHER                  │  It tells you what it finds, and changes nothing.          │▓                          │
@@ -33,4 +33,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                           triage 0.3.0
+  enter  turn it on   esc  close                                                                           triage 0.4.0

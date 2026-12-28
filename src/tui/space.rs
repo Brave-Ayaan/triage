@@ -36,7 +36,14 @@ pub struct State {
 fn disturbed(k: JobKind) -> bool {
     matches!(
         k,
-        JobKind::Scan | JobKind::Tune | JobKind::Bench | JobKind::Mark | JobKind::Bottleneck | JobKind::Investigate | JobKind::Remove
+        JobKind::Scan
+            | JobKind::Shrink
+            | JobKind::Tune
+            | JobKind::Bench
+            | JobKind::Mark
+            | JobKind::Bottleneck
+            | JobKind::Investigate
+            | JobKind::Remove
     )
 }
 

@@ -30,16 +30,28 @@ const PIECE: u64 = 4096;
 
 /// What is packed already, so that trying it only costs time.
 const DENSE: [&str; 46] = [
-    "7z", "aac", "apk", "avi", "avif", "br", "bz2", "cab", "crx", "docx", "flac", "gif", "gz", "heic", "jar", "jpeg", "jpg", "lz4",
-    "lzma", "m4a", "m4v", "mkv", "mov", "mp3", "mp4", "mpg", "msix", "nupkg", "ogg", "opus", "png", "pptx", "rar", "tgz", "vsix",
-    "webm", "webp", "whl", "wma", "wmv", "woff2", "xlsx", "xz", "zip", "zst", "wem",
+    "7z", "aac", "apk", "avi", "avif", "br", "bz2", "cab", "crx", "docx", "flac", "gif", "gz", "heic", "jar", "jpeg", "jpg", "lz4", "lzma",
+    "m4a", "m4v", "mkv", "mov", "mp3", "mp4", "mpg", "msix", "nupkg", "ogg", "opus", "png", "pptx", "rar", "tgz", "vsix", "webm", "webp",
+    "whl", "wma", "wmv", "woff2", "xlsx", "xz", "zip", "zst", "wem",
 ];
 /// What something writes to all the time or in place, and what starts before Windows can unpack it.
 const ALIVE: [&str; 14] = ["sys", "vhd", "vhdx", "vmdk", "vdi", "qcow2", "pst", "ost", "db", "sqlite", "sqlite3", "mdf", "ldf", "log"];
 /// Folders that only hold others, also when some files lie next to them.
 const SHELVES: [&str; 14] = [
-    "steam", "steamapps", "steamlibrary", "common", "games", "epic games", "gog games", "gog galaxy", "xboxgames", "riot games",
-    "ubisoft game launcher", "ea games", "origin games", "programs",
+    "steam",
+    "steamapps",
+    "steamlibrary",
+    "common",
+    "games",
+    "epic games",
+    "gog games",
+    "gog galaxy",
+    "xboxgames",
+    "riot games",
+    "ubisoft game launcher",
+    "ea games",
+    "origin games",
+    "programs",
 ];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -161,7 +173,8 @@ fn ending(name: &str) -> String {
 
 /// A folder that can be looked into: no link, not hidden, not of the system, not kept in the cloud.
 fn plain(e: &Entry) -> bool {
-    let no = FILE_ATTRIBUTE_OFFLINE.0 | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS.0 | FILE_ATTRIBUTE_RECALL_ON_OPEN.0 | FILE_ATTRIBUTE_ENCRYPTED.0;
+    let no =
+        FILE_ATTRIBUTE_OFFLINE.0 | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS.0 | FILE_ATTRIBUTE_RECALL_ON_OPEN.0 | FILE_ATTRIBUTE_ENCRYPTED.0;
     !e.link && e.attrs & no == 0
 }
 
@@ -489,7 +502,11 @@ pub fn pack(
 pub fn unpack(guard: &Guard, dir: &Path, ctl: &Control, step: &mut dyn FnMut(u64)) -> Result<String, String> {
     if !dir.exists() {
         let drive = dir.ancestors().last().is_some_and(Path::exists);
-        return if drive { Ok("the folder is gone, so there is nothing to unpack".into()) } else { Err("its drive is not connected".into()) };
+        return if drive {
+            Ok("the folder is gone, so there is nothing to unpack".into())
+        } else {
+            Err("its drive is not connected".into())
+        };
     }
     check(guard, dir)?;
     let (mut files, mut more) = (vec![], 0);
@@ -624,8 +641,10 @@ mod tests {
             for e in std::fs::read_dir(t.path().join(format!(r"games\{d}"))).unwrap().flatten() {
                 age(&e.path(), 200);
                 let f = std::fs::File::options().write(true).open(e.path()).unwrap();
-                f.set_times(std::fs::FileTimes::new().set_accessed(std::time::SystemTime::now() - std::time::Duration::from_secs(90 * 86_400)))
-                    .unwrap();
+                f.set_times(
+                    std::fs::FileTimes::new().set_accessed(std::time::SystemTime::now() - std::time::Duration::from_secs(90 * 86_400)),
+                )
+                .unwrap();
             }
         };
         ["Old", "Played"].iter().for_each(|d| old(d));

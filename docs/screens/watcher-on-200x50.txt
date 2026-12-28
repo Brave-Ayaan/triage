@@ -3,33 +3,33 @@
 
  ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
  │                                                                                                              │ │                                                                                   │
- │   Medi the robot medic                                                                                  ON   │ │  Watcher                                                                          │
- │   Medi's shell                                                                                        steel  │ │  The part of Triage that watches in the background, from sign-in on. Off removes  │
- │                                                                                                              │ │  it completely. W shows it                                                        │
- │  MOTION & INPUT                                                                                              │ │                                                                                   │
- │   Smoothness                                                                           60 pictures a second  │ │  THEME                                                                            │
- │   Reduce motion                                                                                         OFF  │ │  ████████████████████████████████████████████                                     │
- │   Splash screen                                                                                         OFF  │ │  ████████████████████████████████████████████                                     │
- │   Mouse                                                                                                 ON   │ │                                                                                   │
- │                                                                                                              │ │  undo area  1.8 GB                                                                │
- │  DASHBOARD                                                                                                   │ │  protected  0 of your own                                                         │
- │   Layout                                                                                            default  │ │  network    off, except [online] checks                                           │
- │   Reset layout                                                                                        enter  │ │  file       config.toml                                                           │
- │   Time between readings                                                                             1000 ms  │ │  o  opens it: keys, games, protected                                              │
- │   Processor cores                                                 ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐                                                                   │
- │   Shortcuts                                                       │                                                            │▓                                                                  │
- │   Top findings                                                    │  A small part of Triage then runs in the background, from  │▓                                                                  │
- │   Activity                                                        │  now on and after every sign-in.                           │▓                                                                  │
- │                                                                   │  It runs as you, without administrator rights, sends       │▓                                                                  │
- │  WHEN TRIAGE OPENS                                                │  nothing anywhere, and writes only to Triage's data        │▓                                                                  │
- │   First tab                                                       │  folder.                                                   │▓                                                                  │
- │   Ask for administrator rights                                    │  Windows gets a task, a name for the notifications and an  │▓                                                                  │
- │   Offer a check after                                             │  entry for their buttons. "Off" removes all three.         │▓                                                                  │
- │                                                                   │  It tells you what it finds, and changes nothing.          │▓                                                                  │
- │  SCAN & CLEANER                                                   │                                                            │▓                                                                  │
- │   Watch time                                                      │     enter  turn it on         esc  cancel                  │▓                                                                  │
+ │                                                                                                              │ │  Watcher                                                                          │
+ │  MOTION & INPUT                                                                                              │ │  The part of Triage that watches in the background, from sign-in on. Off removes  │
+ │   Smoothness                                                                           60 pictures a second  │ │  it completely. W shows it                                                        │
+ │   Reduce motion                                                                                         OFF  │ │                                                                                   │
+ │   Splash screen                                                                                         OFF  │ │  THEME                                                                            │
+ │   Mouse                                                                                                 ON   │ │  ████████████████████████████████████████████                                     │
+ │                                                                                                              │ │  ████████████████████████████████████████████                                     │
+ │  DASHBOARD                                                                                                   │ │                                                                                   │
+ │   Layout                                                                                            default  │ │  undo area  1.8 GB                                                                │
+ │   Reset layout                                                                                        enter  │ │  protected  0 of your own                                                         │
+ │   Time between readings                                                                             1000 ms  │ │  network    off, except [online] checks                                           │
+ │   Processor cores                                                                                       ON   │ │  file       config.toml                                                           │
+ │   Shortcuts                                                                                             ON   │ │  o  opens it: keys, games, protected                                              │
+ │   Top findings                                                    ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐                                                                   │
+ │   Activity                                                        │                                                            │▓                                                                  │
+ │                                                                   │  A small part of Triage then runs in the background, from  │▓                                                                  │
+ │  WHEN TRIAGE OPENS                                                │  now on and after every sign-in.                           │▓                                                                  │
+ │   First tab                                                       │  It runs as you, without administrator rights, sends       │▓                                                                  │
+ │   Ask for administrator rights                                    │  nothing anywhere, and writes only to Triage's data        │▓                                                                  │
+ │   Offer a check after                                             │  folder.                                                   │▓                                                                  │
+ │                                                                   │  Windows gets a task, a name for the notifications and an  │▓                                                                  │
+ │  SCAN & CLEANER                                                   │  entry for their buttons. "Off" removes all three.         │▓                                                                  │
+ │   Watch time                                                      │  It tells you what it finds, and changes nothing.          │▓                                                                  │
  │   Keep cleaned files                                              │                                                            │▓                                                                  │
- │   Developer junk older than                                       └────────────────────────────────────────────────────────────┘▓                                                                  │
+ │   Developer junk older than                                       │     enter  turn it on         esc  cancel                  │▓                                                                  │
+ │   Ask to compress folders                                         │                                                            │▓                                                                  │
+ │   Folder unused after                                             └────────────────────────────────────────────────────────────┘▓                                                                  │
  │   Monthly reminder                                                 ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                  │
  │                                                                                                              │ │                                                                                   │
  │  WATCHER                                                                                                     │ │                                                                                   │
@@ -47,4 +47,4 @@
  │   Free the undo area now                                                                              enter  │ │                                                                                   │
  │   Remove everything                                                                                   enter  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                                                                                                           triage 0.3.0
+  enter  turn it on   esc  close                                                                                                                                                           triage 0.4.0

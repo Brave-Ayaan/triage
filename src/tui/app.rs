@@ -77,7 +77,7 @@ const HOLD_MS: u64 = 3000;
 const REST_MS: u64 = 600;
 /// Medi falls asleep after this long without a key or click.
 const NAP_MS: u64 = 60_000;
-const DAY: i64 = 86_400;
+pub const DAY: i64 = 86_400;
 /// How long the user has to say that the picture is fine after a change of the refresh rate.
 const KEEP_MS: u64 = 15_000;
 /// A preview shows values read at most this long ago.
@@ -102,6 +102,9 @@ pub enum Msg {
     Limits(Box<Session>),
     Probing(crate::core::investigate::Step),
     Tune(crate::core::tune::News),
+    /// The search for unused folders: where it is, and its result.
+    Looking(String, f32),
+    Looked(Option<Box<crate::core::shrink::Look>>),
     /// Battery and sleep, read in the background.
     Slept(Box<crate::core::sleep::Sleep>),
     Stage(String, f32),
@@ -153,6 +156,7 @@ pub enum JobKind {
     Bench,
     Mark,
     Tune,
+    Shrink,
     Bottleneck,
     Investigate,
     Admin,
@@ -173,6 +177,7 @@ impl JobKind {
             JobKind::Bench => "benchmark",
             JobKind::Mark => "Triage Mark",
             JobKind::Tune => "auto-tuner",
+            JobKind::Shrink => "folder press",
             JobKind::Bottleneck => "bottleneck finder",
             JobKind::Investigate => "investigation",
             JobKind::Admin => "administrator checks",
@@ -202,6 +207,9 @@ impl JobKind {
             JobKind::Bench => "Measures processor, memory, disk and graphics speed. It writes one test file and deletes it again.",
             JobKind::Mark => {
                 "Measures the speed of every part with work whose result is known. It writes one temporary file and deletes it."
+            }
+            JobKind::Shrink => {
+                "Compresses the folders you chose with what Windows has for that. Nothing in them changes, and undo unpacks them."
             }
             JobKind::Tune => "Tries processor settings of Windows one by one and measures each. All of them go back at the end.",
             JobKind::Bottleneck => "Measures graphics card and processor once a second while you play. It changes nothing.",
@@ -425,6 +433,7 @@ pub struct App {
     pub xray: xray::State,
     pub monitor: super::monitor::Monitor,
     pub tune: super::tune::View,
+    pub press: super::press::View,
     pub procs: usize,
     /// The use of each logical processor.
     pub cores: Vec<Smooth>,
@@ -595,6 +604,7 @@ impl App {
             xray: Default::default(),
             monitor: Default::default(),
             tune: Default::default(),
+            press: Default::default(),
             procs: 0,
             cores: vec![],
             down_bps: 0.0,
@@ -935,7 +945,11 @@ impl App {
 
     /// Applies what the preview showed, with a benchmark on both sides if wanted.
     pub fn start_apply(&mut self, job: ops::Job, measure: bool) {
-        let kind = if job.sets.is_empty() { JobKind::Clean } else { JobKind::Apply };
+        let kind = match () {
+            _ if !job.sets.is_empty() => JobKind::Apply,
+            _ if !job.packs.is_empty() => JobKind::Shrink,
+            _ => JobKind::Clean,
+        };
         let Some(ctl) = self.start(kind, "starting") else { return };
         if let Some(j) = &mut self.job {
             j.steps = job.steps();
@@ -1330,6 +1344,8 @@ impl App {
             }
             Msg::Probing(s) => self.probe_step(s),
             Msg::Tune(n) => self.tune_news(n),
+            Msg::Looking(at, part) => self.looking(at, part),
+            Msg::Looked(l) => self.looked(l),
             Msg::Slept(s) => self.set_sleep(*s),
             Msg::Stage(s, f) => self.stage(s, f),
             Msg::Step(p) => self.step(p),
@@ -1597,7 +1613,9 @@ impl App {
             Progress::Now(s) => j.stage = s,
             Progress::Bytes(b) => j.bytes.1 = b,
             Progress::Done(o) => {
-                j.bytes = (j.bytes.0 + o.bytes, 0, j.bytes.2);
+                // Of a folder it counts what was gone through, not what that freed.
+                let did = if j.kind == JobKind::Shrink { j.bytes.1 } else { o.bytes };
+                j.bytes = (j.bytes.0 + did, 0, j.bytes.2);
                 j.done.push(o);
             }
         }
@@ -1703,6 +1721,9 @@ impl App {
         let new: Vec<_> = self.log.changes().into_iter().filter(|(r, s)| r.id > before && *s == State::Active).map(|c| c.0).collect();
         let back: u64 = new.iter().map(|r| if let changes::Kind::Files { bytes, .. } = r.kind { bytes } else { 0 }).sum();
         let screens = ops::new_refresh(&self.log, before);
+        if j.kind == JobKind::Shrink {
+            self.pressed(before);
+        }
         let cleaned = if j.ctl.cancelled() { "Stopped after cleaning" } else { "Cleaned" };
         let mut what = match j.kind {
             JobKind::Undo => format!("Undid {}", count(good as u64, "change")),
@@ -1710,6 +1731,7 @@ impl App {
             JobKind::Clean if back < bytes => format!("{cleaned} {} · undo with u brings {} of it back", size(bytes), size(back)),
             JobKind::Clean => format!("{cleaned} {} · undo with u", size(bytes)),
             JobKind::Free => format!("Freed {} for good", size(bytes)),
+            JobKind::Shrink => format!("Compressed {} · {} freed · undo with u", count(good as u64, "folder"), size(bytes)),
             _ if good == 1 => format!(
                 "{} · undo with u",
                 sentence(&d.outcomes.iter().find(|o| o.ok).map_or(String::new(), |o| format!("{}: {}", o.label, o.message)))
@@ -1792,7 +1814,9 @@ impl App {
             self.start_undo(ids);
         }
         self.prepare();
-        if self.offer_due() {
+        let quiet = self.quiet();
+        self.tick_press(quiet);
+        if self.offer_due() && self.modal.is_none() {
             self.offer();
         }
         if let Some(s) = &self.stress {
@@ -1826,14 +1850,17 @@ impl App {
     fn offer_due(&self) -> bool {
         let days = self.cfg.start.check_days as i64;
         let last = self.scan.as_ref().map_or(0, |s| s.snapshot.taken);
-        self.tx.is_some()
-            && days > 0
-            && self.clock >= (last + days * DAY).max(self.offered + DAY)
-            && self.now.saturating_sub(self.poke) > 2_500
+        self.tx.is_some() && days > 0 && self.clock >= (last + days * DAY).max(self.offered + DAY) && self.quiet()
+    }
+
+    /// Nothing is going on, so a question disturbs nobody.
+    fn quiet(&self) -> bool {
+        self.now.saturating_sub(self.poke) > 2_500
             && self.job.is_none()
             && self.stress.is_none()
             && self.modal.is_none()
             && !self.monitor.open
+            && !self.tune.open
             && self.edit.is_none()
             && self.splash.is_none()
             && !self.typing_filter
@@ -2236,7 +2263,7 @@ impl App {
     }
 
     pub fn go(&mut self, tab: usize) {
-        (self.monitor.open, self.tune.open) = (false, false);
+        (self.monitor.open, self.tune.open, self.press.open) = (false, false, false);
         if tab != self.tab {
             (self.tab_from, self.tab) = (self.tab, tab);
             self.tab_at = self.now;
@@ -2338,7 +2365,7 @@ impl App {
         if self.edit.is_some() {
             return self.edit_key(&k);
         }
-        if self.tune_key(&k) {
+        if self.tune_key(&k) || self.press_key(&k) {
             return;
         }
         if self.tour_key(k.code) || self.probe_key(&k) || self.nap_key(&k) || self.mark_key(&k) {
@@ -2720,7 +2747,7 @@ impl App {
     pub fn view_key(&mut self, k: &KeyEvent) -> bool {
         use Action::*;
         match self.keys.find(k) {
-            Some(a @ (Help | Quit | Undo | Changes | Watcher | Widget | Monitor | Activity | Scenes | Tune)) => self.act(a),
+            Some(a @ (Help | Quit | Undo | Changes | Watcher | Widget | Monitor | Activity | Scenes | Tune | Press)) => self.act(a),
             _ => return !matches!(k.code, KeyCode::Char('0'..='9')),
         }
         true
@@ -2765,6 +2792,8 @@ impl App {
             Action::Monitor => (self.monitor.open, self.hover) = (true, None),
             Action::Tune if self.tune.open => self.tune.open = false,
             Action::Tune => self.open_tune(),
+            Action::Press if self.press.open => self.press.open = false,
+            Action::Press => self.open_press(),
             Action::Export if matches!(self.tab, DASH | XRAY) => _ = self.start_edit(),
             Action::Export if self.scan.is_some() => self.open(Modal::Export { html: true, redact: true, lines: None }),
             Action::Export => self.say("Scan first: press s. Then there is something to export"),
@@ -3000,6 +3029,13 @@ impl App {
             Then::FreeUndo => self.start_free(false),
             Then::RemoveAll => self.start_free(true),
             Then::Watcher(m) => self.start_watcher(m),
+            Then::Press => {
+                self.start_press();
+                if self.job.is_some() {
+                    self.open_press();
+                }
+            }
+            Then::ShowPress => self.open_press(),
         }
     }
 
@@ -3047,7 +3083,8 @@ impl App {
                 let d = if e.kind == MouseEventKind::ScrollDown { 3 } else { -3 };
                 match self.modal {
                     Some(_) => super::modal::scroll(self, d),
-                    None if self.monitor.open => {}
+                    None if self.monitor.open || self.tune.open => {}
+                    None if self.press.open => self.press_scroll(d),
                     None => self.move_by(d),
                 }
             }
@@ -3098,6 +3135,7 @@ impl App {
                     Some(Hit::Since) => self.toggle_space(),
                     Some(Hit::Solid) => _ = xray3d::key(self, KeyCode::Char('x')),
                     Some(Hit::Beat) => self.show_beat(),
+                    Some(Hit::View(i)) if self.press.open => self.press_click(i),
                     Some(Hit::View(i)) => self.tune_click(i),
                     Some(Hit::Other) if self.modal.is_none() => self.measure_again(),
                     Some(Hit::Other) => self.key(key(KeyCode::Char('r'))),

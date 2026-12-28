@@ -16,6 +16,13 @@ pub const BLOCK: usize = 16 * 1024;
 /// A file that is open for reading and for this kind of compression, and that nobody can write to meanwhile.
 pub struct Open(Owned);
 
+/// For a thread that works for minutes while nobody waits: everything else goes first.
+pub fn stay_back() {
+    use windows::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN};
+    // SAFETY: only concerns the calling thread.
+    let _ = unsafe { SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN) };
+}
+
 /// Whether the drive has the one file system that can do this.
 pub fn supported(letter: char) -> bool {
     let w = wide(format!("{letter}:\\"));
@@ -106,7 +113,6 @@ impl Open {
         let r = unsafe { ReadFile(self.0.0, Some(buf), Some(&mut n), Some(&mut o)) };
         if r.is_ok() { n as usize } else { 0 }
     }
-
 }
 
 /// Compresses in memory only, to see what it would bring.

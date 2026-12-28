@@ -1,12 +1,12 @@
   2 TO FIX  ▸ There is nothing to change for this one
   1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST ▌9 SET  0 DISK
 ┌─ SETTINGS ────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────┐
-│   Offer a check after        7 days (0 never)  │ │                           │
-│                                                │ │  Watcher                  │
-│  SCAN &┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐e that  │
-│   Watch│                                                            │▓       │
-│   Keep │  A small part of Triage then runs in the background, from  │▓       │
-│   Devel│  now on and after every sign-in.                           │▓moves  │
+│  SCAN & CLEANER                                │ │                           │
+│   Watch time                       60 seconds  │ │  Watcher                  │
+│   Keep ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐e that  │
+│   Devel│                                                            │▓       │
+│   Ask t│  A small part of Triage then runs in the background, from  │▓       │
+│   Folde│  now on and after every sign-in.                           │▓moves  │
 │   Month│  It runs as you, without administrator rights, sends       │▓hows   │
 │        │  nothing anywhere, and writes only to Triage's data        │▓       │
 │  WATCHE│  folder.                                                   │▓       │

@@ -3,33 +3,33 @@
 
  ┌─ SETTINGS ──────────────────────────────────────────────────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────────────────────────────────────────────────────────────┐
  │                                                                                                              │ │                                                                                   │
- │   Medi the robot medic                                                                                  ON   │ │  Currency                                                                         │
- │   Medi's shell                                                                                        steel  │ │  Auto follows your Windows region. Enter to type another sign                     │
+ │                                                                                                              │ │  Currency                                                                         │
+ │  MOTION & INPUT                                                                                              │ │  Auto follows your Windows region. Enter to type another sign                     │
+ │   Smoothness                                                                           60 pictures a second  │ │                                                                                   │
+ │   Reduce motion                                                                                         OFF  │ │  THEME                                                                            │
+ │   Splash screen                                                                                         OFF  │ │  ████████████████████████████████████████████                                     │
+ │   Mouse                                                                                                 ON   │ │  ████████████████████████████████████████████                                     │
  │                                                                                                              │ │                                                                                   │
- │  MOTION & INPUT                                                                                              │ │  THEME                                                                            │
- │   Smoothness                                                                           60 pictures a second  │ │  ████████████████████████████████████████████                                     │
- │   Reduce motion                                                                                         OFF  │ │  ████████████████████████████████████████████                                     │
- │   Splash screen                                                                                         OFF  │ │                                                                                   │
- │   Mouse                                                                                                 ON   │ │  undo area  1.8 GB                                                                │
- │                                                                                                              │ │  protected  0 of your own                                                         │
- │  DASHBOARD                                                                                                   │ │  network    off, except [online] checks                                           │
- │   Layout                                                                                            default  │ │  file       config.toml                                                           │
- │   Reset layout                                                                                        enter  │ │  o  opens it: keys, games, protected                                              │
- │   Time between readings                                                                             1000 ms  │ │                                                                                   │
- │   Processor cores                                                                                       ON   │ │                                                                                   │
+ │  DASHBOARD                                                                                                   │ │  undo area  1.8 GB                                                                │
+ │   Layout                                                                                            default  │ │  protected  0 of your own                                                         │
+ │   Reset layout                                                                                        enter  │ │  network    off, except [online] checks                                           │
+ │   Time between readings                                                                             1000 ms  │ │  file       config.toml                                                           │
+ │   Processor cores                                                                                       ON   │ │  o  opens it: keys, games, protected                                              │
  │   Shortcuts                                                                                             ON   │ │                                                                                   │
- │   Top findings                                                    ┌─ CURRENCY ─────────────────────────────────────────────────┐                                                                   │
- │   Activity                                                        │                                                            │▓                                                                  │
- │                                                                   │  A sign or a short name, such as € or CHF. An empty line   │▓                                                                  │
- │  WHEN TRIAGE OPENS                                                │  follows your Windows region.                              │▓                                                                  │
- │   First tab                                                       │                                                            │▓                                                                  │
- │   Ask for administrator rights                                    │   qkj y█                                                   │▓                                                                  │
+ │   Top findings                                                                                          ON   │ │                                                                                   │
+ │   Activity                                                                                              ON   │ │                                                                                   │
+ │                                                                   ┌─ CURRENCY ─────────────────────────────────────────────────┐                                                                   │
+ │  WHEN TRIAGE OPENS                                                │                                                            │▓                                                                  │
+ │   First tab                                                       │  A sign or a short name, such as € or CHF. An empty line   │▓                                                                  │
+ │   Ask for administrator rights                                    │  follows your Windows region.                              │▓                                                                  │
  │   Offer a check after                                             │                                                            │▓                                                                  │
- │                                                                   │     enter  save         esc  cancel                        │▓                                                                  │
+ │                                                                   │   qkj y█                                                   │▓                                                                  │
  │  SCAN & CLEANER                                                   │                                                            │▓                                                                  │
- │   Watch time                                                      └────────────────────────────────────────────────────────────┘▓                                                                  │
- │   Keep cleaned files                                               ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                  │
- │   Developer junk older than                                                                         30 days  │ │                                                                                   │
+ │   Watch time                                                      │     enter  save         esc  cancel                        │▓                                                                  │
+ │   Keep cleaned files                                              │                                                            │▓                                                                  │
+ │   Developer junk older than                                       └────────────────────────────────────────────────────────────┘▓                                                                  │
+ │   Ask to compress folders                                          ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                  │
+ │   Folder unused after                                                                               30 days  │ │                                                                                   │
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
  │                                                                                                              │ │                                                                                   │
  │  WATCHER                                                                                                     │ │                                                                                   │
@@ -47,4 +47,4 @@
  │   Free the undo area now                                                                              enter  │ │                                                                                   │
  │   Remove everything                                                                                   enter  │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
-  enter  save   esc  close                                                                                                                                                                 triage 0.3.0
+  enter  save   esc  close                                                                                                                                                                 triage 0.4.0

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Auto-tuner (`P`): tries the power mode, the processor's boost and its energy preference one by one, measures speed, heat
+  and power against your settings in turns, and shows live curves. All settings go back at the end, and only what won twice
+  is offered. Goals: fastest, balanced, or cool and quiet. No overclocking and no voltages.
+- Folder press (`F`): finds big folders you have not used for a month, estimates what compressing them frees, and
+  compresses the ones you choose with the compression Windows has for programs. They work as before, and undo unpacks them.
+- Once a week, while it is open, Triage looks for such folders and asks. Settings turns that off. It learns what you use
+  from file dates, from what Windows remembers, and from the programs it sees running. All of that stays on your PC.
+- Fixed: files compressed this way counted as empty on the disk map.
+
 ## 0.3.0
 
 - The widget on the desktop became fifteen: processor, graphics, RAM, graphics memory, cores, heat, disk, storage, network,

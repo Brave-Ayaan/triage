@@ -125,6 +125,26 @@ A day or a week of battery, coloured by the apps that used it. Every sleep with 
 
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+
+### AUTO-TUNER
+
+Press `P`, turn the dial, and Triage tunes *your* PC by experiment: it tries a processor setting, measures speed, heat and watts against yours, and keeps only what wins twice. Normal Windows settings, no overclocking. It ends with *"11 °C cooler, 2% faster"*, or with *"nothing helped, so nothing was changed"*.
+
+</td>
+<td width="50%"><img src="docs/screens/tune-result.svg" alt="Auto-tuner"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screens/press.svg" alt="Folder press"></td>
+<td width="50%" valign="top">
+
+### FOLDER PRESS
+
+Triage notices which big folders you barely touch and asks to squeeze them (`F`). Games and programs still run from there, only smaller, thanks to the compression built into Windows. Undo unpacks them.
+
+</td>
+</tr>
 </table>
 
 <details>
@@ -245,6 +265,7 @@ The same app, the same keys, two places to run it. The window is an old monitor:
 | <kbd>?</kbd> | every key | <kbd>I</kbd> | investigate |
 | <kbd>B</kbd> | bottleneck finder | <kbd>m</kbd> | monitor mode |
 | <kbd>M</kbd> | scenes | <kbd>R</kbd> | free up memory |
+| <kbd>P</kbd> | auto-tuner | <kbd>F</kbd> | folder press |
 | <kbd>T</kbd> | stress lab | <kbd>L</kbd> | explain my PC |
 | <kbd>W</kbd> | watcher | <kbd>e</kbd> | edit layout |
 | <kbd>h</kbd> / <kbd>x</kbd> | heat map / 2D or 3D (on X-RAY) | <kbd>u</kbd> / <kbd>U</kbd> | undo last / all changes |
@@ -321,12 +342,13 @@ Fifteen small cards on your wallpaper, below your windows. **Off until you turn 
 
 ## ░▒▓ PRIVACY
 
-Everything stays on your PC. Triage uses the network only for the two checks marked **[online]**, when you start them (DNS speed and connection delay), and an investigation can ask Microsoft's symbol server for function names, only when you tick that. Reports leave out the computer name, user name, serial numbers and addresses unless you ask for them.
+Everything stays on your PC, also the list of program folders you use, which the folder press keeps for a year. Triage uses the network only for the two checks marked **[online]**, when you start them (DNS speed and connection delay), and an investigation can ask Microsoft's symbol server for function names, only when you tick that. Reports leave out the computer name, user name, serial numbers and addresses unless you ask for them.
 
 ## ░▒▓ UNDO
 
 - **Settings:** the old value is saved before every change. `u` undoes the last fix, `U` lists every change ever made.
 - **Files:** cleaned files move to an undo area on the same drive for 7 days.
+- **Compressed folders:** undo unpacks them, if the drive has room for that. Without Triage they keep working, and `compact /u /s /exe` unpacks them too.
 - **Can't be undone:** emptying the Recycle Bin, and Windows' own cleanup of old updates and Delivery Optimization files. The preview says so.
 
 ## ░▒▓ REMOVE IT

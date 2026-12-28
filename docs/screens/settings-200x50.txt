@@ -43,8 +43,8 @@
  │   Watch time                                                                                     60 seconds  │ │                                                                                   │
  │   Keep cleaned files                                                                                 7 days  │ │                                                                                   │
  │   Developer junk older than                                                                         30 days  │ │                                                                                   │
+ │   Ask to compress folders                                                                               ON   │ │                                                                                   │
+ │   Folder unused after                                                                               30 days  │ │                                                                                   │
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │  WATCHER                                                                                                     │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
-  j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.3.0
+  j/k  move   space  change   o  open the file   ?  help                                                                                                                                   triage 0.4.0

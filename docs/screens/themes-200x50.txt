@@ -43,8 +43,8 @@
  │   Watch time                                                        └────────────────────────────────────────────────────────┘▓                                                                    │
  │   Keep cleaned files                                                 ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                                    │
  │   Developer junk older than                                                                         30 days  │ │                                                                                   │
+ │   Ask to compress folders                                                                               ON   │ │                                                                                   │
+ │   Folder unused after                                                                               30 days  │ │                                                                                   │
  │   Monthly reminder                                                                                      OFF  │ │                                                                                   │
- │                                                                                                              │ │                                                                                   │
- │  WATCHER                                                                                                     │ │                                                                                   │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────────────────┘
-  enter  use it   esc  close   j/k  move                                                                                                                                                   triage 0.3.0
+  enter  use it   esc  close   j/k  move                                                                                                                                                   triage 0.4.0

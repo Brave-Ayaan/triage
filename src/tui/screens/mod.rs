@@ -30,6 +30,9 @@ pub fn draw(ui: &mut Ui, r: Rect, wide: bool) {
     if ui.app.tune.open {
         return crate::tui::tune::draw(ui, r, wide);
     }
+    if ui.app.press.open {
+        return crate::tui::press::draw(ui, r, wide);
+    }
     match ui.app.tab {
         app::DASH => dashboard::draw(ui, r, wide),
         app::XRAY => xray::draw(ui, r, wide),
@@ -108,6 +111,23 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
         if !running {
             v.insert(0, fixed("enter", if a.tune.fresh { "keep it" } else { "start" }, Some(Hit::Enter)));
             v.insert(2, if a.tune.report.is_some() { fixed("r", "new goal", None) } else { fixed("left/right", "goal", None) });
+        }
+        return v;
+    }
+    if a.press.open {
+        let busy = a.press_busy();
+        let list = a.press.look.as_ref().is_some_and(|l| !l.folders.is_empty());
+        let mut v = vec![fixed("esc", if busy { "stop" } else { "back" }, Some(Hit::Esc)), help];
+        if !busy {
+            v.insert(0, fixed("enter", if list { "compress" } else { "look" }, Some(Hit::Enter)));
+            let more = [
+                ("space", "choose", true),
+                ("n", "never", true),
+                ("left/right", "days", false),
+                ("s", "strength", false),
+                ("r", "look again", true),
+            ];
+            more.into_iter().filter(|m| list || !m.2).rev().for_each(|m| v.insert(1, fixed(m.0, m.1, None)));
         }
         return v;
     }

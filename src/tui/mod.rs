@@ -22,6 +22,7 @@ mod modal;
 mod monitor;
 mod page;
 mod pixel;
+mod press;
 mod scenes;
 mod screen;
 mod screens;
@@ -489,6 +490,7 @@ fn pill(app: &App) -> (String, Color) {
             JobKind::Scan if app.preparing() => ("PREPARING".into(), t.amber),
             JobKind::Scan => (format!("SCANNING {pct}"), t.amber),
             JobKind::Clean => (format!("CLEANING {pct}"), t.pink),
+            JobKind::Shrink => (format!("PRESSING {pct}"), t.pink),
             JobKind::Apply => (format!("APPLYING {step}"), t.pink),
             JobKind::Undo => (format!("UNDOING {step}"), t.pink),
             JobKind::Tune => (format!("TUNING {pct}"), t.amber),

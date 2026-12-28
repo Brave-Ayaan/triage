@@ -2682,6 +2682,103 @@ fn triage_mark() {
     assert!(!a.mark_shown() && a.tab == BENCH);
 }
 
+/// No folder of this PC is looked at or compressed: without a channel nothing starts.
+#[test]
+fn folder_press() {
+    use crate::core::changes::Kind;
+    use crate::core::ops::Progress;
+    use crate::core::shrink::{Folder, Look};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "F");
+    settle(&mut a);
+    assert!(a.press.open && text(&draw(&a, (80, 24))).contains("LOOK NOW"));
+    press(&mut a, "\n");
+    a.update(Msg::Looking(r"D:\Games\Moon Colony 2".into(), 0.4));
+    a.now += 2_000;
+    let busy = text(&draw(&a, (120, 36)));
+    assert!(busy.contains("LOOKING AT YOUR FOLDERS") && busy.contains(r"D:\Games\Moon Colony 2"));
+    let one = |p: &str, days: i64, bytes: u64, save: u64| Folder {
+        path: p.into(),
+        bytes: bytes * MB,
+        fit: bytes * MB * 9 / 10,
+        files: 812,
+        used: a.clock - days * 86_400,
+        save: save * MB,
+    };
+    let l = Look {
+        time: a.clock,
+        days: 30,
+        folders: vec![
+            one(r"D:\Games\Moon Colony 2", 212, 48_300, 17_900),
+            one(r"D:\Games\Rally Legends", 95, 22_100, 6_400),
+            one(r"C:\Dev\old-engine", 64, 9_800, 5_200),
+            one(r"C:\Tools\cad-suite-2023", 410, 6_100, 2_700),
+            one(r"C:\Work\survey-data", 41, 2_300, 1_500),
+        ],
+        seen: 240,
+        denied: 0,
+    };
+    a.update(Msg::Looked(Some(Box::new(l.clone()))));
+    settle(&mut a);
+    assert!(a.message.text.contains("5 folders nobody uses"), "{}", a.message.text);
+    press(&mut a, "↓↓ ↑");
+    settle(&mut a);
+    check("press", &a);
+    // A click takes one out or puts it back.
+    a.hits = frame(&a, &mut Buffer::empty(Rect::new(0, 0, 120, 36))).0;
+    let row = a.hits.iter().find(|h| h.1 == Hit::View(2)).unwrap().0;
+    click(&mut a, row.x + 9, row.y);
+    settle(&mut a);
+    press(&mut a, "\n");
+    settle(&mut a);
+    assert!(text(&draw(&a, (120, 36))).contains("COMPRESS 5 FOLDERS?"));
+    press(&mut a, "\n");
+    assert!(a.press.open && a.job.as_ref().is_some_and(|j| j.kind == JobKind::Shrink && j.steps == 5));
+    a.update(Msg::Step(Progress::Now(r"D:\Games\Moon Colony 2".into())));
+    a.update(Msg::Step(Progress::Bytes(l.folders[0].fit)));
+    a.update(Msg::Step(Progress::Done(Outcome::ok("Compressed Moon Colony 2", "17.1 GB smaller", 17_500 * MB))));
+    let half = a.job.as_ref().unwrap().part;
+    assert!((0.5..0.6).contains(&half), "{half}");
+    a.update(Msg::Step(Progress::Now(r"D:\Games\Rally Legends".into())));
+    a.now += 1_400 - a.now % 1_400 + 300;
+    a.now += 2_800;
+    check("press-running", &a);
+    // Esc asks first, and a finished folder leaves the list.
+    press(&mut a, "\x1b");
+    assert!(matches!(a.modal, Some(Modal::Confirm(_))) && !a.job.as_ref().unwrap().ctl.cancelled());
+    press(&mut a, "\x1b");
+    let kind = Kind::Packed { label: "Compressed Moon Colony 2".into(), dir: l.folders[0].path.clone(), count: 700, bytes: 17_500 * MB };
+    let mut log = changes::Log::open(a.paths.changes(), "test".into());
+    log.add(a.clock, "folder press", kind).unwrap();
+    let outcomes = vec![Outcome::ok("Compressed Moon Colony 2", "17.1 GB smaller", 17_500 * MB)];
+    a.update(Msg::Done(Box::new(Finished { outcomes, ..Default::default() })));
+    settle(&mut a);
+    assert!(a.message.text.contains("1 folder") && a.message.text.contains("17.1 GB"), "{}", a.message.text);
+    assert_eq!(a.press.look.as_ref().unwrap().folders.len(), 4);
+    assert!(text(&draw(&a, (120, 36))).contains("1 folder compressed · 17.1 GB saved so far"));
+    press(&mut a, "U");
+    settle(&mut a);
+    assert!(text(&draw(&a, (120, 36))).contains("700 files · 17.1 GB saved"));
+    press(&mut a, "\x1b");
+    settle(&mut a);
+    // Never again: it leaves the list and goes into the settings.
+    press(&mut a, "n");
+    assert!(a.cfg.shrink.never.len() == 1 && a.press.look.as_ref().unwrap().folders.len() == 3);
+    press(&mut a, "s→");
+    assert!(a.cfg.shrink.strong() && a.cfg.shrink.days == 60);
+    press(&mut a, "\x1b");
+    assert!(!a.press.open);
+    // The question that comes once a week.
+    a.press.look = Some(l);
+    a.ask_press();
+    settle(&mut a);
+    let q = text(&draw(&a, (120, 36)));
+    assert!(q.contains("COMPRESS WHAT YOU DO NOT USE?") && q.contains("Moon Colony 2 · last used 7 months ago"), "{q}");
+    press(&mut a, "r");
+    assert!(a.press.open && a.job.is_none());
+}
+
 /// Never a real run: without a channel to the app nothing starts, and all numbers are made up.
 #[test]
 fn auto_tuner() {
@@ -2938,7 +3035,7 @@ fn esc_stops_a_scan_at_once() {
 #[test]
 fn any_order_of_keys_and_clicks_is_fine() {
     let steps = std::env::var("TRIAGE_STEPS").ok().and_then(|s| s.parse().ok()).unwrap_or(400);
-    let keys: Vec<KeyCode> = "0123456789abdefghijklmnprstuvwxzBIKLMRSTUWZ?/+-, "
+    let keys: Vec<KeyCode> = "0123456789abdefghijklmnprstuvwxzBFIKLMPRSTUWZ?/+-, "
         .chars()
         .map(KeyCode::Char)
         .chain([KeyCode::Esc, KeyCode::Enter, KeyCode::Tab, KeyCode::BackTab, KeyCode::Up, KeyCode::Down, KeyCode::Left, KeyCode::Right])
@@ -2964,6 +3061,9 @@ fn any_order_of_keys_and_clicks_is_fine() {
             a.set_hits(hits);
             a.now += [40, 400, 1200][roll(3)];
             a.tick();
+            if a.press_busy() && a.job.is_none() && roll(5) == 0 {
+                a.update(Msg::Looked(None));
+            }
             // What a yes, or a switch of Windows, does is tested on its own, and never on a real PC.
             let real = a.tab == SETTINGS && a.modal.is_none()
                 || matches!(a.modal, Some(Modal::Confirm(_) | Modal::Lab(_) | Modal::Ram(_) | Modal::Preview(_) | Modal::Export { .. }));
@@ -3014,11 +3114,14 @@ fn any_order_of_keys_and_clicks_is_fine() {
             if a.job.as_ref().is_some_and(|j| j.ctl.cancelled()) {
                 a.update(Msg::Done(Box::default()));
             }
+            if a.press_busy() && a.job.is_none() {
+                a.update(Msg::Looked(None));
+            }
             a.update(Msg::Input(Event::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE))));
             a.update(Msg::Input(Event::Key(KeyEvent::new_with_kind(KeyCode::Esc, KeyModifiers::NONE, KeyEventKind::Release))));
         }
         assert!(
-            !a.quit && a.modal.is_none() && !a.monitor.open && a.edit.is_none() && !a.panel.0,
+            !a.quit && a.modal.is_none() && !a.monitor.open && !a.tune.open && !a.press.open && a.edit.is_none() && !a.panel.0,
             "seed {seed}: modal {} monitor {} edit {} panel {} tab {} {last:?}",
             a.modal.is_some(),
             a.monitor.open,

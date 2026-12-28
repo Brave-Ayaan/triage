@@ -123,7 +123,9 @@ impl Log {
     /// Puts the final numbers of a clean into the record that announced it.
     fn settle(&mut self, i: usize) {
         let Kind::Moved { of, count: n, bytes: b } = self.records[i].kind else { return };
-        if let Some(Kind::Files { count, bytes, .. } | Kind::Packed { count, bytes, .. }) = self.records.iter_mut().find(|r| r.id == of).map(|r| &mut r.kind) {
+        if let Some(Kind::Files { count, bytes, .. } | Kind::Packed { count, bytes, .. }) =
+            self.records.iter_mut().find(|r| r.id == of).map(|r| &mut r.kind)
+        {
             (*count, *bytes) = (n, b);
         }
     }

@@ -3,19 +3,19 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   Shortcuts                                                ON   │ │  Currency                                      │
- │   Top findings                                             ON   │ │  Auto follows your Windows region. Enter to    │
- │   Activity                                                 ON   │ │  type another sign                             │
- │                                                                 │ │                                                │
- │  WHEN TRIAGE OPENS                                              │ │  THEME                                         │
- │   First tab                                               dash  │ │  ████████████████████████████████████████████  │
- │   Ask for administrator rights                             ON   │ │  ████████████████████████████████████████████  │
- │   Offer a check after                         7 days (0 never)  │ │                                                │
- │                           ┌─ CURRENCY ─────────────────────────────────────────────────┐                           │
- │  SCAN & CLEANER           │                                                            │▓ own                      │
- │   Watch time              │  A sign or a short name, such as € or CHF. An empty line   │▓pt [online] checks        │
- │   Keep cleaned files      │  follows your Windows region.                              │▓ml                        │
- │   Developer junk older tha│                                                            │▓ames, protected           │
+ │   Activity                                                 ON   │ │  Currency                                      │
+ │                                                                 │ │  Auto follows your Windows region. Enter to    │
+ │  WHEN TRIAGE OPENS                                              │ │  type another sign                             │
+ │   First tab                                               dash  │ │                                                │
+ │   Ask for administrator rights                             ON   │ │  THEME                                         │
+ │   Offer a check after                         7 days (0 never)  │ │  ████████████████████████████████████████████  │
+ │                                                                 │ │  ████████████████████████████████████████████  │
+ │  SCAN & CLEANER                                                 │ │                                                │
+ │   Watch time              ┌─ CURRENCY ─────────────────────────────────────────────────┐                           │
+ │   Keep cleaned files      │                                                            │▓ own                      │
+ │   Developer junk older tha│  A sign or a short name, such as € or CHF. An empty line   │▓pt [online] checks        │
+ │   Ask to compress folders │  follows your Windows region.                              │▓ml                        │
+ │   Folder unused after     │                                                            │▓ames, protected           │
  │   Monthly reminder        │   qkj y█                                                   │▓                          │
  │                           │                                                            │▓                          │
  │  WATCHER                  │     enter  save         esc  cancel                        │▓                          │
@@ -33,4 +33,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  save   esc  close                                                                                 triage 0.3.0
+  enter  save   esc  close                                                                                 triage 0.4.0

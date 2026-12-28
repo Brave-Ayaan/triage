@@ -3,13 +3,13 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   Ask for administrator rights                             ON   │ │  Currency                                      │
- │   Offer a check after                         7 days (0 never)  │ │  Auto follows your Windows region. Enter to    │
- │                                                                 │ │  type another sign                             │
- │  SCAN & CLEANER                                                 │ │                                                │
- │   Watch time                                        60 seconds  │ │  THEME                                         │
- │   Keep cleaned files      ┌─ CURRENCY ─────────────────────────────────────────────────┐█████████████████████████  │
- │   Developer junk older tha│                                                            │▓████████████████████████  │
+ │                                                                 │ │  Currency                                      │
+ │  SCAN & CLEANER                                                 │ │  Auto follows your Windows region. Enter to    │
+ │   Watch time                                        60 seconds  │ │  type another sign                             │
+ │   Keep cleaned files                                    7 days  │ │                                                │
+ │   Developer junk older than                            30 days  │ │  THEME                                         │
+ │   Ask to compress folders ┌─ CURRENCY ─────────────────────────────────────────────────┐█████████████████████████  │
+ │   Folder unused after     │                                                            │▓████████████████████████  │
  │   Monthly reminder        │  A sign or a short name, such as € or CHF. An empty line   │▓                          │
  │                           │  follows your Windows region.                              │▓                          │
  │  WATCHER                  │                                                            │▓ own                      │
@@ -27,4 +27,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  save   esc  close                                                                                 triage 0.3.0
+  enter  save   esc  close                                                                                 triage 0.4.0
