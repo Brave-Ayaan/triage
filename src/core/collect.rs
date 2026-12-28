@@ -499,7 +499,7 @@ fn match_use(used: &[(String, i64)], name: &str, location: &str) -> Option<i64> 
 
 /// Programs started from Explorer and when, which Windows records for the Start menu
 /// (UserAssist: ROT13 names, a file time at byte 60).
-fn last_used() -> Vec<(String, i64)> {
+pub fn last_used() -> Vec<(String, i64)> {
     let base = r"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist";
     let known =
         [("{6d809377-6af0-444b-8957-a3773f02200e}", "ProgramW6432"), ("{7c5a40ef-a0fb-4bfc-874a-c0f2e0b9fa8e}", "ProgramFiles(x86)")];

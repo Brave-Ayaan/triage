@@ -4,6 +4,7 @@ use super::paths::Paths;
 use super::scene::{self, Scene};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 use toml::{Table, Value};
 
 /// The commented file written on first run.
@@ -17,6 +18,7 @@ pub struct Config {
     pub start: Start,
     pub scan: Scan,
     pub cleaner: Cleaner,
+    pub shrink: Shrink,
     pub checks: Checks,
     pub games: Games,
     pub reminder: Reminder,
@@ -171,6 +173,30 @@ pub struct Games {
 #[serde(default)]
 pub struct Reminder {
     pub monthly: bool,
+}
+
+/// The folder press, which compresses folders nobody uses.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Shrink {
+    pub ask: bool,
+    pub days: u32,
+    /// balanced or strong.
+    pub strength: String,
+    pub never: Vec<String>,
+}
+impl Default for Shrink {
+    fn default() -> Self {
+        Shrink { ask: true, days: 30, strength: "balanced".into(), never: vec![] }
+    }
+}
+impl Shrink {
+    pub fn strong(&self) -> bool {
+        self.strength == "strong"
+    }
+    pub fn never(&self) -> Vec<PathBuf> {
+        self.never.iter().filter(|n| !n.trim().is_empty()).map(|n| super::paths::full(n)).collect()
+    }
 }
 
 /// The part of Triage that runs in the background, when the user wants it.
@@ -331,6 +357,8 @@ pub fn load(paths: &Paths) -> (Config, Option<String>) {
     }
     cfg.watcher.busy_minutes = cfg.watcher.busy_minutes.clamp(1, 240);
     cfg.widget.seconds = cfg.widget.seconds.clamp(1, 60);
+    // Nobody can say after a few days that a folder is not needed.
+    cfg.shrink.days = cfg.shrink.days.clamp(14, 3650);
     cfg.look.fps = cfg.look.fps.clamp(10, 144);
     cfg.dash.refresh_ms = cfg.dash.refresh_ms.clamp(250, 10_000);
     (cfg, problem)

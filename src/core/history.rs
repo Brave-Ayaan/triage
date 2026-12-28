@@ -47,6 +47,7 @@ pub fn notable(log: &Log, benches: &[Bench]) -> Vec<Notable> {
             Kind::Files { label, bytes, .. } | Kind::Permanent { label, bytes } => {
                 (format!("Cleaned {label}"), format!("{} freed", size(*bytes)))
             }
+            Kind::Packed { label, bytes, .. } => (label.clone(), format!("{} saved", size(*bytes))),
             _ => continue,
         };
         out.push(Notable { time: r.time, what, effect });

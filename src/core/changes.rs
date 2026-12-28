@@ -38,6 +38,13 @@ pub enum Kind {
         bytes: u64,
         elevated: bool,
     },
+    /// A folder that was compressed in place, and how much smaller it got.
+    Packed {
+        label: String,
+        dir: PathBuf,
+        count: u32,
+        bytes: u64,
+    },
     /// The final numbers of record `of`, whose files were announced before they moved.
     Moved {
         of: u32,
@@ -116,7 +123,7 @@ impl Log {
     /// Puts the final numbers of a clean into the record that announced it.
     fn settle(&mut self, i: usize) {
         let Kind::Moved { of, count: n, bytes: b } = self.records[i].kind else { return };
-        if let Some(Kind::Files { count, bytes, .. }) = self.records.iter_mut().find(|r| r.id == of).map(|r| &mut r.kind) {
+        if let Some(Kind::Files { count, bytes, .. } | Kind::Packed { count, bytes, .. }) = self.records.iter_mut().find(|r| r.id == of).map(|r| &mut r.kind) {
             (*count, *bytes) = (n, b);
         }
     }
@@ -184,7 +191,7 @@ impl Log {
         }
         self.records
             .iter()
-            .filter(|r| matches!(r.kind, Kind::Setting { .. } | Kind::Files { .. } | Kind::Permanent { .. }))
+            .filter(|r| matches!(r.kind, Kind::Setting { .. } | Kind::Files { .. } | Kind::Packed { .. } | Kind::Permanent { .. }))
             .map(|r| {
                 let s = if failed.contains(&r.id) {
                     State::Failed
@@ -246,7 +253,7 @@ impl Record {
     }
     pub fn label(&self) -> &str {
         match &self.kind {
-            Kind::Setting { label, .. } | Kind::Files { label, .. } | Kind::Permanent { label, .. } => label,
+            Kind::Setting { label, .. } | Kind::Files { label, .. } | Kind::Packed { label, .. } | Kind::Permanent { label, .. } => label,
             Kind::Failed { error, .. } => error,
             Kind::Undone { .. } => "undone",
             Kind::Purged { .. } => "undo area emptied",
@@ -261,6 +268,9 @@ impl Record {
             }
             Kind::Files { count, bytes, .. } => {
                 format!("{} · {}", super::fmt::count(*count as u64, "item"), super::fmt::size(*bytes))
+            }
+            Kind::Packed { count, bytes, .. } => {
+                format!("{} · {} saved", super::fmt::count(*count as u64, "file"), super::fmt::size(*bytes))
             }
             Kind::Permanent { bytes, .. } => format!("{} · permanent", super::fmt::size(*bytes)),
             _ => String::new(),

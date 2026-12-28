@@ -231,6 +231,8 @@ impl Watch {
             let list = win::display::list();
             now.screens = Some(list.into_iter().map(|d| Screen { title: d.title(), device: d.device, rates: d.rates }).collect());
             self.exempt = self.exempted();
+            // Which programs are used at all, for the folder press.
+            crate::core::shrink::note_running(&self.paths, time);
         }
         let is = |p: &procs::Proc, exe: &str| same_exe(&p.name, file_name(exe));
         let slow = |exe: &String| {

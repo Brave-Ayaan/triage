@@ -33,6 +33,7 @@ pub mod scene;
 pub mod settings;
 pub mod sleep;
 pub mod snapshot;
+pub mod shrink;
 pub mod space;
 pub mod stress;
 pub mod tune;

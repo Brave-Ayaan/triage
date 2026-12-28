@@ -73,6 +73,13 @@
 [reminder]
 # monthly = false           # a Task Scheduler reminder once a month; nothing runs in between
 
+[shrink]
+# The folder press (key F) compresses big folders you do not use. Everything in them works as before.
+# ask = true                # look for such folders once a week while Triage is open, and ask
+# days = 30                 # untouched for this long, at least 14
+# strength = "balanced"     # balanced, or strong: smaller, but slower to read
+# never = []                # folders to leave alone
+
 [watcher]
 # The part of Triage that watches in the background. Turn it on in Settings or with "triage watch on", which also
 # make it start at sign-in. This line alone does not.

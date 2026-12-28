@@ -15,6 +15,13 @@ pub struct Entry {
     pub bytes: u64,
     /// The same number means the same file under another name.
     pub id: i64,
+    pub attrs: u32,
+    /// Length of the file.
+    pub len: u64,
+    /// Unix times of the last write, of when it was made and of when it was last opened.
+    pub written: i64,
+    pub made: i64,
+    pub read: i64,
 }
 
 fn long(p: &Path) -> Vec<u16> {
@@ -65,12 +72,27 @@ pub fn list(dir: &Path) -> Option<Vec<Entry>> {
                 let special = is(FILE_ATTRIBUTE_COMPRESSED | FILE_ATTRIBUTE_SPARSE_FILE | FILE_ATTRIBUTE_OFFLINE)
                     || is(FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | FILE_ATTRIBUTE_REPARSE_POINT);
                 let mut bytes = e.AllocationSize.max(0) as u64;
-                if !folder && special && bytes > 0 {
+                // Files that Windows compressed for programs say nothing at all.
+                let cloud = is(FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | FILE_ATTRIBUTE_OFFLINE);
+                let silent = bytes == 0 && e.EndOfFile > 4096 && !cloud;
+                if !folder && (special && bytes > 0 || silent) {
                     bytes = real(&dir.join(&name)).unwrap_or(bytes);
                 }
                 // In a folder's reparse record this field holds the kind of the link.
                 let link = is(FILE_ATTRIBUTE_REPARSE_POINT) && folder && e.EaSize & 0x2000_0000 != 0;
-                out.push(Entry { name, dir: folder, link, bytes, id: e.FileId });
+                let time = |t: i64| super::filetime_to_unix(t.max(0) as u64);
+                out.push(Entry {
+                    name,
+                    dir: folder,
+                    link,
+                    bytes,
+                    id: e.FileId,
+                    attrs: a,
+                    len: e.EndOfFile.max(0) as u64,
+                    written: time(e.LastWriteTime),
+                    made: time(e.CreationTime),
+                    read: time(e.LastAccessTime),
+                });
             }
             if e.NextEntryOffset == 0 {
                 break;

@@ -27,6 +27,7 @@ pub mod pci;
 pub mod pdh;
 pub mod pipe;
 pub mod power;
+pub mod press;
 pub mod procs;
 pub mod reg;
 pub mod security;

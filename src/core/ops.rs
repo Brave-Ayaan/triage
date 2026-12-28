@@ -10,9 +10,11 @@ use super::model::Change;
 use super::paths::{Paths, admin_root};
 use super::scan::Control;
 use super::settings::{Setting, System, Value};
+use super::shrink;
 use crate::cleaner::{self, Item, Method};
 use crate::win;
 use std::os::windows::process::CommandExt;
+use std::path::PathBuf;
 
 /// What the user approved in a preview.
 #[derive(Clone, Default)]
@@ -20,6 +22,8 @@ pub struct Job {
     /// (finding title, change)
     pub sets: Vec<(String, Change)>,
     pub cleans: Vec<(&'static str, Vec<Item>)>,
+    /// Folders to compress, with the size of what will be tried.
+    pub packs: Vec<(PathBuf, u64)>,
     /// Changes to undo before anything else, newest first: the scene that is on.
     pub leave: Vec<u32>,
     /// Create a System Restore point first. If that fails, nothing changes.
@@ -28,10 +32,10 @@ pub struct Job {
 
 impl Job {
     pub fn steps(&self) -> usize {
-        self.leave.len() + self.sets.len() + self.cleans.len() + self.restore_point as usize
+        self.leave.len() + self.sets.len() + self.cleans.len() + self.packs.len() + self.restore_point as usize
     }
     pub fn bytes(&self) -> u64 {
-        self.cleans.iter().flat_map(|c| &c.1).map(|i| i.bytes).sum()
+        self.cleans.iter().flat_map(|c| &c.1).map(|i| i.bytes).chain(self.packs.iter().map(|p| p.1)).sum()
     }
     pub fn needs_admin(&self) -> bool {
         self.restore_point
@@ -110,6 +114,15 @@ pub fn apply(
             each(Progress::Bytes(b));
             ctl.go()
         });
+        finish(o, each);
+    }
+    for (dir, _) in &job.packs {
+        if !ctl.go() {
+            return out;
+        }
+        each(Progress::Now(dir.display().to_string()));
+        let never = cfg.shrink.never();
+        let o = shrink::pack(log, &guard, &never, dir, cfg.shrink.strong(), win::now(), ctl, &mut |b| each(Progress::Bytes(b)));
         finish(o, each);
     }
     out
@@ -274,6 +287,20 @@ pub fn undo(
         if step.as_ref().is_some_and(|r| log.repeats(r, ids)) {
             let mut o = Outcome::ok(&label, "goes back with the change it repeated", 0);
             fix::note(log, "undo", Kind::Undone { of: *id }, &mut o);
+            each(Progress::Done(o.clone()));
+            out.push(o);
+            continue;
+        }
+        if let Some(Kind::Packed { dir, .. }) = step.as_ref().map(|r| &r.kind) {
+            let r = shrink::unpack(&cleaner::guard(cfg, paths), dir, ctl, &mut |b| each(Progress::Bytes(b)));
+            let o = match r {
+                Ok(m) => {
+                    let mut o = Outcome::ok(&label, m, 0);
+                    fix::note(log, "undo", Kind::Undone { of: *id }, &mut o);
+                    o
+                }
+                Err(e) => Outcome::err(&label, e),
+            };
             each(Progress::Done(o.clone()));
             out.push(o);
             continue;
