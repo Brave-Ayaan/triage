@@ -78,7 +78,7 @@ pub const KEYS: &[(Action, &str, &str, &str, &str)] = &[
     (Action::Changes, "changes", "U", "Everywhere", "changes and undo"),
     (Action::Baseline, "baseline", "v", "Everywhere", "what changed since the healthy baseline"),
     (Action::Watcher, "watcher", "W", "Everywhere", "the watcher: what it saw, and what it may do"),
-    (Action::Widget, "widget", "D", "Everywhere", "Medi on the desktop: show or hide him"),
+    (Action::Widget, "widget", "D", "Everywhere", "desktop widgets: choose them, one by one"),
     (Action::Filter, "filter", "/", "Everywhere", "filter the list"),
     (Action::Help, "help", "?", "Everywhere", "all keys"),
     (Action::Quit, "quit", "q", "Everywhere", "quit"),

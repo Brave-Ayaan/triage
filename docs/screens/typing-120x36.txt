@@ -3,25 +3,25 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   Processor cores                                          ON   │ │  Currency                                      │
- │   Shortcuts                                                ON   │ │  Auto follows your Windows region. Enter to    │
- │   Top findings                                             ON   │ │  type another sign                             │
- │   Activity                                                 ON   │ │                                                │
- │                                                                 │ │  THEME                                         │
- │  WHEN TRIAGE OPENS                                              │ │  ████████████████████████████████████████████  │
+ │   Shortcuts                                                ON   │ │  Currency                                      │
+ │   Top findings                                             ON   │ │  Auto follows your Windows region. Enter to    │
+ │   Activity                                                 ON   │ │  type another sign                             │
+ │                                                                 │ │                                                │
+ │  WHEN TRIAGE OPENS                                              │ │  THEME                                         │
  │   First tab                                               dash  │ │  ████████████████████████████████████████████  │
- │   Ask for administrator rights                             ON   │ │                                                │
- │   Offer a check after     ┌─ CURRENCY ─────────────────────────────────────────────────┐                           │
- │                           │                                                            │▓ own                      │
- │  SCAN & CLEANER           │  A sign or a short name, such as € or CHF. An empty line   │▓pt [online] checks        │
- │   Watch time              │  follows your Windows region.                              │▓ml                        │
- │   Keep cleaned files      │                                                            │▓ames, protected           │
- │   Developer junk older tha│   qkj y█                                                   │▓                          │
- │   Monthly reminder        │                                                            │▓                          │
- │                           │     enter  save         esc  cancel                        │▓                          │
- │  WATCHER                  │                                                            │▓                          │
- │   Watcher                 └────────────────────────────────────────────────────────────┘▓                          │
- │   Medi on the desktop      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │   Ask for administrator rights                             ON   │ │  ████████████████████████████████████████████  │
+ │   Offer a check after                         7 days (0 never)  │ │                                                │
+ │                           ┌─ CURRENCY ─────────────────────────────────────────────────┐                           │
+ │  SCAN & CLEANER           │                                                            │▓ own                      │
+ │   Watch time              │  A sign or a short name, such as € or CHF. An empty line   │▓pt [online] checks        │
+ │   Keep cleaned files      │  follows your Windows region.                              │▓ml                        │
+ │   Developer junk older tha│                                                            │▓ames, protected           │
+ │   Monthly reminder        │   qkj y█                                                   │▓                          │
+ │                           │                                                            │▓                          │
+ │  WATCHER                  │     enter  save         esc  cancel                        │▓                          │
+ │   Watcher                 │                                                            │▓                          │
+ │   Desktop widgets         └────────────────────────────────────────────────────────────┘▓                          │
+ │   Choose widgets           ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
  │   Busy for                                          10 minutes  │ │                                                │
  │                                                                 │ │                                                │
  │  ELECTRICITY                                                    │ │                                                │
@@ -33,4 +33,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  save   esc  close                                                                                 triage 0.2.1
+  enter  save   esc  close                                                                                 triage 0.3.0

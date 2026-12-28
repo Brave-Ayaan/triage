@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- The widget on the desktop became fifteen: processor, graphics, RAM, graphics memory, cores, heat, disk, storage, network,
+  power, busiest programs, what the watcher looks for, alerts, a clock, and Medi. Each has its own switch, look, size,
+  colour and background.
+- `D` opens a menu for them, with an example of each. `triage widget list` and `triage widget cpu off` do the same.
+- Medi is half as large, stands alone and only blinks now and then. "Lively" brings his moves back, "still" stops him.
+- They cost about a twentieth of the processor time of the old widget: only what is shown gets read, only what changed gets
+  drawn, and covered widgets rest.
+- Dragged widgets line up with each other and with the edge of the screen. They can be locked, and put back in order.
+- Fixed: a new setting could damage a settings file with Windows line endings, such as one saved by Notepad.
+
 ## 0.2.1
 
 - Switching a startup app on or off shows at once, and the next one can follow immediately. Before, the list waited up to

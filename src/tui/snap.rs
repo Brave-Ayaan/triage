@@ -3156,3 +3156,53 @@ fn how_fast() {
         println!("{tab:<10} {:>8.2} {:>8.2}          {:>8.2} {:>8.2}       {first:>8.2}", l.0, l.1, p.0, p.1);
     }
 }
+
+#[test]
+fn desktop_widgets() {
+    use crate::core::gadget::{ALL, Gadget, Opt, choice, shown};
+    let t = TempDir::new();
+    let mut a = app(&t);
+    press(&mut a, "D");
+    settle(&mut a);
+    assert!(matches!(a.modal, Some(Modal::Gadgets(0))) && !a.cfg.widget.on);
+    check("widgets-all", &a);
+    // Switching one on while all are hidden shows it.
+    press(&mut a, "↓↓");
+    check("widgets-cpu", &a);
+    a.modal = Some(Modal::Gadgets(13));
+    check("widgets-watcher", &a);
+    a.modal = Some(Modal::Gadgets(2));
+    press(&mut a, " ");
+    assert!(a.cfg.widget.on && shown(&a.cfg).contains(&Gadget::Cpu));
+    let look = choice(&a.cfg, Some(Gadget::Cpu), Opt::Look);
+    press(&mut a, "l");
+    assert_ne!(choice(&a.cfg, Some(Gadget::Cpu), Opt::Look), look);
+    press(&mut a, " ");
+    assert!(a.cfg.widget.on && !shown(&a.cfg).contains(&Gadget::Cpu));
+
+    // Every row has a picture at every size, and each option that is shown can be clicked.
+    for i in 0..=ALL.len() {
+        a.modal = Some(Modal::Gadgets(i));
+        for size in SIZES {
+            let s = text(&draw(&a, size));
+            let title = if i == 0 { "ALL WIDGETS" } else { ALL[i - 1].title };
+            assert!(s.contains(title) && s.contains("esc  done") && s.contains("Size"), "{title} {size:?}\n{s}");
+        }
+    }
+    a.modal = Some(Modal::Gadgets(0));
+    let find = |a: &App, what: &str| {
+        let s = text(&draw(a, (120, 36)));
+        let (y, line) = s.lines().enumerate().find(|(_, l)| l.contains(what)).unwrap();
+        (line[..line.find(what).unwrap()].chars().count() as u16, y as u16)
+    };
+    let (x, y) = find(&a, "New numbers");
+    let before = a.cfg.widget.seconds;
+    seen(&mut a, (120, 36));
+    click(&mut a, x, y);
+    assert_ne!(a.cfg.widget.seconds, before);
+    assert!(matches!(a.modal, Some(Modal::Gadgets(0))));
+    let (x, y) = find(&a, "CLOCK");
+    seen(&mut a, (120, 36));
+    click(&mut a, x, y);
+    assert!(matches!(a.modal, Some(Modal::Gadgets(15))) && !shown(&a.cfg).contains(&Gadget::Clock), "a click on the name only chooses it");
+}

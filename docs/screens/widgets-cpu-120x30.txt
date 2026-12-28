@@ -1,0 +1,30 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        ┌─ DESKTOP WIDGETS ────────────────────────────────────── space shows or hides one ┐      █         │
+ │ █▄▄   █ %    22│   ALL WIDGETS                    OFF    Processor use, speed and heat            │▓ ▄  ▄█▄ MB/s   │
+ │                │   MEDI                           ON                                              │▓ ▃█     ▃█     │
+ │  ▁          ▁  │ ▌ CPU                            ON      l   Look                         graph  │▓▅██    ▅██     │
+ │ ▆█    ▂    ▆█  │   GPU                            ON      s   Size               normal (as all)  │▓███  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄│   RAM                            ON      c   Colour               load (as all)  │▓███▁▅█████▁▅██ │
+ │ Example Core 9 │   GPU MEMORY                     OFF     b   Background          glass (as all)  │▓.0  ↑ 0.1 MB/s │
+ └────────────────│   CORES                          OFF                                             │▓───────────────┘
+ ┌─ PROCESSOR CORE│   HEAT                           OFF    ┌─ CPU ──────────────── 3.4 GHz  61°C ┐  │▓───────────────┐
+ │ performance 32%│   DISK                           OFF    │ ▄▄▄ ▄▄▄ ▄ ▄                         │  │▓         2 min │
+ │                │   STORAGE                        OFF    │ ▄▄█ █▄█  ▄▀      ▁▆██▆▄▃▄▅▄      ▁▁ │  │▓           5 s │
+ │ ▅▅       ▃▃    │   NETWORK                        OFF    │ ▄▄█ █▄█ █ ▄  ▅▃▂▅███████████▄▁▁▃▇██ │  │▓       33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ │   POWER                          OFF    └─────────────────────────────────────┘  │▓         1 min │
+ │ 0  1  2  3  4  │   BUSIEST                        ON                                              │▓               │
+ └────────────────│   WATCHER                        ON                                              │▓               │
+ ┌─ APPS & PROCESS│   ALERTS                         OFF                                             │▓───────────────┘
+ │   APP          │   CLOCK                          OFF                                             │▓────── 2:09 PM ┐
+ │                │                                                                                  │▓ Hz of its…    │
+ │▶▸   Browser    │     space  SHOW         esc  done                                                │▓d speed        │
+ │ ▸   Memory comp│                                                                                  │▓e              │
+ │ ▸   Code Editor└──────────────────────────────────────────────────────────────────────────────────┘▓               │
+ │                 ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓───────────────┘
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │
+ └─────────────────────────────────────────────────────────────────────────────┘
+  enter  show or hide   esc  close   j/k  move                                                             triage 0.3.0

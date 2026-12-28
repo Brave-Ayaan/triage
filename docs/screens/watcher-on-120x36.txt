@@ -3,25 +3,25 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   Processor cores                                          ON   │ │  Watcher                                       │
- │   Shortcuts                                                ON   │ │  The part of Triage that watches in the        │
- │   Top findings                                             ON   │ │  background, from sign-in on. Off removes it   │
- │   Activity                                                 ON   │ │  completely. W shows it                        │
- │                                                                 │ │                                                │
- │  WHEN TRIAGE OPENS                                              │ │  THEME                                         │
- │   First tab               ┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐█████████████████████████  │
- │   Ask for administrator ri│                                                            │▓████████████████████████  │
- │   Offer a check after     │  A small part of Triage then runs in the background, from  │▓                          │
- │                           │  now on and after every sign-in.                           │▓                          │
- │  SCAN & CLEANER           │  It runs as you, without administrator rights, sends       │▓ own                      │
- │   Watch time              │  nothing anywhere, and writes only to Triage's data        │▓pt [online] checks        │
- │   Keep cleaned files      │  folder.                                                   │▓ml                        │
- │   Developer junk older tha│  Windows gets a task, a name for the notifications and an  │▓ames, protected           │
- │   Monthly reminder        │  entry for their buttons. "Off" removes all three.         │▓                          │
- │                           │  It tells you what it finds, and changes nothing.          │▓                          │
- │  WATCHER                  │                                                            │▓                          │
- │▌  Watcher                 │     enter  turn it on         esc  cancel                  │▓                          │
- │   Medi on the desktop     │                                                            │▓                          │
+ │   Shortcuts                                                ON   │ │  Watcher                                       │
+ │   Top findings                                             ON   │ │  The part of Triage that watches in the        │
+ │   Activity                                                 ON   │ │  background, from sign-in on. Off removes it   │
+ │                                                                 │ │  completely. W shows it                        │
+ │  WHEN TRIAGE OPENS                                              │ │                                                │
+ │   First tab                                               dash  │ │  THEME                                         │
+ │   Ask for administrator ri┌─ TURN THE WATCHER ON? ─────────────────────────────────────┐█████████████████████████  │
+ │   Offer a check after     │                                                            │▓████████████████████████  │
+ │                           │  A small part of Triage then runs in the background, from  │▓                          │
+ │  SCAN & CLEANER           │  now on and after every sign-in.                           │▓                          │
+ │   Watch time              │  It runs as you, without administrator rights, sends       │▓ own                      │
+ │   Keep cleaned files      │  nothing anywhere, and writes only to Triage's data        │▓pt [online] checks        │
+ │   Developer junk older tha│  folder.                                                   │▓ml                        │
+ │   Monthly reminder        │  Windows gets a task, a name for the notifications and an  │▓ames, protected           │
+ │                           │  entry for their buttons. "Off" removes all three.         │▓                          │
+ │  WATCHER                  │  It tells you what it finds, and changes nothing.          │▓                          │
+ │▌  Watcher                 │                                                            │▓                          │
+ │   Desktop widgets         │     enter  turn it on         esc  cancel                  │▓                          │
+ │   Choose widgets          │                                                            │▓                          │
  │   Busy for                └────────────────────────────────────────────────────────────┘▓                          │
  │                            ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
  │  ELECTRICITY                                                    │ │                                                │
@@ -33,4 +33,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                           triage 0.2.1
+  enter  turn it on   esc  close                                                                           triage 0.3.0

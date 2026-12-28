@@ -11,14 +11,14 @@
 │        │  nothing anywhere, and writes only to Triage's data        │▓       │
 │  WATCHE│  folder.                                                   │▓       │
 │▌  Watch│  Windows gets a task, a name for the notifications and an  │▓       │
-│   Medi │  entry for their buttons. "Off" removes all three.         │▓████   │
-│   Busy │  It tells you what it finds, and changes nothing.          │▓████   │
-│        │                                                            │▓       │
-│  ELECTR│     enter  turn it on         esc  cancel                  │▓       │
-│   Price│                                                            │▓ur…    │
-│   Curre└────────────────────────────────────────────────────────────┘▓cept…  │
-│         ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓toml   │
-│  YOUR DATA                                     │ │  o  opens it: keys…       │
-│   Save as healthy baseline              enter  │ │                           │
+│   Deskt│  entry for their buttons. "Off" removes all three.         │▓████   │
+│   Choos│  It tells you what it finds, and changes nothing.          │▓████   │
+│   Busy │                                                            │▓       │
+│        │     enter  turn it on         esc  cancel                  │▓       │
+│  ELECTR│                                                            │▓ur…    │
+│   Price└────────────────────────────────────────────────────────────┘▓cept…  │
+│   Curren▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓toml   │
+│                                                │ │  o  opens it: keys…       │
+│  YOUR DATA                                     │ │                           │
 └────────────────────────────────────────────────┘ └───────────────────────────┘
   enter  turn it on   esc  close

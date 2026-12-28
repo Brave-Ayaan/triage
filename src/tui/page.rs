@@ -2,6 +2,7 @@
 
 use super::app::{App, DOCTOR, STARTUP};
 use super::modal::Modal;
+use super::theme::Theme;
 use super::ui::{Hit, Ui, bold, fg, width, window, wrap};
 use crate::core::model::{Area, checks};
 use crate::core::settings::Setting;
@@ -18,6 +19,18 @@ pub enum Ink {
     Good,
     Warn,
     Bad,
+}
+
+impl Ink {
+    pub fn color(self, t: &Theme) -> Color {
+        match self {
+            Ink::Plain => t.text,
+            Ink::Dim => t.dim,
+            Ink::Good => t.green,
+            Ink::Warn => t.amber,
+            Ink::Bad => t.pink,
+        }
+    }
 }
 
 pub enum Line {
@@ -142,15 +155,7 @@ impl Page {
 
 pub fn draw(ui: &mut Ui, p: &Page, r: Rect) {
     let t = ui.t();
-    let color = |i: Ink| -> Color {
-        match i {
-            Ink::Plain => t.text,
-            Ink::Dim => t.dim,
-            Ink::Good => t.green,
-            Ink::Warn => t.amber,
-            Ink::Bad => t.pink,
-        }
-    };
+    let color = |i: Ink| i.color(t);
     let w = r.width.saturating_sub(2);
     let rows = p.rows(w);
     let left = p.label().min(w * 2 / 5);

@@ -3,19 +3,19 @@
 
  ┌─ SETTINGS ─────────────────────────────────────── saved at once ┐ ┌─ WHAT IT DOES ─────────────────────────────────┐
  │                                                                 │ │                                                │
- │   First tab                                               dash  │ │  Currency                                      │
- │   Ask for administrator rights                             ON   │ │  Auto follows your Windows region. Enter to    │
- │   Offer a check after                         7 days (0 never)  │ │  type another sign                             │
- │                                                                 │ │                                                │
- │  SCAN & CLEANER                                                 │ │  THEME                                         │
- │   Watch time              ┌─ CURRENCY ─────────────────────────────────────────────────┐█████████████████████████  │
- │   Keep cleaned files      │                                                            │▓████████████████████████  │
- │   Developer junk older tha│  A sign or a short name, such as € or CHF. An empty line   │▓                          │
- │   Monthly reminder        │  follows your Windows region.                              │▓                          │
- │                           │                                                            │▓ own                      │
- │  WATCHER                  │   qkj y█                                                   │▓pt [online] checks        │
- │   Watcher                 │                                                            │▓ml                        │
- │   Medi on the desktop     │     enter  save         esc  cancel                        │▓ames, protected           │
+ │   Ask for administrator rights                             ON   │ │  Currency                                      │
+ │   Offer a check after                         7 days (0 never)  │ │  Auto follows your Windows region. Enter to    │
+ │                                                                 │ │  type another sign                             │
+ │  SCAN & CLEANER                                                 │ │                                                │
+ │   Watch time                                        60 seconds  │ │  THEME                                         │
+ │   Keep cleaned files      ┌─ CURRENCY ─────────────────────────────────────────────────┐█████████████████████████  │
+ │   Developer junk older tha│                                                            │▓████████████████████████  │
+ │   Monthly reminder        │  A sign or a short name, such as € or CHF. An empty line   │▓                          │
+ │                           │  follows your Windows region.                              │▓                          │
+ │  WATCHER                  │                                                            │▓ own                      │
+ │   Watcher                 │   qkj y█                                                   │▓pt [online] checks        │
+ │   Desktop widgets         │                                                            │▓ml                        │
+ │   Choose widgets          │     enter  save         esc  cancel                        │▓ames, protected           │
  │   Busy for                │                                                            │▓                          │
  │                           └────────────────────────────────────────────────────────────┘▓                          │
  │  ELECTRICITY               ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
@@ -27,4 +27,4 @@
  │   Free the undo area now                                 enter  │ │                                                │
  │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  save   esc  close                                                                                 triage 0.2.1
+  enter  save   esc  close                                                                                 triage 0.3.0

@@ -241,27 +241,9 @@ impl App {
         }
     }
 
-    /// Medi on the desktop. The setting counts, and he follows it at once.
-    pub fn toggle_widget(&mut self) {
-        let on = !self.cfg.widget.on;
-        self.set_config("widget", "on", on);
-        if self.cfg.widget.on != on {
-            // Nothing was saved, and the reason is on the screen.
-            return;
-        }
-        if !on {
-            widget::ask_to_stop(&self.paths);
-            return self.say("Medi leaves the desktop");
-        }
-        match widget::start(&self.paths) {
-            Ok(()) => self.say("Medi is on your desktop, below your windows. Drag him where you like"),
-            Err(e) => self.say(e),
-        }
-    }
-
     /// Said once at the start, when the watcher should run and does not.
     pub fn check_watcher(&mut self) {
-        // Without the watcher nothing starts him at sign-in.
+        // Without the watcher nothing starts them at sign-in.
         if self.cfg.widget.on {
             let _ = widget::start(&self.paths);
         }

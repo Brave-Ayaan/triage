@@ -37,6 +37,8 @@ pub enum Modal {
     Layouts(usize),
     /// A panel to add while they are arranged.
     Widgets(usize),
+    /// The widgets on the desktop. The first row is all of them.
+    Gadgets(usize),
     Page(Box<super::page::Page>),
     Type(Typing),
     Lab(super::lab::Lab),
@@ -172,6 +174,7 @@ fn rows(app: &App) -> usize {
         Some(Modal::Themes(_)) => app.themes.len(),
         Some(Modal::Layouts(_)) => app.layouts.len(),
         Some(Modal::Widgets(_)) => app.addable().len(),
+        Some(Modal::Gadgets(_)) => super::gadgets::ROWS,
         Some(Modal::Lab(_)) => 6,
         Some(Modal::Investigate(_)) => 4,
         Some(Modal::Scenes(_)) => crate::core::scene::all(&app.cfg).len(),
@@ -197,6 +200,7 @@ pub fn scroll(app: &mut App, d: i32) {
         | Modal::Themes(sel)
         | Modal::Layouts(sel)
         | Modal::Widgets(sel)
+        | Modal::Gadgets(sel)
         | Modal::Scenes(sel)
         | Modal::Files(_, sel)
         | Modal::Investigate(super::investigate::Start { sel, .. })
@@ -238,6 +242,7 @@ pub fn click(app: &mut App, i: usize) {
             }
         }
         Some(Modal::Changes(sel) | Modal::Scenes(sel) | Modal::Widgets(sel)) => *sel = i,
+        Some(Modal::Gadgets(_)) => super::gadgets::click(app, i),
         Some(Modal::Page(p)) => p.sel = i,
         Some(Modal::Lab(l)) => {
             l.sel = i;
@@ -312,6 +317,7 @@ pub fn key(app: &mut App, k: KeyEvent) {
         Modal::Lab(_) => super::lab::key(app, k.code),
         Modal::Investigate(_) => super::investigate::key(app, k.code),
         Modal::Scenes(_) => super::scenes::key(app, k.code),
+        Modal::Gadgets(_) => super::gadgets::key(app, k.code),
         Modal::Ram(_) => super::freeram::key(app, k.code),
         Modal::Page(_) => super::page::key(app, k.code),
         Modal::Preview(p) => match k.code {
@@ -481,6 +487,7 @@ fn wanted(app: &App, m: &Modal, screen: u16) -> (u16, u16) {
         Modal::Themes(_) => (58, app.themes.len() as u16 + 5),
         Modal::Layouts(_) => (72, app.layouts.len() as u16 + 5),
         Modal::Widgets(_) => (72, app.addable().len() as u16 + 5),
+        Modal::Gadgets(_) => (84, super::gadgets::ROWS as u16 + 5),
         Modal::Page(p) => p.wanted(screen),
         Modal::Lab(_) => (72, 17),
         Modal::Scenes(_) => (78, rows(app) as u16 + 10),
@@ -534,6 +541,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Themes(_) => ("THEMES", "shown as you move"),
         Modal::Layouts(_) => ("LAYOUTS", "for the Dashboard and X-RAY"),
         Modal::Widgets(_) => ("ADD A PANEL", ""),
+        Modal::Gadgets(_) => ("DESKTOP WIDGETS", "space shows or hides one"),
         Modal::Page(p) => (p.title.as_str(), p.info),
         Modal::Type(t) => (t.title, ""),
         Modal::Investigate(_) => ("INVESTIGATE", "changes nothing"),
@@ -582,6 +590,7 @@ pub fn draw(ui: &mut Ui, m: &Modal, r: Rect) {
         Modal::Themes(sel) => themes(ui, *sel, body),
         Modal::Layouts(sel) => super::layout::layouts(ui, *sel, body),
         Modal::Widgets(sel) => super::layout::widgets(ui, *sel, body),
+        Modal::Gadgets(sel) => super::gadgets::draw(ui, *sel, body),
         Modal::Page(p) => super::page::draw(ui, p, body),
         Modal::Lab(l) => super::lab::draw(ui, l, body),
         Modal::Ram(v) => super::freeram::draw(ui, v, body),

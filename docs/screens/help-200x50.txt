@@ -41,10 +41,10 @@
  │                                                              │    U                 Changes and undo                                │▓  │ └────────────────────────────────────────────────────────┘
  │                                                              │    v                 What changed since the healthy baseline         │▓  │
  │                                                              │    W                 The watcher: what it saw, and what it may do    │▓  │                                                ▀▀▀
- │                                                              │    D                 Medi on the desktop: show or hide him           │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                              │    D                 Desktop widgets: choose them, one by one        │▓  │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
  │                                                              │    /                 Filter the list                                 │▓  │                            ╭──────────╮   ██▄█▄█▄█▄████
  │                                                              │    ?                 All keys                                        │▓  │                            │ 2 to fix │   █████▄▄▄▄███▄
  │                                                              │                                                              ↓ more  │▓  │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
  │ enter expand   k end app   i what is this?   < > sort   / fil└──────────────────────────────────────────────────────────────────────┘▓  │                                     ╰─     ▀██▀▄█▄▄██ ▀
  └───────────────────────────────────────────────────────────────▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓──┘                                             ▀▀▀▀▀▀▀▀▀
-  esc  close   j/k  move                                                                                                                                                                   triage 0.2.1
+  esc  close   j/k  move                                                                                                                                                                   triage 0.3.0

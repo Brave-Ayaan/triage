@@ -1451,5 +1451,5 @@
 <text x="830" y="715" fill="#0E0E10" textLength="30" font-weight="bold">tab</text>
 <text x="880" y="715" fill="#71717A" textLength="40">part</text>
 <text x="1070" y="715" fill="#52525B" textLength="60">triage</text>
-<text x="1140" y="715" fill="#52525B" textLength="50">0.2.1</text>
+<text x="1140" y="715" fill="#52525B" textLength="50">0.3.0</text>
 </svg>

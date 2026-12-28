@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─┌─ DESKTOP WIDGETS ────────────────────────────── space shows or hides one ┐─┐
+│ │ ▌ ALL WIDGETS                 OFF    Between your wallpaper and your     │▓│
+│ │   MEDI                        ON     windows. Drag them, double-click    │▓│
+│ │   CPU                         ON     opens Triage, right-click for       │▓│
+│ │   GPU                         ON     more.                               │▓│
+│ │   RAM                         ON                                         │▓│
+└─│   GPU MEMORY                  OFF     s   Size                   normal  │▓┘
+ C│   CORES                       OFF     c   Colour                   load  │▓
+┌─│   HEAT                        OFF     b   Background              glass  │▓┐
+│ │   DISK                        OFF     t   New numbers         every 2 s  │▓│
+│▶│   STORAGE                     OFF     m   Mouse moves them          yes  │▓│
+│ │   NETWORK                     OFF     r   Put in order                   │▓│
+│ │   POWER                       OFF                                        │▓│
+│ │   BUSIEST                     ON     Only what is on gets read. While    │▓│
+│ │   WATCHER                     ON     covered, they rest. The watcher     │▓│
+│ │   ALERTS                      OFF    starts them with Windows.           │▓│
+│ │                                                                          │▓│
+│ │     space  SHOW         esc  done                                        │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  enter  show or hide   esc  close   j/k  move

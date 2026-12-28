@@ -1,0 +1,24 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them
+ ▌1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST  9 SET  0 DISK
+┌─┌─ DESKTOP WIDGETS ────────────────────────────── space shows or hides one ┐─┐
+│ │   MEDI                        ON     What the watcher looks for          │▓│
+│ │   CPU                         ON                                         │▓│
+│ │   GPU                         ON      l   Look                     list  │▓│
+│ │   RAM                         ON      s   Size          normal (as all)  │▓│
+│ │   GPU MEMORY                  OFF     c   Colour          load (as all)  │▓│
+└─│   CORES                       OFF     b   Background     glass (as all)  │▓┘
+ C│   HEAT                        OFF                                        │▓
+┌─│   DISK                        OFF    ┌─ WATCHER ───────────────── off ┐  │▓┐
+│ │   STORAGE                     OFF    │ Nothing is watched. Turn it…   │  │▓│
+│▶│   NETWORK                     OFF    │ with W in Triage               │  │▓│
+│ │   POWER                       OFF    └────────────────────────────────┘  │▓│
+│ │   BUSIEST                     ON                                         │▓│
+│ │ ▌ WATCHER                     ON                                         │▓│
+│ │   ALERTS                      OFF                                        │▓│
+│ │   CLOCK                       OFF                                        │▓│
+│ │                                                                          │▓│
+│ │     space  SHOW         esc  done                                        │▓│
+│ │                                                                          │▓│
+│ └──────────────────────────────────────────────────────────────────────────┘▓│
+└──▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓┘
+  enter  show or hide   esc  close   j/k  move

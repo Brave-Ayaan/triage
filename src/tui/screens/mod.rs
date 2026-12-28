@@ -73,6 +73,7 @@ pub fn footer(a: &App, wide: bool) -> Vec<Cap> {
             Modal::Ram(_) => "close ticked",
             Modal::Layouts(_) => "use it",
             Modal::Widgets(_) => "add",
+            Modal::Gadgets(_) => "show or hide",
             _ => "close",
         };
         let mut v = vec![fixed("enter", ok, Some(Hit::Enter)), fixed("esc", "close", Some(Hit::Esc)), fixed("j/k", "move", None)];

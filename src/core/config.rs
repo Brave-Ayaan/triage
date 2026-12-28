@@ -23,6 +23,8 @@ pub struct Config {
     pub power: Power,
     pub watcher: Watcher,
     pub widget: Widget,
+    /// The widgets on the desktop by name, as far as the user changed them.
+    pub widgets: BTreeMap<String, OneWidget>,
     /// The user's own scenes, and edits of the three examples.
     pub scenes: BTreeMap<String, Scene>,
     /// Action name to key.
@@ -187,11 +189,34 @@ impl Default for Watcher {
     }
 }
 
-/// Medi on the desktop.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+/// All widgets on the desktop. `gadget` knows the words.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Widget {
     pub on: bool,
+    pub size: String,
+    pub color: String,
+    pub background: String,
+    /// Between two looks at the PC.
+    pub seconds: u32,
+    /// The mouse cannot move them.
+    pub locked: bool,
+}
+impl Default for Widget {
+    fn default() -> Self {
+        Widget { on: false, size: "normal".into(), color: "load".into(), background: "glass".into(), seconds: 2, locked: false }
+    }
+}
+
+/// One of them. An empty word goes with the choice for all.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OneWidget {
+    pub on: Option<bool>,
+    pub look: String,
+    pub size: String,
+    pub color: String,
+    pub background: String,
 }
 
 /// Lets an extension adjust the finished settings, for example to add games it found in a file.
@@ -231,6 +256,7 @@ fn unknown(user: &Table) -> Vec<String> {
         match (known.get(k), v) {
             // Names of keys are checked where they are used.
             (Some(Value::Table(_)), Value::Table(_)) if k == "keys" => {}
+            (_, Value::Table(o)) if k == "widgets" => out.extend(super::gadget::unknown(o)),
             (_, Value::Table(o)) if k == "scenes" => {
                 for (name, s) in o {
                     if !scene::good_name(name) {
@@ -244,7 +270,7 @@ fn unknown(user: &Table) -> Vec<String> {
             _ => out.push(k.clone()),
         }
     }
-    // An icon next to the clock, which is Medi on the desktop now.
+    // An icon next to the clock, which the widgets replaced.
     out.retain(|x| x != "watcher.tray");
     if let Some(rules) = user.get("watcher").and_then(|w| w.get("rules")).and_then(Value::as_table) {
         out.extend(super::watch::unknown_rules(rules));
@@ -304,6 +330,7 @@ pub fn load(paths: &Paths) -> (Config, Option<String>) {
         cfg.power.price = 0.0;
     }
     cfg.watcher.busy_minutes = cfg.watcher.busy_minutes.clamp(1, 240);
+    cfg.widget.seconds = cfg.widget.seconds.clamp(1, 60);
     cfg.look.fps = cfg.look.fps.clamp(10, 144);
     cfg.dash.refresh_ms = cfg.dash.refresh_ms.clamp(250, 10_000);
     (cfg, problem)
@@ -373,7 +400,8 @@ pub fn save(paths: &Paths, section: &str, key: &str, value: impl Into<Value>) ->
     let mut new = set_in(&text, section, key, &value.into().to_string());
     layered(&[&new]).map_err(|e| format!("{} has a mistake: {e}", file.display()))?;
     if text.contains("\r\n") {
-        new = new.replace('\n', "\r\n");
+        // Some lines may still have theirs.
+        new = new.replace("\r\n", "\n").replace('\n', "\r\n");
     }
     super::paths::replace_file(&file, &new).map_err(|e| format!("could not save {}: {e}", file.display()))
 }
@@ -430,6 +458,19 @@ mod tests {
         assert!(load(&p).0.broken);
         std::fs::remove_file(p.config_file()).unwrap();
         assert!(!load(&p).0.broken);
+    }
+
+    #[test]
+    fn saving_keeps_a_file_with_windows_lines_readable() {
+        let t = crate::testutil::TempDir::new();
+        let p = Paths { config: t.path().into(), data: t.path().into() };
+        std::fs::write(p.config_file(), "[widget]\non = true\r\n").unwrap();
+        for (section, key) in [("widgets.clock", "on"), ("widget", "on"), ("widgets.cpu", "on"), ("look", "mascot"), ("widget", "locked")] {
+            save(&p, section, key, true).unwrap();
+            save(&p, section, key, false).unwrap();
+            assert_eq!(load(&p).1, None, "{section}");
+        }
+        assert!(!std::fs::read_to_string(p.config_file()).unwrap().contains("\r\r"));
     }
 
     #[test]

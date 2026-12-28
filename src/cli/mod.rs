@@ -74,7 +74,7 @@ Triage, the honest PC doctor. Run it without arguments to open the app.
                                         the watcher: tells you when something slows this PC down. Off until
                                         you turn it on; then it runs in the background
   triage watch try [--minutes 5]        run it in this terminal, without setting anything up
-  triage widget [on | off]              Medi on the desktop: how the PC is doing, always in view.
+  triage widget [NAME] [on | off]       Widgets on the desktop, all or one of them. NAME can be list.
                                         Without a word it switches him on or off
   triage lag                            ask the watcher what happened in the last 30 seconds
   triage update                         get the new version from Scoop, and start the watcher again

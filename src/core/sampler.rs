@@ -197,7 +197,7 @@ pub fn parse_engine(s: &str) -> Option<(u32, u64, &str, &str)> {
 }
 
 /// Processor instances are called "0,5" (group, number), with totals in between.
-fn per_core(all: Vec<(String, f64)>) -> Vec<f32> {
+pub fn per_core(all: Vec<(String, f64)>) -> Vec<f32> {
     let mut v: Vec<((u32, u32), f32)> = all
         .into_iter()
         .filter_map(|(n, x)| {
@@ -534,7 +534,7 @@ fn draws(kind: &str) -> bool {
 }
 
 /// Watts of all processor packages. The other meters are parts of these, or parts of the PC.
-fn package_watts(rails: &[(String, f32)]) -> Option<f32> {
+pub fn package_watts(rails: &[(String, f32)]) -> Option<f32> {
     let v: Vec<f32> = rails.iter().filter(|r| r.0.to_uppercase().ends_with("_PKG")).map(|r| r.1).collect();
     (!v.is_empty()).then(|| v.iter().sum())
 }
@@ -557,6 +557,16 @@ fn rates(prev: &HashMap<(u32, i64), Work>, key: (u32, i64), now: Work, dt: f32, 
     let old = prev.get(&key).copied().unwrap_or_default();
     let more = |i: usize| now[i].saturating_sub(old[i]) as f32;
     ((more(0) / 1e5 / dt / cores).min(100.0), [1, 2, 3].map(|i| more(i) / dt))
+}
+
+/// What a program is called on the screen, by one of its processes.
+pub fn display_name(pid: u32, exe: &str) -> String {
+    let path = procs::path(pid).unwrap_or_default();
+    match windows_name(exe, &path) {
+        Some(n) => n.into(),
+        None if path.is_empty() => exe.trim_end_matches(".exe").into(),
+        None => app_name(&path, exe),
+    }
 }
 
 fn app_name(path: &str, exe: &str) -> String {
@@ -721,7 +731,7 @@ fn started_by_user(procs: &[ProcRow]) -> HashSet<u32> {
 
 /// Bytes received and sent since `old`, counting only adapters that were there both times: a new
 /// connection brings its whole history with it.
-fn moved(old: &[(u64, u64, u64, u64)], new: &[(u64, u64, u64, u64)]) -> (u64, u64) {
+pub fn moved(old: &[(u64, u64, u64, u64)], new: &[(u64, u64, u64, u64)]) -> (u64, u64) {
     new.iter()
         .filter_map(|n| old.iter().find(|o| o.0 == n.0).map(|o| (n.1.saturating_sub(o.1), n.2.saturating_sub(o.2))))
         .fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1))

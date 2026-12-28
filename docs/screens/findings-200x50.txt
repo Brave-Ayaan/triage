@@ -47,4 +47,4 @@
  │                                                                               │ │                                                                                                                  │
  │                                                                               │ │  source  learn.microsoft.com · win32-physicalmemory                                                              │
  └───────────────────────────────────────────────────────────────────────────────┘ └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-  f  fix   esc  back   j/k  move   d  details   o  open source   ?  help                                                                                                                   triage 0.2.1
+  f  fix   esc  back   j/k  move   d  details   o  open source   ?  help                                                                                                                   triage 0.3.0

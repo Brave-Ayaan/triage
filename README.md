@@ -266,7 +266,7 @@ triage baseline save | diff                  remember a fast PC, compare later
 triage report --html report.html
 triage scene game --yes | off
 triage watch on | off | status
-triage widget                                Medi on your desktop, on or off
+triage widget [NAME] [on | off]              widgets on your desktop, all or one
 triage lag                                   what happened in the last 30 seconds
 triage window                                open the app in its own window
 triage --help
@@ -293,13 +293,23 @@ The part of Triage that watches in the background, and it's **off until you turn
 - **During games** it stays quiet: at most 3 notifications in 10 minutes, and none while something is fullscreen, except about heat.
 - **Light:** 5.3 MB and 0.006% CPU. `triage watch off` removes it completely.
 
-## ░▒▓ MEDI ON YOUR DESKTOP
+## ░▒▓ WIDGETS ON YOUR DESKTOP
 
-The robot from the Dashboard, on your wallpaper and below your windows, with load, temperatures, the busiest programs and the latest alert. He gets hot when your PC does, and naps when you are away. **Off until you turn him on.**
+Fifteen small cards on your wallpaper, below your windows. **Off until you turn them on**, each with a switch of its own.
 
-- **On and off:** press `D`, run `triage widget`, or right-click him and pick *Hide Medi*.
-- **Drag** him anywhere, **double-click** to open Triage, **right-click** for alerts.
-- He wears your theme, starts at sign-in while the watcher is on, and stands still while something is fullscreen.
+<img src="docs/screens/widgets-cpu.svg" alt="The widget menu: a switch for each widget, its options and an example" width="100%">
+
+| | |
+|---|---|
+| **The PC** | CPU, GPU, RAM, GPU memory, cores, heat, disk, storage, network, power |
+| **What goes on** | busiest programs, what the watcher looks for, latest alerts, clock |
+| **Medi** | small, and calm: he blinks now and then. Or lively, or still |
+
+- **Choose:** `D` opens the menu. Look (graph, bar, number, list), size, colour and background, for all of them or for one.
+- **On the desktop:** drag to move, and they line up with each other. Double-click opens Triage, right-click has the options.
+- **Command line:** `triage widget`, `triage widget list`, `triage widget cpu off`.
+- **Light:** 8 MB and at most 0.5% of one processor core for the first six on the test PC, less while windows cover them. They rest while something is fullscreen, and slow down on battery.
+- They wear your theme, and start at sign-in while the watcher is on.
 
 ## ░▒▓ WHAT IT NEVER DOES
 

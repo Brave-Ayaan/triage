@@ -71,6 +71,11 @@ pub fn ago(then: i64, now: i64) -> String {
     }
 }
 
+/// "61°C", or "142°F" when `unit` is "f".
+pub fn degrees(c: f32, unit: &str) -> String {
+    if unit == "f" { format!("{:.0}°F", c * 1.8 + 32.0) } else { format!("{c:.0}°C") }
+}
+
 /// "2 d 4 h", "3 h 5 min", "12 min".
 pub fn span(s: u64) -> String {
     let (d, h, m) = (s / 86_400, s / 3600 % 24, s / 60 % 60);

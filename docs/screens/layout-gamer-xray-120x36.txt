@@ -33,4 +33,4 @@
  │ └───────────────────┘    22.6 used · 9.4 available                └────────────┘ │ │ CPU 38 W · GPU 21 W · rest…   │
  │◯                                                                   ·             │ │                               │
  └────────────────────────────────────────────────────────────────── X-RAY · live ──┘ └───────────────────────────────┘
-  tab  next part   enter  zoom   x  3D   h  heat   k  end app   p  pause   g  other GPU   ?  help          triage 0.2.1
+  tab  next part   enter  zoom   x  3D   h  heat   k  end app   p  pause   g  other GPU   ?  help          triage 0.3.0

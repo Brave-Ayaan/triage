@@ -27,4 +27,4 @@
  │                                                                 │ │                                                │
  │  DASHBOARD                                                      │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  j/k  move   space  change   o  open the file   ?  help                                                   triage 0.2.1
+  j/k  move   space  change   o  open the file   ?  help                                                   triage 0.3.0

@@ -47,4 +47,4 @@
  │ └──────────────────────────────────────┘▒▒░░   22.6 GB in use · 9.4 GB really available                                    └─────────────────────────┘ │ │                                         │
  │◯▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒░░                                                                                                     ·  ·· │ │ h goes back                             │
  └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── HEAT MAP · live ──┘ └─────────────────────────────────────────┘
-  tab  next part   enter  zoom   x  3D   h  heat   k  end app   p  pause   g  other GPU   L  learn   ?  help                                                                               triage 0.2.1
+  tab  next part   enter  zoom   x  3D   h  heat   k  end app   p  pause   g  other GPU   L  learn   ?  help                                                                               triage 0.3.0

@@ -121,6 +121,11 @@ pub fn look_up(paths: &Paths, uri: &str) -> Option<(Alert, Act)> {
     })
 }
 
+/// Whoever watches its time knows when to read again.
+pub fn alerts_file(paths: &Paths) -> PathBuf {
+    file(paths, "alerts.jsonl")
+}
+
 /// Oldest first.
 pub fn alerts(paths: &Paths) -> Vec<Alert> {
     let old = win::now() - KEEP_DAYS * DAY;

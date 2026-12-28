@@ -12,6 +12,7 @@ mod canvas;
 mod detective;
 mod freeram;
 mod fx;
+mod gadgets;
 mod investigate;
 mod keys;
 mod lab;
@@ -262,6 +263,7 @@ fn live(alert: Option<&str>, mut stage: Stage, tx: Sender<Msg>, rx: Receiver<Msg
     }
     app.go(app::start_tab(&app.cfg.start.tab));
     match alert {
+        Some(widget::CHOOSE) => app.open(Modal::Gadgets(0)),
         Some(id) => app.show_alert(id),
         None => app.check_watcher(),
     }

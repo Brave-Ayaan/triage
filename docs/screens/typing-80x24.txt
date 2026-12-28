@@ -1,15 +1,15 @@
   2 TO FIX  ▸
   1 DASH  2 XRAY  3 DOC  4 CLEAN  5 BOOT  6 HW  7 BNCH  8 HIST ▌9 SET  0 DISK
 ┌─ SETTINGS ────────────────────── saved at once ┐ ┌─ WHAT IT DOES ────────────┐
-│  SCAN & CLEANER                                │ │                           │
-│   Watch time                       60 seconds  │ │  Currency                 │
-│   Keep cleaned files                   7 days  │ │  Auto follows your        │
-│   Developer junk older than           30 days  │ │  Windows region. Enter    │
-│   Month┌─ CURRENCY ─────────────────────────────────────────────────┐ign     │
-│        │                                                            │▓       │
-│  WATCHE│  A sign or a short name, such as € or CHF. An empty line   │▓       │
-│   Watch│  follows your Windows region.                              │▓████   │
-│   Medi │                                                            │▓████   │
+│   Watch time                       60 seconds  │ │                           │
+│   Keep cleaned files                   7 days  │ │  Currency                 │
+│   Developer junk older than           30 days  │ │  Auto follows your        │
+│   Monthly reminder                        OFF  │ │  Windows region. Enter    │
+│        ┌─ CURRENCY ─────────────────────────────────────────────────┐ign     │
+│  WATCHE│                                                            │▓       │
+│   Watch│  A sign or a short name, such as € or CHF. An empty line   │▓       │
+│   Deskt│  follows your Windows region.                              │▓████   │
+│   Choos│                                                            │▓████   │
 │   Busy │   qkj y█                                                   │▓       │
 │        │                                                            │▓       │
 │  ELECTR│     enter  save         esc  cancel                        │▓ur…    │

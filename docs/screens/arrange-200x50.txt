@@ -47,4 +47,4 @@
  │                                                                                                                                  │ │                                 ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀  │
  │ enter expand   k end app   i what is this?   < > sort   / filter                                                                 │ │                                          ╰─     ▀██▀▄█▄▄██ ▀  │
  └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────◢ └──────────────────────────────────────────────────▀▀▀▀▀▀▀▀▀────◢
-  arrows  move   shift  size   enter  place   esc  leave   a  add   x  remove   s  save   l  layouts   r  reset                                                                            triage 0.2.1
+  arrows  move   shift  size   enter  place   esc  leave   a  add   x  remove   s  save   l  layouts   r  reset                                                                            triage 0.3.0

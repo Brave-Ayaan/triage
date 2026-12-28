@@ -15,16 +15,16 @@
  │                           │  folder.                                                   │▓                          │
  │  WATCHER                  │  Windows gets a task, a name for the notifications and an  │▓ own                      │
  │▌  Watcher                 │  entry for their buttons. "Off" removes all three.         │▓pt [online] checks        │
- │   Medi on the desktop     │  It tells you what it finds, and changes nothing.          │▓ml                        │
- │   Busy for                │                                                            │▓ames, protected           │
- │                           │     enter  turn it on         esc  cancel                  │▓                          │
- │  ELECTRICITY              │                                                            │▓                          │
- │   Price of one kWh        └────────────────────────────────────────────────────────────┘▓                          │
- │   Currency                 ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │   Desktop widgets         │  It tells you what it finds, and changes nothing.          │▓ml                        │
+ │   Choose widgets          │                                                            │▓ames, protected           │
+ │   Busy for                │     enter  turn it on         esc  cancel                  │▓                          │
+ │                           │                                                            │▓                          │
+ │  ELECTRICITY              └────────────────────────────────────────────────────────────┘▓                          │
+ │   Price of one kWh         ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                          │
+ │   Currency                                                   $  │ │                                                │
  │                                                                 │ │                                                │
  │  YOUR DATA                                                      │ │                                                │
  │   Save as healthy baseline                               enter  │ │                                                │
  │   Free the undo area now                                 enter  │ │                                                │
- │   Remove everything                                      enter  │ │                                                │
  └─────────────────────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-  enter  turn it on   esc  close                                                                           triage 0.2.1
+  enter  turn it on   esc  close                                                                           triage 0.3.0

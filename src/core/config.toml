@@ -80,7 +80,15 @@
 # busy_minutes = 10         # how long a background program may keep the processor busy
 
 [widget]
-# on = false                # Medi on the desktop. Also: triage widget
+# Widgets on the desktop, above the wallpaper and below your windows. Key D shows all of them with their switches.
+# on = false                # Also: triage widget
+# size = "normal"           # small, normal, large or huge
+# color = "load"            # load (green, amber, red), theme, pink, amber, green, violet, blue or white
+# background = "glass"      # solid, glass, clear or none
+# seconds = 2               # time between two readings, 1 to 60. At least 5 on battery
+# locked = false            # the mouse cannot move them
+# Each one can have a part of its own, such as [widgets.cpu], with on = true, look = "bar" and its own size, color and
+# background. "triage widget list" shows the names.
 
 [watcher.rules]
 # Every rule is off, tell or fix. A rule without a line tells. Only refresh, mode, scene, game and heat can fix by

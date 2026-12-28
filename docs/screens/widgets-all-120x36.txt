@@ -1,0 +1,36 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────┐ ┌─ GPU ───────────────┐ ┌─ RAM ───────────────┐ ┌─ DISK ──────────────┐ ┌─ NET ──────────────┐
+ │ ▄▄▄ ▄ ▄     4.8 GHz │ │ ▄▄▄   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄      22.6 GB │ │ ▄▄▄       R 11 MB/s │ │ ▄▄      ▄▄         │
+ │ ▄▄█ █▄█        61°C │ │ █▄█            47°C │ │  ▄▀  █     of 32 GB │ │ ▄▄█      W 3.8 MB/s │ │  █       █         │
+ │ █▄▄   █ %    22 thr │ │ █▄█ %     18% power │ │  █  ▄█▄ %  1.2 comp │ │ ▄▄█ %               │ │ ▄█▄  ▄  ▄█▄ MB/s   │
+ │                     │ │                     │ │                     │ │                     │ │      ▃█     ▃█     │
+ │  ▁          ▁  ┌─ DESKTOP WIDGETS ────────────────────────────────────── space shows or hides one ┐ ▅██    ▅██     │
+ │ ▆█    ▂    ▆█  │ ▌ ALL WIDGETS                    OFF    Between your wallpaper and your          │▓███  ▃████  ▃█ │
+ │ ██▇▄▄▇██▆▅▅██▇▄│   MEDI                           ON     windows. Drag them, double-click opens   │▓███▁▅█████▁▅██ │
+ │ Example Core 9 │   CPU                            ON     Triage, right-click for more.            │▓.0  ↑ 0.1 MB/s │
+ └────────────────│   GPU                            ON                                              │▓───────────────┘
+ ┌─ PROCESSOR CORE│   RAM                            ON      s   Size                        normal  │▓───────────────┐
+ │ performance 32%│   GPU MEMORY                     OFF     c   Colour                        load  │▓         2 min │
+ │                │   CORES                          OFF     b   Background                   glass  │▓           5 s │
+ │ ▅▅       ▃▃    │   HEAT                           OFF     t   New numbers              every 2 s  │▓       33.6 GB │
+ │ ██ ▇▇ ▂▂ ██ ▅▅ │   DISK                           OFF     m   Mouse moves them               yes  │▓         1 min │
+ │ 0  1  2  3  4  │   STORAGE                        OFF     r   Put in order                        │▓               │
+ └────────────────│   NETWORK                        OFF                                             │▓               │
+ ┌─ APPS & PROCESS│   POWER                          OFF    Only what is on gets read. While         │▓───────────────┘
+ │   APP          │   BUSIEST                        ON     covered, they rest. The watcher starts   │▓────── 2:09 PM ┐
+ │                │   WATCHER                        ON     them with Windows.                       │▓ Hz of its…    │
+ │▶▸   Browser    │   ALERTS                         OFF                                             │▓d speed        │
+ │ ▸   Memory comp│   CLOCK                          OFF                                             │▓e              │
+ │ ▸   Code Editor│                                                                                  │▓               │
+ │ ▸   Chat       │     space  SHOW         esc  done                                                │▓───────────────┘
+ │ ▸   Microsoft D│                                                                                  │▓
+ │ ▸   Terminal   └──────────────────────────────────────────────────────────────────────────────────┘▓     ▀▀▀
+ │ ▸   Desktop Wind▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │ ▸   Windows Explorer          2     0.2% ······   0.1G ······  0%     0.0   │        ╭──────────╮   ██▄█▄█▄█▄████
+ │ ▸   Cloud Drive               1     0.0% ······   0.1G ······  0%     0.0   │        │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                                             │        ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter            │                 ╰─     ▀██▀▄█▄▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────┘                         ▀▀▀▀▀▀▀▀▀
+  enter  show or hide   esc  close   j/k  move                                                             triage 0.3.0

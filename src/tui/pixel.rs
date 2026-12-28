@@ -78,6 +78,8 @@ pub fn glyph(c: char) -> [u8; 5] {
         'E' => [7, 4, 6, 4, 7],
         '+' => [0, 2, 7, 2, 0],
         '-' => [0, 0, 7, 0, 0],
+        ':' => [0, 2, 0, 2, 0],
+        '%' => [5, 1, 2, 4, 5],
         '.' | ',' => [0, 0, 0, 0, 2],
         _ => [0; 5],
     }
@@ -134,6 +136,8 @@ pub enum Mood {
     /// The PC works hard.
     Hot,
     Asleep,
+    /// At rest, with closed eyes.
+    Blink,
 }
 
 /// The colour a pixel shows now.
@@ -294,7 +298,7 @@ fn draw(mut p: Pen, t: &Theme, mood: Mood, ms: u64) {
     let (look, open) = match mood {
         Mood::Scan => (swing(s, 2.4) * 1.7, 1.0),
         Mood::Clean => (swing(s, 1.3) * 0.9, lids(s)),
-        Mood::Asleep => (0.0, 0.0),
+        Mood::Asleep | Mood::Blink => (0.0, 0.0),
         _ if ms == 0 => (0.0, 1.0),
         _ => (glance(s) * 1.1, lids(s)),
     };

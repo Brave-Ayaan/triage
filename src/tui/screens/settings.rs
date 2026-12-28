@@ -220,10 +220,17 @@ pub fn options() -> &'static [Opt] {
         },
         switch!(
             WATCH,
-            "Medi on the desktop",
+            "Desktop widgets",
             widget.on,
-            "A widget between your wallpaper and your windows: load, temperatures, the busiest programs and the latest alert. Drag to move, double-click to open Triage, right-click for more. He starts at sign-in while the watcher is on"
+            "Between your wallpaper and your windows: load, heat, programs, the watcher and Medi. They start at sign-in while the watcher is on"
         ),
+        Opt {
+            group: WATCH,
+            name: "Choose widgets",
+            key: ("", ""),
+            help: "A switch, a look, a size and a colour for each of them. Also with D",
+            kind: Kind::Button(|a| a.open(Modal::Gadgets(0))),
+        },
         steps!(
             WATCH,
             "Busy for",

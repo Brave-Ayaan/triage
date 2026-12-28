@@ -2729,7 +2729,7 @@ impl App {
             }
             Action::Baseline => self.show_baseline(),
             Action::Watcher => self.show_watcher(),
-            Action::Widget => self.toggle_widget(),
+            Action::Widget => self.open(Modal::Gadgets(0)),
             Action::Stress => self.open_lab(),
             Action::Learn => self.start_tour(),
             Action::Scenes => self.open_scenes(),
@@ -2974,7 +2974,7 @@ impl App {
 
     /// A temperature in the unit the user chose.
     pub fn degrees(&self, c: f32) -> String {
-        if self.cfg.look.temperature == "f" { format!("{:.0}°F", c * 1.8 + 32.0) } else { format!("{c:.0}°C") }
+        crate::core::fmt::degrees(c, &self.cfg.look.temperature)
     }
 
     /// Saves one setting and applies it at once.

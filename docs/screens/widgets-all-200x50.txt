@@ -1,0 +1,50 @@
+  2 TO FIX  ▸ Last scan 2:09 PM · 2 things worth fixing · press 3 to see them                                                                                                     EXAMPLE-PC · 2:14 PM
+ ▌1 DASH    2 X-RAY    3 DOCTOR    4 CLEAN    5 STARTUP    6 HARDWARE    7 BENCH    8 HISTORY    9 SETTINGS    0 DISK
+
+ ┌─ CPU ───────────────────────────────┐ ┌─ GPU ───────────────────────────────┐ ┌─ RAM ───────────────────────────────┐ ┌─ DISK ──────────────────────────────┐ ┌─ NET ──────────────────────────────┐
+ │ ▄▄▄ ▄ ▄                     4.8 GHz │ │ ▄▄▄                   VRAM 2.0/8 GB │ │ ▄▄▄ ▄▄                      22.6 GB │ │ ▄▄▄                       R 11 MB/s │ │ ▄▄      ▄▄                         │
+ │ ▄▄█ █▄█                        61°C │ │ █▄█                            47°C │ │  ▄▀  █                     of 32 GB │ │ ▄▄█                      W 3.8 MB/s │ │  █       █                         │
+ │ █▄▄   █ %                22 threads │ │ █▄█ %                     18% power │ │  █  ▄█▄ %                  1.2 comp │ │ ▄▄█ %                               │ │ ▄█▄  ▄  ▄█▄ MB/s                   │
+ │                                     │ │                                     │ │                                     │ │                                     │ │  █      █      █      █      █     │
+ │                                     │ │                                     │ │ ▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂ │ │                                     │ │ ██     ██     ██     ██     ██     │
+ │       ▁          ▁          ▁       │ │                                     │ │ ███████████████████████████████████ │ │                                     │ │ ██    ███    ███    ███    ███     │
+ │      ▅█         ▅█         ▅█       │ │                                     │ │ ███████████████████████████████████ │ │                                     │ │ ██   ████   ████   ████   ████   █ │
+ │ ▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄▁  ██▃  ▃▆▄ │ │                                     │ │ ███████████████████████████████████ │ │        ▄▄               ▄▄          │ │ ██  █████  █████  █████  █████  ██ │
+ │ ████▇███▆▇█████▇███▆▇█████▇███▆▇███ │ │ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄ │ │ ███████████████████████████████████ │ │ ▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁██▁▁▁▁▁▁▁▁▁ │ │ ██▁██████▁██████▁██████▁██████▁███ │
+ │                 Example Core 9 185X │ │                     RTX 4060 Laptop │ │               DDR5 5600 · 2 × 16 GB │ │                   287 GB free · 98% │ │                  ↓ 1.0  ↑ 0.1 MB/s │
+ └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘ └─────────────────────────────────────┘ └────────────────────────────────────┘
+ ┌─ PROCESSOR CORES ──────────────────────────────────────┌─ DESKTOP WIDGETS ────────────────────────────────────── space shows or hides one ┐─ SHORTCUTS ────────────────────────────────────────────┐
+ │ performance 32%   efficiency 34%   busiest: core 18 at │ ▌ ALL WIDGETS                    OFF    Between your wallpaper and your          │▓ s  Full scan                                    2 min │
+ │                                                        │   MEDI                           ON     windows. Drag them, double-click opens   │▓ S  Quick scan                                     5 s │
+ │ ▁▁▁▁▁                         ▃▃▃▃▃                    │   CPU                            ON     Triage, right-click for more.            │▓ c  Quick clean                                33.6 GB │
+ │ █████ ▂▂▂▂▂       ▆▆▆▆▆       █████ ▃▃▃▃▃       █████  │   GPU                            ON                                              │▓ b  Benchmark                                    1 min │
+ │ █████ █████ ▂▂▂▂▂ █████ ▇▇▇▇▇ █████ █████ ▄▄▄▄▄ █████ █│   RAM                            ON      s   Size                        normal  │▓ u  Undo last change                                   │
+ │ 0     1     2     3     4     5     6     7     8     9│   GPU MEMORY                     OFF     c   Colour                        load  │▓ e  Arrange panels                                     │
+ └────────────────────────────────────────────────────────│   CORES                          OFF     b   Background                   glass  │▓───────────────────────────────────────────────────────┘
+ ┌─ APPS & PROCESSES ─────────────────────────────────────│   HEAT                           OFF     t   New numbers              every 2 s  │▓ TOP FINDINGS ──────────────────────────────── 2:09 PM ┐
+ │   APP                                                  │   DISK                           OFF     m   Mouse moves them               yes  │▓! Display runs at 60 Hz of its 165 Hz                  │
+ │                                                        │   STORAGE                        OFF     r   Put in order                        │▓! RAM below its rated speed                            │
+ │▶▸   Browser                                            │   NETWORK                        OFF                                             │▓✓ 63 checks look fine                                  │
+ │ ▸   Memory compression                                 │   POWER                          OFF    Only what is on gets read. While         │▓3  open in Doctor                                      │
+ │ ▸   Code Editor                                        │   BUSIEST                        ON     covered, they rest. The watcher starts   │▓───────────────────────────────────────────────────────┘
+ │ ▸   Chat                                               │   WATCHER                        ON     them with Windows.                       │▓ ACTIVITY ─────────────────────────────── w shows more ┐
+ │ ▸   Microsoft Defender                                 │   ALERTS                         OFF                                             │▓Nothing yet                                            │
+ │ ▸   Terminal                                           │   CLOCK                          OFF                                             │▓                                                       │
+ │ ▸   Desktop Window Manager                             │                                                                                  │▓                                                       │
+ │ ▸   Windows Explorer                                   │     space  SHOW         esc  done                                                │▓                                                       │
+ │ ▸   Cloud Drive                                        │                                                                                  │▓                                                       │
+ │ ▸   Music                                              └──────────────────────────────────────────────────────────────────────────────────┘▓                                                       │
+ │ ▸   Search Indexer                                      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓                                                       │
+ │                                                                                                                                         │ │                                                        │
+ │                                                                                                                                         │ │                                                        │
+ │                                                                                                                                         │ │                                                        │
+ │                                                                                                                                         │ └────────────────────────────────────────────────────────┘
+ │                                                                                                                                         │
+ │                                                                                                                                         │                                                ▀▀▀
+ │                                                                                                                                         │                                           ▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+ │                                                                                                                                         │                            ╭──────────╮   ██▄█▄█▄█▄████
+ │                                                                                                                                         │                            │ 2 to fix │   █████▄▄▄▄███▄
+ │                                                                                                                                         │                            ╰────────┬─╯    ▀▄▄▄▄▄▄▄▄▄▄▀
+ │ enter expand   k end app   i what is this?   < > sort   / filter                                                                        │                                     ╰─     ▀██▀▄█▄▄██ ▀
+ └─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘                                             ▀▀▀▀▀▀▀▀▀
+  enter  show or hide   esc  close   j/k  move                                                                                                                                             triage 0.3.0
